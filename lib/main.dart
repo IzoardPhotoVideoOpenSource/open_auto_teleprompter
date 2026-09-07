@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 // ============================================================================
 // Application entry point
 // ============================================================================
@@ -16,7 +15,6 @@ import 'package:flutter/services.dart';
 void main() {
   runApp(const AutoTeleprompterApp());
 }
-
 
 // ============================================================================
 // AutoTeleprompterApp
@@ -33,7 +31,6 @@ void main() {
 class AutoTeleprompterApp extends StatelessWidget {
   const AutoTeleprompterApp({super.key});
 
-
   // ==========================================================================
   // build
   // ==========================================================================
@@ -48,15 +45,12 @@ class AutoTeleprompterApp extends StatelessWidget {
     return MaterialApp(
       title: 'Auto Teleprompter',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blue,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
       ),
       home: const SpeechTestScreen(),
     );
   }
 }
-
 
 // ============================================================================
 // SpeechTestScreen
@@ -82,7 +76,6 @@ class AutoTeleprompterApp extends StatelessWidget {
 class SpeechTestScreen extends StatefulWidget {
   const SpeechTestScreen({super.key});
 
-
   // ==========================================================================
   // createState
   // ==========================================================================
@@ -92,10 +85,8 @@ class SpeechTestScreen extends StatefulWidget {
   //
   // ==========================================================================
   @override
-  State<SpeechTestScreen> createState() =>
-      _SpeechTestScreenState();
+  State<SpeechTestScreen> createState() => _SpeechTestScreenState();
 }
-
 
 // ============================================================================
 // _SpeechTestScreenState
@@ -116,18 +107,14 @@ class SpeechTestScreen extends StatefulWidget {
 //       Used for continuous asynchronous events such as partial speech results.
 //
 // ============================================================================
-class _SpeechTestScreenState
-    extends State<SpeechTestScreen> {
-
+class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // --------------------------------------------------------------------------
   // Native Android method channel
   // --------------------------------------------------------------------------
   //
   // Used by Flutter to invoke commands implemented in MainActivity.kt.
   //
-  static const _methodChannel =
-  MethodChannel('auto_teleprompter/native');
-
+  static const _methodChannel = MethodChannel('auto_teleprompter/native');
 
   // --------------------------------------------------------------------------
   // Native Android event channel
@@ -135,9 +122,7 @@ class _SpeechTestScreenState
   //
   // Used by Kotlin to stream asynchronous events back to Flutter.
   //
-  static const _eventChannel =
-  EventChannel('auto_teleprompter/speech_events');
-
+  static const _eventChannel = EventChannel('auto_teleprompter/speech_events');
 
   // --------------------------------------------------------------------------
   // Recognition language
@@ -148,7 +133,6 @@ class _SpeechTestScreenState
   //
   static const _language = 'en-GB';
 
-
   // --------------------------------------------------------------------------
   // Event-channel subscription
   // --------------------------------------------------------------------------
@@ -157,7 +141,6 @@ class _SpeechTestScreenState
   // cancelled when this screen is destroyed.
   //
   StreamSubscription<dynamic>? _eventSubscription;
-
 
   // --------------------------------------------------------------------------
   // Model state
@@ -169,7 +152,6 @@ class _SpeechTestScreenState
 
   double? _downloadProgress;
 
-
   // --------------------------------------------------------------------------
   // Recognition state
   // --------------------------------------------------------------------------
@@ -180,7 +162,6 @@ class _SpeechTestScreenState
   String _finalText = '';
 
   String? _error;
-
 
   // ==========================================================================
   // initState
@@ -202,7 +183,6 @@ class _SpeechTestScreenState
     _listenForSpeechEvents();
     _checkModel();
   }
-
 
   // ==========================================================================
   // _listenForSpeechEvents
@@ -227,19 +207,17 @@ class _SpeechTestScreenState
   //
   // ==========================================================================
   void _listenForSpeechEvents() {
-    _eventSubscription =
-        _eventChannel.receiveBroadcastStream().listen(
-          _handleSpeechEvent,
-          onError: (Object error) {
-            if (!mounted) return;
+    _eventSubscription = _eventChannel.receiveBroadcastStream().listen(
+      _handleSpeechEvent,
+      onError: (Object error) {
+        if (!mounted) return;
 
-            setState(() {
-              _error = error.toString();
-            });
-          },
-        );
+        setState(() {
+          _error = error.toString();
+        });
+      },
+    );
   }
-
 
   // ==========================================================================
   // _handleSpeechEvent
@@ -278,7 +256,6 @@ class _SpeechTestScreenState
     if (!mounted) return;
 
     switch (type) {
-
       case 'started':
         setState(() {
           _listening = true;
@@ -286,20 +263,16 @@ class _SpeechTestScreenState
         });
         break;
 
-
       case 'stopped':
         setState(() {
           _listening = false;
         });
         break;
 
-
       case 'result':
-        final text =
-            event['text']?.toString() ?? '';
+        final text = event['text']?.toString() ?? '';
 
-        final isFinal =
-            event['isFinal'] == true;
+        final isFinal = event['isFinal'] == true;
 
         setState(() {
           if (isFinal) {
@@ -311,36 +284,25 @@ class _SpeechTestScreenState
         });
         break;
 
-
       case 'downloadProgress':
-        final downloaded =
-        event['downloaded'];
+        final downloaded = event['downloaded'];
 
-        final total =
-        event['total'];
+        final total = event['total'];
 
-        if (downloaded is num &&
-            total is num &&
-            total > 0) {
+        if (downloaded is num && total is num && total > 0) {
           setState(() {
-            _downloadProgress =
-                downloaded.toDouble() /
-                    total.toDouble();
+            _downloadProgress = downloaded.toDouble() / total.toDouble();
           });
         }
         break;
 
-
       case 'error':
         setState(() {
-          _error =
-              event['message']?.toString() ??
-                  'Unknown speech error';
+          _error = event['message']?.toString() ?? 'Unknown speech error';
         });
         break;
     }
   }
-
 
   // ==========================================================================
   // _checkModel
@@ -363,23 +325,18 @@ class _SpeechTestScreenState
   // ==========================================================================
   Future<void> _checkModel() async {
     try {
-      final downloaded =
-      await _methodChannel.invokeMethod<bool>(
+      final downloaded = await _methodChannel.invokeMethod<bool>(
         'isModelDownloaded',
-        {
-          'language': _language,
-        },
+        {'language': _language},
       );
 
       if (!mounted) return;
 
       setState(() {
-        _modelDownloaded =
-            downloaded ?? false;
+        _modelDownloaded = downloaded ?? false;
 
         _checkingModel = false;
       });
-
     } on PlatformException catch (e) {
       if (!mounted) return;
 
@@ -389,7 +346,6 @@ class _SpeechTestScreenState
       });
     }
   }
-
 
   // ==========================================================================
   // _downloadModel
@@ -419,12 +375,9 @@ class _SpeechTestScreenState
     });
 
     try {
-      await _methodChannel.invokeMethod(
-        'downloadModel',
-        {
-          'language': _language,
-        },
-      );
+      await _methodChannel.invokeMethod('downloadModel', {
+        'language': _language,
+      });
 
       if (!mounted) return;
 
@@ -433,7 +386,6 @@ class _SpeechTestScreenState
         _downloading = false;
         _downloadProgress = 1.0;
       });
-
     } on PlatformException catch (e) {
       if (!mounted) return;
 
@@ -443,7 +395,6 @@ class _SpeechTestScreenState
       });
     }
   }
-
 
   // ==========================================================================
   // _startRecognition
@@ -471,13 +422,9 @@ class _SpeechTestScreenState
     });
 
     try {
-      await _methodChannel.invokeMethod(
-        'startRecognition',
-        {
-          'language': _language,
-        },
-      );
-
+      await _methodChannel.invokeMethod('startRecognition', {
+        'language': _language,
+      });
     } on PlatformException catch (e) {
       if (!mounted) return;
 
@@ -486,7 +433,6 @@ class _SpeechTestScreenState
       });
     }
   }
-
 
   // ==========================================================================
   // _stopRecognition
@@ -506,10 +452,7 @@ class _SpeechTestScreenState
   // ==========================================================================
   Future<void> _stopRecognition() async {
     try {
-      await _methodChannel.invokeMethod(
-        'stopRecognition',
-      );
-
+      await _methodChannel.invokeMethod('stopRecognition');
     } on PlatformException catch (e) {
       if (!mounted) return;
 
@@ -518,7 +461,6 @@ class _SpeechTestScreenState
       });
     }
   }
-
 
   // ==========================================================================
   // dispose
@@ -538,7 +480,6 @@ class _SpeechTestScreenState
 
     super.dispose();
   }
-
 
   // ==========================================================================
   // build
@@ -566,103 +507,66 @@ class _SpeechTestScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Auto Teleprompter',
-        ),
-      ),
+      appBar: AppBar(title: const Text('Auto Teleprompter')),
 
       body: Padding(
         padding: const EdgeInsets.all(24),
 
         child: Column(
-          crossAxisAlignment:
-          CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
 
           children: [
-
             Text(
               'Native Vosk Speech Test',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
 
             const SizedBox(height: 24),
 
-
             // ----------------------------------------------------------------
             // Vosk model status
             // ----------------------------------------------------------------
-
             if (_checkingModel)
-              const Text(
-                'Checking English model...',
-              )
+              const Text('Checking English model...')
             else if (_modelDownloaded)
-              const Text(
-                'English model: installed',
-              )
+              const Text('English model: installed')
             else
-              const Text(
-                'English model: not installed',
-              ),
-
+              const Text('English model: not installed'),
 
             const SizedBox(height: 12),
-
 
             // ----------------------------------------------------------------
             // Model download controls
             // ----------------------------------------------------------------
-
             if (!_modelDownloaded)
               ElevatedButton(
-                onPressed:
-                _downloading
-                    ? null
-                    : _downloadModel,
+                onPressed: _downloading ? null : _downloadModel,
 
                 child: Text(
-                  _downloading
-                      ? 'Downloading...'
-                      : 'Download English model',
+                  _downloading ? 'Downloading...' : 'Download English model',
                 ),
               ),
 
-
-            if (_downloading &&
-                _downloadProgress != null) ...[
-
+            if (_downloading && _downloadProgress != null) ...[
               const SizedBox(height: 12),
 
-              LinearProgressIndicator(
-                value: _downloadProgress,
-              ),
+              LinearProgressIndicator(value: _downloadProgress),
             ],
 
-
             const SizedBox(height: 24),
-
 
             // ----------------------------------------------------------------
             // Recognition controls
             // ----------------------------------------------------------------
-
             Row(
               children: [
-
                 Expanded(
                   child: ElevatedButton(
-                    onPressed:
-                    _modelDownloaded &&
-                        !_listening
+                    onPressed: _modelDownloaded && !_listening
                         ? _startRecognition
                         : null,
 
-                    child: const Text(
-                      'Start recognition',
-                    ),
+                    child: const Text('Start recognition'),
                   ),
                 ),
 
@@ -670,101 +574,62 @@ class _SpeechTestScreenState
 
                 Expanded(
                   child: ElevatedButton(
-                    onPressed:
-                    _listening
-                        ? _stopRecognition
-                        : null,
+                    onPressed: _listening ? _stopRecognition : null,
 
-                    child: const Text(
-                      'Stop',
-                    ),
+                    child: const Text('Stop'),
                   ),
                 ),
               ],
             ),
 
-
             const SizedBox(height: 24),
-
 
             // ----------------------------------------------------------------
             // Recognition state
             // ----------------------------------------------------------------
-
             Text(
-              _listening
-                  ? 'Listening'
-                  : 'Not listening',
+              _listening ? 'Listening' : 'Not listening',
 
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
 
-
             const SizedBox(height: 24),
-
 
             // ----------------------------------------------------------------
             // Partial recognition result
             // ----------------------------------------------------------------
-
-            const Text(
-              'Partial result:',
-            ),
+            const Text('Partial result:'),
 
             const SizedBox(height: 8),
 
             Text(
-              _partialText.isEmpty
-                  ? '—'
-                  : _partialText,
+              _partialText.isEmpty ? '—' : _partialText,
 
-              style: const TextStyle(
-                fontSize: 20,
-              ),
+              style: const TextStyle(fontSize: 20),
             ),
 
-
             const SizedBox(height: 24),
-
 
             // ----------------------------------------------------------------
             // Final recognition result
             // ----------------------------------------------------------------
-
-            const Text(
-              'Final result:',
-            ),
+            const Text('Final result:'),
 
             const SizedBox(height: 8),
 
             Text(
-              _finalText.isEmpty
-                  ? '—'
-                  : _finalText,
+              _finalText.isEmpty ? '—' : _finalText,
 
-              style: const TextStyle(
-                fontSize: 20,
-              ),
+              style: const TextStyle(fontSize: 20),
             ),
-
 
             // ----------------------------------------------------------------
             // Error display
             // ----------------------------------------------------------------
-
             if (_error != null) ...[
-
               const SizedBox(height: 24),
 
-              Text(
-                'Error: $_error',
-
-                style: const TextStyle(
-                  color: Colors.red,
-                ),
-              ),
+              Text('Error: $_error', style: const TextStyle(color: Colors.red)),
             ],
           ],
         ),
