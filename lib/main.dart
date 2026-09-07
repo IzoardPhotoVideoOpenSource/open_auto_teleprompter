@@ -7,6 +7,7 @@ import 'matching/script_matcher.dart';
 import 'speech/android_speech_engine.dart';
 import 'speech/speech_engine.dart';
 import 'speech/speech_event.dart';
+import 'teleprompter/teleprompter_view.dart';
 
 // ============================================================================
 // Application entry point
@@ -609,9 +610,9 @@ The matcher should keep track of my position in the script.
 
             const SizedBox(height: 16),
 
-            const Text(
-              _testScript,
-              style: TextStyle(fontSize: 18, height: 1.5),
+            TeleprompterView(
+              words: _matcher.words,
+              currentWordIndex: _matchedWordIndex,
             ),
 
             const SizedBox(height: 24),
