@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'matching/script_matcher.dart';
+import 'speech/android_speech_engine.dart';
+import 'speech/speech_engine.dart';
+import 'speech/speech_event.dart';
+
 // ============================================================================
 // Application entry point
 // ============================================================================
@@ -23,9 +28,8 @@ void main() {
 // Purpose:
 //   Defines the root Flutter application.
 //
-//   At this stage of development the application contains only the native
-//   Vosk speech-recognition test screen. Later this widget can become the
-//   root of the complete teleprompter application.
+//   At this stage the application displays the native speech-recognition and
+//   script-matching test screen.
 //
 // ============================================================================
 class AutoTeleprompterApp extends StatelessWidget {
@@ -36,8 +40,8 @@ class AutoTeleprompterApp extends StatelessWidget {
   // ==========================================================================
   //
   // Purpose:
-  //   Creates the top-level MaterialApp and selects SpeechTestScreen as the
-  //   application's initial screen.
+  //   Creates the Material application and selects SpeechTestScreen as the
+  //   initial screen.
   //
   // ==========================================================================
   @override
@@ -57,20 +61,13 @@ class AutoTeleprompterApp extends StatelessWidget {
 // ============================================================================
 //
 // Purpose:
-//   Provides a temporary Flutter user interface for testing the native
-//   Android/Vosk speech-recognition layer.
+//   Provides a temporary development interface for testing:
 //
-//   The screen allows us to:
+//     • Native Vosk speech recognition.
+//     • Flutter <-> Kotlin communication.
+//     • Speech-to-script matching.
 //
-//     • Check whether the English Vosk model is installed.
-//     • Download the model if required.
-//     • Start speech recognition.
-//     • Stop speech recognition.
-//     • Display Vosk partial recognition results.
-//     • Display Vosk final recognition results.
-//     • Display download progress and speech errors.
-//
-//   This is intentionally a test screen rather than the final teleprompter UI.
+//   This screen will eventually be replaced by the real teleprompter UI.
 //
 // ============================================================================
 class SpeechTestScreen extends StatefulWidget {
@@ -81,7 +78,7 @@ class SpeechTestScreen extends StatefulWidget {
   // ==========================================================================
   //
   // Purpose:
-  //   Creates the mutable state object used by SpeechTestScreen.
+  //   Creates the mutable state associated with SpeechTestScreen.
   //
   // ==========================================================================
   @override
@@ -93,57 +90,68 @@ class SpeechTestScreen extends StatefulWidget {
 // ============================================================================
 //
 // Purpose:
-//   Contains the operational state and native-platform communication required
-//   by SpeechTestScreen.
+//   Coordinates:
 //
-//   There are two communications paths between Flutter and Android:
+//     • The platform-independent SpeechEngine.
+//     • Asynchronous speech events.
+//     • Vosk model management.
+//     • The ScriptMatcher.
+//     • Temporary diagnostic UI state.
 //
-//     MethodChannel
-//       Flutter -> Kotlin
-//       Used for commands such as downloading a model or starting recognition.
-//
-//     EventChannel
-//       Kotlin -> Flutter
-//       Used for continuous asynchronous events such as partial speech results.
+//   This class does NOT communicate directly with MethodChannel or
+//   EventChannel. Those Android-specific details are encapsulated inside
+//   AndroidSpeechEngine.
 //
 // ============================================================================
 class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // --------------------------------------------------------------------------
-  // Native Android method channel
-  // --------------------------------------------------------------------------
-  //
-  // Used by Flutter to invoke commands implemented in MainActivity.kt.
-  //
-  static const _methodChannel = MethodChannel('auto_teleprompter/native');
-
-  // --------------------------------------------------------------------------
-  // Native Android event channel
-  // --------------------------------------------------------------------------
-  //
-  // Used by Kotlin to stream asynchronous events back to Flutter.
-  //
-  static const _eventChannel = EventChannel('auto_teleprompter/speech_events');
-
-  // --------------------------------------------------------------------------
   // Recognition language
   // --------------------------------------------------------------------------
-  //
-  // The Android Vosk model catalogue currently maps en-GB and en-US to the
-  // same English Vosk model.
-  //
-  static const _language = 'en-GB';
+
+  static const String _language = 'en-GB';
 
   // --------------------------------------------------------------------------
-  // Event-channel subscription
+  // Test script
   // --------------------------------------------------------------------------
   //
-  // Holds the active subscription to native speech events so that it can be
-  // cancelled when this screen is destroyed.
+  // Used to verify that recognised speech can be converted into a current
+  // script position before we implement the actual teleprompter display.
   //
-  StreamSubscription<dynamic>? _eventSubscription;
+  static const String _testScript = '''
+This is a test of the auto teleprompter.
+The words should follow me as I speak.
+I am now testing native voice controlled prompting.
+The matcher should keep track of my position in the script.
+''';
 
   // --------------------------------------------------------------------------
-  // Model state
+  // Speech engine
+  // --------------------------------------------------------------------------
+  //
+  // The rest of this class depends only on the SpeechEngine interface.
+  //
+  // AndroidSpeechEngine currently implements that interface using the native
+  // Kotlin/Vosk speech layer.
+  //
+  final SpeechEngine _speechEngine = AndroidSpeechEngine();
+
+  // --------------------------------------------------------------------------
+  // Script matcher
+  // --------------------------------------------------------------------------
+  //
+  // Converts speech-recognition results into a position within the known
+  // teleprompter script.
+  //
+  final ScriptMatcher _matcher = ScriptMatcher();
+
+  // --------------------------------------------------------------------------
+  // Speech event subscription
+  // --------------------------------------------------------------------------
+
+  StreamSubscription<SpeechEvent>? _eventSubscription;
+
+  // --------------------------------------------------------------------------
+  // Vosk model state
   // --------------------------------------------------------------------------
 
   bool _modelDownloaded = false;
@@ -153,7 +161,7 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   double? _downloadProgress;
 
   // --------------------------------------------------------------------------
-  // Recognition state
+  // Speech-recognition state
   // --------------------------------------------------------------------------
 
   bool _listening = false;
@@ -163,22 +171,32 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
 
   String? _error;
 
+  // --------------------------------------------------------------------------
+  // Script-matching state
+  // --------------------------------------------------------------------------
+
+  int _matchedWordIndex = -1;
+  String? _matchedWord;
+
   // ==========================================================================
   // initState
   // ==========================================================================
   //
   // Purpose:
-  //   Performs one-time initialisation when the screen is created.
+  //   Performs one-time screen initialisation.
   //
-  //   Two tasks are started:
+  //   This:
   //
-  //     1. Subscribe to asynchronous native speech events.
-  //     2. Ask Android whether the English Vosk model is already installed.
+  //     1. Loads the test script into ScriptMatcher.
+  //     2. Subscribes to SpeechEngine events.
+  //     3. Checks whether the required Vosk model is installed.
   //
   // ==========================================================================
   @override
   void initState() {
     super.initState();
+
+    _matcher.loadScript(_testScript);
 
     _listenForSpeechEvents();
     _checkModel();
@@ -189,26 +207,16 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Opens the EventChannel from the Android/Kotlin speech layer and begins
-  //   listening for native events.
+  //   Subscribes to the strongly typed event stream exposed by SpeechEngine.
   //
-  //   Events received through this channel include:
-  //
-  //     started
-  //     stopped
-  //     result
-  //     downloadProgress
-  //     error
-  //
-  //   Normal events are passed to _handleSpeechEvent().
-  //
-  //   Event-channel failures are stored in _error so that they can be shown
-  //   on screen.
+  //   Platform-specific EventChannel data has already been converted into
+  //   SpeechEvent objects by AndroidSpeechEngine.
   //
   // ==========================================================================
   void _listenForSpeechEvents() {
-    _eventSubscription = _eventChannel.receiveBroadcastStream().listen(
+    _eventSubscription = _speechEngine.events.listen(
       _handleSpeechEvent,
+
       onError: (Object error) {
         if (!mounted) return;
 
@@ -224,82 +232,94 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Processes asynchronous events sent from the native Kotlin speech layer.
+  //   Processes asynchronous events received from SpeechEngine.
   //
-  //   Supported event types:
-  //
-  //     started
-  //       Indicates that microphone capture and Vosk recognition have started.
-  //
-  //     stopped
-  //       Indicates that speech recognition has stopped.
-  //
-  //     result
-  //       Contains recognised speech.
-  //
-  //       The result may be:
-  //         • partial - an evolving recognition hypothesis
-  //         • final   - a completed Vosk recognition result
-  //
-  //     downloadProgress
-  //       Reports progress while downloading a Vosk language model.
-  //
-  //     error
-  //       Reports an error generated by the Android speech layer.
+  //   Recognition results are also passed to ScriptMatcher so that the
+  //   current position within the test script can be determined.
   //
   // ==========================================================================
-  void _handleSpeechEvent(dynamic event) {
-    if (event is! Map) return;
-
-    final type = event['type'];
-
+  void _handleSpeechEvent(SpeechEvent event) {
     if (!mounted) return;
 
-    switch (type) {
-      case 'started':
+    switch (event.type) {
+      // ----------------------------------------------------------------------
+      // Recognition started
+      // ----------------------------------------------------------------------
+
+      case SpeechEventType.started:
         setState(() {
           _listening = true;
           _error = null;
         });
         break;
 
-      case 'stopped':
+      // ----------------------------------------------------------------------
+      // Recognition stopped
+      // ----------------------------------------------------------------------
+
+      case SpeechEventType.stopped:
         setState(() {
           _listening = false;
         });
         break;
 
-      case 'result':
-        final text = event['text']?.toString() ?? '';
+      // ----------------------------------------------------------------------
+      // Recognition result
+      // ----------------------------------------------------------------------
 
-        final isFinal = event['isFinal'] == true;
+      case SpeechEventType.result:
+        final String text = event.text ?? '';
+
+        final match = _matcher.processTranscript(text, isFinal: event.isFinal);
 
         setState(() {
-          if (isFinal) {
+          if (event.isFinal) {
             _finalText = text;
             _partialText = '';
           } else {
             _partialText = text;
           }
+
+          if (match.matched) {
+            _matchedWordIndex = match.index;
+
+            _matchedWord = _matcher.currentWord;
+          }
         });
+
         break;
 
-      case 'downloadProgress':
-        final downloaded = event['downloaded'];
+      // ----------------------------------------------------------------------
+      // Vosk model download progress
+      // ----------------------------------------------------------------------
 
-        final total = event['total'];
+      case SpeechEventType.downloadProgress:
+        final double? progress = event.downloadFraction;
 
-        if (downloaded is num && total is num && total > 0) {
+        if (progress != null) {
           setState(() {
-            _downloadProgress = downloaded.toDouble() / total.toDouble();
+            _downloadProgress = progress;
           });
         }
+
         break;
 
-      case 'error':
+      // ----------------------------------------------------------------------
+      // Native speech error
+      // ----------------------------------------------------------------------
+
+      case SpeechEventType.error:
         setState(() {
-          _error = event['message']?.toString() ?? 'Unknown speech error';
+          _error = event.message ?? 'Unknown speech error';
         });
+
+        break;
+
+      // ----------------------------------------------------------------------
+      // Unknown event
+      // ----------------------------------------------------------------------
+
+      case SpeechEventType.unknown:
         break;
     }
   }
@@ -309,31 +329,18 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Asks the native Android layer whether the Vosk model required for the
-  //   selected recognition language has already been downloaded.
-  //
-  //   Calls the Kotlin method:
-  //
-  //     isModelDownloaded
-  //
-  //   On success:
-  //     Updates _modelDownloaded.
-  //
-  //   On failure:
-  //     Stores the platform error in _error.
+  //   Asks SpeechEngine whether the Vosk model required for the selected
+  //   language is already installed.
   //
   // ==========================================================================
   Future<void> _checkModel() async {
     try {
-      final downloaded = await _methodChannel.invokeMethod<bool>(
-        'isModelDownloaded',
-        {'language': _language},
-      );
+      final bool downloaded = await _speechEngine.isModelDownloaded(_language);
 
       if (!mounted) return;
 
       setState(() {
-        _modelDownloaded = downloaded ?? false;
+        _modelDownloaded = downloaded;
 
         _checkingModel = false;
       });
@@ -352,19 +359,10 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Requests that the Android layer download the Vosk speech model required
+  //   Requests that SpeechEngine download and install the Vosk model required
   //   for the selected language.
   //
-  //   Calls the Kotlin method:
-  //
-  //     downloadModel
-  //
-  //   Progress is not returned by this method call itself. Instead, progress
-  //   events arrive asynchronously through the EventChannel and are processed
-  //   by _handleSpeechEvent().
-  //
-  //   On successful completion:
-  //     Marks the model as installed.
+  //   Download progress arrives asynchronously as SpeechEvent objects.
   //
   // ==========================================================================
   Future<void> _downloadModel() async {
@@ -375,9 +373,7 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
     });
 
     try {
-      await _methodChannel.invokeMethod('downloadModel', {
-        'language': _language,
-      });
+      await _speechEngine.downloadModel(_language);
 
       if (!mounted) return;
 
@@ -401,30 +397,27 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Requests that the native Android speech engine begin listening to the
-  //   microphone and performing continuous Vosk speech recognition.
+  //   Resets script tracking and starts continuous speech recognition.
   //
-  //   Calls the Kotlin method:
-  //
-  //     startRecognition
-  //
-  //   Speech results themselves do not come back through this method call.
-  //   They arrive asynchronously through the EventChannel.
-  //
-  //   Before starting, previous recognition text and errors are cleared.
+  //   Starting a new recognition session always begins tracking again from the
+  //   beginning of the current test script.
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
+    _matcher.reset();
+
     setState(() {
       _error = null;
+
       _partialText = '';
       _finalText = '';
+
+      _matchedWordIndex = -1;
+      _matchedWord = null;
     });
 
     try {
-      await _methodChannel.invokeMethod('startRecognition', {
-        'language': _language,
-      });
+      await _speechEngine.startRecognition(_language);
     } on PlatformException catch (e) {
       if (!mounted) return;
 
@@ -439,20 +432,12 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Requests that the native Android layer stop microphone capture and Vosk
-  //   speech recognition.
-  //
-  //   Calls the Kotlin method:
-  //
-  //     stopRecognition
-  //
-  //   The Kotlin layer subsequently emits a "stopped" EventChannel event,
-  //   which updates the local listening state.
+  //   Stops active native speech recognition.
   //
   // ==========================================================================
   Future<void> _stopRecognition() async {
     try {
-      await _methodChannel.invokeMethod('stopRecognition');
+      await _speechEngine.stopRecognition();
     } on PlatformException catch (e) {
       if (!mounted) return;
 
@@ -467,11 +452,10 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Releases Flutter-side resources when SpeechTestScreen is removed.
+  //   Releases Flutter-side resources when the screen is removed.
   //
-  //   In particular, the EventChannel subscription is cancelled so that this
-  //   state object does not continue receiving native speech events after it
-  //   has been destroyed.
+  //   In particular, the SpeechEngine event subscription is cancelled so that
+  //   this state object cannot receive events after destruction.
   //
   // ==========================================================================
   @override
@@ -486,22 +470,8 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Constructs the temporary native speech-test user interface.
-  //
-  //   The interface displays:
-  //
-  //     • Vosk model installation state
-  //     • model download button and progress
-  //     • Start Recognition button
-  //     • Stop button
-  //     • listening state
-  //     • partial recognition text
-  //     • final recognition text
-  //     • any native or platform errors
-  //
-  //   This UI exists primarily to prove that native speech recognition works
-  //   without a WebView. It will eventually be replaced by the real
-  //   teleprompter interface.
+  //   Builds the temporary development interface used to test both native
+  //   speech recognition and speech-to-script matching.
   //
   // ==========================================================================
   @override
@@ -509,7 +479,7 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Auto Teleprompter')),
 
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
 
         child: Column(
@@ -621,6 +591,40 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
               _finalText.isEmpty ? '—' : _finalText,
 
               style: const TextStyle(fontSize: 20),
+            ),
+
+            const SizedBox(height: 32),
+
+            const Divider(),
+
+            const SizedBox(height: 24),
+
+            // ----------------------------------------------------------------
+            // Test script
+            // ----------------------------------------------------------------
+            Text(
+              'Script Matching Test',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+
+            const SizedBox(height: 16),
+
+            const Text(
+              _testScript,
+              style: TextStyle(fontSize: 18, height: 1.5),
+            ),
+
+            const SizedBox(height: 24),
+
+            // ----------------------------------------------------------------
+            // Current matched position
+            // ----------------------------------------------------------------
+            Text(
+              _matchedWordIndex >= 0
+                  ? 'Matched word $_matchedWordIndex: $_matchedWord'
+                  : 'No script position matched yet',
+
+              style: Theme.of(context).textTheme.titleMedium,
             ),
 
             // ----------------------------------------------------------------
