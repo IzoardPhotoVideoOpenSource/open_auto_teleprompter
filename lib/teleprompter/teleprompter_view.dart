@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../models/script_line.dart';
 
@@ -8,14 +9,23 @@ import '../models/script_line.dart';
 //
 // Purpose:
 //   Displays the teleprompter script as native Flutter text, highlights the
-//   currently matched word, and automatically scrolls when recognition moves
-//   onto a new logical script line.
+//   current word, and automatically scrolls according to the actual rendered
+//   position of that word.
 //
-//   This is the first scrolling implementation.
+//   Unlike the earlier implementation, scrolling is no longer based merely
+//   on logical source-script lines.
 //
-//   Scrolling is deliberately line-based rather than word-based. The goal is
-//   first to establish a stable and predictable scrolling mechanism before
-//   attempting more precise word-position tracking.
+//   Instead:
+//
+//     1. The current global word index identifies the containing ScriptLine.
+//     2. The word's character range within that line is calculated.
+//     3. Flutter's RenderParagraph is queried for the actual laid-out box
+//        occupied by that character range.
+//     4. The ScrollController moves that rendered word towards the configured
+//        reading position.
+//
+//   Consequently scrolling works correctly even when a single source-script
+//   line wraps onto several visual lines.
 //
 // ============================================================================
 class TeleprompterView extends StatefulWidget {
@@ -30,7 +40,7 @@ class TeleprompterView extends StatefulWidget {
   final Color highlightColor;
   final Color highlightTextColor;
 
-  // Position of the reading line within the visible teleprompter.
+  // Position of the desired reading point within the viewport.
   //
   // 0.0 = top
   // 0.5 = centre
@@ -43,7 +53,7 @@ class TeleprompterView extends StatefulWidget {
   // ==========================================================================
   //
   // Purpose:
-  //   Creates a native scrolling teleprompter display.
+  //   Creates a native word-position-tracking teleprompter.
   //
   // ==========================================================================
   const TeleprompterView({
@@ -63,7 +73,7 @@ class TeleprompterView extends StatefulWidget {
   // ==========================================================================
   //
   // Purpose:
-  //   Creates the mutable state required for scrolling.
+  //   Creates the mutable scrolling state used by TeleprompterView.
   //
   // ==========================================================================
   @override
@@ -75,8 +85,14 @@ class TeleprompterView extends StatefulWidget {
 // ============================================================================
 //
 // Purpose:
-//   Maintains the ScrollController and rendered line locations required to
-//   keep the current script line near the configured reading position.
+//   Maintains:
+//
+//     • the teleprompter ScrollController
+//     • one render key for each logical script line
+//     • the most recently processed word position
+//
+//   The line keys allow us to access each RichText's RenderParagraph after
+//   Flutter has performed text layout.
 //
 // ============================================================================
 class _TeleprompterViewState extends State<TeleprompterView> {
@@ -86,17 +102,14 @@ class _TeleprompterViewState extends State<TeleprompterView> {
 
   late List<GlobalKey> _lineKeys;
 
-  int _lastScrolledLineIndex = -1;
+  int _lastScrolledWordIndex = -1;
 
   // ==========================================================================
   // initState
   // ==========================================================================
   //
   // Purpose:
-  //   Creates one GlobalKey for each logical script line.
-  //
-  //   These keys allow the rendered vertical position of an individual line
-  //   to be measured after Flutter has laid out the screen.
+  //   Creates the GlobalKeys used to locate each rendered script line.
   //
   // ==========================================================================
   @override
@@ -111,7 +124,10 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Creates a stable GlobalKey for every logical script line.
+  //   Creates one stable GlobalKey for each logical ScriptLine.
+  //
+  //   The key will later give access to the RenderParagraph representing that
+  //   line so that the current word's actual rendered position can be found.
   //
   // ==========================================================================
   void _createLineKeys() {
@@ -127,10 +143,15 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Responds when Flutter rebuilds TeleprompterView with a new current word.
+  //   Reacts whenever Flutter supplies a new currentWordIndex.
   //
-  //   If recognition has moved onto another logical script line, scrolling is
-  //   scheduled after the new frame has been laid out.
+  //   Every newly matched word is scheduled for position measurement after
+  //   the frame has been laid out.
+  //
+  //   Although this method is called for each word, scrolling normally occurs
+  //   only when the highlighted word moves onto another rendered visual line.
+  //   Words sharing the same visual line have essentially the same vertical
+  //   coordinate.
   //
   // ==========================================================================
   @override
@@ -138,21 +159,21 @@ class _TeleprompterViewState extends State<TeleprompterView> {
     super.didUpdateWidget(oldWidget);
 
     // ------------------------------------------------------------------------
-    // Rebuild line keys if the script structure has changed.
+    // Recreate measurement keys if the number of logical lines changes.
     // ------------------------------------------------------------------------
 
     if (oldWidget.lines.length != widget.lines.length) {
       _createLineKeys();
 
-      _lastScrolledLineIndex = -1;
+      _lastScrolledWordIndex = -1;
     }
 
     // ------------------------------------------------------------------------
-    // Returning to index -1 means tracking has been reset.
+    // Matcher reset.
     // ------------------------------------------------------------------------
 
     if (widget.currentWordIndex < 0 && oldWidget.currentWordIndex >= 0) {
-      _lastScrolledLineIndex = -1;
+      _lastScrolledWordIndex = -1;
 
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToStart());
 
@@ -160,22 +181,23 @@ class _TeleprompterViewState extends State<TeleprompterView> {
     }
 
     // ------------------------------------------------------------------------
-    // Determine which logical line contains the new current word.
+    // Ignore rebuilds that have not changed the matched word.
     // ------------------------------------------------------------------------
 
-    final lineIndex = _findLineForWord(widget.currentWordIndex);
-
-    // ------------------------------------------------------------------------
-    // Only scroll when the logical line changes.
-    // ------------------------------------------------------------------------
-
-    if (lineIndex >= 0 && lineIndex != _lastScrolledLineIndex) {
-      _lastScrolledLineIndex = lineIndex;
-
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _scrollToLine(lineIndex),
-      );
+    if (widget.currentWordIndex < 0 ||
+        widget.currentWordIndex == _lastScrolledWordIndex) {
+      return;
     }
+
+    _lastScrolledWordIndex = widget.currentWordIndex;
+
+    // ------------------------------------------------------------------------
+    // Measure the word only after Flutter has laid out the updated RichText.
+    // ------------------------------------------------------------------------
+
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollToWord(widget.currentWordIndex),
+    );
   }
 
   // ==========================================================================
@@ -183,8 +205,8 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Converts the global word index used by ScriptMatcher into the index of
-  //   the logical ScriptLine containing that word.
+  //   Converts a global script word index into the logical ScriptLine
+  //   containing that word.
   //
   // ==========================================================================
   int _findLineForWord(int wordIndex) {
@@ -212,33 +234,90 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   }
 
   // ==========================================================================
-  // _scrollToLine
+  // _wordCharacterRange
   // ==========================================================================
   //
   // Purpose:
-  //   Smoothly moves the internal teleprompter ScrollController so that the
-  //   requested logical line is positioned at the configured reading point
-  //   within the visible viewport.
+  //   Determines the character offsets occupied by a particular global script
+  //   word inside its own RichText paragraph.
   //
-  //   The calculation uses the actual rendered screen positions of the target
-  //   line and viewport rather than estimating line heights.
+  //   RenderParagraph works with text-character offsets rather than word
+  //   indices, so this conversion is necessary before asking Flutter for the
+  //   word's rendered rectangle.
   //
-  //   Consequently it continues to work when:
+  //   The returned range is:
   //
-  //     • text wraps onto multiple display lines
-  //     • font size changes
-  //     • screen width changes
-  //     • logical script lines have different heights
+  //       start = first character of the word
+  //       end   = first character immediately after the word
   //
   // ==========================================================================
-  void _scrollToLine(int lineIndex) {
+  ({int start, int end})? _wordCharacterRange(
+    ScriptLine line,
+    int globalWordIndex,
+  ) {
+    final localWordIndex = globalWordIndex - line.startWordIndex;
+
+    if (localWordIndex < 0 || localWordIndex >= line.words.length) {
+      return null;
+    }
+
+    var start = 0;
+
+    for (var index = 0; index < localWordIndex; index++) {
+      // One character is added for the space rendered after each preceding
+      // word.
+      start += line.words[index].length + 1;
+    }
+
+    final end = start + line.words[localWordIndex].length;
+
+    return (start: start, end: end);
+  }
+
+  // ==========================================================================
+  // _scrollToWord
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Finds the current word's real on-screen vertical position and smoothly
+  //   moves it towards the configured reading position.
+  //
+  //   The RenderParagraph returned by RichText knows exactly how text has
+  //   wrapped. getBoxesForSelection() therefore gives the position of the
+  //   word on its rendered visual line rather than merely its logical source
+  //   line.
+  //
+  // ==========================================================================
+  void _scrollToWord(int globalWordIndex) {
     if (!_scrollController.hasClients) {
       return;
     }
 
+    // ------------------------------------------------------------------------
+    // Identify the logical line containing this word.
+    // ------------------------------------------------------------------------
+
+    final lineIndex = _findLineForWord(globalWordIndex);
+
     if (lineIndex < 0 || lineIndex >= _lineKeys.length) {
       return;
     }
+
+    final line = widget.lines[lineIndex];
+
+    // ------------------------------------------------------------------------
+    // Convert the word index into character offsets inside its RichText.
+    // ------------------------------------------------------------------------
+
+    final range = _wordCharacterRange(line, globalWordIndex);
+
+    if (range == null) {
+      return;
+    }
+
+    // ------------------------------------------------------------------------
+    // Obtain the rendered paragraph and viewport.
+    // ------------------------------------------------------------------------
 
     final lineContext = _lineKeys[lineIndex].currentContext;
 
@@ -248,35 +327,64 @@ class _TeleprompterViewState extends State<TeleprompterView> {
       return;
     }
 
-    final lineBox = lineContext.findRenderObject();
+    final lineRenderObject = lineContext.findRenderObject();
 
-    final viewportBox = viewportContext.findRenderObject();
+    final viewportRenderObject = viewportContext.findRenderObject();
 
-    if (lineBox is! RenderBox || viewportBox is! RenderBox) {
+    if (lineRenderObject is! RenderParagraph ||
+        viewportRenderObject is! RenderBox) {
       return;
     }
 
     // ------------------------------------------------------------------------
-    // Current rendered position of the line relative to the viewport.
+    // Ask Flutter for the actual rendered box occupied by the word.
     // ------------------------------------------------------------------------
 
-    final lineGlobalY = lineBox.localToGlobal(Offset.zero).dy;
+    final boxes = lineRenderObject.getBoxesForSelection(
+      TextSelection(baseOffset: range.start, extentOffset: range.end),
+    );
 
-    final viewportGlobalY = viewportBox.localToGlobal(Offset.zero).dy;
+    if (boxes.isEmpty) {
+      return;
+    }
 
-    final lineYWithinViewport = lineGlobalY - viewportGlobalY;
+    // A normal teleprompter word occupies a single text box. If an unusually
+    // long word itself wraps, use the first rendered box.
+    final wordRect = boxes.first.toRect();
 
     // ------------------------------------------------------------------------
-    // Desired vertical position of the line.
+    // Convert the word's local position into global screen coordinates.
     // ------------------------------------------------------------------------
 
-    final targetY = viewportBox.size.height * widget.readingPosition;
+    final wordCentreGlobal = lineRenderObject.localToGlobal(wordRect.center);
+
+    final viewportTopGlobal = viewportRenderObject.localToGlobal(Offset.zero);
 
     // ------------------------------------------------------------------------
-    // Amount by which the scroll position must change.
+    // Word position relative to the top of the teleprompter viewport.
     // ------------------------------------------------------------------------
 
-    final delta = lineYWithinViewport - targetY;
+    final wordYWithinViewport = wordCentreGlobal.dy - viewportTopGlobal.dy;
+
+    // ------------------------------------------------------------------------
+    // Desired word position inside the viewport.
+    // ------------------------------------------------------------------------
+
+    final targetY = viewportRenderObject.size.height * widget.readingPosition;
+
+    // ------------------------------------------------------------------------
+    // Calculate how far the viewport must move.
+    // ------------------------------------------------------------------------
+
+    final delta = wordYWithinViewport - targetY;
+
+    // ------------------------------------------------------------------------
+    // Avoid starting animations for insignificant layout differences.
+    // ------------------------------------------------------------------------
+
+    if (delta.abs() < 1.0) {
+      return;
+    }
 
     final targetOffset = (_scrollController.offset + delta)
         .clamp(
@@ -286,12 +394,12 @@ class _TeleprompterViewState extends State<TeleprompterView> {
         .toDouble();
 
     // ------------------------------------------------------------------------
-    // Smoothly move the line to the reading position.
+    // Smoothly reposition the highlighted word.
     // ------------------------------------------------------------------------
 
     _scrollController.animateTo(
       targetOffset,
-      duration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
     );
   }
@@ -301,7 +409,8 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Returns the teleprompter to the beginning when ScriptMatcher is reset.
+  //   Returns the teleprompter to its initial scroll position when speech
+  //   tracking is reset.
   //
   // ==========================================================================
   void _scrollToStart() {
@@ -311,7 +420,7 @@ class _TeleprompterViewState extends State<TeleprompterView> {
 
     _scrollController.animateTo(
       _scrollController.position.minScrollExtent,
-      duration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
     );
   }
@@ -321,10 +430,11 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds one logical script line as native Flutter RichText.
+  //   Builds one logical script line as a RichText paragraph.
   //
-  //   Words retain the same global indices used by ScriptMatcher, allowing
-  //   the current word to be highlighted accurately.
+  //   The GlobalKey attached to RichText later allows _scrollToWord() to
+  //   obtain its RenderParagraph and locate any individual word after text
+  //   wrapping has been performed.
   //
   // ==========================================================================
   Widget _buildLine(
@@ -334,7 +444,7 @@ class _TeleprompterViewState extends State<TeleprompterView> {
     TextStyle highlightedStyle,
   ) {
     // ------------------------------------------------------------------------
-    // Preserve completely blank script lines.
+    // Preserve blank source-script lines.
     // ------------------------------------------------------------------------
 
     if (line.words.isEmpty) {
@@ -374,11 +484,11 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the scrolling native teleprompter.
+  //   Builds the native scrolling teleprompter viewport.
   //
-  //   A LayoutBuilder provides the viewport height. This allows leading and
-  //   trailing space to be inserted so that even the first and last lines can
-  //   reach the configured reading position.
+  //   Leading and trailing padding allow the beginning and end of the script
+  //   to approach the configured reading position rather than being confined
+  //   to the extreme top or bottom of the scrollable area.
   //
   // ==========================================================================
   @override
@@ -406,9 +516,27 @@ class _TeleprompterViewState extends State<TeleprompterView> {
         builder: (context, constraints) {
           final viewportHeight = constraints.maxHeight;
 
-          final topSpace = viewportHeight * widget.readingPosition;
+          final targetY = viewportHeight * widget.readingPosition;
 
-          final bottomSpace = viewportHeight * (1.0 - widget.readingPosition);
+          final estimatedLineHeight = widget.fontSize * widget.lineHeight;
+
+          // ------------------------------------------------------------------
+          // Allow the first word's centre to sit approximately on the reading
+          // position when the scroll offset is zero.
+          // ------------------------------------------------------------------
+
+          final topSpace = (targetY - estimatedLineHeight / 2)
+              .clamp(0.0, viewportHeight)
+              .toDouble();
+
+          // ------------------------------------------------------------------
+          // Similarly provide enough trailing space for the final words.
+          // ------------------------------------------------------------------
+
+          final bottomSpace =
+              (viewportHeight - targetY + estimatedLineHeight / 2)
+                  .clamp(0.0, viewportHeight)
+                  .toDouble();
 
           return ListView(
             controller: _scrollController,
@@ -444,7 +572,7 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Releases the ScrollController when the teleprompter widget is destroyed.
+  //   Releases the ScrollController when the teleprompter is destroyed.
   //
   // ==========================================================================
   @override
