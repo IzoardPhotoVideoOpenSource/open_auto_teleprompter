@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'matching/script_matcher.dart';
-import 'speech/android_speech_engine.dart';
+import 'speech/vosk_speech_engine.dart';
 import 'speech/speech_engine.dart';
 import 'speech/speech_event.dart';
 import 'teleprompter/teleprompter_view.dart';
@@ -134,7 +134,7 @@ The matcher should keep track of my position in the script.
   // AndroidSpeechEngine currently implements that interface using the native
   // Kotlin/Vosk speech layer.
   //
-  final SpeechEngine _speechEngine = AndroidSpeechEngine();
+  final SpeechEngine _speechEngine = VoskSpeechEngine();
 
   // --------------------------------------------------------------------------
   // Script matcher
