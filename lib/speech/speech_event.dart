@@ -1,136 +1,131 @@
 // ============================================================================
+// SpeechResultCode
+// ============================================================================
+//
+// Purpose:
+//   Describes the result of a speech-recognition operation.
+//
+//   Every SpeechEvent has an explicit result code. A successful operation is
+//   represented by SpeechResultCode.ok rather than by a null value.
+//
+// ============================================================================
+enum SpeechResultCode {
+  ok,
+  unsupportedLanguage,
+  microphonePermissionDenied,
+  audioInputError,
+  recognizerError,
+  internalError,
+}
+
+// ============================================================================
 // SpeechEventType
 // ============================================================================
 //
 // Purpose:
-//   Identifies the different kinds of asynchronous events that may be emitted
-//   by a speech-recognition engine.
+//   Identifies the kind of speech-recognition event being reported.
 //
 // ============================================================================
-enum SpeechEventType {
-  started,
-  stopped,
-  result,
-  downloadProgress,
-  error,
-  unknown,
-}
+enum SpeechEventType { started, stopped, result, failed }
 
 // ============================================================================
 // SpeechEvent
 // ============================================================================
 //
 // Purpose:
-//   Provides a platform-independent Dart representation of an event generated
-//   by the speech-recognition engine.
+//   Represents an event produced by the speech-recognition engine.
 //
-//   The Android implementation currently receives these events from Kotlin
-//   through a Flutter EventChannel. Other implementations can later generate
-//   the same event type without exposing platform-channel details to the rest
-//   of the application.
+//   Every field is mandatory. Named constructors ensure that each event type
+//   is created with a consistent and meaningful set of values.
 //
 // ============================================================================
 class SpeechEvent {
   final SpeechEventType type;
-
-  final String? text;
+  final SpeechResultCode resultCode;
+  final String message;
+  final String text;
   final bool isFinal;
 
-  final int? downloaded;
-  final int? total;
-
-  final String? message;
-
-  // ==========================================================================
-  // SpeechEvent
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Creates a speech-engine event.
-  //
-  // ==========================================================================
-  const SpeechEvent({
+  const SpeechEvent._({
     required this.type,
-    this.text,
-    this.isFinal = false,
-    this.downloaded,
-    this.total,
-    this.message,
+    required this.resultCode,
+    required this.message,
+    required this.text,
+    required this.isFinal,
   });
 
   // ==========================================================================
-  // downloadFraction
+  // SpeechEvent.started
   // ==========================================================================
   //
   // Purpose:
-  //   Converts downloaded/total byte counts into a value between 0.0 and 1.0
-  //   suitable for a Flutter LinearProgressIndicator.
-  //
-  //   Returns null if no meaningful progress information is available.
+  //   Creates an event indicating that speech recognition has started.
   //
   // ==========================================================================
-  double? get downloadFraction {
-    final downloadedBytes = downloaded;
-    final totalBytes = total;
-
-    if (downloadedBytes == null || totalBytes == null || totalBytes <= 0) {
-      return null;
-    }
-
-    return downloadedBytes / totalBytes;
+  factory SpeechEvent.started() {
+    return const SpeechEvent._(
+      type: SpeechEventType.started,
+      resultCode: SpeechResultCode.ok,
+      message: 'Speech recognition started.',
+      text: '',
+      isFinal: false,
+    );
   }
 
   // ==========================================================================
-  // fromPlatform
+  // SpeechEvent.stopped
   // ==========================================================================
   //
   // Purpose:
-  //   Converts the loosely typed Map received from the native Flutter
-  //   EventChannel into a strongly typed SpeechEvent.
-  //
-  //   Keeping this conversion here prevents the rest of the Flutter
-  //   application from needing to understand the Kotlin event-map format.
+  //   Creates an event indicating that speech recognition has stopped.
   //
   // ==========================================================================
-  factory SpeechEvent.fromPlatform(dynamic event) {
-    if (event is! Map) {
-      return const SpeechEvent(type: SpeechEventType.unknown);
-    }
+  factory SpeechEvent.stopped() {
+    return const SpeechEvent._(
+      type: SpeechEventType.stopped,
+      resultCode: SpeechResultCode.ok,
+      message: 'Speech recognition stopped.',
+      text: '',
+      isFinal: false,
+    );
+  }
 
-    final type = event['type']?.toString();
+  // ==========================================================================
+  // SpeechEvent.result
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Creates a successful recognition-result event.
+  //
+  // ==========================================================================
+  factory SpeechEvent.result({required String text, required bool isFinal}) {
+    return SpeechEvent._(
+      type: SpeechEventType.result,
+      resultCode: SpeechResultCode.ok,
+      message: 'Speech recognition result.',
+      text: text,
+      isFinal: isFinal,
+    );
+  }
 
-    switch (type) {
-      case 'started':
-        return const SpeechEvent(type: SpeechEventType.started);
-
-      case 'stopped':
-        return const SpeechEvent(type: SpeechEventType.stopped);
-
-      case 'result':
-        return SpeechEvent(
-          type: SpeechEventType.result,
-          text: event['text']?.toString() ?? '',
-          isFinal: event['isFinal'] == true,
-        );
-
-      case 'downloadProgress':
-        final downloaded = event['downloaded'];
-        final total = event['total'];
-
-        return SpeechEvent(
-          type: SpeechEventType.downloadProgress,
-          downloaded: downloaded is num ? downloaded.toInt() : null,
-          total: total is num ? total.toInt() : null,
-        );
-
-      case 'error':
-        return SpeechEvent(
-          type: SpeechEventType.error,
-          message: event['message']?.toString() ?? 'Unknown speech error',
-        );
-
-      default:
-        return const SpeechEvent(type: SpeechEventType.unknown);
-    }
+  // ==========================================================================
+  // SpeechEvent.failed
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Creates an event describing a failed speech-recognition operation.
+  //
+  // ==========================================================================
+  factory SpeechEvent.failed({
+    required SpeechResultCode resultCode,
+    required String message,
+  }) {
+    return SpeechEvent._(
+      type: SpeechEventType.failed,
+      resultCode: resultCode,
+      message: message,
+      text: '',
+      isFinal: false,
+    );
   }
 }

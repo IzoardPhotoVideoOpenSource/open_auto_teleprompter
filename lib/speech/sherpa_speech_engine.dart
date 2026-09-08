@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:record/record.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
+import 'model_download_event.dart';
 import 'sherpa_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
@@ -15,29 +17,41 @@ import 'speech_event.dart';
 // Purpose:
 //   Implements SpeechEngine using sherpa-onnx streaming speech recognition.
 //
+//   The class has two completely separate event streams:
+//
+//       speechEvents
+//           Recognition lifecycle, transcripts and recognition failures.
+//
+//       modelDownloadEvents
+//           Model download lifecycle, progress and download failures.
+//
+//   Keeping these streams separate prevents model-management state from
+//   becoming mixed with live speech-recognition state.
+//
 //   Microphone audio is captured as:
+//
 //       16 kHz
 //       mono
 //       signed 16-bit PCM
 //
-//   The PCM samples are converted to normalized Float32 values and passed
-//   directly to a sherpa-onnx OnlineStream.
-//
-//   Recognition results are exposed through the same SpeechEvent interface
-//   already used by the rest of the application, allowing this engine to
-//   replace Vosk without changing the matcher or teleprompter.
+//   Audio is converted to normalized Float32 samples and passed directly to
+//   a sherpa-onnx OnlineStream.
 //
 // ============================================================================
 class SherpaSpeechEngine implements SpeechEngine {
   static const int _sampleRate = 16000;
-  final SherpaModelManager _modelManager = SherpaModelManager();
 
   static bool _bindingsInitialized = false;
 
   final AudioRecorder _audioRecorder = AudioRecorder();
 
-  final StreamController<SpeechEvent> _eventController =
+  final SherpaModelManager _modelManager = SherpaModelManager();
+
+  final StreamController<SpeechEvent> _speechEventController =
       StreamController<SpeechEvent>.broadcast();
+
+  final StreamController<ModelDownloadEvent> _modelDownloadEventController =
+      StreamController<ModelDownloadEvent>.broadcast();
 
   sherpa.OnlineRecognizer? _recognizer;
   sherpa.OnlineStream? _stream;
@@ -45,26 +59,39 @@ class SherpaSpeechEngine implements SpeechEngine {
   StreamSubscription<Uint8List>? _audioSubscription;
 
   bool _listening = false;
+
   String _lastPartial = '';
 
   // ==========================================================================
-  // events
+  // speechEvents
   // ==========================================================================
   //
   // Purpose:
-  //   Provides the application with recognition state and transcript events.
+  //   Provides speech-recognition events to the application.
   //
   // ==========================================================================
   @override
-  Stream<SpeechEvent> get events => _eventController.stream;
+  Stream<SpeechEvent> get speechEvents => _speechEventController.stream;
+
+  // ==========================================================================
+  // modelDownloadEvents
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Provides speech-model download events to the application.
+  //
+  // ==========================================================================
+  @override
+  Stream<ModelDownloadEvent> get modelDownloadEvents =>
+      _modelDownloadEventController.stream;
 
   // ==========================================================================
   // isModelDownloaded
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether the speech model required for the requested language is
-  //   installed and ready for use.
+  //   Reports whether a complete verified speech model is installed for the
+  //   requested language.
   //
   // ==========================================================================
   @override
@@ -81,35 +108,97 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Downloads and installs the speech-recognition model required for the
-  //   requested language.
+  //   Downloads and transactionally installs the speech-recognition model.
   //
-  //   Download progress is exposed through SpeechEvent so model management
-  //   remains independent of the user interface.
+  //   Model-management events are emitted only through modelDownloadEvents.
+  //
+  //   The currently installed model is not deleted before downloading. The
+  //   SherpaModelManager installs the replacement only after the complete
+  //   staged model has passed validation.
   //
   // ==========================================================================
   @override
   Future<void> downloadModel(String language) async {
-    _validateLanguage(language);
+    if (!_supportsLanguage(language)) {
+      _modelDownloadEventController.add(
+        ModelDownloadEvent.failed(
+          resultCode: ModelDownloadResultCode.unsupportedLanguage,
+          message:
+              'Speech model download is not supported '
+              'for language $language.',
+          downloaded: 0,
+          total: 0,
+        ),
+      );
+
+      return;
+    }
+
+    var lastDownloaded = 0;
+    var lastTotal = 0;
+    var startedEmitted = false;
 
     try {
       await _modelManager.download(
         onProgress: (downloaded, total) {
-          _eventController.add(
-            SpeechEvent(
-              type: SpeechEventType.downloadProgress,
-              downloaded: downloaded,
-              total: total,
-            ),
+          lastDownloaded = downloaded;
+          lastTotal = total;
+
+          if (!startedEmitted) {
+            startedEmitted = true;
+
+            _modelDownloadEventController.add(
+              ModelDownloadEvent.started(total: total),
+            );
+          }
+
+          _modelDownloadEventController.add(
+            ModelDownloadEvent.progress(downloaded: downloaded, total: total),
           );
         },
       );
-    } catch (e) {
-      _eventController.add(
-        SpeechEvent(type: SpeechEventType.error, message: e.toString()),
-      );
 
-      rethrow;
+      // A normally functioning download always reports progress. This is
+      // retained as a defensive fallback should the model-manager contract
+      // ever change.
+      if (!startedEmitted) {
+        _modelDownloadEventController.add(
+          ModelDownloadEvent.started(total: lastTotal),
+        );
+      }
+
+      _modelDownloadEventController.add(
+        ModelDownloadEvent.completed(total: lastTotal),
+      );
+    } on SherpaModelException catch (e) {
+      _modelDownloadEventController.add(
+        ModelDownloadEvent.failed(
+          resultCode: _modelDownloadResultCode(e.failure),
+          message: e.message,
+          downloaded: lastDownloaded,
+          total: lastTotal,
+        ),
+      );
+    } on FileSystemException catch (e) {
+      _modelDownloadEventController.add(
+        ModelDownloadEvent.failed(
+          resultCode: ModelDownloadResultCode.installError,
+          message:
+              'The speech model could not be installed: '
+              '${e.message}',
+          downloaded: lastDownloaded,
+          total: lastTotal,
+        ),
+      );
+    } catch (e) {
+      _modelDownloadEventController.add(
+        ModelDownloadEvent.failed(
+          resultCode: ModelDownloadResultCode.internalError,
+          message: 'Unexpected model download error: $e',
+          downloaded: lastDownloaded,
+          total: lastTotal,
+        ),
+      );
     }
   }
 
@@ -120,7 +209,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   // Purpose:
   //   Starts microphone capture and streaming speech recognition.
   //
-  //   Recognition continues until stopRecognition() is called.
+  //   All outcomes are reported through speechEvents using explicit
+  //   SpeechResultCode values.
   //
   // ==========================================================================
   @override
@@ -129,30 +219,95 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
 
+    if (!_supportsLanguage(language)) {
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.unsupportedLanguage,
+          message:
+              'Speech recognition is not supported '
+              'for language $language.',
+        ),
+      );
+
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // Create or recover the Sherpa recognizer.
+    // -----------------------------------------------------------------------
+
     try {
-      _validateLanguage(language);
-
       await _ensureRecognizer();
+    } catch (e) {
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.recognizerError,
+          message:
+              'The speech recognizer could not be '
+              'initialised: $e',
+        ),
+      );
 
-      final hasPermission = await _audioRecorder.hasPermission();
+      return;
+    }
 
-      if (!hasPermission) {
-        throw StateError('Microphone permission was not granted.');
-      }
+    // -----------------------------------------------------------------------
+    // Check microphone permission.
+    // -----------------------------------------------------------------------
 
+    bool hasPermission;
+
+    try {
+      hasPermission = await _audioRecorder.hasPermission();
+    } catch (e) {
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.audioInputError,
+          message:
+              'Unable to determine microphone '
+              'permission: $e',
+        ),
+      );
+
+      return;
+    }
+
+    if (!hasPermission) {
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.microphonePermissionDenied,
+          message: 'Microphone permission was not granted.',
+        ),
+      );
+
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // Configure and start microphone capture.
+    // -----------------------------------------------------------------------
+
+    try {
       const encoder = AudioEncoder.pcm16bits;
 
       final encoderSupported = await _audioRecorder.isEncoderSupported(encoder);
 
       if (!encoderSupported) {
-        throw StateError(
-          'PCM16 microphone streaming is not supported '
-          'on this platform.',
+        _speechEventController.add(
+          SpeechEvent.failed(
+            resultCode: SpeechResultCode.audioInputError,
+            message:
+                'PCM16 microphone streaming is not '
+                'supported on this platform.',
+          ),
         );
+
+        return;
       }
 
-      // A fresh Sherpa stream represents a new recognition session.
+      // Every recognition session gets a new Sherpa stream.
       _stream?.free();
+
       _stream = _recognizer!.createStream();
 
       _lastPartial = '';
@@ -165,19 +320,24 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       final audioStream = await _audioRecorder.startStream(config);
 
-      _listening = true;
-
       _audioSubscription = audioStream.listen(
         _processAudio,
         onError: _handleAudioError,
       );
 
-      _eventController.add(const SpeechEvent(type: SpeechEventType.started));
+      _listening = true;
+
+      _speechEventController.add(SpeechEvent.started());
     } catch (e) {
       _listening = false;
 
-      _eventController.add(
-        SpeechEvent(type: SpeechEventType.error, message: e.toString()),
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.audioInputError,
+          message:
+              'Microphone input could not be '
+              'started: $e',
+        ),
       );
     }
   }
@@ -199,20 +359,45 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     _listening = false;
 
+    // -----------------------------------------------------------------------
+    // Stop audio capture.
+    // -----------------------------------------------------------------------
+
     try {
       await _audioRecorder.stop();
 
       await _audioSubscription?.cancel();
+
       _audioSubscription = null;
-
-      _finalizeCurrentStream();
-
-      _eventController.add(const SpeechEvent(type: SpeechEventType.stopped));
     } catch (e) {
-      _eventController.add(
-        SpeechEvent(type: SpeechEventType.error, message: e.toString()),
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.audioInputError,
+          message:
+              'Microphone input could not be '
+              'stopped cleanly: $e',
+        ),
       );
     }
+
+    // -----------------------------------------------------------------------
+    // Finalize any recognition data still buffered by Sherpa.
+    // -----------------------------------------------------------------------
+
+    try {
+      _finalizeCurrentStream();
+    } catch (e) {
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.recognizerError,
+          message:
+              'The speech recognizer could not be '
+              'finalized cleanly: $e',
+        ),
+      );
+    }
+
+    _speechEventController.add(SpeechEvent.stopped());
   }
 
   // ==========================================================================
@@ -223,7 +408,7 @@ class SherpaSpeechEngine implements SpeechEngine {
   //   Creates and retains the sherpa-onnx OnlineRecognizer.
   //
   //   Model initialization is relatively expensive, so the recognizer is
-  //   created only once and then reused for subsequent recognition sessions.
+  //   created once and reused for later recognition sessions.
   //
   // ==========================================================================
   Future<void> _ensureRecognizer() async {
@@ -233,6 +418,7 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     if (!_bindingsInitialized) {
       sherpa.initBindings();
+
       _bindingsInitialized = true;
     }
 
@@ -263,9 +449,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Processes one block of PCM16 microphone audio.
+  //   Processes one block of microphone PCM audio.
   //
-  //   The audio is:
+  //   Pipeline:
   //
   //       PCM16 bytes
   //           ↓
@@ -298,16 +484,13 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       if (isEndpoint) {
         if (text.isNotEmpty) {
-          _eventController.add(
-            SpeechEvent(
-              type: SpeechEventType.result,
-              text: text,
-              isFinal: true,
-            ),
+          _speechEventController.add(
+            SpeechEvent.result(text: text, isFinal: true),
           );
         }
 
         _recognizer!.reset(_stream!);
+
         _lastPartial = '';
 
         return;
@@ -316,13 +499,18 @@ class SherpaSpeechEngine implements SpeechEngine {
       if (text.isNotEmpty && text != _lastPartial) {
         _lastPartial = text;
 
-        _eventController.add(
-          SpeechEvent(type: SpeechEventType.result, text: text, isFinal: false),
+        _speechEventController.add(
+          SpeechEvent.result(text: text, isFinal: false),
         );
       }
     } catch (e) {
-      _eventController.add(
-        SpeechEvent(type: SpeechEventType.error, message: e.toString()),
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.recognizerError,
+          message:
+              'Speech recognition failed while '
+              'processing audio: $e',
+        ),
       );
     }
   }
@@ -332,12 +520,13 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Gives Sherpa an opportunity to decode any audio remaining in its
-  //   internal buffers when recognition is manually stopped.
+  //   Gives Sherpa an opportunity to decode audio remaining in its internal
+  //   buffers when recognition is manually stopped.
   //
   // ==========================================================================
   void _finalizeCurrentStream() {
     final recognizer = _recognizer;
+
     final stream = _stream;
 
     if (recognizer == null || stream == null) {
@@ -353,14 +542,16 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       final text = recognizer.getResult(stream).text.trim();
 
-      if (text.isNotEmpty) {
-        _eventController.add(
-          SpeechEvent(type: SpeechEventType.result, text: text, isFinal: true),
+      if (text.isNotEmpty && text != _lastPartial) {
+        _speechEventController.add(
+          SpeechEvent.result(text: text, isFinal: true),
         );
       }
     } finally {
       stream.free();
+
       _stream = null;
+
       _lastPartial = '';
     }
   }
@@ -370,13 +561,16 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Converts errors originating in the microphone stream into the common
-  //   SpeechEvent error representation.
+  //   Converts an asynchronous microphone-stream failure into an explicit
+  //   speech-recognition result event.
   //
   // ==========================================================================
   void _handleAudioError(Object error, StackTrace stackTrace) {
-    _eventController.add(
-      SpeechEvent(type: SpeechEventType.error, message: error.toString()),
+    _speechEventController.add(
+      SpeechEvent.failed(
+        resultCode: SpeechResultCode.audioInputError,
+        message: 'Microphone input stream failed: $error',
+      ),
     );
   }
 
@@ -385,8 +579,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Converts little-endian signed 16-bit PCM microphone samples into
-  //   normalized floating-point samples in the range approximately -1 to +1.
+  //   Converts little-endian signed 16-bit PCM samples into normalized
+  //   floating-point samples in the approximate range -1.0 to +1.0.
   //
   // ==========================================================================
   Float32List _pcm16ToFloat32(Uint8List bytes) {
@@ -410,8 +604,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether the currently bundled model supports the requested
-  //   application language.
+  //   Reports whether the currently selected Sherpa model supports the
+  //   requested application language.
   //
   // ==========================================================================
   bool _supportsLanguage(String language) {
@@ -419,17 +613,30 @@ class SherpaSpeechEngine implements SpeechEngine {
   }
 
   // ==========================================================================
-  // _validateLanguage
+  // _modelDownloadResultCode
   // ==========================================================================
   //
   // Purpose:
-  //   Rejects recognition requests for languages not supported by the
-  //   currently installed model.
+  //   Converts model-manager-specific failure categories into the
+  //   platform-independent result codes exposed by SpeechEngine.
   //
   // ==========================================================================
-  void _validateLanguage(String language) {
-    if (!_supportsLanguage(language)) {
-      throw ArgumentError('Unsupported Sherpa language: $language');
+  ModelDownloadResultCode _modelDownloadResultCode(SherpaModelFailure failure) {
+    switch (failure) {
+      case SherpaModelFailure.network:
+        return ModelDownloadResultCode.networkError;
+
+      case SherpaModelFailure.server:
+        return ModelDownloadResultCode.serverError;
+
+      case SherpaModelFailure.metadata:
+        return ModelDownloadResultCode.metadataError;
+
+      case SherpaModelFailure.integrity:
+        return ModelDownloadResultCode.integrityError;
+
+      case SherpaModelFailure.install:
+        return ModelDownloadResultCode.installError;
     }
   }
 }

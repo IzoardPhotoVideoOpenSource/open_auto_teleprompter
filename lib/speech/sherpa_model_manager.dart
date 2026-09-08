@@ -11,8 +11,11 @@ import 'package:path_provider/path_provider.dart';
 // ============================================================================
 //
 // Purpose:
-//   Holds the filesystem paths required to construct the currently selected
-//   Sherpa streaming speech-recognition model.
+//   Holds the filesystem paths required to construct the selected Sherpa
+//   streaming speech-recognition model.
+//
+//   These paths always refer to a complete installed model that has previously
+//   passed download verification.
 //
 // ============================================================================
 class SherpaModelFiles {
@@ -30,25 +33,88 @@ class SherpaModelFiles {
 }
 
 // ============================================================================
+// SherpaModelFailure
+// ============================================================================
+//
+// Purpose:
+//   Identifies the broad reason why a speech-model operation failed.
+//
+//   These model-manager-specific values are converted by SherpaSpeechEngine
+//   into the platform-independent ModelDownloadResultCode values exposed to
+//   the application.
+//
+// ============================================================================
+enum SherpaModelFailure { network, server, metadata, integrity, install }
+
+// ============================================================================
+// SherpaModelException
+// ============================================================================
+//
+// Purpose:
+//   Represents a structured failure generated while retrieving, verifying or
+//   installing a Sherpa speech model.
+//
+//   This avoids forcing higher layers to interpret exception text in order to
+//   determine the cause of a failure.
+//
+// ============================================================================
+class SherpaModelException implements Exception {
+  final SherpaModelFailure failure;
+
+  final String message;
+
+  final String fileName;
+
+  final int statusCode;
+
+  const SherpaModelException({
+    required this.failure,
+    required this.message,
+    this.fileName = '',
+    this.statusCode = 0,
+  });
+
+  @override
+  String toString() => message;
+}
+
+// ============================================================================
 // SherpaModelManager
 // ============================================================================
 //
 // Purpose:
-//   Downloads, verifies, stores and removes the Sherpa speech-recognition
+//   Downloads, verifies, installs and removes the Sherpa speech-recognition
 //   model used by Auto Teleprompter.
 //
-//   File sizes and published SHA-256 values are obtained from Hugging Face at
-//   download time rather than being compiled into the application.
+//   Model integrity information is obtained from Hugging Face at download
+//   time rather than being compiled into the application.
 //
-//   SHA-256 verification is mandatory for the encoder, decoder and joiner
-//   model files.
+//   Installation is transactional:
 //
-//   tokens.txt is always size-checked. If Hugging Face publishes a SHA-256
-//   value for it, that value is also verified.
+//       existing model
+//            │
+//            │ remains untouched
+//            ▼
+//       download complete new model
+//       into model-id.staging
+//            │
+//            ▼
+//       verify ALL files
+//            │
+//            ▼
+//       write .download-verified
+//            │
+//            ▼
+//       rename existing model → .backup
+//            │
+//            ▼
+//       rename .staging → installed model
+//            │
+//            ▼
+//       delete .backup
 //
-//   A verification marker is created only after every required file has been
-//   successfully downloaded and validated. This allows normal application
-//   startup to remain completely offline.
+//   A failed download or verification therefore cannot produce an installed
+//   model containing a mixture of old and new files.
 //
 // ============================================================================
 class SherpaModelManager {
@@ -88,12 +154,13 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Determines whether a previously verified model installation is
-  //   available.
+  //   Reports whether a complete verified model installation is available.
   //
-  //   No network access or hashing is performed during this check. The
-  //   verification marker proves that the model passed validation when it was
-  //   installed.
+  //   The verification marker records that all model files passed validation
+  //   when the model was installed.
+  //
+  //   Normal startup therefore requires no network access and does not need
+  //   to recalculate hashes for the large model files.
   //
   // ==========================================================================
   Future<bool> isInstalled() async {
@@ -101,9 +168,7 @@ class SherpaModelManager {
 
     final directory = await _modelDirectory();
 
-    final marker = File(p.join(directory.path, _verificationMarker));
-
-    if (!await marker.exists()) {
+    if (!await _directoryIsVerified(directory)) {
       return false;
     }
 
@@ -114,7 +179,7 @@ class SherpaModelManager {
         return false;
       }
 
-      if (await file.length() == 0) {
+      if (await file.length() <= 0) {
         return false;
       }
     }
@@ -127,8 +192,10 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Returns the filesystem paths required by Sherpa to construct the
+  //   Returns the filesystem paths required to construct the Sherpa
   //   recognizer.
+  //
+  //   Throws if a complete verified model is not currently installed.
   //
   // ==========================================================================
   Future<SherpaModelFiles> getInstalledFiles() async {
@@ -151,21 +218,17 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Downloads and installs a complete fresh copy of the current Sherpa
-  //   model.
+  //   Downloads and transactionally installs a complete fresh copy of the
+  //   current Sherpa model.
   //
-  //   The complete model is downloaded into a separate staging directory.
-  //   Every required file must pass validation before any part of the
-  //   currently installed model is changed.
+  //   Hugging Face metadata is retrieved before each file is downloaded.
   //
-  //   Once all files have been verified:
-  //     1. A verification marker is written into the staging directory.
-  //     2. The current model is temporarily renamed as a backup.
-  //     3. The complete staging directory is renamed into place.
-  //     4. The backup is deleted.
+  //   Encoder, decoder and joiner must have a published SHA-256 value.
+  //   tokens.txt is always size-checked and is also hash-checked if Hugging
+  //   Face publishes a SHA-256 value for it.
   //
-  //   If downloading or validation fails, the staging directory is discarded
-  //   and any currently installed verified model remains untouched.
+  //   Nothing in the currently installed model directory is modified until
+  //   every staged file has passed verification.
   //
   // ==========================================================================
   Future<void> download({
@@ -181,8 +244,8 @@ class SherpaModelManager {
 
     final backupDirectory = Directory('${currentDirectory.path}$_backupSuffix');
 
-    // Any staging directory left by an interrupted or failed previous
-    // download can never represent an installed model.
+    // A staging directory remaining from an earlier failed or interrupted
+    // download can never be regarded as an installed model.
     await _deleteDirectoryIfPresent(stagingDirectory);
 
     await stagingDirectory.create(recursive: true);
@@ -190,9 +253,10 @@ class SherpaModelManager {
     final client = http.Client();
 
     try {
-      // -----------------------------------------------------------------------
-      // Retrieve the current metadata before downloading any files.
-      // -----------------------------------------------------------------------
+      // ---------------------------------------------------------------------
+      // Retrieve current published metadata for all required files before
+      // downloading the model.
+      // ---------------------------------------------------------------------
 
       final metadata = <String, _RemoteFileMetadata>{};
 
@@ -212,11 +276,9 @@ class SherpaModelManager {
 
       onProgress?.call(0, totalBytes);
 
-      // -----------------------------------------------------------------------
-      // Download every file into the staging directory.
-      //
-      // Nothing is written into the currently installed model.
-      // -----------------------------------------------------------------------
+      // ---------------------------------------------------------------------
+      // Download and verify every file in the staging directory.
+      // ---------------------------------------------------------------------
 
       for (final specification in _files) {
         final remoteMetadata = metadata[specification.name]!;
@@ -228,7 +290,6 @@ class SherpaModelManager {
         await _downloadFile(
           client: client,
           specification: specification,
-          metadata: remoteMetadata,
           destination: stagedFile,
           completedBytes: completedBytes,
           totalBytes: totalBytes,
@@ -246,22 +307,31 @@ class SherpaModelManager {
         onProgress?.call(completedBytes, totalBytes);
       }
 
-      // -----------------------------------------------------------------------
-      // Every file has now passed validation.
+      // ---------------------------------------------------------------------
+      // Every required file has now passed validation.
       //
-      // Mark the staged directory as a complete verified installation before
-      // attempting the directory swap.
-      // -----------------------------------------------------------------------
+      // The verification marker belongs to the staged model and moves with
+      // the model during installation.
+      // ---------------------------------------------------------------------
 
       final stagingMarker = File(
         p.join(stagingDirectory.path, _verificationMarker),
       );
 
-      await stagingMarker.writeAsString('verified\n', flush: true);
+      try {
+        await stagingMarker.writeAsString('verified\n', flush: true);
+      } on FileSystemException catch (e) {
+        throw SherpaModelException(
+          failure: SherpaModelFailure.install,
+          message:
+              'The verified speech model could not be '
+              'prepared for installation: ${e.message}',
+        );
+      }
 
-      // -----------------------------------------------------------------------
-      // Atomically replace the model as a complete directory.
-      // -----------------------------------------------------------------------
+      // ---------------------------------------------------------------------
+      // Replace the installed model as one complete directory transaction.
+      // ---------------------------------------------------------------------
 
       await _installStagedModel(
         currentDirectory: currentDirectory,
@@ -269,8 +339,13 @@ class SherpaModelManager {
         backupDirectory: backupDirectory,
       );
     } catch (_) {
-      // A failed download or validation must never affect an existing model.
-      await _deleteDirectoryIfPresent(stagingDirectory);
+      // Cleanup failure must never hide the original download, verification
+      // or installation failure.
+      try {
+        await _deleteDirectoryIfPresent(stagingDirectory);
+      } catch (_) {
+        // Deliberately ignored.
+      }
 
       rethrow;
     } finally {
@@ -279,156 +354,18 @@ class SherpaModelManager {
   }
 
   // ==========================================================================
-  // _installStagedModel
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Replaces the currently installed model with a completely verified staged
-  //   model.
-  //
-  //   The old model is first renamed as a backup. The staged model is then
-  //   renamed into the installed-model location.
-  //
-  //   If installation of the staged model fails, the previous model is
-  //   restored.
-  //
-  // ==========================================================================
-  Future<void> _installStagedModel({
-    required Directory currentDirectory,
-    required Directory stagingDirectory,
-    required Directory backupDirectory,
-  }) async {
-    await _deleteDirectoryIfPresent(backupDirectory);
-
-    final hadCurrentModel = await currentDirectory.exists();
-
-    if (hadCurrentModel) {
-      await currentDirectory.rename(backupDirectory.path);
-    }
-
-    try {
-      await stagingDirectory.rename(currentDirectory.path);
-    } catch (_) {
-      // The new model could not be installed.
-      // Restore the previous model if one existed.
-      if (hadCurrentModel &&
-          await backupDirectory.exists() &&
-          !await currentDirectory.exists()) {
-        await backupDirectory.rename(currentDirectory.path);
-      }
-
-      rethrow;
-    }
-
-    // The complete new model is now installed.
-    //
-    // Failure to delete the backup does not invalidate the new model; a stale
-    // backup can safely be cleaned up on the next application run.
-    try {
-      await _deleteDirectoryIfPresent(backupDirectory);
-    } catch (_) {
-      // Deliberately ignored.
-    }
-  }
-
-  // ==========================================================================
-  // _recoverInterruptedSwap
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Repairs model-directory state if the application was terminated during
-  //   the brief directory-swap operation.
-  //
-  //   A verified current model always takes precedence.
-  //
-  //   If there is no current model but a verified backup exists, the backup is
-  //   restored.
-  //
-  // ==========================================================================
-  Future<void> _recoverInterruptedSwap() async {
-    final currentDirectory = await _modelDirectory();
-
-    final backupDirectory = Directory('${currentDirectory.path}$_backupSuffix');
-
-    final stagingDirectory = Directory(
-      '${currentDirectory.path}$_stagingSuffix',
-    );
-
-    // A staging directory left behind by a terminated download is never
-    // considered installed.
-    await _deleteDirectoryIfPresent(stagingDirectory);
-
-    if (!await backupDirectory.exists()) {
-      return;
-    }
-
-    final currentIsVerified = await _directoryIsVerified(currentDirectory);
-
-    if (currentIsVerified) {
-      // The swap completed. Only cleanup of the old backup was interrupted.
-      await _deleteDirectoryIfPresent(backupDirectory);
-
-      return;
-    }
-
-    final backupIsVerified = await _directoryIsVerified(backupDirectory);
-
-    if (!backupIsVerified) {
-      // There is no known-good backup to recover.
-      await _deleteDirectoryIfPresent(backupDirectory);
-
-      return;
-    }
-
-    // A verified backup exists but the current installation is absent or
-    // incomplete. Restore the known-good model.
-    await _deleteDirectoryIfPresent(currentDirectory);
-
-    await backupDirectory.rename(currentDirectory.path);
-  }
-
-  // ==========================================================================
-  // _directoryIsVerified
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Determines whether a model directory contains the verification marker
-  //   written only after successful validation of every required model file.
-  //
-  // ==========================================================================
-  Future<bool> _directoryIsVerified(Directory directory) async {
-    if (!await directory.exists()) {
-      return false;
-    }
-
-    final marker = File(p.join(directory.path, _verificationMarker));
-
-    return marker.exists();
-  }
-
-  // ==========================================================================
-  // _deleteDirectoryIfPresent
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Removes a directory and all its contents if it exists.
-  //
-  // ==========================================================================
-  Future<void> _deleteDirectoryIfPresent(Directory directory) async {
-    if (await directory.exists()) {
-      await directory.delete(recursive: true);
-    }
-  }
-
-  // ==========================================================================
   // deleteInstalledModel
   // ==========================================================================
   //
   // Purpose:
-  //   Removes the complete locally cached speech model.
+  //   Removes all locally stored state associated with the current speech
+  //   model.
   //
-  //   This provides the model-management operation required for an explicit
-  //   "Re-download speech model" action in the user interface.
+  //   This supports an explicit user-requested model reset operation.
+  //
+  //   A normal re-download must NOT call this method first. Re-download uses
+  //   the transactional download() operation so that an existing working
+  //   model remains available if replacement fails.
   //
   // ==========================================================================
   Future<void> deleteInstalledModel() async {
@@ -452,10 +389,11 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Retrieves Hugging Face's current published metadata for one model file.
+  //   Retrieves Hugging Face's currently published metadata for one required
+  //   model file.
   //
-  //   For LFS-backed files the "lfs.oid" value is the published SHA-256 of
-  //   the actual file contents.
+  //   For Git-LFS-backed model files, lfs.oid contains the published SHA-256
+  //   content identifier.
   //
   // ==========================================================================
   Future<_RemoteFileMetadata> _fetchMetadata(
@@ -470,27 +408,65 @@ class SherpaModelManager {
       '$_revision',
     );
 
-    final response = await client.post(
-      uri,
-      headers: const {'Accept': 'application/json'},
-      body: {'paths': specification.name, 'expand': 'false'},
-    );
+    http.Response response;
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw HttpException(
-        'Unable to retrieve metadata for '
-        '${specification.name}: '
-        'HTTP ${response.statusCode}',
-        uri: uri,
+    try {
+      response = await client.post(
+        uri,
+        headers: const {'Accept': 'application/json'},
+        body: {'paths': specification.name, 'expand': 'false'},
+      );
+    } on SocketException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.network,
+        message:
+            'Unable to contact the speech-model server: '
+            '${e.message}',
+        fileName: specification.name,
+      );
+    } on http.ClientException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.network,
+        message:
+            'Unable to contact the speech-model server: '
+            '${e.message}',
+        fileName: specification.name,
       );
     }
 
-    final decoded = jsonDecode(response.body);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.server,
+        message:
+            'The speech-model server returned HTTP '
+            '${response.statusCode} while checking '
+            '${specification.name}.',
+        fileName: specification.name,
+        statusCode: response.statusCode,
+      );
+    }
+
+    dynamic decoded;
+
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.metadata,
+        message:
+            'The speech-model server returned invalid metadata for '
+            '${specification.name}.',
+        fileName: specification.name,
+      );
+    }
 
     if (decoded is! List || decoded.isEmpty) {
-      throw StateError(
-        'Hugging Face returned no metadata for '
-        '${specification.name}.',
+      throw SherpaModelException(
+        failure: SherpaModelFailure.metadata,
+        message:
+            'The speech-model server returned no metadata for '
+            '${specification.name}.',
+        fileName: specification.name,
       );
     }
 
@@ -506,22 +482,28 @@ class SherpaModelManager {
     }
 
     if (entry == null) {
-      throw StateError(
-        'Hugging Face metadata did not contain '
-        '${specification.name}.',
+      throw SherpaModelException(
+        failure: SherpaModelFailure.metadata,
+        message:
+            'The speech-model metadata did not contain '
+            '${specification.name}.',
+        fileName: specification.name,
       );
     }
 
     final sizeValue = entry['size'];
 
     if (sizeValue is! num || sizeValue <= 0) {
-      throw StateError(
-        'Hugging Face returned an invalid size for '
-        '${specification.name}.',
+      throw SherpaModelException(
+        failure: SherpaModelFailure.metadata,
+        message:
+            'The speech-model server returned an invalid size for '
+            '${specification.name}.',
+        fileName: specification.name,
       );
     }
 
-    String? publishedSha256;
+    String publishedSha256 = '';
 
     final lfs = entry['lfs'];
 
@@ -533,10 +515,13 @@ class SherpaModelManager {
       }
     }
 
-    if (specification.requirePublishedSha256 && publishedSha256 == null) {
-      throw StateError(
-        'Hugging Face did not publish a SHA-256 value for '
-        '${specification.name}.',
+    if (specification.requirePublishedSha256 && publishedSha256.isEmpty) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.metadata,
+        message:
+            'The speech-model server did not publish a SHA-256 '
+            'value for ${specification.name}.',
+        fileName: specification.name,
       );
     }
 
@@ -551,14 +536,15 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Downloads one model file into temporary storage and reports cumulative
-  //   progress across the complete model.
+  //   Downloads one model file directly into the staging directory.
+  //
+  //   Progress is reported cumulatively across the complete model rather than
+  //   separately for each individual file.
   //
   // ==========================================================================
   Future<void> _downloadFile({
     required http.Client client,
     required _SherpaDownloadFile specification,
-    required _RemoteFileMetadata metadata,
     required File destination,
     required int completedBytes,
     required int totalBytes,
@@ -574,18 +560,53 @@ class SherpaModelManager {
 
     final request = http.Request('GET', uri);
 
-    final response = await client.send(request);
+    http.StreamedResponse response;
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw HttpException(
-        'Failed to download '
-        '${specification.name}: '
-        'HTTP ${response.statusCode}',
-        uri: uri,
+    try {
+      response = await client.send(request);
+    } on SocketException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.network,
+        message:
+            'Network error while downloading '
+            '${specification.name}: ${e.message}',
+        fileName: specification.name,
+      );
+    } on http.ClientException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.network,
+        message:
+            'Network error while downloading '
+            '${specification.name}: ${e.message}',
+        fileName: specification.name,
       );
     }
 
-    final sink = destination.openWrite();
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.server,
+        message:
+            'The speech-model server returned HTTP '
+            '${response.statusCode} while downloading '
+            '${specification.name}.',
+        fileName: specification.name,
+        statusCode: response.statusCode,
+      );
+    }
+
+    IOSink sink;
+
+    try {
+      sink = destination.openWrite();
+    } on FileSystemException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.install,
+        message:
+            'Unable to create temporary storage for '
+            '${specification.name}: ${e.message}',
+        fileName: specification.name,
+      );
+    }
 
     var fileBytes = 0;
 
@@ -597,6 +618,22 @@ class SherpaModelManager {
 
         onProgress?.call(completedBytes + fileBytes, totalBytes);
       }
+    } on SocketException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.network,
+        message:
+            'Network connection failed while downloading '
+            '${specification.name}: ${e.message}',
+        fileName: specification.name,
+      );
+    } on http.ClientException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.network,
+        message:
+            'Network connection failed while downloading '
+            '${specification.name}: ${e.message}',
+        fileName: specification.name,
+      );
     } finally {
       await sink.close();
     }
@@ -607,13 +644,12 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Validates a newly downloaded model file before it becomes part of the
-  //   installed model.
+  //   Validates one newly downloaded staging file before installation.
   //
-  //   Every file is checked against Hugging Face's published size.
+  //   Every file is checked against the size published by Hugging Face.
   //
-  //   If Hugging Face supplied a SHA-256 value, the local SHA-256 is also
-  //   calculated and compared with it.
+  //   If Hugging Face publishes a SHA-256 for the file, the locally computed
+  //   SHA-256 must also match.
   //
   // ==========================================================================
   Future<void> _validateDownloadedFile({
@@ -626,27 +662,179 @@ class SherpaModelManager {
     if (actualSize != metadata.size) {
       await file.delete();
 
-      throw StateError(
-        '${specification.name} failed size validation: '
-        'downloaded $actualSize bytes, '
-        'expected ${metadata.size}.',
+      throw SherpaModelException(
+        failure: SherpaModelFailure.integrity,
+        message: '${specification.name} failed size verification.',
+        fileName: specification.name,
       );
     }
 
-    final expectedSha256 = metadata.sha256;
-
-    if (expectedSha256 == null) {
+    if (metadata.sha256.isEmpty) {
       // No SHA-256 was published for this file.
-      // The size check above is therefore the available validation.
+      //
+      // This is permitted only for files such as tokens.txt for which
+      // requirePublishedSha256 is false.
       return;
     }
 
     final actualSha256 = await _sha256(file);
 
-    if (actualSha256 != expectedSha256) {
+    if (actualSha256 != metadata.sha256) {
       await file.delete();
 
-      throw StateError('${specification.name} failed SHA-256 validation.');
+      throw SherpaModelException(
+        failure: SherpaModelFailure.integrity,
+        message: '${specification.name} failed SHA-256 verification.',
+        fileName: specification.name,
+      );
+    }
+  }
+
+  // ==========================================================================
+  // _installStagedModel
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Replaces the current installed model with a complete verified staged
+  //   model.
+  //
+  //   The old installation is preserved as a backup until the new model
+  //   directory has been successfully moved into place.
+  //
+  // ==========================================================================
+  Future<void> _installStagedModel({
+    required Directory currentDirectory,
+    required Directory stagingDirectory,
+    required Directory backupDirectory,
+  }) async {
+    try {
+      await _deleteDirectoryIfPresent(backupDirectory);
+
+      final hadCurrentModel = await currentDirectory.exists();
+
+      if (hadCurrentModel) {
+        await currentDirectory.rename(backupDirectory.path);
+      }
+
+      try {
+        await stagingDirectory.rename(currentDirectory.path);
+      } catch (e) {
+        // Installation of the replacement failed. Restore the previous model
+        // if one existed.
+        if (hadCurrentModel &&
+            await backupDirectory.exists() &&
+            !await currentDirectory.exists()) {
+          await backupDirectory.rename(currentDirectory.path);
+        }
+
+        rethrow;
+      }
+
+      // The new complete verified model is now installed.
+      //
+      // Failure to remove the backup does not invalidate the new model.
+      try {
+        await _deleteDirectoryIfPresent(backupDirectory);
+      } catch (_) {
+        // A stale backup can be safely cleaned on the next application run.
+      }
+    } on SherpaModelException {
+      rethrow;
+    } on FileSystemException catch (e) {
+      throw SherpaModelException(
+        failure: SherpaModelFailure.install,
+        message:
+            'The verified speech model could not be installed: '
+            '${e.message}',
+      );
+    }
+  }
+
+  // ==========================================================================
+  // _recoverInterruptedSwap
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Repairs model-directory state after an application or system
+  //   interruption during installation.
+  //
+  //   A verified installed model always takes precedence.
+  //
+  //   If the normal model directory is absent or unverified but a verified
+  //   backup exists, the backup is restored.
+  //
+  // ==========================================================================
+  Future<void> _recoverInterruptedSwap() async {
+    final currentDirectory = await _modelDirectory();
+
+    final stagingDirectory = Directory(
+      '${currentDirectory.path}$_stagingSuffix',
+    );
+
+    final backupDirectory = Directory('${currentDirectory.path}$_backupSuffix');
+
+    // A staging directory is never directly treated as installed after an
+    // interrupted operation.
+    await _deleteDirectoryIfPresent(stagingDirectory);
+
+    if (!await backupDirectory.exists()) {
+      return;
+    }
+
+    final currentIsVerified = await _directoryIsVerified(currentDirectory);
+
+    if (currentIsVerified) {
+      // The replacement completed successfully and only backup cleanup was
+      // interrupted.
+      await _deleteDirectoryIfPresent(backupDirectory);
+
+      return;
+    }
+
+    final backupIsVerified = await _directoryIsVerified(backupDirectory);
+
+    if (!backupIsVerified) {
+      await _deleteDirectoryIfPresent(backupDirectory);
+
+      return;
+    }
+
+    // Restore the known-good previous model.
+    await _deleteDirectoryIfPresent(currentDirectory);
+
+    await backupDirectory.rename(currentDirectory.path);
+  }
+
+  // ==========================================================================
+  // _directoryIsVerified
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Reports whether a model directory contains the verification marker
+  //   written only after the complete model passed validation.
+  //
+  // ==========================================================================
+  Future<bool> _directoryIsVerified(Directory directory) async {
+    if (!await directory.exists()) {
+      return false;
+    }
+
+    final marker = File(p.join(directory.path, _verificationMarker));
+
+    return marker.exists();
+  }
+
+  // ==========================================================================
+  // _deleteDirectoryIfPresent
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Removes a directory and all of its contents if it exists.
+  //
+  // ==========================================================================
+  Future<void> _deleteDirectoryIfPresent(Directory directory) async {
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
     }
   }
 
@@ -657,8 +845,8 @@ class SherpaModelManager {
   // Purpose:
   //   Calculates the SHA-256 digest of a file using streaming I/O.
   //
-  //   Streaming is important because the encoder is tens of megabytes and
-  //   should not be loaded into memory merely for integrity verification.
+  //   Streaming avoids loading the large encoder model into memory solely
+  //   for integrity verification.
   //
   // ==========================================================================
   Future<String> _sha256(File file) async {
@@ -672,8 +860,8 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Performs basic validation of a SHA-256 value returned by the remote
-  //   metadata service before trusting it for comparison.
+  //   Performs basic validation of a SHA-256 identifier received from the
+  //   remote model metadata service.
   //
   // ==========================================================================
   bool _looksLikeSha256(String value) {
@@ -685,8 +873,8 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Returns the platform-specific private application-support directory
-  //   used for the installed model.
+  //   Returns the platform-specific application-support directory used for
+  //   the installed model.
   //
   // ==========================================================================
   Future<Directory> _modelDirectory() async {
@@ -703,13 +891,14 @@ class SherpaModelManager {
 // Purpose:
 //   Describes one file required by the selected Sherpa model.
 //
-//   requirePublishedSha256 distinguishes the ONNX model files, for which
-//   cryptographic verification is mandatory, from auxiliary files for which
-//   Hugging Face may not publish a SHA-256.
+//   requirePublishedSha256 distinguishes the three executable ONNX model
+//   components, for which published SHA-256 verification is mandatory, from
+//   auxiliary files such as tokens.txt.
 //
 // ============================================================================
 class _SherpaDownloadFile {
   final String name;
+
   final bool requirePublishedSha256;
 
   const _SherpaDownloadFile({
@@ -726,13 +915,14 @@ class _SherpaDownloadFile {
 //   Contains the integrity information published by Hugging Face for one
 //   model file.
 //
-//   sha256 is nullable because ordinary Git files such as tokens.txt may not
-//   have an independently published SHA-256 value.
+//   An empty sha256 means that Hugging Face did not publish a content SHA-256
+//   for that file.
 //
 // ============================================================================
 class _RemoteFileMetadata {
   final int size;
-  final String? sha256;
+
+  final String sha256;
 
   const _RemoteFileMetadata({required this.size, required this.sha256});
 }
