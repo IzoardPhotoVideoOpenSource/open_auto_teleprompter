@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 
+import '../models/script_line.dart';
+
 // ============================================================================
 // TeleprompterView
 // ============================================================================
 //
 // Purpose:
-//   Displays a teleprompter script as native Flutter text and visually
-//   highlights the word currently identified by ScriptMatcher.
+//   Displays a teleprompter script as native Flutter text while preserving
+//   the script's original logical line structure.
 //
-//   This first implementation deliberately does not perform automatic
-//   scrolling. Its purpose is to prove that:
+//   The currently matched word is highlighted using the global word index
+//   supplied by ScriptMatcher.
 //
-//     Speech recognition
-//       -> script matching
-//       -> current word index
-//       -> native Flutter highlighting
-//
-//   all work correctly before scrolling behaviour is introduced.
+//   Automatic scrolling is deliberately not implemented yet. Preserving line
+//   structure is the first step towards being able to locate the current word
+//   vertically within the rendered teleprompter.
 //
 // ============================================================================
 class TeleprompterView extends StatelessWidget {
-  final List<String> words;
+  final List<ScriptLine> lines;
+
   final int currentWordIndex;
 
   final double fontSize;
@@ -35,24 +35,12 @@ class TeleprompterView extends StatelessWidget {
   // ==========================================================================
   //
   // Purpose:
-  //   Creates a native teleprompter text display.
-  //
-  //   words:
-  //     Script words in display order.
-  //
-  //   currentWordIndex:
-  //     Zero-based index of the currently recognised script word.
-  //
-  //   fontSize:
-  //     Size of teleprompter text.
-  //
-  //   lineHeight:
-  //     Text line-height multiplier.
+  //   Creates a native teleprompter display from structured script lines.
   //
   // ==========================================================================
   const TeleprompterView({
     super.key,
-    required this.words,
+    required this.lines,
     required this.currentWordIndex,
     this.fontSize = 32,
     this.lineHeight = 1.5,
@@ -66,11 +54,14 @@ class TeleprompterView extends StatelessWidget {
   // ==========================================================================
   //
   // Purpose:
-  //   Constructs a RichText widget containing one TextSpan for each script
-  //   word.
+  //   Constructs native Flutter RichText while preserving line boundaries.
   //
-  //   The word whose index equals currentWordIndex receives the highlight
-  //   style. All other words use the normal teleprompter style.
+  //   Each word's global index is calculated from:
+  //
+  //       line.startWordIndex + positionWithinLine
+  //
+  //   This is the same index used by ScriptMatcher, ensuring that speech
+  //   matching and visual highlighting remain synchronised.
   //
   // ==========================================================================
   @override
@@ -87,26 +78,54 @@ class TeleprompterView extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
 
+    final spans = <InlineSpan>[];
+
+    // ------------------------------------------------------------------------
+    // Convert script lines into TextSpans
+    // ------------------------------------------------------------------------
+
+    for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      final line = lines[lineIndex];
+
+      // ----------------------------------------------------------------------
+      // Add each word on the current line
+      // ----------------------------------------------------------------------
+
+      for (var wordIndex = 0; wordIndex < line.words.length; wordIndex++) {
+        final globalWordIndex = line.globalWordIndex(wordIndex);
+
+        spans.add(
+          TextSpan(
+            text:
+                '${line.words[wordIndex]}'
+                '${wordIndex < line.words.length - 1 ? ' ' : ''}',
+
+            style: globalWordIndex == currentWordIndex
+                ? highlightedStyle
+                : normalStyle,
+          ),
+        );
+      }
+
+      // ----------------------------------------------------------------------
+      // Preserve original line boundary
+      // ----------------------------------------------------------------------
+      //
+      // A newline is emitted even for an empty logical line. Consequently,
+      // blank lines in the original script remain visible.
+      //
+      if (lineIndex < lines.length - 1) {
+        spans.add(TextSpan(text: '\n', style: normalStyle));
+      }
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       color: Colors.black,
 
       child: RichText(
-        text: TextSpan(
-          style: normalStyle,
-
-          children: [
-            for (var index = 0; index < words.length; index++)
-              TextSpan(
-                text: '${words[index]}${index < words.length - 1 ? ' ' : ''}',
-
-                style: index == currentWordIndex
-                    ? highlightedStyle
-                    : normalStyle,
-              ),
-          ],
-        ),
+        text: TextSpan(style: normalStyle, children: spans),
       ),
     );
   }

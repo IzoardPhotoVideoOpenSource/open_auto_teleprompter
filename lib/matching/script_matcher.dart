@@ -1,6 +1,7 @@
 import 'package:diacritic/diacritic.dart';
 
 import 'match_result.dart';
+import '../models/script_line.dart';
 
 // ============================================================================
 // ScriptMatcher
@@ -91,6 +92,28 @@ class ScriptMatcher {
     }
 
     return _words[_currentWordIndex];
+  }
+
+  // ============================================================================
+  // lines
+  // ============================================================================
+  //
+  // Purpose:
+  //   Provides the parsed script as logical lines while preserving the same
+  //   global word numbering used by the matcher.
+  //
+  //   This allows the teleprompter display to reproduce line breaks without
+  //   maintaining a second, independent copy of the script parser.
+  //
+  // ============================================================================
+  List<ScriptLine> get lines {
+    return List.generate(_lineWords.length, (lineIndex) {
+      return ScriptLine(
+        words: List.unmodifiable(_lineWords[lineIndex]),
+        startWordIndex: _lineStartIndices[lineIndex],
+        isCoHost: _lineIsCoHost[lineIndex],
+      );
+    }, growable: false);
   }
 
   // ==========================================================================
