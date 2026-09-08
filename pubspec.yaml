@@ -12,11 +12,8 @@ dependencies:
     sdk: flutter
   path: ^1.9.1
   path_provider: ^2.1.6
-  permission_handler: ^13.0.2
   record: ^7.1.1
   sherpa_onnx: ^1.13.7
-  vosk_flutter_service: ^0.1.3
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -27,6 +24,3 @@ flutter:
 
   assets:
     - assets/models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/
-
-dependency_overrides:
-  permission_handler: 12.0.3

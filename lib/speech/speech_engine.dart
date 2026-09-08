@@ -8,17 +8,6 @@ import 'speech_event.dart';
 //   Defines the platform-independent interface between the Auto Teleprompter
 //   application and a speech-recognition implementation.
 //
-//   The current implementation uses Android/Kotlin/Vosk, but application code
-//   should depend on this interface rather than directly on platform channels.
-//
-//   This gives us the option later to provide alternative implementations,
-//   such as:
-//
-//     • Android Vosk
-//     • sherpa-onnx
-//     • iOS native recognition
-//     • desktop recognition engines
-//
 // ============================================================================
 abstract class SpeechEngine {
   // ==========================================================================

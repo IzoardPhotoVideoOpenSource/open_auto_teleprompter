@@ -14,16 +14,6 @@ import '../models/script_line.dart';
 //   This is a pure-Dart implementation of the matching strategy used by the
 //   original Smart Teleprompter web application.
 //
-//   It has no dependency on:
-//
-//     • Flutter widgets
-//     • Android
-//     • Vosk
-//     • platform channels
-//
-//   This separation allows the matcher to be unit tested independently of
-//   speech recognition and the teleprompter display.
-//
 // ============================================================================
 class ScriptMatcher {
   // --------------------------------------------------------------------------
