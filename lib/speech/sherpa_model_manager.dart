@@ -63,6 +63,10 @@ class SherpaModelManager {
 
   static const String _verificationMarker = '.download-verified';
 
+  static const String _stagingSuffix = '.staging';
+
+  static const String _backupSuffix = '.backup';
+
   static const List<_SherpaDownloadFile> _files = [
     _SherpaDownloadFile(
       name: 'encoder-epoch-99-avg-1.int8.onnx',
@@ -93,6 +97,8 @@ class SherpaModelManager {
   //
   // ==========================================================================
   Future<bool> isInstalled() async {
+    await _recoverInterruptedSwap();
+
     final directory = await _modelDirectory();
 
     final marker = File(p.join(directory.path, _verificationMarker));
@@ -145,33 +151,49 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Downloads a complete fresh copy of the current Sherpa model.
+  //   Downloads and installs a complete fresh copy of the current Sherpa
+  //   model.
   //
-  //   Before downloading, metadata for every required file is retrieved from
-  //   Hugging Face.
+  //   The complete model is downloaded into a separate staging directory.
+  //   Every required file must pass validation before any part of the
+  //   currently installed model is changed.
   //
-  //   The encoder, decoder and joiner must have a published SHA-256 value.
-  //   Each downloaded file is written to temporary storage, validated, and
-  //   only then moved into the installed model.
+  //   Once all files have been verified:
+  //     1. A verification marker is written into the staging directory.
+  //     2. The current model is temporarily renamed as a backup.
+  //     3. The complete staging directory is renamed into place.
+  //     4. The backup is deleted.
+  //
+  //   If downloading or validation fails, the staging directory is discarded
+  //   and any currently installed verified model remains untouched.
   //
   // ==========================================================================
   Future<void> download({
     void Function(int downloaded, int total)? onProgress,
   }) async {
-    final directory = await _modelDirectory();
+    await _recoverInterruptedSwap();
 
-    await directory.create(recursive: true);
+    final currentDirectory = await _modelDirectory();
 
-    final marker = File(p.join(directory.path, _verificationMarker));
+    final stagingDirectory = Directory(
+      '${currentDirectory.path}$_stagingSuffix',
+    );
 
-    if (await marker.exists()) {
-      await marker.delete();
-    }
+    final backupDirectory = Directory('${currentDirectory.path}$_backupSuffix');
+
+    // Any staging directory left by an interrupted or failed previous
+    // download can never represent an installed model.
+    await _deleteDirectoryIfPresent(stagingDirectory);
+
+    await stagingDirectory.create(recursive: true);
 
     final client = http.Client();
 
     try {
-      // Fetch the current published metadata before downloading anything.
+      // -----------------------------------------------------------------------
+      // Retrieve the current metadata before downloading any files.
+      // -----------------------------------------------------------------------
+
       final metadata = <String, _RemoteFileMetadata>{};
 
       for (final specification in _files) {
@@ -190,49 +212,211 @@ class SherpaModelManager {
 
       onProgress?.call(0, totalBytes);
 
+      // -----------------------------------------------------------------------
+      // Download every file into the staging directory.
+      //
+      // Nothing is written into the currently installed model.
+      // -----------------------------------------------------------------------
+
       for (final specification in _files) {
         final remoteMetadata = metadata[specification.name]!;
 
-        final destination = File(p.join(directory.path, specification.name));
-
-        final temporaryFile = File('${destination.path}.part');
-
-        if (await temporaryFile.exists()) {
-          await temporaryFile.delete();
-        }
+        final stagedFile = File(
+          p.join(stagingDirectory.path, specification.name),
+        );
 
         await _downloadFile(
           client: client,
           specification: specification,
           metadata: remoteMetadata,
-          destination: temporaryFile,
+          destination: stagedFile,
           completedBytes: completedBytes,
           totalBytes: totalBytes,
           onProgress: onProgress,
         );
 
         await _validateDownloadedFile(
-          file: temporaryFile,
+          file: stagedFile,
           specification: specification,
           metadata: remoteMetadata,
         );
-
-        if (await destination.exists()) {
-          await destination.delete();
-        }
-
-        await temporaryFile.rename(destination.path);
 
         completedBytes += remoteMetadata.size;
 
         onProgress?.call(completedBytes, totalBytes);
       }
 
-      // The marker is written last. Its presence therefore means every model
-      // file completed the required validation.
-      await marker.writeAsString('verified\n', flush: true);
+      // -----------------------------------------------------------------------
+      // Every file has now passed validation.
+      //
+      // Mark the staged directory as a complete verified installation before
+      // attempting the directory swap.
+      // -----------------------------------------------------------------------
+
+      final stagingMarker = File(
+        p.join(stagingDirectory.path, _verificationMarker),
+      );
+
+      await stagingMarker.writeAsString('verified\n', flush: true);
+
+      // -----------------------------------------------------------------------
+      // Atomically replace the model as a complete directory.
+      // -----------------------------------------------------------------------
+
+      await _installStagedModel(
+        currentDirectory: currentDirectory,
+        stagingDirectory: stagingDirectory,
+        backupDirectory: backupDirectory,
+      );
+    } catch (_) {
+      // A failed download or validation must never affect an existing model.
+      await _deleteDirectoryIfPresent(stagingDirectory);
+
+      rethrow;
     } finally {
       client.close();
+    }
+  }
+
+  // ==========================================================================
+  // _installStagedModel
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Replaces the currently installed model with a completely verified staged
+  //   model.
+  //
+  //   The old model is first renamed as a backup. The staged model is then
+  //   renamed into the installed-model location.
+  //
+  //   If installation of the staged model fails, the previous model is
+  //   restored.
+  //
+  // ==========================================================================
+  Future<void> _installStagedModel({
+    required Directory currentDirectory,
+    required Directory stagingDirectory,
+    required Directory backupDirectory,
+  }) async {
+    await _deleteDirectoryIfPresent(backupDirectory);
+
+    final hadCurrentModel = await currentDirectory.exists();
+
+    if (hadCurrentModel) {
+      await currentDirectory.rename(backupDirectory.path);
+    }
+
+    try {
+      await stagingDirectory.rename(currentDirectory.path);
+    } catch (_) {
+      // The new model could not be installed.
+      // Restore the previous model if one existed.
+      if (hadCurrentModel &&
+          await backupDirectory.exists() &&
+          !await currentDirectory.exists()) {
+        await backupDirectory.rename(currentDirectory.path);
+      }
+
+      rethrow;
+    }
+
+    // The complete new model is now installed.
+    //
+    // Failure to delete the backup does not invalidate the new model; a stale
+    // backup can safely be cleaned up on the next application run.
+    try {
+      await _deleteDirectoryIfPresent(backupDirectory);
+    } catch (_) {
+      // Deliberately ignored.
+    }
+  }
+
+  // ==========================================================================
+  // _recoverInterruptedSwap
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Repairs model-directory state if the application was terminated during
+  //   the brief directory-swap operation.
+  //
+  //   A verified current model always takes precedence.
+  //
+  //   If there is no current model but a verified backup exists, the backup is
+  //   restored.
+  //
+  // ==========================================================================
+  Future<void> _recoverInterruptedSwap() async {
+    final currentDirectory = await _modelDirectory();
+
+    final backupDirectory = Directory('${currentDirectory.path}$_backupSuffix');
+
+    final stagingDirectory = Directory(
+      '${currentDirectory.path}$_stagingSuffix',
+    );
+
+    // A staging directory left behind by a terminated download is never
+    // considered installed.
+    await _deleteDirectoryIfPresent(stagingDirectory);
+
+    if (!await backupDirectory.exists()) {
+      return;
+    }
+
+    final currentIsVerified = await _directoryIsVerified(currentDirectory);
+
+    if (currentIsVerified) {
+      // The swap completed. Only cleanup of the old backup was interrupted.
+      await _deleteDirectoryIfPresent(backupDirectory);
+
+      return;
+    }
+
+    final backupIsVerified = await _directoryIsVerified(backupDirectory);
+
+    if (!backupIsVerified) {
+      // There is no known-good backup to recover.
+      await _deleteDirectoryIfPresent(backupDirectory);
+
+      return;
+    }
+
+    // A verified backup exists but the current installation is absent or
+    // incomplete. Restore the known-good model.
+    await _deleteDirectoryIfPresent(currentDirectory);
+
+    await backupDirectory.rename(currentDirectory.path);
+  }
+
+  // ==========================================================================
+  // _directoryIsVerified
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Determines whether a model directory contains the verification marker
+  //   written only after successful validation of every required model file.
+  //
+  // ==========================================================================
+  Future<bool> _directoryIsVerified(Directory directory) async {
+    if (!await directory.exists()) {
+      return false;
+    }
+
+    final marker = File(p.join(directory.path, _verificationMarker));
+
+    return marker.exists();
+  }
+
+  // ==========================================================================
+  // _deleteDirectoryIfPresent
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Removes a directory and all its contents if it exists.
+  //
+  // ==========================================================================
+  Future<void> _deleteDirectoryIfPresent(Directory directory) async {
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
     }
   }
 
@@ -248,11 +432,19 @@ class SherpaModelManager {
   //
   // ==========================================================================
   Future<void> deleteInstalledModel() async {
-    final directory = await _modelDirectory();
+    final currentDirectory = await _modelDirectory();
 
-    if (await directory.exists()) {
-      await directory.delete(recursive: true);
-    }
+    final stagingDirectory = Directory(
+      '${currentDirectory.path}$_stagingSuffix',
+    );
+
+    final backupDirectory = Directory('${currentDirectory.path}$_backupSuffix');
+
+    await _deleteDirectoryIfPresent(stagingDirectory);
+
+    await _deleteDirectoryIfPresent(backupDirectory);
+
+    await _deleteDirectoryIfPresent(currentDirectory);
   }
 
   // ==========================================================================
