@@ -22,6 +22,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  assets:
-    - assets/models/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/
