@@ -9,6 +9,8 @@ import 'speech/speech_engine.dart';
 import 'speech/speech_event.dart';
 import 'teleprompter/teleprompter_view.dart';
 
+import 'speech/sherpa_model_probe.dart';
+
 // ============================================================================
 // Application entry point
 // ============================================================================
@@ -125,6 +127,8 @@ I am now testing native voice controlled prompting.
 The matcher should keep track of my position in the script.
 ''';
 
+  String? _sherpaStatus;
+
   // --------------------------------------------------------------------------
   // Speech engine
   // --------------------------------------------------------------------------
@@ -179,6 +183,28 @@ The matcher should keep track of my position in the script.
   int _matchedWordIndex = -1;
   String? _matchedWord;
 
+  //Temporary method to test the sherpa voice engine
+  Future<void> _testSherpa() async {
+    setState(() {
+      _sherpaStatus = 'Testing Sherpa recognizer...';
+    });
+
+    try {
+      await SherpaModelProbe.run();
+
+      if (!mounted) return;
+
+      setState(() {
+        _sherpaStatus = 'Sherpa recognizer created successfully';
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _sherpaStatus = 'Sherpa test failed: $e';
+      });
+    }
+  }
   // ==========================================================================
   // initState
   // ==========================================================================
@@ -541,6 +567,13 @@ The matcher should keep track of my position in the script.
                   ),
                 ),
 
+                const SizedBox(height: 12),
+
+                ElevatedButton(
+                  onPressed: _testSherpa,
+                  child: const Text('Test Sherpa recognizer'),
+                ),
+
                 const SizedBox(width: 12),
 
                 Expanded(
@@ -552,6 +585,11 @@ The matcher should keep track of my position in the script.
                 ),
               ],
             ),
+
+            if (_sherpaStatus != null) ...[
+              const SizedBox(height: 8),
+              Text(_sherpaStatus!),
+            ],
 
             const SizedBox(height: 24),
 
