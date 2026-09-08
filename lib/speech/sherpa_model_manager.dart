@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -32,69 +34,81 @@ class SherpaModelFiles {
 // ============================================================================
 //
 // Purpose:
-//   Manages installation of Sherpa speech-recognition model files.
+//   Downloads, verifies, stores and removes the Sherpa speech-recognition
+//   model used by Auto Teleprompter.
 //
-//   Models are downloaded on demand and stored in the application's support
-//   directory. They are therefore not part of the application binary.
+//   File sizes and published SHA-256 values are obtained from Hugging Face at
+//   download time rather than being compiled into the application.
 //
-//   Downloads are written to temporary ".part" files first. A completed file
-//   is moved into place only after its size has been verified.
+//   SHA-256 verification is mandatory for the encoder, decoder and joiner
+//   model files.
+//
+//   tokens.txt is always size-checked. If Hugging Face publishes a SHA-256
+//   value for it, that value is also verified.
+//
+//   A verification marker is created only after every required file has been
+//   successfully downloaded and validated. This allows normal application
+//   startup to remain completely offline.
 //
 // ============================================================================
 class SherpaModelManager {
   static const String modelId =
       'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17';
 
-  static const String _baseUrl =
-      'https://huggingface.co/'
+  static const String _repository =
       'csukuangfj/'
-      'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/'
-      'resolve/main';
+      'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17';
+
+  static const String _revision = 'main';
+
+  static const String _verificationMarker = '.download-verified';
 
   static const List<_SherpaDownloadFile> _files = [
     _SherpaDownloadFile(
       name: 'encoder-epoch-99-avg-1.int8.onnx',
-      expectedBytes: 42845182,
+      requirePublishedSha256: true,
     ),
     _SherpaDownloadFile(
       name: 'decoder-epoch-99-avg-1.int8.onnx',
-      expectedBytes: 539499,
+      requirePublishedSha256: true,
     ),
     _SherpaDownloadFile(
       name: 'joiner-epoch-99-avg-1.int8.onnx',
-      expectedBytes: 259572,
+      requirePublishedSha256: true,
     ),
-    _SherpaDownloadFile(name: 'tokens.txt', expectedBytes: 5048),
+    _SherpaDownloadFile(name: 'tokens.txt', requirePublishedSha256: false),
   ];
-
-  // ==========================================================================
-  // totalDownloadBytes
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Returns the total number of bytes required for the current model.
-  //
-  // ==========================================================================
-  int get totalDownloadBytes {
-    return _files.fold(0, (total, file) => total + file.expectedBytes);
-  }
 
   // ==========================================================================
   // isInstalled
   // ==========================================================================
   //
   // Purpose:
-  //   Checks whether all files required by the current model are installed
-  //   and have the expected sizes.
+  //   Determines whether a previously verified model installation is
+  //   available.
+  //
+  //   No network access or hashing is performed during this check. The
+  //   verification marker proves that the model passed validation when it was
+  //   installed.
   //
   // ==========================================================================
   Future<bool> isInstalled() async {
     final directory = await _modelDirectory();
 
+    final marker = File(p.join(directory.path, _verificationMarker));
+
+    if (!await marker.exists()) {
+      return false;
+    }
+
     for (final specification in _files) {
       final file = File(p.join(directory.path, specification.name));
 
-      if (!await _isValidFile(file, specification.expectedBytes)) {
+      if (!await file.exists()) {
+        return false;
+      }
+
+      if (await file.length() == 0) {
         return false;
       }
     }
@@ -107,9 +121,8 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Returns the filesystem paths for an installed model.
-  //
-  //   Throws if the model has not yet been fully installed.
+  //   Returns the filesystem paths required by Sherpa to construct the
+  //   recognizer.
   //
   // ==========================================================================
   Future<SherpaModelFiles> getInstalledFiles() async {
@@ -132,10 +145,14 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Downloads any missing or invalid files for the current model.
+  //   Downloads a complete fresh copy of the current Sherpa model.
   //
-  //   Progress is reported cumulatively across the complete model so the UI
-  //   can display one continuous progress indicator.
+  //   Before downloading, metadata for every required file is retrieved from
+  //   Hugging Face.
+  //
+  //   The encoder, decoder and joiner must have a published SHA-256 value.
+  //   Each downloaded file is written to temporary storage, validated, and
+  //   only then moved into the installed model.
   //
   // ==========================================================================
   Future<void> download({
@@ -145,25 +162,38 @@ class SherpaModelManager {
 
     await directory.create(recursive: true);
 
+    final marker = File(p.join(directory.path, _verificationMarker));
+
+    if (await marker.exists()) {
+      await marker.delete();
+    }
+
     final client = http.Client();
 
-    var completedBytes = 0;
-
     try {
+      // Fetch the current published metadata before downloading anything.
+      final metadata = <String, _RemoteFileMetadata>{};
+
       for (final specification in _files) {
+        metadata[specification.name] = await _fetchMetadata(
+          client,
+          specification,
+        );
+      }
+
+      final totalBytes = metadata.values.fold<int>(
+        0,
+        (total, file) => total + file.size,
+      );
+
+      var completedBytes = 0;
+
+      onProgress?.call(0, totalBytes);
+
+      for (final specification in _files) {
+        final remoteMetadata = metadata[specification.name]!;
+
         final destination = File(p.join(directory.path, specification.name));
-
-        if (await _isValidFile(destination, specification.expectedBytes)) {
-          completedBytes += specification.expectedBytes;
-
-          onProgress?.call(completedBytes, totalDownloadBytes);
-
-          continue;
-        }
-
-        if (await destination.exists()) {
-          await destination.delete();
-        }
 
         final temporaryFile = File('${destination.path}.part');
 
@@ -174,38 +204,154 @@ class SherpaModelManager {
         await _downloadFile(
           client: client,
           specification: specification,
+          metadata: remoteMetadata,
           destination: temporaryFile,
           completedBytes: completedBytes,
+          totalBytes: totalBytes,
           onProgress: onProgress,
         );
 
-        final actualBytes = await temporaryFile.length();
+        await _validateDownloadedFile(
+          file: temporaryFile,
+          specification: specification,
+          metadata: remoteMetadata,
+        );
 
-        if (actualBytes != specification.expectedBytes) {
-          await temporaryFile.delete();
-
-          throw StateError(
-            'Downloaded ${specification.name} has '
-            '$actualBytes bytes; expected '
-            '${specification.expectedBytes}.',
-          );
+        if (await destination.exists()) {
+          await destination.delete();
         }
 
         await temporaryFile.rename(destination.path);
 
-        completedBytes += specification.expectedBytes;
+        completedBytes += remoteMetadata.size;
 
-        onProgress?.call(completedBytes, totalDownloadBytes);
+        onProgress?.call(completedBytes, totalBytes);
       }
 
-      if (!await isInstalled()) {
-        throw StateError(
-          'Sherpa model installation did not complete successfully.',
-        );
-      }
+      // The marker is written last. Its presence therefore means every model
+      // file completed the required validation.
+      await marker.writeAsString('verified\n', flush: true);
     } finally {
       client.close();
     }
+  }
+
+  // ==========================================================================
+  // deleteInstalledModel
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Removes the complete locally cached speech model.
+  //
+  //   This provides the model-management operation required for an explicit
+  //   "Re-download speech model" action in the user interface.
+  //
+  // ==========================================================================
+  Future<void> deleteInstalledModel() async {
+    final directory = await _modelDirectory();
+
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
+    }
+  }
+
+  // ==========================================================================
+  // _fetchMetadata
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Retrieves Hugging Face's current published metadata for one model file.
+  //
+  //   For LFS-backed files the "lfs.oid" value is the published SHA-256 of
+  //   the actual file contents.
+  //
+  // ==========================================================================
+  Future<_RemoteFileMetadata> _fetchMetadata(
+    http.Client client,
+    _SherpaDownloadFile specification,
+  ) async {
+    final uri = Uri.parse(
+      'https://huggingface.co/'
+      'api/models/'
+      '$_repository/'
+      'paths-info/'
+      '$_revision',
+    );
+
+    final response = await client.post(
+      uri,
+      headers: const {'Accept': 'application/json'},
+      body: {'paths': specification.name, 'expand': 'false'},
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException(
+        'Unable to retrieve metadata for '
+        '${specification.name}: '
+        'HTTP ${response.statusCode}',
+        uri: uri,
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is! List || decoded.isEmpty) {
+      throw StateError(
+        'Hugging Face returned no metadata for '
+        '${specification.name}.',
+      );
+    }
+
+    Map<String, dynamic>? entry;
+
+    for (final value in decoded) {
+      if (value is Map<String, dynamic> &&
+          value['type'] == 'file' &&
+          value['path'] == specification.name) {
+        entry = value;
+        break;
+      }
+    }
+
+    if (entry == null) {
+      throw StateError(
+        'Hugging Face metadata did not contain '
+        '${specification.name}.',
+      );
+    }
+
+    final sizeValue = entry['size'];
+
+    if (sizeValue is! num || sizeValue <= 0) {
+      throw StateError(
+        'Hugging Face returned an invalid size for '
+        '${specification.name}.',
+      );
+    }
+
+    String? publishedSha256;
+
+    final lfs = entry['lfs'];
+
+    if (lfs is Map<String, dynamic>) {
+      final oid = lfs['oid'];
+
+      if (oid is String && _looksLikeSha256(oid)) {
+        publishedSha256 = oid.toLowerCase();
+      }
+    }
+
+    if (specification.requirePublishedSha256 && publishedSha256 == null) {
+      throw StateError(
+        'Hugging Face did not publish a SHA-256 value for '
+        '${specification.name}.',
+      );
+    }
+
+    return _RemoteFileMetadata(
+      size: sizeValue.toInt(),
+      sha256: publishedSha256,
+    );
   }
 
   // ==========================================================================
@@ -213,17 +359,26 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Downloads one model file while reporting cumulative model progress.
+  //   Downloads one model file into temporary storage and reports cumulative
+  //   progress across the complete model.
   //
   // ==========================================================================
   Future<void> _downloadFile({
     required http.Client client,
     required _SherpaDownloadFile specification,
+    required _RemoteFileMetadata metadata,
     required File destination,
     required int completedBytes,
+    required int totalBytes,
     required void Function(int downloaded, int total)? onProgress,
   }) async {
-    final uri = Uri.parse('$_baseUrl/${specification.name}');
+    final uri = Uri.parse(
+      'https://huggingface.co/'
+      '$_repository/'
+      'resolve/'
+      '$_revision/'
+      '${specification.name}',
+    );
 
     final request = http.Request('GET', uri);
 
@@ -231,7 +386,8 @@ class SherpaModelManager {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw HttpException(
-        'Failed to download ${specification.name}: '
+        'Failed to download '
+        '${specification.name}: '
         'HTTP ${response.statusCode}',
         uri: uri,
       );
@@ -247,7 +403,7 @@ class SherpaModelManager {
 
         fileBytes += chunk.length;
 
-        onProgress?.call(completedBytes + fileBytes, totalDownloadBytes);
+        onProgress?.call(completedBytes + fileBytes, totalBytes);
       }
     } finally {
       await sink.close();
@@ -255,34 +411,96 @@ class SherpaModelManager {
   }
 
   // ==========================================================================
+  // _validateDownloadedFile
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Validates a newly downloaded model file before it becomes part of the
+  //   installed model.
+  //
+  //   Every file is checked against Hugging Face's published size.
+  //
+  //   If Hugging Face supplied a SHA-256 value, the local SHA-256 is also
+  //   calculated and compared with it.
+  //
+  // ==========================================================================
+  Future<void> _validateDownloadedFile({
+    required File file,
+    required _SherpaDownloadFile specification,
+    required _RemoteFileMetadata metadata,
+  }) async {
+    final actualSize = await file.length();
+
+    if (actualSize != metadata.size) {
+      await file.delete();
+
+      throw StateError(
+        '${specification.name} failed size validation: '
+        'downloaded $actualSize bytes, '
+        'expected ${metadata.size}.',
+      );
+    }
+
+    final expectedSha256 = metadata.sha256;
+
+    if (expectedSha256 == null) {
+      // No SHA-256 was published for this file.
+      // The size check above is therefore the available validation.
+      return;
+    }
+
+    final actualSha256 = await _sha256(file);
+
+    if (actualSha256 != expectedSha256) {
+      await file.delete();
+
+      throw StateError('${specification.name} failed SHA-256 validation.');
+    }
+  }
+
+  // ==========================================================================
+  // _sha256
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Calculates the SHA-256 digest of a file using streaming I/O.
+  //
+  //   Streaming is important because the encoder is tens of megabytes and
+  //   should not be loaded into memory merely for integrity verification.
+  //
+  // ==========================================================================
+  Future<String> _sha256(File file) async {
+    final digest = await sha256.bind(file.openRead()).first;
+
+    return digest.toString().toLowerCase();
+  }
+
+  // ==========================================================================
+  // _looksLikeSha256
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Performs basic validation of a SHA-256 value returned by the remote
+  //   metadata service before trusting it for comparison.
+  //
+  // ==========================================================================
+  bool _looksLikeSha256(String value) {
+    return RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(value);
+  }
+
+  // ==========================================================================
   // _modelDirectory
   // ==========================================================================
   //
   // Purpose:
-  //   Returns the private application-support directory used for the current
-  //   speech model.
+  //   Returns the platform-specific private application-support directory
+  //   used for the installed model.
   //
   // ==========================================================================
   Future<Directory> _modelDirectory() async {
     final supportDirectory = await getApplicationSupportDirectory();
 
     return Directory(p.join(supportDirectory.path, 'models', modelId));
-  }
-
-  // ==========================================================================
-  // _isValidFile
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Checks that a model file exists and has exactly the expected size.
-  //
-  // ==========================================================================
-  Future<bool> _isValidFile(File file, int expectedBytes) async {
-    if (!await file.exists()) {
-      return false;
-    }
-
-    return await file.length() == expectedBytes;
   }
 }
 
@@ -291,12 +509,38 @@ class SherpaModelManager {
 // ============================================================================
 //
 // Purpose:
-//   Describes one downloadable file belonging to a Sherpa model.
+//   Describes one file required by the selected Sherpa model.
+//
+//   requirePublishedSha256 distinguishes the ONNX model files, for which
+//   cryptographic verification is mandatory, from auxiliary files for which
+//   Hugging Face may not publish a SHA-256.
 //
 // ============================================================================
 class _SherpaDownloadFile {
   final String name;
-  final int expectedBytes;
+  final bool requirePublishedSha256;
 
-  const _SherpaDownloadFile({required this.name, required this.expectedBytes});
+  const _SherpaDownloadFile({
+    required this.name,
+    required this.requirePublishedSha256,
+  });
+}
+
+// ============================================================================
+// _RemoteFileMetadata
+// ============================================================================
+//
+// Purpose:
+//   Contains the integrity information published by Hugging Face for one
+//   model file.
+//
+//   sha256 is nullable because ordinary Git files such as tokens.txt may not
+//   have an independently published SHA-256 value.
+//
+// ============================================================================
+class _RemoteFileMetadata {
+  final int size;
+  final String? sha256;
+
+  const _RemoteFileMetadata({required this.size, required this.sha256});
 }
