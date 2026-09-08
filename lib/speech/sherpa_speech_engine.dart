@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
+import 'sherpa_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
 
@@ -33,10 +30,7 @@ import 'speech_event.dart';
 // ============================================================================
 class SherpaSpeechEngine implements SpeechEngine {
   static const int _sampleRate = 16000;
-
-  static const String _assetDirectory =
-      'assets/models/'
-      'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17';
+  final SherpaModelManager _modelManager = SherpaModelManager();
 
   static bool _bindingsInitialized = false;
 
@@ -69,12 +63,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Determines whether the bundled Sherpa model can be made available to
-  //   the recognizer.
-  //
-  //   During this development stage the model is bundled as Flutter assets
-  //   rather than downloaded separately. This method therefore verifies that
-  //   the required assets can be copied into application-support storage.
+  //   Reports whether the speech model required for the requested language is
+  //   installed and ready for use.
   //
   // ==========================================================================
   @override
@@ -83,12 +73,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       return false;
     }
 
-    try {
-      await _ensureModelFiles();
-      return true;
-    } catch (_) {
-      return false;
-    }
+    return _modelManager.isInstalled();
   }
 
   // ==========================================================================
@@ -96,18 +81,36 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   Satisfies the SpeechEngine model-management interface.
+  //   Downloads and installs the speech-recognition model required for the
+  //   requested language.
   //
-  //   The current Sherpa test model is bundled with the application, so no
-  //   network download is required. The method simply ensures that the model
-  //   files have been copied to filesystem storage where sherpa-onnx can use
-  //   them.
+  //   Download progress is exposed through SpeechEvent so model management
+  //   remains independent of the user interface.
   //
   // ==========================================================================
   @override
   Future<void> downloadModel(String language) async {
     _validateLanguage(language);
-    await _ensureModelFiles();
+
+    try {
+      await _modelManager.download(
+        onProgress: (downloaded, total) {
+          _eventController.add(
+            SpeechEvent(
+              type: SpeechEventType.downloadProgress,
+              downloaded: downloaded,
+              total: total,
+            ),
+          );
+        },
+      );
+    } catch (e) {
+      _eventController.add(
+        SpeechEvent(type: SpeechEventType.error, message: e.toString()),
+      );
+
+      rethrow;
+    }
   }
 
   // ==========================================================================
@@ -233,7 +236,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _bindingsInitialized = true;
     }
 
-    final modelFiles = await _ensureModelFiles();
+    final modelFiles = await _modelManager.getInstalledFiles();
 
     final modelConfig = sherpa.OnlineModelConfig(
       transducer: sherpa.OnlineTransducerModelConfig(
@@ -403,76 +406,6 @@ class SherpaSpeechEngine implements SpeechEngine {
   }
 
   // ==========================================================================
-  // _ensureModelFiles
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Makes all model files available as normal filesystem files and returns
-  //   their paths.
-  //
-  // ==========================================================================
-  Future<_SherpaModelFiles> _ensureModelFiles() async {
-    final encoder = await _copyAsset(
-      '$_assetDirectory/'
-      'encoder-epoch-99-avg-1.int8.onnx',
-    );
-
-    final decoder = await _copyAsset(
-      '$_assetDirectory/'
-      'decoder-epoch-99-avg-1.int8.onnx',
-    );
-
-    final joiner = await _copyAsset(
-      '$_assetDirectory/'
-      'joiner-epoch-99-avg-1.int8.onnx',
-    );
-
-    final tokens = await _copyAsset('$_assetDirectory/tokens.txt');
-
-    return _SherpaModelFiles(
-      encoder: encoder,
-      decoder: decoder,
-      joiner: joiner,
-      tokens: tokens,
-    );
-  }
-
-  // ==========================================================================
-  // _copyAsset
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Copies a model asset to application-support storage if an identical
-  //   copy is not already present.
-  //
-  // ==========================================================================
-  Future<String> _copyAsset(String assetPath) async {
-    final directory = await getApplicationSupportDirectory();
-
-    final modelDirectory = Directory(
-      p.join(directory.path, 'sherpa', 'zipformer-en-20m'),
-    );
-
-    await modelDirectory.create(recursive: true);
-
-    final destination = File(
-      p.join(modelDirectory.path, p.basename(assetPath)),
-    );
-
-    final data = await rootBundle.load(assetPath);
-
-    if (!await destination.exists() ||
-        await destination.length() != data.lengthInBytes) {
-      await destination.writeAsBytes(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        flush: true,
-      );
-    }
-
-    return destination.path;
-  }
-
-  // ==========================================================================
   // _supportsLanguage
   // ==========================================================================
   //
@@ -499,27 +432,4 @@ class SherpaSpeechEngine implements SpeechEngine {
       throw ArgumentError('Unsupported Sherpa language: $language');
     }
   }
-}
-
-// ============================================================================
-// _SherpaModelFiles
-// ============================================================================
-//
-// Purpose:
-//   Groups the filesystem paths required to configure the selected streaming
-//   Zipformer model.
-//
-// ============================================================================
-class _SherpaModelFiles {
-  final String encoder;
-  final String decoder;
-  final String joiner;
-  final String tokens;
-
-  const _SherpaModelFiles({
-    required this.encoder,
-    required this.decoder,
-    required this.joiner,
-    required this.tokens,
-  });
 }
