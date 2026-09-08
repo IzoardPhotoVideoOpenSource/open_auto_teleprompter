@@ -610,9 +610,14 @@ The matcher should keep track of my position in the script.
 
             const SizedBox(height: 16),
 
-            TeleprompterView(
-              lines: _matcher.lines,
-              currentWordIndex: _matchedWordIndex,
+            SizedBox(
+              height: 420,
+
+              child: TeleprompterView(
+                lines: _matcher.lines,
+                currentWordIndex: _matchedWordIndex,
+                readingPosition: 0.30,
+              ),
             ),
 
             const SizedBox(height: 24),
