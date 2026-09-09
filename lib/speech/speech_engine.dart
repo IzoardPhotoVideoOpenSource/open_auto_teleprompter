@@ -6,87 +6,38 @@ import 'speech_event.dart';
 // ============================================================================
 //
 // Purpose:
-//   Defines the platform-independent interface used by Auto Teleprompter for
-//   speech recognition and speech-model management.
+//   Defines the common interface implemented by speech-recognition engines.
 //
-//   Speech recognition and model download operations deliberately use
-//   separate event streams:
+//   Speech recognition has three distinct lifecycle states:
 //
-//       speechEvents
-//           Recognition lifecycle, transcripts and recognition failures.
+//       unprepared
+//           The recognizer has not yet been initialized.
 //
-//       modelDownloadEvents
-//           Model-download lifecycle, progress and download failures.
+//       prepared
+//           The recognizer is loaded and ready to begin listening.
 //
-//   This separation prevents unrelated model-management state from becoming
-//   mixed with live speech-recognition state.
+//       listening
+//           Audio is actively being captured and recognized.
+//
+//   Preparation is deliberately separate from startRecognition() so expensive
+//   recognizer initialization never occurs as a hidden side effect of the
+//   user's Start action.
 //
 // ============================================================================
 abstract class SpeechEngine {
-  // ==========================================================================
-  // speechEvents
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Provides events associated with live speech recognition.
-  //
-  // ==========================================================================
   Stream<SpeechEvent> get speechEvents;
 
-  // ==========================================================================
-  // modelDownloadEvents
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Provides events associated with speech-model download and installation.
-  //
-  // ==========================================================================
   Stream<ModelDownloadEvent> get modelDownloadEvents;
 
-  // ==========================================================================
-  // isModelDownloaded
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Reports whether a complete usable speech-recognition model is installed
-  //   for the requested language.
-  //
-  // ==========================================================================
+  bool get isPrepared;
+
   Future<bool> isModelDownloaded(String language);
 
-  // ==========================================================================
-  // downloadModel
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Downloads and installs the speech-recognition model required for the
-  //   requested language.
-  //
-  //   Progress and failure information is reported through
-  //   modelDownloadEvents.
-  //
-  // ==========================================================================
   Future<void> downloadModel(String language);
 
-  // ==========================================================================
-  // startRecognition
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Starts live speech recognition using the requested language.
-  //
-  //   Recognition results and failures are reported through speechEvents.
-  //
-  // ==========================================================================
+  Future<SpeechResultCode> prepare(String language);
+
   Future<void> startRecognition(String language);
 
-  // ==========================================================================
-  // stopRecognition
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Stops live speech recognition.
-  //
-  // ==========================================================================
   Future<void> stopRecognition();
 }

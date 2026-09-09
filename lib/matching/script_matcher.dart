@@ -1,69 +1,55 @@
-import 'package:diacritic/diacritic.dart';
-
+import '../models/teleprompter_document.dart';
+import '../text/word_normalizer.dart';
 import 'match_result.dart';
-import '../models/script_line.dart';
 
 // ============================================================================
 // ScriptMatcher
 // ============================================================================
 //
 // Purpose:
-//   Tracks the reader's current position within a teleprompter script by
-//   matching speech-recognition results against the words in that script.
+//   Tracks the speaker's current position within a TeleprompterDocument.
 //
-//   This is a pure-Dart implementation of the matching strategy used by the
-//   original Smart Teleprompter web application.
+//   ScriptMatcher owns only matching behaviour and matching state.
+//
+//   Document structure, words, normalized words and word-to-line relationships
+//   belong exclusively to TeleprompterDocument.
+//
+//   Multi-word recognition evidence is preferred over single-word evidence.
+//   This allows the matcher to recover when speech recognition begins late,
+//   words are omitted, or the presenter temporarily moves off script.
 //
 // ============================================================================
 class ScriptMatcher {
-  // --------------------------------------------------------------------------
-  // Configuration
-  // --------------------------------------------------------------------------
+  final TeleprompterDocument document;
 
   final int lookaheadWindow;
+
   final bool skipCoHostLines;
 
-  // --------------------------------------------------------------------------
-  // Parsed script data
-  // --------------------------------------------------------------------------
-
-  List<String> _words = [];
-  List<String> _normalizedWords = [];
-
-  List<List<String>> _lineWords = [];
-  List<int> _lineStartIndices = [];
-
-  List<bool> _lineIsCoHost = [];
-  List<bool> _skippableWords = [];
-
-  // --------------------------------------------------------------------------
-  // Current tracking position
-  // --------------------------------------------------------------------------
-
-  int _currentWordIndex = -1;
+  int _currentWordIndex = 0;
 
   // ==========================================================================
-  // ScriptMatcher
+  // Constructor
   // ==========================================================================
   //
   // Purpose:
-  //   Creates a script matcher.
-  //
-  //   lookaheadWindow determines how many presenter words may be searched
-  //   ahead of the current position when a same-line match cannot be found.
+  //   Creates a matcher for one TeleprompterDocument.
   //
   // ==========================================================================
-  ScriptMatcher({this.lookaheadWindow = 10, this.skipCoHostLines = true});
+  ScriptMatcher({
+    required this.document,
+    this.lookaheadWindow = 10,
+    this.skipCoHostLines = true,
+  }) {
+    reset();
+  }
 
   // ==========================================================================
   // currentWordIndex
   // ==========================================================================
   //
   // Purpose:
-  //   Returns the global index of the word currently believed to have been
-  //   reached by the speaker.
-  //
-  //   -1 means that tracking has not yet begun.
+  //   Returns the global word index currently tracked by the matcher.
   //
   // ==========================================================================
   int get currentWordIndex => _currentWordIndex;
@@ -73,122 +59,21 @@ class ScriptMatcher {
   // ==========================================================================
   //
   // Purpose:
-  //   Returns the original script word at the current tracking position.
+  //   Returns the original document word at the current matching position.
   //
   // ==========================================================================
-  String? get currentWord {
-    if (_currentWordIndex < 0 || _currentWordIndex >= _words.length) {
-      return null;
-    }
-
-    return _words[_currentWordIndex];
-  }
-
-  // ============================================================================
-  // lines
-  // ============================================================================
-  //
-  // Purpose:
-  //   Provides the parsed script as logical lines while preserving the same
-  //   global word numbering used by the matcher.
-  //
-  //   This allows the teleprompter display to reproduce line breaks without
-  //   maintaining a second, independent copy of the script parser.
-  //
-  // ============================================================================
-  List<ScriptLine> get lines {
-    return List.generate(_lineWords.length, (lineIndex) {
-      return ScriptLine(
-        words: List.unmodifiable(_lineWords[lineIndex]),
-        startWordIndex: _lineStartIndices[lineIndex],
-        isCoHost: _lineIsCoHost[lineIndex],
-      );
-    }, growable: false);
-  }
-
-  // ==========================================================================
-  // words
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Provides a read-only view of the words in the currently loaded script.
-  //
-  // ==========================================================================
-  List<String> get words => List.unmodifiable(_words);
-
-  // ==========================================================================
-  // loadScript
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Parses a teleprompter script and prepares the structures required for
-  //   speech matching.
-  //
-  //   Script lines are retained because the original algorithm gives
-  //   preference to matching within the current line.
-  //
-  //   Lines beginning with:
-  //
-  //     >>
-  //
-  //   or:
-  //
-  //     @Name:
-  //
-  //   are identified as co-host lines and can be excluded from tracking.
-  //
-  // ==========================================================================
-  void loadScript(String text) {
-    final lines = text.split(RegExp(r'\r?\n'));
-
-    _lineWords = lines
-        .map(
-          (line) => line
-              .split(RegExp(r'\s+'))
-              .where((word) => word.trim().isNotEmpty)
-              .toList(),
-        )
-        .toList();
-
-    final coHostPattern = RegExp(r'^\s*(>>|@[^\s:]{1,30}:)');
-
-    _lineIsCoHost = lines.map(coHostPattern.hasMatch).toList();
-
-    final flatWords = <String>[];
-    final lineStarts = <int>[];
-    final skippable = <bool>[];
-
-    for (var lineIndex = 0; lineIndex < _lineWords.length; lineIndex++) {
-      lineStarts.add(flatWords.length);
-
-      for (final word in _lineWords[lineIndex]) {
-        flatWords.add(word);
-
-        skippable.add(_lineIsCoHost[lineIndex]);
-      }
-    }
-
-    _words = flatWords;
-
-    _normalizedWords = flatWords.map(_normalizeWord).toList();
-
-    _lineStartIndices = lineStarts;
-    _skippableWords = skippable;
-
-    reset();
-  }
+  String? get currentWord => document.wordAt(_currentWordIndex);
 
   // ==========================================================================
   // reset
   // ==========================================================================
   //
   // Purpose:
-  //   Resets speech tracking to the beginning of the script without changing
-  //   the loaded script itself.
+  //   Resets matching to the first word that can participate in matching.
   //
   // ==========================================================================
   void reset() {
-    _currentWordIndex = -1;
+    _currentWordIndex = _firstMatchableWordIndex();
   }
 
   // ==========================================================================
@@ -196,18 +81,27 @@ class ScriptMatcher {
   // ==========================================================================
   //
   // Purpose:
-  //   Manually changes the current script position.
-  //
-  //   This will later allow the user to tap a word in the teleprompter and
-  //   continue voice tracking from that location.
+  //   Explicitly changes the current matching position.
   //
   // ==========================================================================
   void setCurrentWordIndex(int index) {
-    if (index < -1 || index >= _words.length) {
-      throw RangeError.index(index, _words, 'index');
+    if (document.wordCount == 0) {
+      _currentWordIndex = 0;
+
+      return;
     }
 
-    _currentWordIndex = index;
+    var targetIndex = index.clamp(0, document.wordCount - 1).toInt();
+
+    if (!_isMatchableWordIndex(targetIndex)) {
+      final nextIndex = _nextMatchableWordIndex(targetIndex);
+
+      if (nextIndex >= 0) {
+        targetIndex = nextIndex;
+      }
+    }
+
+    _currentWordIndex = targetIndex;
   }
 
   // ==========================================================================
@@ -215,260 +109,85 @@ class ScriptMatcher {
   // ==========================================================================
   //
   // Purpose:
-  //   Processes text received from the speech-recognition engine and attempts
-  //   to advance the current script position.
+  //   Matches recognition output against the document and updates the current
+  //   word position when sufficient evidence is found.
   //
-  //   For interim recognition results only the latest recognised word is used.
-  //   This mirrors the original Smart Teleprompter behaviour and prevents a
-  //   cumulative interim transcript from repeatedly matching old words.
+  //   Interim recognition:
   //
-  //   For final results, up to the last three recognised words may be used to
-  //   establish a more reliable sequence match.
+  //       • latest three-word sequence
+  //       • latest two-word sequence
+  //       • latest single word
+  //
+  //   This allows an interim result to recover confidently even when the
+  //   recognizer begins producing text some distance after the current script
+  //   position.
+  //
+  //   Final recognition:
+  //
+  //       • all three-word sequences, newest first
+  //       • all two-word sequences, newest first
+  //       • latest single word
+  //
+  //   Searching the complete final transcript makes strong recognition
+  //   evidence available for recovery instead of considering only its final
+  //   few words.
   //
   // ==========================================================================
   MatchResult processTranscript(String transcript, {required bool isFinal}) {
-    final tokens = transcript
-        .split(RegExp(r'\s+'))
-        .map(_normalizeWord)
-        .where((word) => word.isNotEmpty)
-        .toList();
-
-    if (tokens.isEmpty || _words.isEmpty) {
+    if (document.wordCount == 0) {
       return MatchResult.noMatch;
     }
 
-    final tokensToUse = !isFinal && tokens.length > 1
-        ? <String>[tokens.last]
-        : tokens;
+    final transcriptWords = normalizeTranscriptWords(transcript);
 
-    final startIndex = (_currentWordIndex + 1).clamp(0, _words.length);
-
-    if (startIndex >= _words.length) {
+    if (transcriptWords.isEmpty) {
       return MatchResult.noMatch;
     }
 
-    final currentLine = _getLineIndexForWord(_currentWordIndex);
+    if (!isFinal) {
+      final sequenceResult = _matchLatestSequences(transcriptWords);
 
-    // First search only the first few words of the current line.
-    var nextIndex = _findNextInLine(
-      tokensToUse,
-      startIndex,
-      currentLine,
-      headLimit: 6,
-      maxSoftSkip: 2,
-      allowSoft: true,
-    );
+      if (sequenceResult.matched) {
+        return sequenceResult;
+      }
 
-    // Then search the remainder of the current line.
-    if (nextIndex == -1) {
-      nextIndex = _findNextInLine(
-        tokensToUse,
-        startIndex,
-        currentLine,
-        maxSoftSkip: 2,
-        allowSoft: true,
-      );
+      return _matchSingleWord(transcriptWords.last);
     }
 
-    if (nextIndex != -1) {
-      _currentWordIndex = nextIndex;
+    final sequenceResult = _matchAllSequences(transcriptWords);
 
-      return MatchResult(
-        index: nextIndex,
-        wordsUsed: tokensToUse.length >= 2 ? 2 : 1,
-      );
+    if (sequenceResult.matched) {
+      return sequenceResult;
     }
 
-    // If the current line did not match, search forward across lines.
-    final result = _tryAdvanceByTokens(
-      tokensToUse,
-      startIndex,
-      maxWindow: lookaheadWindow,
-      maxSoftSkip: 2,
-    );
-
-    if (result.matched) {
-      _currentWordIndex = result.index;
-    }
-
-    return result;
+    return _matchSingleWord(transcriptWords.last);
   }
 
   // ==========================================================================
-  // _normalizeWord
+  // _matchLatestSequences
   // ==========================================================================
   //
   // Purpose:
-  //   Converts script and recognition words into a common form suitable for
-  //   matching.
+  //   Attempts to match the strongest recent evidence from an interim
+  //   transcript.
   //
-  //   The behaviour follows the original Smart Teleprompter:
-  //
-  //     • lower case
-  //     • remove common diacritics
-  //     • normalise Greek final sigma
-  //     • remove punctuation
+  //   Three-word evidence is preferred to two-word evidence.
   //
   // ==========================================================================
-  String _normalizeWord(String input) {
-    if (input.isEmpty) return '';
-
-    var value = removeDiacritics(input.toLowerCase());
-
-    value = value.replaceAll('ς', 'σ');
-
-    value = value.replaceAll(RegExp(r'[^a-zA-Zα-ω0-9]+'), '');
-
-    return value.trim();
-  }
-
-  // ==========================================================================
-  // _tokensEqual
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Performs a strict comparison between two normalised words.
-  //
-  // ==========================================================================
-  bool _tokensEqual(String target, String token) {
-    return target.isNotEmpty && token.isNotEmpty && target == token;
-  }
-
-  // ==========================================================================
-  // _tokensSoftMatch
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Performs the deliberately conservative approximate single-word match
-  //   used by the original Smart Teleprompter.
-  //
-  //   It accepts certain prefix and contained-word relationships, but only
-  //   when the recognised word is long enough to make an accidental match
-  //   relatively unlikely.
-  //
-  // ==========================================================================
-  bool _tokensSoftMatch(String target, String token) {
-    if (target.isEmpty || token.isEmpty) {
-      return false;
-    }
-
-    if (target == token) {
-      return true;
-    }
-
-    if (token.length >= 3 &&
-        (target.startsWith(token) || token.startsWith(target))) {
-      return true;
-    }
-
-    if (token.length >= 4 &&
-        (target.contains(token) || token.contains(target))) {
-      return true;
-    }
-
-    return false;
-  }
-
-  // ==========================================================================
-  // _tryAdvanceByTokens
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Searches ahead of the current position when matching within the current
-  //   script line has failed.
-  //
-  //   Matching priority is:
-  //
-  //     1. Exact three-word sequence.
-  //     2. Exact two-word sequence.
-  //     3. Nearby exact single word.
-  //     4. Nearby soft single-word match.
-  //
-  //   Co-host words do not consume the look-ahead window when co-host
-  //   skipping is enabled.
-  //
-  // ==========================================================================
-  MatchResult _tryAdvanceByTokens(
-    List<String> tokens,
-    int startIndex, {
-    required int maxWindow,
-    required int maxSoftSkip,
-  }) {
-    final candidates = tokens.where((token) => token.isNotEmpty).toList();
-
-    final recentCandidates = candidates.length > 3
-        ? candidates.sublist(candidates.length - 3)
-        : candidates;
-
-    if (recentCandidates.isEmpty) {
-      return MatchResult.noMatch;
-    }
-
-    final searchIndices = <int>[];
-
-    for (
-      var i = startIndex;
-      i < _normalizedWords.length &&
-          searchIndices.length < maxWindow.clamp(1, _normalizedWords.length);
-      i++
-    ) {
-      if (skipCoHostLines && _skippableWords[i]) {
+  MatchResult _matchLatestSequences(List<String> transcriptWords) {
+    for (final sequenceLength in const <int>[3, 2]) {
+      if (transcriptWords.length < sequenceLength) {
         continue;
       }
 
-      searchIndices.add(i);
-    }
+      final sequence = transcriptWords.sublist(
+        transcriptWords.length - sequenceLength,
+      );
 
-    // Exact 3-word and 2-word matching.
-    final maximumSequenceLength = recentCandidates.length.clamp(0, 3);
+      final result = _matchSequence(sequence);
 
-    for (var n = maximumSequenceLength; n >= 2; n--) {
-      final sequence = recentCandidates.sublist(recentCandidates.length - n);
-
-      for (final i in searchIndices) {
-        var matched = true;
-
-        for (var k = 0; k < n; k++) {
-          final targetIndex = i + k;
-
-          if (targetIndex >= _normalizedWords.length) {
-            matched = false;
-            break;
-          }
-
-          if (skipCoHostLines && _skippableWords[targetIndex]) {
-            matched = false;
-            break;
-          }
-
-          if (!_tokensEqual(_normalizedWords[targetIndex], sequence[k])) {
-            matched = false;
-            break;
-          }
-        }
-
-        if (matched) {
-          return MatchResult(index: i + n - 1, wordsUsed: n);
-        }
-      }
-    }
-
-    // Single-word matching is allowed only very close to the current position.
-    final softCount = (maxSoftSkip + 1).clamp(1, searchIndices.length);
-
-    final softIndices = searchIndices.take(softCount);
-
-    final finalToken = recentCandidates.last;
-
-    for (final i in softIndices) {
-      if (_tokensEqual(_normalizedWords[i], finalToken)) {
-        return MatchResult(index: i, wordsUsed: 1);
-      }
-    }
-
-    for (final i in softIndices) {
-      if (_tokensSoftMatch(_normalizedWords[i], finalToken)) {
-        return MatchResult(index: i, wordsUsed: 1);
+      if (result.matched) {
+        return result;
       }
     }
 
@@ -476,129 +195,296 @@ class ScriptMatcher {
   }
 
   // ==========================================================================
-  // _getLineIndexForWord
+  // _matchAllSequences
   // ==========================================================================
   //
   // Purpose:
-  //   Converts a global word index into the logical script line containing
-  //   that word.
+  //   Searches a final transcript for useful multi-word matching evidence.
+  //
+  //   All three-word sequences are considered first, from newest to oldest.
+  //   If none matches, all two-word sequences are considered in the same
+  //   order.
+  //
+  //   The normal document lookahead limit still applies, preventing arbitrary
+  //   jumps through the script.
   //
   // ==========================================================================
-  int _getLineIndexForWord(int wordIndex) {
-    if (wordIndex < 0) {
-      return 0;
-    }
-
-    var lineIndex = 0;
-
-    for (var i = 0; i < _lineStartIndices.length; i++) {
-      if (_lineStartIndices[i] <= wordIndex) {
-        lineIndex = i;
-      } else {
-        break;
+  MatchResult _matchAllSequences(List<String> transcriptWords) {
+    for (final sequenceLength in const <int>[3, 2]) {
+      if (transcriptWords.length < sequenceLength) {
+        continue;
       }
-    }
 
-    return lineIndex;
-  }
+      for (
+        var start = transcriptWords.length - sequenceLength;
+        start >= 0;
+        start--
+      ) {
+        final sequence = transcriptWords.sublist(start, start + sequenceLength);
 
-  // ==========================================================================
-  // _getLineBounds
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Returns the inclusive first and last global word indices belonging to a
-  //   logical script line.
-  //
-  // ==========================================================================
-  ({int start, int end}) _getLineBounds(int lineIndex) {
-    if (_lineStartIndices.isEmpty) {
-      return (start: 0, end: -1);
-    }
+        final result = _matchSequence(sequence);
 
-    final start = _lineStartIndices[lineIndex];
-
-    final end =
-        (lineIndex + 1 < _lineStartIndices.length
-            ? _lineStartIndices[lineIndex + 1]
-            : _words.length) -
-        1;
-
-    return (start: start, end: end);
-  }
-
-  // ==========================================================================
-  // _findNextInLine
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Attempts to match recognised speech within the speaker's current script
-  //   line before allowing the matcher to search farther ahead.
-  //
-  //   This reduces accidental jumps when common words occur repeatedly later
-  //   in the script.
-  //
-  // ==========================================================================
-  int _findNextInLine(
-    List<String> tokens,
-    int startIndex,
-    int lineIndex, {
-    int? headLimit,
-    int maxSoftSkip = 1,
-    bool allowSoft = true,
-  }) {
-    if (lineIndex < 0 || lineIndex >= _lineWords.length) {
-      return -1;
-    }
-
-    if (skipCoHostLines && _lineIsCoHost[lineIndex]) {
-      return -1;
-    }
-
-    final bounds = _getLineBounds(lineIndex);
-
-    final lineEnd = headLimit != null
-        ? (bounds.start + headLimit - 1).clamp(bounds.start, bounds.end)
-        : bounds.end;
-
-    final localStart = startIndex > bounds.start ? startIndex : bounds.start;
-
-    if (localStart > lineEnd) {
-      return -1;
-    }
-
-    // Prefer an exact two-word sequence.
-    if (tokens.length >= 2) {
-      final sequence = tokens.sublist(tokens.length - 2);
-
-      for (var i = localStart; i <= lineEnd - 1; i++) {
-        final first = _normalizedWords[i];
-
-        final second = _normalizedWords[i + 1];
-
-        if (first == sequence[0] && second == sequence[1]) {
-          return i + 1;
+        if (result.matched) {
+          return result;
         }
       }
     }
 
-    final token = tokens.last;
+    return MatchResult.noMatch;
+  }
 
-    final softLimit = (localStart + maxSoftSkip).clamp(localStart, lineEnd);
+  // ==========================================================================
+  // _matchSequence
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Attempts to match one normalized multi-word sequence.
+  //
+  //   The current logical line is preferred before the bounded lookahead
+  //   search. This reduces accidental jumps when wording is repeated.
+  //
+  // ==========================================================================
+  MatchResult _matchSequence(List<String> sequence) {
+    var index = _findSequenceInCurrentLine(sequence);
 
-    // Exact single-word match.
-    for (var i = localStart; i <= softLimit; i++) {
-      if (_normalizedWords[i] == token) {
-        return i;
+    if (index >= 0) {
+      return _acceptSequenceMatch(index, sequence.length);
+    }
+
+    index = _findSequenceAhead(sequence);
+
+    if (index >= 0) {
+      return _acceptSequenceMatch(index, sequence.length);
+    }
+
+    return MatchResult.noMatch;
+  }
+
+  // ==========================================================================
+  // _findSequenceInCurrentLine
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Searches for a word sequence between the current position and the end
+  //   of the current spoken line.
+  //
+  // ==========================================================================
+  int _findSequenceInCurrentLine(List<String> sequence) {
+    final line = document.lineForWord(_currentWordIndex);
+
+    if (line == null || line.words.isEmpty) {
+      return -1;
+    }
+
+    if (skipCoHostLines && line.isCoHost) {
+      return -1;
+    }
+
+    var firstIndex = _currentWordIndex;
+
+    if (firstIndex < line.startWordIndex) {
+      firstIndex = line.startWordIndex;
+    }
+
+    final lastPossibleStart =
+        line.startWordIndex + line.words.length - sequence.length;
+
+    for (var index = firstIndex; index <= lastPossibleStart; index++) {
+      if (_sequenceMatchesAt(index, sequence)) {
+        return index;
       }
     }
 
-    // Restricted approximate match.
-    if (allowSoft) {
-      for (var i = localStart; i <= softLimit; i++) {
-        if (_tokensSoftMatch(_normalizedWords[i], token)) {
-          return i;
-        }
+    return -1;
+  }
+
+  // ==========================================================================
+  // _findSequenceAhead
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Searches ahead through a bounded number of matchable document words.
+  //
+  //   Skipped co-host words do not consume the lookahead allowance.
+  //
+  // ==========================================================================
+  int _findSequenceAhead(List<String> sequence) {
+    final candidateIndices = _candidateWordIndices(lookaheadWindow + 1);
+
+    for (final index in candidateIndices) {
+      if (_sequenceMatchesAt(index, sequence)) {
+        return index;
+      }
+    }
+
+    return -1;
+  }
+
+  // ==========================================================================
+  // _matchSingleWord
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Performs conservative single-word matching near the current position.
+  //
+  //   Single words are weaker evidence than multi-word sequences, so their
+  //   search range remains deliberately small.
+  //
+  // ==========================================================================
+  MatchResult _matchSingleWord(String word) {
+    const singleWordLookahead = 3;
+
+    final candidates = _candidateWordIndices(singleWordLookahead + 1);
+
+    for (final index in candidates) {
+      if (document.normalizedWordAt(index) == word) {
+        _currentWordIndex = index;
+
+        return MatchResult(index: index, wordsUsed: 1);
+      }
+    }
+
+    return MatchResult.noMatch;
+  }
+
+  // ==========================================================================
+  // _acceptSequenceMatch
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Applies a successful multi-word match and advances the tracked position
+  //   to the final word in the matched sequence.
+  //
+  // ==========================================================================
+  MatchResult _acceptSequenceMatch(int sequenceStart, int wordsUsed) {
+    final matchedIndex = sequenceStart + wordsUsed - 1;
+
+    _currentWordIndex = matchedIndex;
+
+    return MatchResult(index: matchedIndex, wordsUsed: wordsUsed);
+  }
+
+  // ==========================================================================
+  // _sequenceMatchesAt
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Tests whether a normalized transcript sequence exactly matches the
+  //   document beginning at a specified global word index.
+  //
+  // ==========================================================================
+  bool _sequenceMatchesAt(int startIndex, List<String> sequence) {
+    if (startIndex < 0 || startIndex + sequence.length > document.wordCount) {
+      return false;
+    }
+
+    for (var offset = 0; offset < sequence.length; offset++) {
+      final index = startIndex + offset;
+
+      if (!_isMatchableWordIndex(index)) {
+        return false;
+      }
+
+      if (document.normalizedWordAt(index) != sequence[offset]) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // ==========================================================================
+  // _candidateWordIndices
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Returns a bounded sequence of matchable global word indices beginning
+  //   at the current position.
+  //
+  // ==========================================================================
+  List<int> _candidateWordIndices(int maximumCount) {
+    final result = <int>[];
+
+    if (document.wordCount == 0 || maximumCount <= 0) {
+      return result;
+    }
+
+    var index = _currentWordIndex;
+
+    if (index < 0) {
+      index = 0;
+    }
+
+    while (index < document.wordCount && result.length < maximumCount) {
+      if (_isMatchableWordIndex(index)) {
+        result.add(index);
+      }
+
+      index++;
+    }
+
+    return result;
+  }
+
+  // ==========================================================================
+  // _isMatchableWordIndex
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Applies matcher policy to determine whether a document word may
+  //   participate in recognition matching.
+  //
+  // ==========================================================================
+  bool _isMatchableWordIndex(int index) {
+    final normalizedWord = document.normalizedWordAt(index);
+
+    if (normalizedWord == null || normalizedWord.isEmpty) {
+      return false;
+    }
+
+    final line = document.lineForWord(index);
+
+    if (line == null) {
+      return false;
+    }
+
+    if (skipCoHostLines && line.isCoHost) {
+      return false;
+    }
+
+    return true;
+  }
+
+  // ==========================================================================
+  // _firstMatchableWordIndex
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Finds the first document word allowed by the current matching policy.
+  //
+  // ==========================================================================
+  int _firstMatchableWordIndex() {
+    for (var index = 0; index < document.wordCount; index++) {
+      if (_isMatchableWordIndex(index)) {
+        return index;
+      }
+    }
+
+    return 0;
+  }
+
+  // ==========================================================================
+  // _nextMatchableWordIndex
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Finds the first matchable document word at or after a supplied index.
+  //
+  // ==========================================================================
+  int _nextMatchableWordIndex(int startIndex) {
+    for (var index = startIndex; index < document.wordCount; index++) {
+      if (_isMatchableWordIndex(index)) {
+        return index;
       }
     }
 

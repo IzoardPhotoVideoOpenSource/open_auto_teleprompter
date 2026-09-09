@@ -1,0 +1,166 @@
+import 'package:auto_teleprompter/models/script_line.dart';
+import 'package:auto_teleprompter/parsing/script_parser.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final parser = ScriptParser();
+
+  test('plain spoken lines contribute to global word indexing', () {
+    final document = parser.parse(
+      'One two three.\n'
+      'Four five six.',
+    );
+
+    expect(document.wordCount, 6);
+
+    expect(document.lines.length, 2);
+
+    expect(document.lines[0].type, ScriptLineType.spoken);
+
+    expect(document.lines[0].startWordIndex, 0);
+
+    expect(document.lines[1].startWordIndex, 3);
+
+    expect(document.words, ['One', 'two', 'three.', 'Four', 'five', 'six.']);
+  });
+
+  test('stage directions are displayed but excluded from word indexing', () {
+    final document = parser.parse(
+      'One two three.\n'
+      ':::stage\n'
+      'Pause and look at camera two.\n'
+      ':::\n'
+      'Four five six.',
+    );
+
+    expect(document.wordCount, 6);
+
+    expect(document.lines.length, 3);
+
+    expect(document.lines[1].type, ScriptLineType.stageDirection);
+
+    expect(document.lines[1].text, 'Pause and look at camera two.');
+
+    expect(document.lines[1].words, isEmpty);
+
+    expect(document.lines[1].startWordIndex, 3);
+
+    expect(document.lines[2].startWordIndex, 3);
+  });
+
+  test('blank lines are preserved as spacers', () {
+    final document = parser.parse(
+      'First paragraph.\n'
+      '\n'
+      'Second paragraph.',
+    );
+
+    expect(document.lines.length, 3);
+
+    expect(document.lines[1].type, ScriptLineType.spacer);
+
+    expect(document.lines[1].words, isEmpty);
+  });
+
+  test('legacy co-host markers are preserved', () {
+    final document = parser.parse(
+      'Presenter speaks.\n'
+      '>> Co-host speaks.\n'
+      '@Alex: Another speaker line.',
+    );
+
+    expect(document.lines[0].isCoHost, isFalse);
+
+    expect(document.lines[1].isCoHost, isTrue);
+
+    expect(document.lines[2].isCoHost, isTrue);
+  });
+
+  test('multiple stage-direction lines remain non-matchable', () {
+    final document = parser.parse(
+      'Before stage.\n'
+      ':::stage\n'
+      'Pause.\n'
+      'Change camera.\n'
+      ':::\n'
+      'After stage.',
+    );
+
+    expect(document.lines.length, 4);
+
+    expect(document.lines[1].type, ScriptLineType.stageDirection);
+
+    expect(document.lines[2].type, ScriptLineType.stageDirection);
+
+    expect(document.lines[1].words, isEmpty);
+
+    expect(document.lines[2].words, isEmpty);
+
+    expect(document.lines[3].startWordIndex, 2);
+  });
+
+  test('unterminated stage-direction block extends to end of document', () {
+    final document = parser.parse(
+      'Spoken text.\n'
+      ':::stage\n'
+      'Pause here.\n'
+      'Change camera.',
+    );
+
+    expect(document.lines.length, 3);
+
+    expect(document.lines[0].type, ScriptLineType.spoken);
+
+    expect(document.lines[1].type, ScriptLineType.stageDirection);
+
+    expect(document.lines[2].type, ScriptLineType.stageDirection);
+
+    expect(document.lines[1].words, isEmpty);
+
+    expect(document.lines[2].words, isEmpty);
+
+    expect(document.wordCount, 2);
+
+    expect(document.lines[1].startWordIndex, 2);
+
+    expect(document.lines[2].startWordIndex, 2);
+  });
+
+  test('blank lines inside stage directions remain spacers', () {
+    final document = parser.parse(
+      'Before.\n'
+      ':::stage\n'
+      'First direction.\n'
+      '\n'
+      'Second direction.\n'
+      ':::\n'
+      'After.',
+    );
+
+    expect(document.lines.length, 5);
+
+    expect(document.lines[1].type, ScriptLineType.stageDirection);
+
+    expect(document.lines[2].type, ScriptLineType.spacer);
+
+    expect(document.lines[3].type, ScriptLineType.stageDirection);
+
+    expect(document.wordCount, 2);
+
+    expect(document.lines[4].startWordIndex, 1);
+  });
+
+  test('parser can be reused without retaining previous document state', () {
+    final firstDocument = parser.parse('One two three.');
+
+    final secondDocument = parser.parse('Four five.');
+
+    expect(firstDocument.wordCount, 3);
+
+    expect(secondDocument.wordCount, 2);
+
+    expect(secondDocument.lines.length, 1);
+
+    expect(secondDocument.lines[0].startWordIndex, 0);
+  });
+}

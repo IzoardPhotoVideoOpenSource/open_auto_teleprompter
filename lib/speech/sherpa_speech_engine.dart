@@ -4,11 +4,13 @@ import 'dart:typed_data';
 
 import 'package:record/record.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
+import 'package:logger/logger.dart';
 
 import 'model_download_event.dart';
 import 'sherpa_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
+import '../logging/logging_config.dart';
 
 // ============================================================================
 // SherpaSpeechEngine
@@ -39,6 +41,10 @@ import 'speech_event.dart';
 //
 // ============================================================================
 class SherpaSpeechEngine implements SpeechEngine {
+  static final Logger _logger = LoggingConfig.createLogger(
+    'SherpaSpeechEngine',
+  );
+
   static const int _sampleRate = 16000;
 
   static bool _bindingsInitialized = false;
@@ -61,6 +67,86 @@ class SherpaSpeechEngine implements SpeechEngine {
   bool _listening = false;
 
   String _lastPartial = '';
+
+  // ============================================================================
+  // Speech startup timing diagnostics
+  // ============================================================================
+  //
+  // Purpose:
+  //   Records diagnostic timing information for each speech-recognition session.
+  //
+  //   These fields are diagnostic only and do not affect recognition behaviour.
+  //
+  // ============================================================================
+  int _timingSessionId = 0;
+
+  Stopwatch? _timingStopwatch;
+
+  bool _timingFirstAudioLogged = false;
+
+  bool _timingFirstDecodeLogged = false;
+
+  bool _timingFirstResultLogged = false;
+
+  // ============================================================================
+  // _beginTimingSession
+  // ============================================================================
+  //
+  // Purpose:
+  //   Starts a new timing session when speech recognition is requested.
+  //
+  //   Each Start operation receives a monotonically increasing session number so
+  //   timings from successive Start/Stop cycles can be compared easily.
+  //
+  // ============================================================================
+  void _beginTimingSession() {
+    _timingSessionId++;
+
+    _timingStopwatch = Stopwatch()..start();
+
+    _timingFirstAudioLogged = false;
+    _timingFirstDecodeLogged = false;
+    _timingFirstResultLogged = false;
+
+    _logTiming('start_requested');
+  }
+
+  // ============================================================================
+  // _logTiming
+  // ============================================================================
+  //
+  // Purpose:
+  //   Records one speech startup timing diagnostic.
+  //
+  //   Timing diagnostics use debug level and retain the TP_TIMING marker so
+  //   they can be extracted easily from captured application logs.
+  //
+  // ============================================================================
+  void _logTiming(String event, {String detail = ''}) {
+    final elapsedMilliseconds = _timingStopwatch?.elapsedMilliseconds ?? -1;
+
+    final detailText = detail.isEmpty ? '' : '|$detail';
+
+    _logger.d(
+      'TP_TIMING'
+      '|session=$_timingSessionId'
+      '|event=$event'
+      '|elapsed_ms=$elapsedMilliseconds'
+      '$detailText',
+    );
+  }
+
+  // ============================================================================
+  // isPrepared
+  // ============================================================================
+  //
+  // Purpose:
+  //   Reports whether the recognizer has been initialized and is ready to start
+  //   a recognition session.
+  //
+  // ============================================================================
+  @override
+  bool get isPrepared => _recognizer != null;
 
   // ==========================================================================
   // speechEvents
@@ -202,6 +288,87 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
   }
 
+  // ============================================================================
+  // prepare
+  // ============================================================================
+  //
+  // Purpose:
+  //   Initializes the speech recognizer before recognition is requested.
+  //
+  //   Preparation loads the Sherpa bindings and recognition model and creates
+  //   the persistent OnlineRecognizer.
+  //
+  //   Successful preparation is intentionally silent. The application only
+  //   needs to know that the engine is ready.
+  //
+  //   Failures are reported through SpeechEvent as well as the returned result
+  //   code.
+  //
+  // ============================================================================
+  @override
+  Future<SpeechResultCode> prepare(String language) async {
+    if (!_supportsLanguage(language)) {
+      const resultCode = SpeechResultCode.unsupportedLanguage;
+
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: resultCode,
+          message: 'Unsupported speech recognition language: $language',
+        ),
+      );
+
+      return resultCode;
+    }
+
+    if (_recognizer != null) {
+      _logger.d(
+        'TP_TIMING'
+        '|phase=prepare'
+        '|event=recognizer_already_prepared',
+      );
+
+      return SpeechResultCode.ok;
+    }
+
+    final stopwatch = Stopwatch()..start();
+
+    void logPreparationTiming(String event) {
+      _logger.d(
+        'TP_TIMING'
+        '|phase=prepare'
+        '|event=$event'
+        '|elapsed_ms=${stopwatch.elapsedMilliseconds}',
+      );
+    }
+
+    logPreparationTiming('prepare_begin');
+
+    try {
+      await _ensureRecognizer();
+
+      logPreparationTiming('prepare_complete');
+
+      stopwatch.stop();
+
+      return SpeechResultCode.ok;
+    } catch (error) {
+      logPreparationTiming('prepare_failed');
+
+      stopwatch.stop();
+
+      const resultCode = SpeechResultCode.recognizerError;
+
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: resultCode,
+          message: 'Failed to prepare speech recognizer: $error',
+        ),
+      );
+
+      return resultCode;
+    }
+  }
+
   // ==========================================================================
   // startRecognition
   // ==========================================================================
@@ -218,7 +385,10 @@ class SherpaSpeechEngine implements SpeechEngine {
     if (_listening) {
       return;
     }
+    //Timing diagnostic
+    _beginTimingSession();
 
+    // Stop if it's an unsupported language
     if (!_supportsLanguage(language)) {
       _speechEventController.add(
         SpeechEvent.failed(
@@ -232,19 +402,15 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
 
-    // -----------------------------------------------------------------------
-    // Create or recover the Sherpa recognizer.
-    // -----------------------------------------------------------------------
+    // Stop if we don't have a recognizer ready
+    if (_recognizer == null) {
+      _logTiming('start_rejected_not_prepared');
 
-    try {
-      await _ensureRecognizer();
-    } catch (e) {
       _speechEventController.add(
         SpeechEvent.failed(
-          resultCode: SpeechResultCode.recognizerError,
+          resultCode: SpeechResultCode.internalError,
           message:
-              'The speech recognizer could not be '
-              'initialised: $e',
+              'Speech recognition was started before the engine was prepared.',
         ),
       );
 
@@ -310,6 +476,9 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       _stream = _recognizer!.createStream();
 
+      //Timing diagnostic
+      _logTiming('recognition_stream_created');
+
       _lastPartial = '';
 
       const config = RecordConfig(
@@ -320,15 +489,27 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       final audioStream = await _audioRecorder.startStream(config);
 
+      //Timing diagnostic
+      _logTiming('microphone_start_end');
+
       _audioSubscription = audioStream.listen(
         _processAudio,
         onError: _handleAudioError,
       );
 
+      //Timing diagnostic
+      _logTiming('audio_subscription_attached');
+
       _listening = true;
 
       _speechEventController.add(SpeechEvent.started());
+
+      //Timing diagnostic
+      _logTiming('started_event_emitted');
     } catch (e) {
+      //Timing diagnostic
+      _logTiming('start_failed');
+
       _listening = false;
 
       _speechEventController.add(
@@ -413,6 +594,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   Future<void> _ensureRecognizer() async {
     if (_recognizer != null) {
+      // Timing diagnostic
+      _logTiming('recognizer_reused');
+
       return;
     }
 
@@ -420,9 +604,15 @@ class SherpaSpeechEngine implements SpeechEngine {
       sherpa.initBindings();
 
       _bindingsInitialized = true;
+
+      // Timing diagnostic
+      _logTiming('bindings_initialized');
     }
 
     final modelFiles = await _modelManager.getInstalledFiles();
+
+    // Timing diagnostic
+    _logTiming('model_files_resolved');
 
     final modelConfig = sherpa.OnlineModelConfig(
       transducer: sherpa.OnlineTransducerModelConfig(
@@ -442,6 +632,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     );
 
     _recognizer = sherpa.OnlineRecognizer(recognizerConfig);
+
+    // Timing diagnostic
+    _logTiming('recognizer_created');
   }
 
   // ==========================================================================
@@ -465,6 +658,13 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   void _processAudio(Uint8List bytes) {
+    if (!_timingFirstAudioLogged) {
+      _timingFirstAudioLogged = true;
+
+      // Timing diagnostic
+      _logTiming('first_audio', detail: 'bytes=${bytes.length}');
+    }
+
     if (!_listening || _recognizer == null || _stream == null) {
       return;
     }
@@ -475,10 +675,23 @@ class SherpaSpeechEngine implements SpeechEngine {
       _stream!.acceptWaveform(samples: samples, sampleRate: _sampleRate);
 
       while (_recognizer!.isReady(_stream!)) {
+        if (!_timingFirstDecodeLogged) {
+          _timingFirstDecodeLogged = true;
+
+          // Timing diagnostic
+          _logTiming('first_decode');
+        }
         _recognizer!.decode(_stream!);
       }
 
       final text = _recognizer!.getResult(_stream!).text.trim();
+
+      if (text.isNotEmpty && !_timingFirstResultLogged) {
+        _timingFirstResultLogged = true;
+
+        // Timing diagnostic
+        _logTiming('first_non_empty_result');
+      }
 
       final isEndpoint = _recognizer!.isEndpoint(_stream!);
 
@@ -554,6 +767,11 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       _lastPartial = '';
     }
+
+    // Timing diagnostic
+    _logTiming('stop_completed');
+
+    _timingStopwatch?.stop();
   }
 
   // ==========================================================================
