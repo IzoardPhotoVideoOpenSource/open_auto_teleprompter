@@ -99,6 +99,11 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   static const String _testScript =
       'This is a test of the auto teleprompter.\n'
       'The words should follow me as I speak.\n'
+      '\n'
+      ':::stage\n'
+      'Pause briefly and look directly at the camera.\n'
+      ':::\n'
+      '\n'
       'I am now testing native voice controlled prompting.\n'
       'The matcher should keep track of my position in the script.';
 
