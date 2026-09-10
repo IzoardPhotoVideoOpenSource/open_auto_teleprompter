@@ -21,6 +21,10 @@ import '../models/script_line.dart';
 //           contain no matchable words and therefore never participate in
 //           current-word highlighting.
 //
+//       heading
+//           Rendered prominently as document structure, but excluded from
+//           speech matching and current-word highlighting.
+//
 //       spacer
 //           Produces visual spacing between script elements.
 //
@@ -144,9 +148,9 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // Purpose:
   //   Creates a render key corresponding to every logical document line.
   //
-  //   Only spoken-line keys are currently used for word-position lookup, but
-  //   maintaining a one-to-one relationship with document lines keeps line
-  //   indexing simple and deterministic.
+  //   Only spoken-line keys are used for word-position lookup, but maintaining
+  //   a one-to-one relationship with document lines keeps indexing simple and
+  //   deterministic.
   //
   // ==========================================================================
   void _createLineKeys() {
@@ -180,12 +184,12 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // Purpose:
   //   Scrolls the current spoken word towards the configured reading position.
   //
-  //   The position of the actual rendered word is measured from RenderParagraph,
-  //   so scrolling remains accurate even when spoken lines wrap across several
-  //   visual lines.
+  //   The position of the actual rendered word is measured from
+  //   RenderParagraph, so scrolling remains accurate even when spoken lines
+  //   wrap across several visual lines.
   //
-  //   Stage directions and spacers are naturally included in the document's
-  //   layout, but cannot themselves become the current spoken word.
+  //   Headings, stage directions and spacers remain part of the visual layout
+  //   but can never themselves become the current spoken word.
   //
   // ==========================================================================
   void _scrollToCurrentWord() {
@@ -278,8 +282,7 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // Purpose:
   //   Finds the document line containing a global spoken-word index.
   //
-  //   Stage directions and spacers contain no words and are therefore skipped
-  //   automatically.
+  //   Non-spoken lines contain no words and are therefore skipped.
   //
   // ==========================================================================
   int _findLineForWord(int wordIndex) {
@@ -394,9 +397,6 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   //   Stage directions use a smaller italic style and muted colour so they are
   //   immediately distinguishable from words that should be spoken.
   //
-  //   The source text itself is preserved exactly; visual punctuation or
-  //   capitalization is not added by the renderer.
-  //
   // ==========================================================================
   Widget _buildStageDirection(ScriptLine line, int lineIndex) {
     return Padding(
@@ -413,6 +413,35 @@ class _TeleprompterViewState extends State<TeleprompterView> {
             height: widget.lineHeight,
             fontStyle: FontStyle.italic,
           ),
+        ),
+      ),
+    );
+  }
+
+  // ==========================================================================
+  // _buildHeading
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Builds visible non-spoken Markdown heading text.
+  //
+  //   Headings are larger and bold so document structure is immediately
+  //   apparent while prompting. They do not participate in speech matching or
+  //   current-word highlighting.
+  //
+  // ==========================================================================
+  Widget _buildHeading(ScriptLine line, int lineIndex) {
+    return Padding(
+      key: _lineKeys[lineIndex],
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
+      child: Text(
+        line.text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: widget.textColor,
+          fontSize: widget.fontSize * 1.20,
+          height: widget.lineHeight,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );
@@ -448,6 +477,9 @@ class _TeleprompterViewState extends State<TeleprompterView> {
 
       case ScriptLineType.stageDirection:
         return _buildStageDirection(line, lineIndex);
+
+      case ScriptLineType.heading:
+        return _buildHeading(line, lineIndex);
 
       case ScriptLineType.spacer:
         return _buildSpacer(lineIndex);

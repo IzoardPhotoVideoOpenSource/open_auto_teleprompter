@@ -6,7 +6,8 @@ import 'package:logger/logger.dart';
 import 'logging/logging_config.dart';
 import 'matching/script_matcher.dart';
 import 'models/teleprompter_document.dart';
-import 'parsing/script_parser.dart';
+import 'scripts/file_script_loader.dart';
+import 'scripts/script_loader.dart';
 import 'speech/model_download_event.dart';
 import 'speech/sherpa_speech_engine.dart';
 import 'speech/speech_engine.dart';
@@ -32,53 +33,198 @@ void main() {
 // Purpose:
 //   Defines the root Flutter application.
 //
+//   Script selection is the application's initial screen. A teleprompter
+//   session is only created after a ScriptLoader has successfully returned a
+//   TeleprompterDocument.
+//
 // ============================================================================
 class AutoTeleprompterApp extends StatelessWidget {
   const AutoTeleprompterApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Auto Teleprompter',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        colorSchemeSeed: Colors.blue,
+        useMaterial3: true,
+      ),
+      home: const ScriptSelectionScreen(),
+    );
+  }
+}
+
+// ============================================================================
+// ScriptSelectionScreen
+// ============================================================================
+//
+// Purpose:
+//   Provides the application's script-selection screen.
+//
+//   This screen knows only about the ScriptLoader abstraction. It requests a
+//   complete TeleprompterDocument and passes that document to a new
+//   teleprompter session.
+//
+//   It deliberately has no knowledge of ScriptParser, file formats or the
+//   mechanism used to obtain script text.
+//
+// ============================================================================
+class ScriptSelectionScreen extends StatefulWidget {
+  const ScriptSelectionScreen({super.key});
+
+  @override
+  State<ScriptSelectionScreen> createState() => _ScriptSelectionScreenState();
+}
+
+// ============================================================================
+// _ScriptSelectionScreenState
+// ============================================================================
+//
+// Purpose:
+//   Manages script acquisition and navigation into a teleprompter session.
+//
+// ============================================================================
+class _ScriptSelectionScreenState extends State<ScriptSelectionScreen> {
+  final ScriptLoader _scriptLoader = FileScriptLoader();
+
+  bool _loading = false;
+
+  String _errorMessage = '';
+
+  // ==========================================================================
+  // _loadScript
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Requests a TeleprompterDocument from the configured ScriptLoader.
+  //
+  //   If the user cancels selection, no navigation occurs.
+  //
+  //   A document containing no spoken words is rejected because there would be
+  //   nothing for the speech matcher to follow.
+  //
+  // ==========================================================================
+  Future<void> _loadScript() async {
+    if (_loading) {
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      _errorMessage = '';
+    });
+
+    try {
+      final document = await _scriptLoader.loadScript();
+
+      if (!mounted) {
+        return;
+      }
+
+      if (document == null) {
+        setState(() {
+          _loading = false;
+        });
+
+        return;
+      }
+
+      if (document.wordCount == 0) {
+        setState(() {
+          _loading = false;
+          _errorMessage = 'The selected script contains no spoken text.';
+        });
+
+        return;
+      }
+
+      setState(() {
+        _loading = false;
+      });
+
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => _TeleprompterScreen(document: document),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _loading = false;
+        _errorMessage = 'Unable to load the selected script.';
+      });
+    }
+  }
 
   // ==========================================================================
   // build
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the application-level Material configuration.
+  //   Builds the script-selection interface.
   //
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Auto Teleprompter',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(brightness: Brightness.dark, useMaterial3: true),
-      home: const TeleprompterScreen(),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Auto Teleprompter')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.article_outlined, size: 72),
+              const SizedBox(height: 24),
+              Text(
+                'Choose a script to begin',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: _loading ? null : _loadScript,
+                icon: const Icon(Icons.folder_open),
+                label: Text(_loading ? 'Loading...' : 'Open Script'),
+              ),
+              if (_errorMessage.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  _errorMessage,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
 // ============================================================================
-// TeleprompterScreen
+// _TeleprompterScreen
 // ============================================================================
 //
 // Purpose:
-//   Hosts the current teleprompter development and diagnostic interface.
+//   Hosts one active teleprompter session.
 //
-//   This screen currently coordinates:
-//
-//       • TeleprompterDocument
-//       • ScriptMatcher
-//       • speech recognition
-//       • speech-model management
-//       • TeleprompterView
-//
-//   The document is owned directly by this application layer. ScriptMatcher
-//   receives a reference to the document and performs matching only.
+//   The screen receives an already constructed TeleprompterDocument. It knows
+//   nothing about how that document was obtained or parsed.
 //
 // ============================================================================
-class TeleprompterScreen extends StatefulWidget {
-  const TeleprompterScreen({super.key});
+class _TeleprompterScreen extends StatefulWidget {
+  final TeleprompterDocument document;
+
+  const _TeleprompterScreen({required this.document});
 
   @override
-  State<TeleprompterScreen> createState() => _TeleprompterScreenState();
+  State<_TeleprompterScreen> createState() => _TeleprompterScreenState();
 }
 
 // ============================================================================
@@ -86,40 +232,37 @@ class TeleprompterScreen extends StatefulWidget {
 // ============================================================================
 //
 // Purpose:
-//   Maintains the runtime state of the current teleprompter screen.
+//   Coordinates the teleprompter document, speech engine, script matcher and
+//   teleprompter display.
+//
+//   Responsibilities:
+//     - check/download the speech recognition model;
+//     - prepare the speech recognizer;
+//     - start and stop microphone recognition;
+//     - pass speech transcripts to ScriptMatcher;
+//     - expose the matcher's current word to TeleprompterView.
 //
 // ============================================================================
-class _TeleprompterScreenState extends State<TeleprompterScreen> {
+class _TeleprompterScreenState extends State<_TeleprompterScreen> {
+  static const String _language = 'en-GB';
+
   static final Logger _logger = LoggingConfig.createLogger(
     'TeleprompterScreen',
   );
-
-  static const String _language = 'en-GB';
-
-  static const String _testScript =
-      'This is a test of the auto teleprompter.\n'
-      'The words should follow me as I speak.\n'
-      '\n'
-      ':::stage\n'
-      'Pause briefly and look directly at the camera.\n'
-      ':::\n'
-      '\n'
-      'I am now testing native voice controlled prompting.\n'
-      'The matcher should keep track of my position in the script.';
-
-  final SpeechEngine _speechEngine = SherpaSpeechEngine();
 
   late final TeleprompterDocument _document;
 
   late final ScriptMatcher _matcher;
 
-  StreamSubscription<SpeechEvent>? _speechEventSubscription;
+  late final SpeechEngine _speechEngine;
 
-  StreamSubscription<ModelDownloadEvent>? _modelDownloadEventSubscription;
+  StreamSubscription<SpeechEvent>? _speechSubscription;
+
+  StreamSubscription<ModelDownloadEvent>? _modelDownloadSubscription;
 
   bool _modelInstalled = false;
 
-  bool _modelDownloadInProgress = false;
+  bool _modelDownloading = false;
 
   bool _speechEngineReady = false;
 
@@ -127,50 +270,38 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
 
   bool _recognitionRunning = false;
 
-  int _downloadedBytes = 0;
+  double _modelDownloadProgress = 0;
 
-  int _downloadTotalBytes = 0;
+  int _currentWordIndex = 0;
 
-  String _partialResult = '';
+  String _statusMessage = '';
 
-  String _finalResult = '';
-
-  int _matchedWordIndex = -1;
-
-  String _matchedWord = '';
-
-  SpeechResultCode _speechResultCode = SpeechResultCode.ok;
-
-  String _speechMessage = '';
-
-  ModelDownloadResultCode _modelDownloadResultCode = ModelDownloadResultCode.ok;
-
-  String _modelDownloadMessage = '';
+  String _errorMessage = '';
 
   // ==========================================================================
   // initState
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the initial TeleprompterDocument, creates its ScriptMatcher,
-  //   subscribes to speech/model event streams, and checks model availability.
+  //   Creates the speech and matching components for this teleprompter
+  //   session and begins checking the speech-model installation.
   //
   // ==========================================================================
   @override
   void initState() {
     super.initState();
 
-    final parser = ScriptParser();
-
-    _document = parser.parse(_testScript);
+    _document = widget.document;
 
     _matcher = ScriptMatcher(document: _document);
 
-    _speechEventSubscription = _speechEngine.speechEvents.listen(
-      _handleSpeechEvent,
-    );
+    _currentWordIndex = _matcher.currentWordIndex;
 
-    _modelDownloadEventSubscription = _speechEngine.modelDownloadEvents.listen(
+    _speechEngine = SherpaSpeechEngine();
+
+    _speechSubscription = _speechEngine.speechEvents.listen(_handleSpeechEvent);
+
+    _modelDownloadSubscription = _speechEngine.modelDownloadEvents.listen(
       _handleModelDownloadEvent,
     );
 
@@ -182,29 +313,38 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Releases stream subscriptions when the screen is destroyed.
+  //   Stops recognition and releases subscriptions owned by this screen.
   //
   // ==========================================================================
   @override
   void dispose() {
-    unawaited(_speechEventSubscription?.cancel());
+    unawaited(_speechEngine.stopRecognition());
 
-    unawaited(_modelDownloadEventSubscription?.cancel());
+    unawaited(_speechSubscription?.cancel());
+
+    unawaited(_modelDownloadSubscription?.cancel());
 
     super.dispose();
   }
 
-  // ============================================================================
+  // ==========================================================================
   // _checkModelInstallation
-  // ============================================================================
+  // ==========================================================================
   //
   // Purpose:
-  //   Checks speech-model availability and silently prepares the recognition
-  //   engine when the model is already installed.
+  //   Determines whether the required Sherpa model is already installed.
   //
-  // ============================================================================
+  //   If the model is available, recognizer preparation begins immediately so
+  //   the Start button is not enabled until the speech engine is genuinely
+  //   ready.
+  //
+  // ==========================================================================
   Future<void> _checkModelInstallation() async {
+    _logger.d('TP_MODEL|event=check_begin|language=$_language');
+
     final installed = await _speechEngine.isModelDownloaded(_language);
+
+    _logger.d('TP_MODEL|event=check_complete|installed=$installed');
 
     if (!mounted) {
       return;
@@ -212,9 +352,10 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
 
     setState(() {
       _modelInstalled = installed;
+      _errorMessage = '';
 
       if (!installed) {
-        _speechEngineReady = false;
+        _statusMessage = 'Speech model required.';
       }
     });
 
@@ -223,24 +364,26 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
     }
   }
 
-  // ============================================================================
+  // ==========================================================================
   // _prepareSpeechEngine
-  // ============================================================================
+  // ==========================================================================
   //
   // Purpose:
-  //   Silently prepares the speech engine once its model is available.
+  //   Prepares the persistent speech recognizer before recognition is started.
   //
-  //   Preparation is an application prerequisite rather than a user-visible
-  //   activity. The Start control remains disabled until preparation succeeds.
+  //   Preparation is intentionally hidden from the normal user workflow. The
+  //   Start button simply remains disabled until preparation has completed.
   //
-  // ============================================================================
+  // ==========================================================================
   Future<void> _prepareSpeechEngine() async {
-    if (!_modelInstalled || _speechEnginePreparing || _speechEngineReady) {
+    if (_speechEngineReady || _speechEnginePreparing || !_modelInstalled) {
       return;
     }
 
     setState(() {
       _speechEnginePreparing = true;
+
+      _errorMessage = '';
     });
 
     final resultCode = await _speechEngine.prepare(_language);
@@ -253,6 +396,12 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
       _speechEnginePreparing = false;
 
       _speechEngineReady = resultCode == SpeechResultCode.ok;
+
+      if (_speechEngineReady) {
+        _statusMessage = 'Ready.';
+      } else {
+        _errorMessage = _speechErrorMessage(resultCode);
+      }
     });
   }
 
@@ -261,45 +410,190 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Starts downloading the speech-recognition model.
+  //   Ensures that the speech-recognition model is available.
   //
-  //   Result state is driven by ModelDownloadEvent rather than exceptions
-  //   returned to this UI layer.
+  //   The installation state is checked again before starting a download. This
+  //   prevents stale UI state from offering a download when the model manager
+  //   already has a valid installed model.
+  //
+  // ==========================================================================
+  // ==========================================================================
+  // _downloadModel
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Starts downloading the speech-recognition model.
   //
   // ==========================================================================
   Future<void> _downloadModel() async {
-    if (_modelDownloadInProgress) {
+    if (_modelDownloading) {
       return;
     }
 
     setState(() {
-      _modelDownloadInProgress = true;
+      _modelDownloading = true;
 
-      _downloadedBytes = 0;
-      _downloadTotalBytes = 0;
+      _modelDownloadProgress = 0;
 
-      _modelDownloadResultCode = ModelDownloadResultCode.ok;
+      _errorMessage = '';
 
-      _modelDownloadMessage = '';
+      _statusMessage = 'Downloading speech model...';
     });
 
     await _speechEngine.downloadModel(_language);
   }
 
   // ==========================================================================
-  // _redownloadModel
+  // _handleModelDownloadEvent
   // ==========================================================================
   //
   // Purpose:
-  //   Requests a fresh verified copy of the currently installed model.
-  //
-  //   The existing verified model is deliberately NOT deleted first.
-  //   Transactional installation in SherpaModelManager ensures it is retained
-  //   if the replacement download fails.
+  //   Updates the UI in response to model download progress, completion or
+  //   failure.
   //
   // ==========================================================================
-  Future<void> _redownloadModel() async {
-    await _downloadModel();
+  void _handleModelDownloadEvent(ModelDownloadEvent event) {
+    if (!mounted) {
+      return;
+    }
+
+    switch (event.type) {
+      case ModelDownloadEventType.started:
+        setState(() {
+          _modelDownloading = true;
+
+          _modelDownloadProgress = 0;
+
+          _errorMessage = '';
+
+          _statusMessage = 'Downloading speech model...';
+        });
+
+      case ModelDownloadEventType.progress:
+        setState(() {
+          _modelDownloading = true;
+
+          _modelDownloadProgress = event.progressFraction;
+
+          _statusMessage = 'Downloading speech model...';
+        });
+
+      case ModelDownloadEventType.completed:
+        setState(() {
+          _modelDownloading = false;
+
+          _modelDownloadProgress = 1;
+
+          _modelInstalled = true;
+
+          _errorMessage = '';
+
+          _statusMessage = '';
+        });
+
+        unawaited(_prepareSpeechEngine());
+
+      case ModelDownloadEventType.failed:
+        unawaited(_handleModelDownloadFailure(event));
+    }
+  }
+
+  // ==========================================================================
+  // _handleModelDownloadFailure
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Handles a failed model download and determines whether a previously
+  //   installed valid model remains available.
+  //
+  // ==========================================================================
+  Future<void> _handleModelDownloadFailure(ModelDownloadEvent event) async {
+    final installed = await _speechEngine.isModelDownloaded(_language);
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _modelDownloading = false;
+
+      _modelInstalled = installed;
+
+      _errorMessage = _modelDownloadErrorMessage(event.resultCode);
+
+      _statusMessage = '';
+    });
+
+    if (installed) {
+      unawaited(_prepareSpeechEngine());
+    }
+  }
+
+  // ==========================================================================
+  // _modelDownloadErrorMessage
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Converts structured model-download result codes into concise user-facing
+  //   messages.
+  //
+  // ==========================================================================
+  String _modelDownloadErrorMessage(ModelDownloadResultCode resultCode) {
+    switch (resultCode) {
+      case ModelDownloadResultCode.ok:
+        return '';
+
+      case ModelDownloadResultCode.unsupportedLanguage:
+        return 'The selected speech language is not supported.';
+
+      case ModelDownloadResultCode.networkError:
+        return 'The speech model could not be downloaded because of a network error.';
+
+      case ModelDownloadResultCode.serverError:
+        return 'The speech model server returned an error.';
+
+      case ModelDownloadResultCode.metadataError:
+        return 'The speech model metadata could not be verified.';
+
+      case ModelDownloadResultCode.integrityError:
+        return 'The downloaded speech model failed its integrity check.';
+
+      case ModelDownloadResultCode.installError:
+        return 'The speech model could not be installed.';
+
+      case ModelDownloadResultCode.internalError:
+        return 'An internal error occurred while downloading the speech model.';
+    }
+  }
+
+  // ==========================================================================
+  // _speechErrorMessage
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Converts speech-engine result codes into concise user-facing messages.
+  //
+  // ==========================================================================
+  String _speechErrorMessage(SpeechResultCode resultCode) {
+    switch (resultCode) {
+      case SpeechResultCode.ok:
+        return '';
+
+      case SpeechResultCode.unsupportedLanguage:
+        return 'The selected speech language is not supported.';
+
+      case SpeechResultCode.microphonePermissionDenied:
+        return 'Microphone permission is required for voice-controlled prompting.';
+
+      case SpeechResultCode.audioInputError:
+        return 'The microphone could not be started.';
+
+      case SpeechResultCode.recognizerError:
+        return 'The speech recognizer could not be started.';
+
+      case SpeechResultCode.internalError:
+        return 'An internal speech-recognition error occurred.';
+    }
   }
 
   // ==========================================================================
@@ -307,26 +601,19 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Resets matcher/diagnostic state and starts speech recognition.
+  //   Resets the matcher to the current teleprompter position and starts
+  //   listening for speech.
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
-    if (_recognitionRunning) {
+    if (!_modelInstalled || !_speechEngineReady || _recognitionRunning) {
       return;
     }
 
-    _matcher.reset();
-
     setState(() {
-      _partialResult = '';
-      _finalResult = '';
+      _errorMessage = '';
 
-      _matchedWordIndex = -1;
-      _matchedWord = '';
-
-      _speechResultCode = SpeechResultCode.ok;
-
-      _speechMessage = '';
+      _statusMessage = 'Starting...';
     });
 
     await _speechEngine.startRecognition(_language);
@@ -337,10 +624,15 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Stops the active speech-recognition session.
+  //   Stops microphone recognition while leaving the recognizer prepared for a
+  //   subsequent Start.
   //
   // ==========================================================================
   Future<void> _stopRecognition() async {
+    if (!_recognitionRunning) {
+      return;
+    }
+
     await _speechEngine.stopRecognition();
   }
 
@@ -349,10 +641,7 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Processes speech-engine lifecycle, recognition and failure events.
-  //
-  //   Recognition text is passed to ScriptMatcher. Document content itself is
-  //   never obtained through the matcher.
+  //   Responds to speech-engine state and transcript events.
   //
   // ==========================================================================
   void _handleSpeechEvent(SpeechEvent event) {
@@ -365,285 +654,142 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
         setState(() {
           _recognitionRunning = true;
 
-          _speechResultCode = event.resultCode;
+          _errorMessage = '';
 
-          _speechMessage = event.message;
+          _statusMessage = 'Listening...';
         });
-
-        break;
 
       case SpeechEventType.stopped:
         setState(() {
           _recognitionRunning = false;
 
-          _speechResultCode = event.resultCode;
-
-          _speechMessage = event.message;
+          _statusMessage = 'Ready.';
         });
-
-        break;
 
       case SpeechEventType.result:
-        final previousWordIndex = _matcher.currentWordIndex;
-
-        final matchResult = _matcher.processTranscript(
-          event.text,
-          isFinal: event.isFinal,
-        );
-
-        _logger.d(
-          'TP_MATCH'
-          '|final=${event.isFinal}'
-          '|previous=$previousWordIndex'
-          '|matched=${matchResult.matched}'
-          '|result_index=${matchResult.index}'
-          '|words_used=${matchResult.wordsUsed}'
-          '|current=${_matcher.currentWordIndex}'
-          '|word=${_matcher.currentWord ?? ''}'
-          '|text=${event.text}',
-        );
-
-        setState(() {
-          _speechResultCode = event.resultCode;
-
-          _speechMessage = event.message;
-
-          if (event.isFinal) {
-            _finalResult = event.text;
-
-            _partialResult = '';
-          } else {
-            _partialResult = event.text;
-          }
-
-          if (matchResult.matched) {
-            _matchedWordIndex = matchResult.index;
-
-            _matchedWord = _document.wordAt(matchResult.index) ?? '';
-          }
-        });
-
-        break;
+        _handleSpeechResult(event);
 
       case SpeechEventType.failed:
         setState(() {
           _recognitionRunning = false;
 
-          _speechResultCode = event.resultCode;
+          _statusMessage = '';
 
-          _speechMessage = _speechUserMessage(event);
+          _errorMessage = _speechErrorMessage(event.resultCode);
         });
-
-        break;
     }
   }
 
   // ==========================================================================
-  // _handleModelDownloadEvent
+  // _handleSpeechResult
   // ==========================================================================
   //
   // Purpose:
-  //   Processes model-download lifecycle, progress and failure events.
+  //   Passes recognised speech to ScriptMatcher and updates the teleprompter
+  //   position when a match is found.
+  //
+  //   Detailed matching diagnostics are emitted through the shared logger.
   //
   // ==========================================================================
-  void _handleModelDownloadEvent(ModelDownloadEvent event) {
-    if (!mounted) {
+  void _handleSpeechResult(SpeechEvent event) {
+    if (event.text.isEmpty) {
       return;
     }
 
-    switch (event.type) {
-      case ModelDownloadEventType.started:
-        setState(() {
-          _modelDownloadInProgress = true;
+    final previousWordIndex = _matcher.currentWordIndex;
 
-          _downloadedBytes = event.downloaded;
-
-          _downloadTotalBytes = event.total;
-
-          _modelDownloadResultCode = event.resultCode;
-
-          _modelDownloadMessage = event.message;
-        });
-
-        break;
-
-      case ModelDownloadEventType.progress:
-        setState(() {
-          _downloadedBytes = event.downloaded;
-
-          _downloadTotalBytes = event.total;
-
-          _modelDownloadResultCode = event.resultCode;
-
-          _modelDownloadMessage = event.message;
-        });
-
-        break;
-
-      case ModelDownloadEventType.completed:
-        setState(() {
-          _modelDownloadInProgress = false;
-
-          _modelInstalled = true;
-
-          _downloadedBytes = event.downloaded;
-
-          _downloadTotalBytes = event.total;
-
-          _modelDownloadResultCode = event.resultCode;
-
-          _modelDownloadMessage = event.message;
-        });
-
-        //Start preparing the speech engine with this model
-        unawaited(_prepareSpeechEngine());
-
-        break;
-
-      case ModelDownloadEventType.failed:
-        unawaited(_handleModelDownloadFailure(event));
-
-        break;
-    }
-  }
-
-  // ==========================================================================
-  // _handleModelDownloadFailure
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Handles a failed model download and re-checks whether a previous verified
-  //   model remains installed.
-  //
-  //   This is important for transactional re-downloads: failure of the new
-  //   download must not imply that the existing model has been lost.
-  //
-  // ==========================================================================
-  Future<void> _handleModelDownloadFailure(ModelDownloadEvent event) async {
-    final existingModelStillInstalled = await _speechEngine.isModelDownloaded(
-      _language,
+    final result = _matcher.processTranscript(
+      event.text,
+      isFinal: event.isFinal,
     );
 
-    if (!mounted) {
+    final currentWordIndex = _matcher.currentWordIndex;
+
+    final currentWord = _document.wordAt(currentWordIndex);
+
+    _logger.d(
+      'TP_MATCH'
+      '|final=${event.isFinal}'
+      '|previous=$previousWordIndex'
+      '|matched=${result.matched}'
+      '|result_index=${result.matched ? currentWordIndex : -1}'
+      '|words_used=${result.wordsUsed}'
+      '|current=$currentWordIndex'
+      '|word=$currentWord'
+      '|text=${event.text}',
+    );
+
+    if (currentWordIndex == _currentWordIndex) {
       return;
     }
 
     setState(() {
-      _modelDownloadInProgress = false;
-
-      _modelInstalled = existingModelStillInstalled;
-
-      _downloadedBytes = event.downloaded;
-
-      _downloadTotalBytes = event.total;
-
-      _modelDownloadResultCode = event.resultCode;
-
-      _modelDownloadMessage = _modelDownloadUserMessage(
-        event,
-        existingModelStillInstalled: existingModelStillInstalled,
-      );
+      _currentWordIndex = currentWordIndex;
     });
   }
 
   // ==========================================================================
-  // _modelDownloadUserMessage
+  // _buildModelControls
   // ==========================================================================
   //
   // Purpose:
-  //   Converts model-download result codes into useful user-facing guidance.
+  //   Builds controls shown when the speech model is not yet available.
   //
   // ==========================================================================
-  String _modelDownloadUserMessage(
-    ModelDownloadEvent event, {
-    required bool existingModelStillInstalled,
-  }) {
-    switch (event.resultCode) {
-      case ModelDownloadResultCode.ok:
-        return event.message;
-
-      case ModelDownloadResultCode.unsupportedLanguage:
-        return 'No speech model is available for the selected language.';
-
-      case ModelDownloadResultCode.networkError:
-        return 'The speech model could not be downloaded. '
-            'Check your internet connection and try again.';
-
-      case ModelDownloadResultCode.serverError:
-        return 'The speech-model server returned an error. '
-            'Please try again.';
-
-      case ModelDownloadResultCode.metadataError:
-        return 'The speech-model information could not be verified. '
-            'Please try again.';
-
-      case ModelDownloadResultCode.integrityError:
-        if (existingModelStillInstalled) {
-          return 'The downloaded model failed its integrity check. '
-              'The existing verified model has been kept.';
-        }
-
-        return 'The downloaded model failed its integrity check. '
-            'Please download it again.';
-
-      case ModelDownloadResultCode.installError:
-        if (existingModelStillInstalled) {
-          return 'The replacement model could not be installed. '
-              'The existing verified model has been kept.';
-        }
-
-        return 'The speech model could not be installed. '
-            'Please try again.';
-
-      case ModelDownloadResultCode.internalError:
-        return 'An unexpected error occurred while downloading '
-            'the speech model.';
-    }
+  Widget _buildModelControls() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_modelDownloading) ...[
+          LinearProgressIndicator(
+            value: _modelDownloadProgress > 0 ? _modelDownloadProgress : null,
+          ),
+          const SizedBox(height: 16),
+          const Text('Downloading speech model...'),
+        ] else ...[
+          const Text(
+            'The speech recognition model must be downloaded before voice-controlled prompting can be used.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _downloadModel,
+            icon: const Icon(Icons.download),
+            label: const Text('Download Speech Model'),
+          ),
+        ],
+      ],
+    );
   }
 
   // ==========================================================================
-  // _speechUserMessage
+  // _buildRecognitionControls
   // ==========================================================================
   //
   // Purpose:
-  //   Converts speech result codes into useful user-facing guidance.
+  //   Builds the Start/Stop controls for an installed speech model.
   //
   // ==========================================================================
-  String _speechUserMessage(SpeechEvent event) {
-    switch (event.resultCode) {
-      case SpeechResultCode.ok:
-        return event.message;
-
-      case SpeechResultCode.unsupportedLanguage:
-        return 'Speech recognition is not available for the selected language.';
-
-      case SpeechResultCode.microphonePermissionDenied:
-        return 'Microphone permission is required for voice-controlled '
-            'prompting.';
-
-      case SpeechResultCode.audioInputError:
-        return 'The microphone audio stream could not be started or read.';
-
-      case SpeechResultCode.recognizerError:
-        return 'The speech recognizer encountered an error.';
-
-      case SpeechResultCode.internalError:
-        return 'An unexpected speech-recognition error occurred.';
-    }
-  }
-
-  // ==========================================================================
-  // _formatMegabytes
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Formats a byte count as a compact megabyte value for download progress.
-  //
-  // ==========================================================================
-  String _formatMegabytes(int bytes) {
-    final megabytes = bytes / (1024 * 1024);
-
-    return megabytes.toStringAsFixed(1);
+  Widget _buildRecognitionControls() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        FilledButton.icon(
+          onPressed:
+              !_modelInstalled || !_speechEngineReady || _recognitionRunning
+              ? null
+              : _startRecognition,
+          icon: const Icon(Icons.mic),
+          label: const Text('Start'),
+        ),
+        const SizedBox(width: 16),
+        OutlinedButton.icon(
+          onPressed: _recognitionRunning ? _stopRecognition : null,
+          icon: const Icon(Icons.stop),
+          label: const Text('Stop'),
+        ),
+      ],
+    );
   }
 
   // ==========================================================================
@@ -651,176 +797,53 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the current development teleprompter interface.
+  //   Builds the complete teleprompter session UI.
   //
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
-    final downloadHasError =
-        _modelDownloadResultCode != ModelDownloadResultCode.ok;
-
-    final speechHasError = _speechResultCode != SpeechResultCode.ok;
-
-    final downloadProgress = _downloadTotalBytes > 0
-        ? (_downloadedBytes / _downloadTotalBytes).clamp(0.0, 1.0).toDouble()
-        : null;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Auto Teleprompter')),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                _modelInstalled
-                    ? 'Speech model installed'
-                    : 'Speech model not installed',
-                style: Theme.of(context).textTheme.titleMedium,
+      body: Column(
+        children: [
+          Expanded(
+            child: Container(
+              color: Colors.black,
+              width: double.infinity,
+              child: TeleprompterView(
+                lines: _document.lines,
+                currentWordIndex: _currentWordIndex,
               ),
-
-              const SizedBox(height: 8),
-
-              if (_modelDownloadInProgress) ...[
-                LinearProgressIndicator(value: downloadProgress),
-
-                const SizedBox(height: 8),
-
-                if (_downloadTotalBytes > 0)
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!_modelInstalled)
+                  _buildModelControls()
+                else
+                  _buildRecognitionControls(),
+                if (_statusMessage.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(_statusMessage),
+                ],
+                if (_errorMessage.isNotEmpty) ...[
+                  const SizedBox(height: 12),
                   Text(
-                    '${_formatMegabytes(_downloadedBytes)} MB'
-                    ' / '
-                    '${_formatMegabytes(_downloadTotalBytes)} MB',
-                  ),
-
-                const SizedBox(height: 8),
-              ],
-
-              if (!_modelDownloadInProgress)
-                FilledButton(
-                  onPressed: _modelInstalled
-                      ? _redownloadModel
-                      : _downloadModel,
-                  child: Text(
-                    _modelInstalled
-                        ? 'Re-download speech model'
-                        : 'Download speech model',
-                  ),
-                ),
-
-              if (_modelDownloadMessage.isNotEmpty) ...[
-                const SizedBox(height: 8),
-
-                Text(
-                  _modelDownloadMessage,
-                  style: TextStyle(
-                    color: downloadHasError
-                        ? Theme.of(context).colorScheme.error
-                        : null,
-                  ),
-                ),
-              ],
-
-              if (downloadHasError && !_modelDownloadInProgress) ...[
-                const SizedBox(height: 8),
-
-                Row(
-                  children: [
-                    OutlinedButton(
-                      onPressed: _modelInstalled
-                          ? _redownloadModel
-                          : _downloadModel,
-                      child: const Text('Retry'),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    Expanded(
-                      child: Text(
-                        'Technical detail: '
-                        '${_modelDownloadResultCode.name}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-
-              const Divider(height: 32),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      onPressed:
-                          !_modelInstalled ||
-                              !_speechEngineReady ||
-                              _recognitionRunning
-                          ? null
-                          : _startRecognition,
-                      child: const Text('Start'),
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _recognitionRunning ? _stopRecognition : null,
-                      child: const Text('Stop'),
+                    _errorMessage,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ],
-              ),
-
-              if (_speechMessage.isNotEmpty) ...[
-                const SizedBox(height: 8),
-
-                Text(
-                  _speechMessage,
-                  style: TextStyle(
-                    color: speechHasError
-                        ? Theme.of(context).colorScheme.error
-                        : null,
-                  ),
-                ),
               ],
-
-              const SizedBox(height: 8),
-
-              Text(
-                'Partial: '
-                '${_partialResult.isEmpty ? '—' : _partialResult}',
-              ),
-
-              Text(
-                'Final: '
-                '${_finalResult.isEmpty ? '—' : _finalResult}',
-              ),
-
-              const Divider(height: 24),
-
-              Expanded(
-                child: TeleprompterView(
-                  lines: _document.lines,
-                  currentWordIndex: _matcher.currentWordIndex,
-                  readingPosition: 0.30,
-                ),
-              ),
-
-              const Divider(height: 16),
-
-              Text(
-                _matchedWordIndex >= 0
-                    ? 'Matched word '
-                          '$_matchedWordIndex: '
-                          '$_matchedWord'
-                    : 'No script position matched yet.',
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

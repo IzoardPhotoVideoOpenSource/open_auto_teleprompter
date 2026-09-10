@@ -6,34 +6,35 @@ import '../models/teleprompter_document.dart';
 // ============================================================================
 //
 // Purpose:
-//   Converts Auto Teleprompter's Markdown-like source format into a
-//   TeleprompterDocument.
+//   Converts teleprompter source text into a TeleprompterDocument.
 //
-//   ScriptParser understands source syntax only. It does not perform speech
-//   matching or presentation.
+//   The parser recognises the following semantic elements:
 //
-//   Initial supported syntax:
+//       Spoken text
+//           Ordinary non-empty lines.
 //
-//       Normal text
-//           Spoken text.
+//       Markdown headings
+//           Lines beginning with one to six '#' characters followed by
+//           whitespace. The Markdown marker is removed and the heading is
+//           visible but excluded from speech matching.
 //
-//       Blank line
-//           Preserved as visual spacing.
+//       Stage directions
+//           Text enclosed by:
 //
-//       :::stage
-//       stage direction text
-//       :::
+//               :::stage
+//               ...
+//               :::
 //
-//           Visible to the operator but excluded entirely from spoken-word
-//           indexing.
+//           Stage-direction text remains visible but is excluded from speech
+//           matching.
 //
-//   An unfinished stage-direction block simply continues to end-of-document.
+//       Spacers
+//           Blank source lines.
 //
-//   Existing co-host syntax is recognised:
+//       Co-host lines
+//           Spoken lines beginning with either ">>" or "@Name:".
 //
-//       >> Speaker text
-//
-//       @Name: Speaker text
+//   The parser is stateless and can safely be reused.
 //
 // ============================================================================
 class ScriptParser {
@@ -42,9 +43,10 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Parses source text into a TeleprompterDocument.
+  //   Parses source text and returns a complete TeleprompterDocument.
   //
-  //   The parser itself retains no state between calls.
+  //   An unterminated stage-direction block extends to the end of the source
+  //   rather than causing parsing to fail.
   //
   // ==========================================================================
   TeleprompterDocument parse(String source) {
@@ -52,28 +54,32 @@ class ScriptParser {
 
     final context = _ParseContext();
 
-    var insideStageDirection = false;
+    var inStageDirection = false;
 
     for (final sourceLine in normalizedSource.split('\n')) {
-      final text = sourceLine.trim();
+      if (inStageDirection) {
+        if (_isStageEnd(sourceLine)) {
+          inStageDirection = false;
+          continue;
+        }
 
-      if (!insideStageDirection && _isStageStart(text)) {
-        insideStageDirection = true;
-
-        continue;
-      }
-
-      if (insideStageDirection && _isStageEnd(text)) {
-        insideStageDirection = false;
+        _parseStageDirectionLine(sourceLine, context);
 
         continue;
       }
 
-      if (insideStageDirection) {
-        _parseStageDirectionLine(context, text);
-      } else {
-        _parseTextLine(context, text);
+      if (_isStageStart(sourceLine)) {
+        inStageDirection = true;
+        continue;
       }
+
+      if (_isHeading(sourceLine)) {
+        _parseHeadingLine(sourceLine, context);
+
+        continue;
+      }
+
+      _parseTextLine(sourceLine, context);
     }
 
     return TeleprompterDocument(
@@ -87,10 +93,15 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Parses one line of normal script text.
+  //   Parses an ordinary source line.
+  //
+  //   Blank lines become spacers. Non-empty lines become spoken lines and are
+  //   checked for the existing co-host conventions.
   //
   // ==========================================================================
-  void _parseTextLine(_ParseContext context, String text) {
+  void _parseTextLine(String sourceLine, _ParseContext context) {
+    final text = sourceLine.trim();
+
     if (text.isEmpty) {
       context.addLine(text: '', type: ScriptLineType.spacer);
 
@@ -110,12 +121,15 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Parses one line inside a stage-direction block.
+  //   Parses one line within a stage-direction block.
   //
-  //   Stage-direction text is displayed but contributes no spoken words.
+  //   Non-empty lines become visible stage directions. Blank lines remain
+  //   spacers so intentional formatting inside a stage block is preserved.
   //
   // ==========================================================================
-  void _parseStageDirectionLine(_ParseContext context, String text) {
+  void _parseStageDirectionLine(String sourceLine, _ParseContext context) {
+    final text = sourceLine.trim();
+
     if (text.isEmpty) {
       context.addLine(text: '', type: ScriptLineType.spacer);
 
@@ -126,15 +140,42 @@ class ScriptParser {
   }
 
   // ==========================================================================
+  // _parseHeadingLine
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Parses a Markdown ATX heading.
+  //
+  //   The leading Markdown heading marker is removed before the text is added
+  //   to the document.
+  //
+  //   Headings contain no matchable words and therefore do not alter spoken
+  //   word indexing.
+  //
+  // ==========================================================================
+  void _parseHeadingLine(String sourceLine, _ParseContext context) {
+    final text = sourceLine.replaceFirst(RegExp(r'^#{1,6}\s+'), '').trim();
+
+    context.addLine(text: text, type: ScriptLineType.heading);
+  }
+
+  // ==========================================================================
   // _splitWords
   // ==========================================================================
   //
   // Purpose:
-  //   Splits spoken source text into its display-word sequence.
+  //   Splits spoken text into the word sequence used by the document and
+  //   matcher.
   //
   // ==========================================================================
   List<String> _splitWords(String text) {
-    return text.split(RegExp(r'\s+'));
+    final trimmed = text.trim();
+
+    if (trimmed.isEmpty) {
+      return const [];
+    }
+
+    return trimmed.split(RegExp(r'\s+'));
   }
 
   // ==========================================================================
@@ -142,11 +183,11 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether a line opens a stage-direction block.
+  //   Identifies the opening delimiter of a stage-direction block.
   //
   // ==========================================================================
-  bool _isStageStart(String text) {
-    return text == ':::stage';
+  bool _isStageStart(String line) {
+    return line.trim().toLowerCase() == ':::stage';
   }
 
   // ==========================================================================
@@ -154,11 +195,26 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether a line closes a stage-direction block.
+  //   Identifies the closing delimiter of a stage-direction block.
   //
   // ==========================================================================
-  bool _isStageEnd(String text) {
-    return text == ':::';
+  bool _isStageEnd(String line) {
+    return line.trim() == ':::';
+  }
+
+  // ==========================================================================
+  // _isHeading
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Identifies Markdown ATX headings using one to six '#' characters.
+  //
+  //   A whitespace character must follow the heading marker, preventing
+  //   ordinary text such as "#hashtag" from being interpreted as a heading.
+  //
+  // ==========================================================================
+  bool _isHeading(String line) {
+    return RegExp(r'^#{1,6}\s+').hasMatch(line);
   }
 
   // ==========================================================================
@@ -166,15 +222,17 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Detects existing co-host line conventions.
+  //   Identifies the existing co-host line conventions.
   //
   // ==========================================================================
-  bool _isCoHostLine(String text) {
-    if (text.startsWith('>>')) {
+  bool _isCoHostLine(String line) {
+    final trimmed = line.trim();
+
+    if (trimmed.startsWith('>>')) {
       return true;
     }
 
-    return RegExp(r'^@[^:]+:').hasMatch(text);
+    return RegExp(r'^@\S+:').hasMatch(trimmed);
   }
 
   // ==========================================================================
@@ -182,7 +240,7 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Converts platform-specific line endings into '\n' before parsing.
+  //   Normalises platform-specific newline sequences to '\n' before parsing.
   //
   // ==========================================================================
   String _normalizeSource(String source) {
@@ -195,14 +253,14 @@ class ScriptParser {
 // ============================================================================
 //
 // Purpose:
-//   Holds mutable state belonging to one parsing operation.
+//   Holds the mutable state needed during one parse operation.
 //
-//   Keeping this state outside ScriptParser makes ScriptParser stateless and
-//   prevents one parse operation from affecting another.
+//   ScriptParser itself remains stateless. The context owns the list being
+//   constructed and maintains the next global spoken-word index.
 //
 // ============================================================================
 class _ParseContext {
-  final List<ScriptLine> lines = <ScriptLine>[];
+  final List<ScriptLine> lines = [];
 
   int _globalWordIndex = 0;
 
@@ -211,9 +269,11 @@ class _ParseContext {
   // ==========================================================================
   //
   // Purpose:
-  //   Creates one ScriptLine and maintains global spoken-word indexing.
+  //   Adds a semantic line to the parsed document.
   //
-  //   Only supplied words advance the global word index.
+  //   Only supplied spoken words advance the global word index. Headings,
+  //   stage directions and spacers therefore naturally occupy no positions in
+  //   the speech-matching sequence.
   //
   // ==========================================================================
   void addLine({
@@ -225,7 +285,7 @@ class _ParseContext {
     lines.add(
       ScriptLine(
         text: text,
-        words: words,
+        words: List<String>.unmodifiable(words),
         startWordIndex: _globalWordIndex,
         type: type,
         isCoHost: isCoHost,

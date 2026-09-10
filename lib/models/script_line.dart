@@ -3,35 +3,35 @@
 // ============================================================================
 //
 // Purpose:
-//   Identifies the semantic role of a line in a teleprompter script.
+//   Identifies the semantic role of a line in a teleprompter document.
 //
-//   spoken:
-//       Text presented to the operator and potentially matched against speech.
+//   spoken
+//       Text which is visible and participates in speech matching.
 //
-//   stageDirection:
-//       Text presented to the operator but never included in speech matching.
+//   stageDirection
+//       Visible production guidance which is not spoken or matched.
 //
-//   spacer:
-//       A blank line retained for presentation/paragraph spacing.
+//   heading
+//       Visible Markdown heading text which is not spoken or matched.
+//
+//   spacer
+//       An intentional blank line used only for presentation.
 //
 // ============================================================================
-enum ScriptLineType { spoken, stageDirection, spacer }
+enum ScriptLineType { spoken, stageDirection, heading, spacer }
 
 // ============================================================================
 // ScriptLine
 // ============================================================================
 //
 // Purpose:
-//   Represents one logical display line in a parsed teleprompter script.
+//   Represents one semantic line in a parsed teleprompter document.
 //
-//   Spoken lines contain words and participate in the script's global word
-//   indexing.
+//   Spoken lines contain words and occupy positions in the document's global
+//   spoken-word sequence.
 //
-//   Stage directions and spacers contain no matchable words and therefore do
-//   not advance the global word index.
-//
-//   isCoHost preserves the existing speaker-skipping behaviour used by the
-//   ScriptMatcher.
+//   Stage directions, headings and spacers contain no matchable words and
+//   therefore do not advance the global spoken-word index.
 //
 // ============================================================================
 class ScriptLine {
@@ -58,7 +58,7 @@ class ScriptLine {
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether this line contains spoken script text.
+  //   Indicates whether this line contains words intended to be spoken.
   //
   // ==========================================================================
   bool get isSpoken => type == ScriptLineType.spoken;
@@ -68,17 +68,27 @@ class ScriptLine {
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether this line is a visible but non-spoken stage direction.
+  //   Indicates whether this line contains a stage direction.
   //
   // ==========================================================================
   bool get isStageDirection => type == ScriptLineType.stageDirection;
+
+  // ==========================================================================
+  // isHeading
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Indicates whether this line is a Markdown heading.
+  //
+  // ==========================================================================
+  bool get isHeading => type == ScriptLineType.heading;
 
   // ==========================================================================
   // isSpacer
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether this line exists only to preserve visual spacing.
+  //   Indicates whether this line represents intentional vertical spacing.
   //
   // ==========================================================================
   bool get isSpacer => type == ScriptLineType.spacer;
@@ -88,7 +98,7 @@ class ScriptLine {
   // ==========================================================================
   //
   // Purpose:
-  //   Reports whether this line contains no matchable words.
+  //   Indicates whether this line contains no matchable spoken words.
   //
   // ==========================================================================
   bool get isEmpty => words.isEmpty;
@@ -98,8 +108,8 @@ class ScriptLine {
   // ==========================================================================
   //
   // Purpose:
-  //   Converts a word index local to this line into the corresponding global
-  //   script word index.
+  //   Converts a word's position within this line into its global spoken-word
+  //   position within the complete document.
   //
   // ==========================================================================
   int globalWordIndex(int indexInLine) {
