@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.auto_teleprompter"
+    namespace = "com.izoardphoto.auto_teleprompter"
 
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.auto_teleprompter"
+        applicationId = "com.izoardphoto.auto_teleprompter"
 
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion

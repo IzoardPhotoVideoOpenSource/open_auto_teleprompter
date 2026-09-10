@@ -1,4 +1,4 @@
-package com.example.auto_teleprompter;
+package com.izoardphoto.auto_teleprompter;
 
 import io.flutter.embedding.android.FlutterActivity;
 
