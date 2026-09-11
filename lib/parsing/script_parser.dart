@@ -43,10 +43,37 @@ class ScriptParser {
   // ==========================================================================
   //
   // Purpose:
-  //   Parses source text and returns a complete TeleprompterDocument.
+  //   Parses teleprompter-script source text and returns a complete
+  //   TeleprompterDocument.
   //
-  //   An unterminated stage-direction block extends to the end of the source
-  //   rather than causing parsing to fail.
+  //   The parser recognises:
+  //
+  //     - ordinary spoken text;
+  //     - Markdown headings;
+  //     - stage-direction blocks;
+  //     - blank lines;
+  //     - optional teleprompter-script language metadata;
+  //     - Markdown HTML comments.
+  //
+  //   A teleprompter script may declare its language using:
+  //
+  //       <!-- teleprompter-language: en-GB -->
+  //
+  //   The first valid language declaration is retained. Once a language has
+  //   been found, subsequent HTML comments are handled as ordinary Markdown
+  //   comments and are not inspected again for language metadata.
+  //
+  //   Markdown HTML comments are not displayed and do not participate in speech
+  //   matching.
+  //
+  //   If no valid language declaration is present,
+  //   declaredTeleprompterScriptLanguageTag remains null. The application's
+  //   default teleprompter-script language is applied later.
+  //
+  //   HTML comments inside a stage-direction block are treated as stage-direction
+  //   text because stage content takes precedence over Markdown interpretation.
+  //
+  //   An unterminated stage-direction block extends to the end of the source.
   //
   // ==========================================================================
   TeleprompterDocument parse(String source) {
@@ -54,9 +81,15 @@ class ScriptParser {
 
     final context = _ParseContext();
 
+    String? declaredTeleprompterScriptLanguageTag;
+
     var inStageDirection = false;
 
     for (final sourceLine in normalizedSource.split('\n')) {
+      // ----------------------------------------------------------------------
+      // Once inside a stage-direction block, everything except the closing
+      // delimiter is stage-direction content.
+      // ----------------------------------------------------------------------
       if (inStageDirection) {
         if (_isStageEnd(sourceLine)) {
           inStageDirection = false;
@@ -68,23 +101,71 @@ class ScriptParser {
         continue;
       }
 
+      // ----------------------------------------------------------------------
+      // Detect the start of a stage-direction block.
+      // ----------------------------------------------------------------------
       if (_isStageStart(sourceLine)) {
         inStageDirection = true;
         continue;
       }
 
+      // ----------------------------------------------------------------------
+      // Only look for a teleprompter-script language while one has not already
+      // been declared.
+      //
+      // This makes the first valid language declaration authoritative and avoids
+      // repeatedly parsing later comments for language metadata.
+      // ----------------------------------------------------------------------
+      if (declaredTeleprompterScriptLanguageTag == null) {
+        final teleprompterScriptLanguageTag = _parseTeleprompterScriptLanguage(
+          sourceLine,
+        );
+
+        if (teleprompterScriptLanguageTag != null) {
+          declaredTeleprompterScriptLanguageTag = teleprompterScriptLanguageTag;
+
+          continue;
+        }
+      }
+
+      // ----------------------------------------------------------------------
+      // Any Markdown HTML comment which has not already been consumed as
+      // recognised teleprompter metadata is ignored.
+      //
+      // This includes:
+      //
+      //     <!-- author's note -->
+      //
+      //     <!-- teleprompter-language: -->
+      //
+      // and subsequent language declarations after the first valid one.
+      // ----------------------------------------------------------------------
+      if (_isMarkdownHtmlComment(sourceLine)) {
+        continue;
+      }
+
+      // ----------------------------------------------------------------------
+      // Markdown headings are visible but non-spoken document content.
+      // ----------------------------------------------------------------------
       if (_isHeading(sourceLine)) {
         _parseHeadingLine(sourceLine, context);
 
         continue;
       }
 
+      // ----------------------------------------------------------------------
+      // Anything else is ordinary teleprompter-script content.
+      //
+      // _parseTextLine() handles spoken lines and blank-line spacers.
+      // ----------------------------------------------------------------------
       _parseTextLine(sourceLine, context);
     }
 
     return TeleprompterDocument(
       sourceText: normalizedSource,
       lines: context.lines,
+      declaredTeleprompterScriptLanguageTag:
+          declaredTeleprompterScriptLanguageTag,
     );
   }
 
@@ -114,6 +195,40 @@ class ScriptParser {
       words: _splitWords(text),
       isCoHost: _isCoHostLine(text),
     );
+  }
+
+  // ==========================================================================
+  // _parseTeleprompterScriptLanguage
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Extracts an optional teleprompter-script language declaration.
+  //
+  //   Metadata uses an ordinary Markdown-compatible HTML comment:
+  //
+  //       <!-- teleprompter-language: en-GB -->
+  //
+  //   Empty declarations are ignored and therefore fall back to the user's
+  //   default teleprompter-script language.
+  //
+  // ==========================================================================
+  String? _parseTeleprompterScriptLanguage(String line) {
+    final match = RegExp(
+      r'^\s*<!--\s*teleprompter-language\s*:\s*(.*?)\s*-->\s*$',
+      caseSensitive: false,
+    ).firstMatch(line);
+
+    if (match == null) {
+      return null;
+    }
+
+    final teleprompterScriptLanguageTag = match.group(1)?.trim() ?? '';
+
+    if (teleprompterScriptLanguageTag.isEmpty) {
+      return null;
+    }
+
+    return teleprompterScriptLanguageTag;
   }
 
   // ==========================================================================
@@ -176,6 +291,21 @@ class ScriptParser {
     }
 
     return trimmed.split(RegExp(r'\s+'));
+  }
+
+  // ==========================================================================
+  // _isMarkdownHtmlComment
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Identifies a complete single-line Markdown HTML comment.
+  //
+  //   Comments which are not consumed as recognised teleprompter metadata are
+  //   ignored rather than displayed or treated as spoken text.
+  //
+  // ==========================================================================
+  bool _isMarkdownHtmlComment(String line) {
+    return RegExp(r'^\s*<!--.*-->\s*$').hasMatch(line);
   }
 
   // ==========================================================================

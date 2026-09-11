@@ -28,6 +28,8 @@ import 'script_line.dart';
 class TeleprompterDocument {
   final String sourceText;
 
+  final String? declaredTeleprompterScriptLanguageTag;
+
   final List<ScriptLine> lines;
 
   final List<String> words;
@@ -51,6 +53,7 @@ class TeleprompterDocument {
   factory TeleprompterDocument({
     required String sourceText,
     required List<ScriptLine> lines,
+    String? declaredTeleprompterScriptLanguageTag,
   }) {
     final storedLines = List<ScriptLine>.unmodifiable(lines);
 
@@ -84,6 +87,8 @@ class TeleprompterDocument {
       words: List<String>.unmodifiable(words),
       normalizedWords: List<String>.unmodifiable(normalizedWords),
       wordLineIndices: List<int>.unmodifiable(wordLineIndices),
+      declaredTeleprompterScriptLanguageTag:
+          declaredTeleprompterScriptLanguageTag,
     );
   }
 
@@ -96,6 +101,7 @@ class TeleprompterDocument {
     required this.words,
     required this.normalizedWords,
     required this._wordLineIndices,
+    required this.declaredTeleprompterScriptLanguageTag,
   });
 
   // ==========================================================================
