@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
 
+import 'language/teleprompter_script_language_resolver.dart';
 import 'logging/logging_config.dart';
 import 'matching/script_matcher.dart';
 import 'models/teleprompter_document.dart';
@@ -12,6 +13,7 @@ import 'speech/model_download_event.dart';
 import 'speech/sherpa_speech_engine.dart';
 import 'speech/speech_engine.dart';
 import 'speech/speech_event.dart';
+import 'settings/teleprompter_settings.dart';
 import 'teleprompter/teleprompter_view.dart';
 
 // ============================================================================
@@ -33,9 +35,10 @@ void main() {
 // Purpose:
 //   Defines the root Flutter application.
 //
-//   Script selection is the application's initial screen. A teleprompter
-//   session is only created after a ScriptLoader has successfully returned a
-//   TeleprompterDocument.
+//   Teleprompter-script selection is the application's initial screen. A
+//   teleprompter session is only created after a ScriptLoader has returned a
+//   TeleprompterDocument and the teleprompter-script language has been
+//   resolved.
 //
 // ============================================================================
 class AutoTeleprompterApp extends StatelessWidget {
@@ -64,8 +67,8 @@ class AutoTeleprompterApp extends StatelessWidget {
 //   Provides the application's script-selection screen.
 //
 //   This screen knows only about the ScriptLoader abstraction. It requests a
-//   complete TeleprompterDocument and passes that document to a new
-//   teleprompter session.
+//   complete TeleprompterDocument, resolves its effective teleprompter-script
+//   language, and only then creates a new teleprompter session.
 //
 //   It deliberately has no knowledge of ScriptParser, file formats or the
 //   mechanism used to obtain script text.
@@ -83,11 +86,14 @@ class ScriptSelectionScreen extends StatefulWidget {
 // ============================================================================
 //
 // Purpose:
-//   Manages script acquisition and navigation into a teleprompter session.
+//   Manages teleprompter-script acquisition, language resolution, and
+//   navigation into a teleprompter session.
 //
 // ============================================================================
 class _ScriptSelectionScreenState extends State<ScriptSelectionScreen> {
-  final ScriptLoader _scriptLoader = FileScriptLoader();
+  final ScriptLoader _teleprompterScriptLoader = FileScriptLoader();
+
+  final TeleprompterSettings _teleprompterSettings = TeleprompterSettings();
 
   bool _loading = false;
 
@@ -117,13 +123,14 @@ class _ScriptSelectionScreenState extends State<ScriptSelectionScreen> {
     });
 
     try {
-      final document = await _scriptLoader.loadScript();
+      final teleprompterScriptDocument = await _teleprompterScriptLoader
+          .loadScript();
 
       if (!mounted) {
         return;
       }
 
-      if (document == null) {
+      if (teleprompterScriptDocument == null) {
         setState(() {
           _loading = false;
         });
@@ -131,14 +138,29 @@ class _ScriptSelectionScreenState extends State<ScriptSelectionScreen> {
         return;
       }
 
-      if (document.wordCount == 0) {
+      if (teleprompterScriptDocument.wordCount == 0) {
         setState(() {
           _loading = false;
-          _errorMessage = 'The selected script contains no spoken text.';
+          _errorMessage =
+              'The selected teleprompter script contains no spoken text.';
         });
 
         return;
       }
+
+      final defaultTeleprompterScriptLanguageTag = await _teleprompterSettings
+          .getDefaultTeleprompterScriptLanguageTag();
+
+      if (!mounted) {
+        return;
+      }
+
+      final teleprompterScriptLanguageTag =
+          TeleprompterScriptLanguageResolver.resolveLanguageTag(
+            teleprompterScriptDocument: teleprompterScriptDocument,
+            defaultTeleprompterScriptLanguageTag:
+                defaultTeleprompterScriptLanguageTag,
+          );
 
       setState(() {
         _loading = false;
@@ -146,7 +168,10 @@ class _ScriptSelectionScreenState extends State<ScriptSelectionScreen> {
 
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (context) => _TeleprompterScreen(document: document),
+          builder: (context) => _TeleprompterScreen(
+            teleprompterScriptDocument: teleprompterScriptDocument,
+            teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
+          ),
         ),
       );
     } catch (_) {
@@ -156,7 +181,7 @@ class _ScriptSelectionScreenState extends State<ScriptSelectionScreen> {
 
       setState(() {
         _loading = false;
-        _errorMessage = 'Unable to load the selected script.';
+        _errorMessage = 'Unable to load the selected teleprompter script.';
       });
     }
   }
@@ -214,14 +239,20 @@ class _ScriptSelectionScreenState extends State<ScriptSelectionScreen> {
 // Purpose:
 //   Hosts one active teleprompter session.
 //
-//   The screen receives an already constructed TeleprompterDocument. It knows
-//   nothing about how that document was obtained or parsed.
+//   The screen receives an already constructed TeleprompterDocument and a
+//   resolved, non-null teleprompter-script language. It knows nothing about
+//   how the document was obtained or how its language was resolved.
 //
 // ============================================================================
 class _TeleprompterScreen extends StatefulWidget {
-  final TeleprompterDocument document;
+  final TeleprompterDocument teleprompterScriptDocument;
 
-  const _TeleprompterScreen({required this.document});
+  final String teleprompterScriptLanguageTag;
+
+  const _TeleprompterScreen({
+    required this.teleprompterScriptDocument,
+    required this.teleprompterScriptLanguageTag,
+  });
 
   @override
   State<_TeleprompterScreen> createState() => _TeleprompterScreenState();
@@ -244,13 +275,13 @@ class _TeleprompterScreen extends StatefulWidget {
 //
 // ============================================================================
 class _TeleprompterScreenState extends State<_TeleprompterScreen> {
-  static const String _language = 'en-GB';
-
   static final Logger _logger = LoggingConfig.createLogger(
     'TeleprompterScreen',
   );
 
-  late final TeleprompterDocument _document;
+  late final TeleprompterDocument _teleprompterScriptDocument;
+
+  late final String _teleprompterScriptLanguageTag;
 
   late final ScriptMatcher _matcher;
 
@@ -291,9 +322,11 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
   void initState() {
     super.initState();
 
-    _document = widget.document;
+    _teleprompterScriptDocument = widget.teleprompterScriptDocument;
 
-    _matcher = ScriptMatcher(document: _document);
+    _teleprompterScriptLanguageTag = widget.teleprompterScriptLanguageTag;
+
+    _matcher = ScriptMatcher(document: _teleprompterScriptDocument);
 
     _currentWordIndex = _matcher.currentWordIndex;
 
@@ -303,6 +336,12 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
 
     _modelDownloadSubscription = _speechEngine.modelDownloadEvents.listen(
       _handleModelDownloadEvent,
+    );
+
+    _logger.d(
+      'TP_LANGUAGE'
+      '|declared=${_teleprompterScriptDocument.declaredTeleprompterScriptLanguageTag}'
+      '|effective=$_teleprompterScriptLanguageTag',
     );
 
     unawaited(_checkModelInstallation());
@@ -340,9 +379,13 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
   //
   // ==========================================================================
   Future<void> _checkModelInstallation() async {
-    _logger.d('TP_MODEL|event=check_begin|language=$_language');
+    _logger.d(
+      'TP_MODEL|event=check_begin|language=$_teleprompterScriptLanguageTag',
+    );
 
-    final installed = await _speechEngine.isModelDownloaded(_language);
+    final installed = await _speechEngine.isModelDownloaded(
+      _teleprompterScriptLanguageTag,
+    );
 
     _logger.d('TP_MODEL|event=check_complete|installed=$installed');
 
@@ -386,7 +429,9 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
       _errorMessage = '';
     });
 
-    final resultCode = await _speechEngine.prepare(_language);
+    final resultCode = await _speechEngine.prepare(
+      _teleprompterScriptLanguageTag,
+    );
 
     if (!mounted) {
       return;
@@ -410,18 +455,6 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Ensures that the speech-recognition model is available.
-  //
-  //   The installation state is checked again before starting a download. This
-  //   prevents stale UI state from offering a download when the model manager
-  //   already has a valid installed model.
-  //
-  // ==========================================================================
-  // ==========================================================================
-  // _downloadModel
-  // ==========================================================================
-  //
-  // Purpose:
   //   Starts downloading the speech-recognition model.
   //
   // ==========================================================================
@@ -440,7 +473,7 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
       _statusMessage = 'Downloading speech model...';
     });
 
-    await _speechEngine.downloadModel(_language);
+    await _speechEngine.downloadModel(_teleprompterScriptLanguageTag);
   }
 
   // ==========================================================================
@@ -508,7 +541,9 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
   //
   // ==========================================================================
   Future<void> _handleModelDownloadFailure(ModelDownloadEvent event) async {
-    final installed = await _speechEngine.isModelDownloaded(_language);
+    final installed = await _speechEngine.isModelDownloaded(
+      _teleprompterScriptLanguageTag,
+    );
 
     if (!mounted) {
       return;
@@ -616,7 +651,7 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
       _statusMessage = 'Starting...';
     });
 
-    await _speechEngine.startRecognition(_language);
+    await _speechEngine.startRecognition(_teleprompterScriptLanguageTag);
   }
 
   // ==========================================================================
@@ -705,7 +740,7 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
 
     final currentWordIndex = _matcher.currentWordIndex;
 
-    final currentWord = _document.wordAt(currentWordIndex);
+    final currentWord = _teleprompterScriptDocument.wordAt(currentWordIndex);
 
     _logger.d(
       'TP_MATCH'
@@ -811,7 +846,7 @@ class _TeleprompterScreenState extends State<_TeleprompterScreen> {
               color: Colors.black,
               width: double.infinity,
               child: TeleprompterView(
-                lines: _document.lines,
+                lines: _teleprompterScriptDocument.lines,
                 currentWordIndex: _currentWordIndex,
               ),
             ),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:auto_teleprompter/language/teleprompter_script_language_resolver.dart';
 import 'package:auto_teleprompter/parsing/script_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +79,21 @@ void main() {
       expect(
         teleprompterScriptDocument.declaredTeleprompterScriptLanguageTag,
         'fr-FR',
+      );
+    });
+
+    test('canonical test teleprompter script declares en-GB', () async {
+      final teleprompterScriptText = await File(
+        'test_teleprompter_scripts/auto_teleprompter_test_script.md',
+      ).readAsString();
+
+      final teleprompterScriptDocument = ScriptParser().parse(
+        teleprompterScriptText,
+      );
+
+      expect(
+        teleprompterScriptDocument.declaredTeleprompterScriptLanguageTag,
+        'en-GB',
       );
     });
   });
