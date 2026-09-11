@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../scripts/teleprompter_script_selection_screen.dart';
+import '../home/home_screen.dart';
 
 // ============================================================================
 // AutoTeleprompterApp
@@ -9,10 +9,8 @@ import '../scripts/teleprompter_script_selection_screen.dart';
 // Purpose:
 //   Defines the root Flutter application.
 //
-//   The application currently opens on teleprompter-script selection. The
-//   application shell can evolve independently of the script-loading and
-//   teleprompter-session implementations now that those responsibilities live
-//   in separate widgets.
+//   HomeScreen owns the application's primary navigation and the current
+//   teleprompter-script selection.
 //
 // ============================================================================
 class AutoTeleprompterApp extends StatelessWidget {
@@ -28,7 +26,7 @@ class AutoTeleprompterApp extends StatelessWidget {
         colorSchemeSeed: Colors.blue,
         useMaterial3: true,
       ),
-      home: const TeleprompterScriptSelectionScreen(),
+      home: const HomeScreen(),
     );
   }
 }

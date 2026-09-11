@@ -13,7 +13,7 @@ import '../speech/speech_event.dart';
 import 'teleprompter_view.dart';
 
 // ============================================================================
-// TeleprompterScreen
+// TeleprompterSessionView
 // ============================================================================
 //
 // Purpose:
@@ -24,23 +24,24 @@ import 'teleprompter_view.dart';
 //   how the document was obtained or how its language was resolved.
 //
 // ============================================================================
-class TeleprompterScreen extends StatefulWidget {
+class TeleprompterSessionView extends StatefulWidget {
   final TeleprompterDocument teleprompterScriptDocument;
 
   final String teleprompterScriptLanguageTag;
 
-  const TeleprompterScreen({
+  const TeleprompterSessionView({
     super.key,
     required this.teleprompterScriptDocument,
     required this.teleprompterScriptLanguageTag,
   });
 
   @override
-  State<TeleprompterScreen> createState() => _TeleprompterScreenState();
+  State<TeleprompterSessionView> createState() =>
+      _TeleprompterSessionViewState();
 }
 
 // ============================================================================
-// _TeleprompterScreenState
+// _TeleprompterSessionViewState
 // ============================================================================
 //
 // Purpose:
@@ -55,9 +56,9 @@ class TeleprompterScreen extends StatefulWidget {
 //     - expose the matcher's current word to TeleprompterView.
 //
 // ============================================================================
-class _TeleprompterScreenState extends State<TeleprompterScreen> {
+class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   static final Logger _logger = LoggingConfig.createLogger(
-    'TeleprompterScreen',
+    'TeleprompterSessionView',
   );
 
   late final TeleprompterDocument _teleprompterScriptDocument;
@@ -618,49 +619,44 @@ class _TeleprompterScreenState extends State<TeleprompterScreen> {
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Auto Teleprompter')),
-      body: Column(
-        children: [
-          Expanded(
-            child: Container(
-              color: Colors.black,
-              width: double.infinity,
-              child: TeleprompterView(
-                lines: _teleprompterScriptDocument.lines,
-                currentWordIndex: _currentWordIndex,
-              ),
-            ),
-          ),
-          Container(
+    return Column(
+      children: [
+        Expanded(
+          child: Container(
+            color: Colors.black,
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!_modelInstalled)
-                  _buildModelControls()
-                else
-                  _buildRecognitionControls(),
-                if (_statusMessage.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(_statusMessage),
-                ],
-                if (_errorMessage.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _errorMessage,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-              ],
+            child: TeleprompterView(
+              lines: _teleprompterScriptDocument.lines,
+              currentWordIndex: _currentWordIndex,
             ),
           ),
-        ],
-      ),
+        ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!_modelInstalled)
+                _buildModelControls()
+              else
+                _buildRecognitionControls(),
+              if (_statusMessage.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(_statusMessage),
+              ],
+              if (_errorMessage.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _errorMessage,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
