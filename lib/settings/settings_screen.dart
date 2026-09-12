@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../language/teleprompter_script_language.dart';
 import '../language/teleprompter_script_language_localizations.dart';
 import '../l10n/app_localizations.dart';
+import 'application_settings.dart';
 import 'teleprompter_settings.dart';
 
 // ============================================================================
@@ -12,16 +13,25 @@ import 'teleprompter_settings.dart';
 // Purpose:
 //   Provides user-facing application settings.
 //
-//   The first setting is the default teleprompter-script language. This
-//   language is used only when a teleprompter script does not explicitly
-//   declare its own language.
+//   Application-interface language and teleprompter-script language are
+//   separate settings because they describe different things:
 //
-//   Speech-model details remain hidden from the user. The available language
-//   choices are defined by TeleprompterScriptLanguages.
+//     * Application language controls menus, labels, buttons, and messages.
+//     * Default teleprompter-script language controls speech recognition when
+//       the loaded teleprompter script does not declare its own language.
 //
 // ============================================================================
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final ApplicationLocalePreference applicationLocalePreference;
+
+  final ValueChanged<ApplicationLocalePreference>
+  onApplicationLocalePreferenceChanged;
+
+  const SettingsScreen({
+    super.key,
+    required this.applicationLocalePreference,
+    required this.onApplicationLocalePreferenceChanged,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -32,15 +42,19 @@ class SettingsScreen extends StatefulWidget {
 // ============================================================================
 //
 // Purpose:
-//   Loads and persists application settings.
+//   Loads and persists user-facing application settings.
 //
 // ============================================================================
 class _SettingsScreenState extends State<SettingsScreen> {
+  final ApplicationSettings _applicationSettings = ApplicationSettings();
+
   final TeleprompterSettings _teleprompterSettings = TeleprompterSettings();
 
   bool _loading = true;
 
   bool _saving = false;
+
+  late ApplicationLocalePreference _applicationLocalePreference;
 
   String? _defaultTeleprompterScriptLanguageTag;
 
@@ -51,12 +65,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Begins loading persisted settings when the screen is created.
+  //   Initializes the already-loaded application locale preference and begins
+  //   loading the remaining persisted settings.
   //
   // ==========================================================================
   @override
   void initState() {
     super.initState();
+
+    _applicationLocalePreference = widget.applicationLocalePreference;
 
     _loadSettings();
   }
@@ -67,6 +84,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   //
   // Purpose:
   //   Loads the persisted default teleprompter-script language.
+  //
+  //   The application-locale preference has already been loaded before
+  //   runApp() and is supplied by the root application.
   //
   // ==========================================================================
   Future<void> _loadSettings() async {
@@ -95,6 +115,62 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _loading = false;
 
         _errorMessage = AppLocalizations.of(context).unableToLoadSettings;
+      });
+    }
+  }
+
+  // ==========================================================================
+  // _setApplicationLocalePreference
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Persists and immediately applies a new application-interface language
+  //   preference.
+  //
+  //   The callback reaches the root AutoTeleprompterApp, which rebuilds
+  //   MaterialApp with the new locale. This changes UI language only.
+  //
+  // ==========================================================================
+  Future<void> _setApplicationLocalePreference(
+    ApplicationLocalePreference applicationLocalePreference,
+  ) async {
+    if (_saving ||
+        applicationLocalePreference == _applicationLocalePreference) {
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+
+      _errorMessage = '';
+    });
+
+    try {
+      await _applicationSettings.setApplicationLocalePreference(
+        applicationLocalePreference,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _applicationLocalePreference = applicationLocalePreference;
+
+        _saving = false;
+      });
+
+      widget.onApplicationLocalePreferenceChanged(applicationLocalePreference);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _saving = false;
+
+        _errorMessage = AppLocalizations.of(context)
+            .unableToSaveApplicationLanguage;
       });
     }
   }
@@ -155,6 +231,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // ==========================================================================
+  // _applicationLanguageLabel
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Returns the localized label for an application-locale preference.
+  //
+  //   Explicit language choices use their native names so they remain easy to
+  //   identify even when the current UI language is unfamiliar to the user.
+  //
+  // ==========================================================================
+  String _applicationLanguageLabel(
+    ApplicationLocalePreference applicationLocalePreference,
+  ) {
+    final localizations = AppLocalizations.of(context);
+
+    switch (applicationLocalePreference) {
+      case ApplicationLocalePreference.systemDefault:
+        return localizations.applicationLanguageSystemDefault;
+
+      case ApplicationLocalePreference.english:
+        return localizations.applicationLanguageEnglish;
+
+      case ApplicationLocalePreference.french:
+        return localizations.applicationLanguageFrench;
+    }
+  }
+
+  // ==========================================================================
   // build
   // ==========================================================================
   //
@@ -164,29 +268,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).settingsTitle)),
+      appBar: AppBar(title: Text(localizations.settingsTitle)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(24),
               children: [
                 Text(
-                  AppLocalizations.of(context)
-                      .teleprompterScriptsSettingsSection,
+                  localizations.applicationSettingsSection,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  AppLocalizations.of(context).defaultScriptLanguageExplanation,
+                Text(localizations.applicationLanguageExplanation),
+                const SizedBox(height: 24),
+                DropdownButtonFormField<ApplicationLocalePreference>(
+                  initialValue: _applicationLocalePreference,
+                  decoration: InputDecoration(
+                    labelText: localizations.applicationLanguageLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: ApplicationLocalePreference.values.map((
+                    applicationLocalePreference,
+                  ) {
+                    return DropdownMenuItem<ApplicationLocalePreference>(
+                      value: applicationLocalePreference,
+                      child: Text(
+                        _applicationLanguageLabel(applicationLocalePreference),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: _saving
+                      ? null
+                      : (applicationLocalePreference) {
+                          if (applicationLocalePreference == null) {
+                            return;
+                          }
+
+                          _setApplicationLocalePreference(
+                            applicationLocalePreference,
+                          );
+                        },
                 ),
+                const SizedBox(height: 36),
+                Text(
+                  localizations.teleprompterScriptsSettingsSection,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(localizations.defaultScriptLanguageExplanation),
                 const SizedBox(height: 24),
                 DropdownButtonFormField<String>(
                   initialValue: _defaultTeleprompterScriptLanguageTag,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)
-                        .defaultTeleprompterScriptLanguageLabel,
-                    border: OutlineInputBorder(),
+                    labelText:
+                        localizations.defaultTeleprompterScriptLanguageLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   items: TeleprompterScriptLanguages
                       .supportedTeleprompterScriptLanguages
@@ -219,9 +358,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const LinearProgressIndicator(),
                 ],
                 const SizedBox(height: 12),
-                Text(
-                  AppLocalizations.of(context).declaredLanguageOverridesDefault,
-                ),
+                Text(localizations.declaredLanguageOverridesDefault),
                 if (_errorMessage.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(

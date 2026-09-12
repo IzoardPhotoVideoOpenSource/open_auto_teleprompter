@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../language/teleprompter_script_language.dart';
 import '../language/teleprompter_script_language_localizations.dart';
 import '../l10n/app_localizations.dart';
 import '../language/teleprompter_script_language_resolver.dart';

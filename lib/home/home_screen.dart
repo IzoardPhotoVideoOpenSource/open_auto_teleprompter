@@ -4,6 +4,7 @@ import '../language/teleprompter_script_language_resolver.dart';
 import '../l10n/app_localizations.dart';
 import '../models/teleprompter_document.dart';
 import '../scripts/teleprompter_script_tab.dart';
+import '../settings/application_settings.dart';
 import '../settings/settings_screen.dart';
 import '../settings/teleprompter_settings.dart';
 import '../teleprompter/teleprompter_session_view.dart';
@@ -24,7 +25,16 @@ import '../teleprompter/teleprompter_session_view.dart';
 //
 // ============================================================================
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final ApplicationLocalePreference applicationLocalePreference;
+
+  final ValueChanged<ApplicationLocalePreference>
+  onApplicationLocalePreferenceChanged;
+
+  const HomeScreen({
+    super.key,
+    required this.applicationLocalePreference,
+    required this.onApplicationLocalePreferenceChanged,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -108,7 +118,13 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==========================================================================
   Future<void> _openSettings() async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (context) => const SettingsScreen()),
+      MaterialPageRoute<void>(
+        builder: (context) => SettingsScreen(
+          applicationLocalePreference: widget.applicationLocalePreference,
+          onApplicationLocalePreferenceChanged:
+              widget.onApplicationLocalePreferenceChanged,
+        ),
+      ),
     );
 
     if (!mounted) {

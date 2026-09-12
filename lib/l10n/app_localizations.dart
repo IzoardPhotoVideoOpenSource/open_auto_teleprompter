@@ -146,6 +146,48 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
+  /// No description provided for @applicationSettingsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get applicationSettingsSection;
+
+  /// No description provided for @applicationLanguageExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language used for menus, buttons, settings, and messages.'**
+  String get applicationLanguageExplanation;
+
+  /// No description provided for @applicationLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Application language'**
+  String get applicationLanguageLabel;
+
+  /// No description provided for @applicationLanguageSystemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get applicationLanguageSystemDefault;
+
+  /// No description provided for @applicationLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get applicationLanguageEnglish;
+
+  /// No description provided for @applicationLanguageFrench.
+  ///
+  /// In en, this message translates to:
+  /// **'Français'**
+  String get applicationLanguageFrench;
+
+  /// No description provided for @unableToSaveApplicationLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save the application language.'**
+  String get unableToSaveApplicationLanguage;
+
   /// No description provided for @teleprompterScriptsSettingsSection.
   ///
   /// In en, this message translates to:

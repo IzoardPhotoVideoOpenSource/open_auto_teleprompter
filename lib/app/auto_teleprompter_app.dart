@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../home/home_screen.dart';
 import '../l10n/app_localizations.dart';
+import '../settings/application_settings.dart';
 
 // ============================================================================
 // AutoTeleprompterApp
@@ -11,16 +12,105 @@ import '../l10n/app_localizations.dart';
 //   Defines the root Flutter application.
 //
 //   Application-interface localisation is deliberately independent from
-//   teleprompter-script language selection. The application's locale follows
-//   the operating system for now.
+//   teleprompter-script language selection.
+//
+//   The root application owns the active UI locale because changing that
+//   locale must rebuild MaterialApp and therefore update the entire interface.
 //
 // ============================================================================
-class AutoTeleprompterApp extends StatelessWidget {
-  const AutoTeleprompterApp({super.key});
+class AutoTeleprompterApp extends StatefulWidget {
+  final ApplicationLocalePreference initialApplicationLocalePreference;
 
+  const AutoTeleprompterApp({
+    super.key,
+    this.initialApplicationLocalePreference =
+        ApplicationLocalePreference.systemDefault,
+  });
+
+  @override
+  State<AutoTeleprompterApp> createState() => _AutoTeleprompterAppState();
+}
+
+// ============================================================================
+// _AutoTeleprompterAppState
+// ============================================================================
+//
+// Purpose:
+//   Owns the current application-interface locale preference.
+//
+// ============================================================================
+class _AutoTeleprompterAppState extends State<AutoTeleprompterApp> {
+  late ApplicationLocalePreference _applicationLocalePreference;
+
+  // ==========================================================================
+  // initState
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Applies the preference loaded before runApp().
+  //
+  // ==========================================================================
+  @override
+  void initState() {
+    super.initState();
+
+    _applicationLocalePreference = widget.initialApplicationLocalePreference;
+  }
+
+  // ==========================================================================
+  // _handleApplicationLocalePreferenceChanged
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Updates the application UI locale immediately after the user changes the
+  //   preference in Settings.
+  //
+  // ==========================================================================
+  void _handleApplicationLocalePreferenceChanged(
+    ApplicationLocalePreference applicationLocalePreference,
+  ) {
+    if (applicationLocalePreference == _applicationLocalePreference) {
+      return;
+    }
+
+    setState(() {
+      _applicationLocalePreference = applicationLocalePreference;
+    });
+  }
+
+  // ==========================================================================
+  // _applicationLocale
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Converts the persisted application-locale preference into the Locale
+  //   expected by MaterialApp.
+  //
+  //   Returning null delegates locale selection to the operating system.
+  //
+  // ==========================================================================
+  Locale? get _applicationLocale {
+    final languageCode = _applicationLocalePreference.languageCode;
+
+    if (languageCode == null) {
+      return null;
+    }
+
+    return Locale(languageCode);
+  }
+
+  // ==========================================================================
+  // build
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Builds the localized root application.
+  //
+  // ==========================================================================
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      locale: _applicationLocale,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -30,7 +120,11 @@ class AutoTeleprompterApp extends StatelessWidget {
         colorSchemeSeed: Colors.blue,
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: HomeScreen(
+        applicationLocalePreference: _applicationLocalePreference,
+        onApplicationLocalePreferenceChanged:
+            _handleApplicationLocalePreferenceChanged,
+      ),
     );
   }
 }

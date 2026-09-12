@@ -36,6 +36,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsTitle => 'Paramètres';
 
   @override
+  String get applicationSettingsSection => 'Application';
+
+  @override
+  String get applicationLanguageExplanation =>
+      'Choisissez la langue utilisée pour les menus, les boutons, les paramètres et les messages.';
+
+  @override
+  String get applicationLanguageLabel => 'Langue de l’application';
+
+  @override
+  String get applicationLanguageSystemDefault => 'Langue du système';
+
+  @override
+  String get applicationLanguageEnglish => 'English';
+
+  @override
+  String get applicationLanguageFrench => 'Français';
+
+  @override
+  String get unableToSaveApplicationLanguage =>
+      'Impossible d’enregistrer la langue de l’application.';
+
+  @override
   String get teleprompterScriptsSettingsSection => 'Scripts de téléprompteur';
 
   @override
