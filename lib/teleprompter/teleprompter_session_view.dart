@@ -11,6 +11,7 @@ import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_engine.dart';
 import '../speech/speech_event.dart';
+import 'teleprompter_transport_overlay.dart';
 import 'teleprompter_view.dart';
 
 // ============================================================================
@@ -24,16 +25,22 @@ import 'teleprompter_view.dart';
 //   resolved, non-null teleprompter-script language. It knows nothing about
 //   how the document was obtained or how its language was resolved.
 //
+//   The optional onRunningChanged callback lets the application shell enter an
+//   immersive presentation state while recognition is running.
+//
 // ============================================================================
 class TeleprompterSessionView extends StatefulWidget {
   final TeleprompterDocument teleprompterScriptDocument;
 
   final String teleprompterScriptLanguageTag;
 
+  final ValueChanged<bool>? onRunningChanged;
+
   const TeleprompterSessionView({
     super.key,
     required this.teleprompterScriptDocument,
     required this.teleprompterScriptLanguageTag,
+    this.onRunningChanged,
   });
 
   @override
@@ -46,15 +53,17 @@ class TeleprompterSessionView extends StatefulWidget {
 // ============================================================================
 //
 // Purpose:
-//   Coordinates the teleprompter document, speech engine, script matcher and
-//   teleprompter display.
+//   Coordinates the teleprompter document, speech engine, script matcher,
+//   transport state, and teleprompter display.
 //
 //   Responsibilities:
 //     - check/download the speech recognition model;
 //     - prepare the speech recognizer;
-//     - start and stop microphone recognition;
+//     - start and pause microphone recognition;
 //     - pass speech transcripts to ScriptMatcher;
-//     - expose the matcher's current word to TeleprompterView.
+//     - expose the matcher's current word to TeleprompterView;
+//     - pause and reveal controls when the running teleprompter is tapped;
+//     - provide explicit start/end/seek transport positioning.
 //
 // ============================================================================
 class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
@@ -74,6 +83,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   StreamSubscription<ModelDownloadEvent>? _modelDownloadSubscription;
 
+  bool _modelCheckComplete = false;
+
   bool _modelInstalled = false;
 
   bool _modelDownloading = false;
@@ -84,9 +95,17 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _recognitionRunning = false;
 
+  bool _recognitionStarting = false;
+
+  bool _controlsVisible = true;
+
+  bool _hasStartedOnce = false;
+
   double _modelDownloadProgress = 0;
 
   int _currentWordIndex = 0;
+
+  int _teleprompterPositionRequestId = 0;
 
   String _statusMessage = '';
 
@@ -135,7 +154,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Stops recognition and releases subscriptions owned by this screen.
+  //   Stops recognition and releases subscriptions owned by this session.
   //
   // ==========================================================================
   @override
@@ -157,27 +176,35 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //   Determines whether the required Sherpa model is already installed.
   //
   //   If the model is available, recognizer preparation begins immediately so
-  //   the Start button is not enabled until the speech engine is genuinely
-  //   ready.
+  //   Resume remains disabled until the speech engine is genuinely ready.
   //
   // ==========================================================================
   Future<void> _checkModelInstallation() async {
     _logger.d(
-      'TP_MODEL|event=check_begin|language=$_teleprompterScriptLanguageTag',
+      'TP_MODEL'
+      '|event=check_begin'
+      '|language=$_teleprompterScriptLanguageTag',
     );
 
     final installed = await _speechEngine.isModelDownloaded(
       _teleprompterScriptLanguageTag,
     );
 
-    _logger.d('TP_MODEL|event=check_complete|installed=$installed');
+    _logger.d(
+      'TP_MODEL'
+      '|event=check_complete'
+      '|installed=$installed',
+    );
 
     if (!mounted) {
       return;
     }
 
     setState(() {
+      _modelCheckComplete = true;
+
       _modelInstalled = installed;
+
       _errorMessage = '';
 
       if (!installed) {
@@ -196,9 +223,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // Purpose:
   //   Prepares the persistent speech recognizer before recognition is started.
-  //
-  //   Preparation is intentionally hidden from the normal user workflow. The
-  //   Start button simply remains disabled until preparation has completed.
   //
   // ==========================================================================
   Future<void> _prepareSpeechEngine() async {
@@ -419,16 +443,24 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Resets the matcher to the current teleprompter position and starts
-  //   listening for speech.
+  //   Starts speech recognition from the matcher's current teleprompter
+  //   position.
+  //
+  //   The overlay remains visible until the speech engine confirms that
+  //   recognition has started. At that point the take becomes immersive.
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
-    if (!_modelInstalled || !_speechEngineReady || _recognitionRunning) {
+    if (!_modelInstalled ||
+        !_speechEngineReady ||
+        _recognitionRunning ||
+        _recognitionStarting) {
       return;
     }
 
     setState(() {
+      _recognitionStarting = true;
+
       _errorMessage = '';
 
       _statusMessage = AppLocalizations.of(context).starting;
@@ -438,20 +470,108 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   // ==========================================================================
-  // _stopRecognition
+  // _pauseRecognition
   // ==========================================================================
   //
   // Purpose:
-  //   Stops microphone recognition while leaving the recognizer prepared for a
-  //   subsequent Start.
+  //   Pauses recognition while preserving matcher and teleprompter position.
+  //
+  //   Controls are revealed before the asynchronous microphone shutdown
+  //   completes so the user's tap gets an immediate visual response.
   //
   // ==========================================================================
-  Future<void> _stopRecognition() async {
+  Future<void> _pauseRecognition() async {
     if (!_recognitionRunning) {
       return;
     }
 
+    setState(() {
+      _controlsVisible = true;
+    });
+
+    widget.onRunningChanged?.call(false);
+
     await _speechEngine.stopRecognition();
+  }
+
+  // ==========================================================================
+  // _handleTeleprompterTap
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Implements the teleprompter-specific interaction rule:
+  //
+  //     Any tap on a running teleprompter pauses the take and reveals controls.
+  //
+  //   Tapping while already paused has no transport effect.
+  //
+  // ==========================================================================
+  void _handleTeleprompterTap() {
+    if (_recognitionRunning) {
+      unawaited(_pauseRecognition());
+    }
+  }
+
+  // ==========================================================================
+  // _setTeleprompterPosition
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Moves both ScriptMatcher and TeleprompterView to an explicit spoken-word
+  //   position while the session is paused.
+  //
+  // ==========================================================================
+  void _setTeleprompterPosition(int wordIndex) {
+    if (_recognitionRunning ||
+        _recognitionStarting ||
+        _teleprompterScriptDocument.wordCount == 0) {
+      return;
+    }
+
+    final maximumWordIndex = _teleprompterScriptDocument.wordCount - 1;
+
+    final clampedWordIndex = wordIndex.clamp(0, maximumWordIndex).toInt();
+
+    final previousWordIndex = _currentWordIndex;
+
+    _matcher.setCurrentWordIndex(clampedWordIndex);
+
+    setState(() {
+      _currentWordIndex = clampedWordIndex;
+
+      _teleprompterPositionRequestId++;
+    });
+
+    _logger.d(
+      'TP_TRANSPORT'
+      '|event=seek'
+      '|previous=$previousWordIndex'
+      '|current=$clampedWordIndex',
+    );
+  }
+
+  // ==========================================================================
+  // _jumpToStart
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Moves the paused teleprompter to its first spoken word.
+  //
+  // ==========================================================================
+  void _jumpToStart() {
+    _setTeleprompterPosition(0);
+  }
+
+  // ==========================================================================
+  // _jumpToEnd
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Moves the paused teleprompter to its final spoken word.
+  //
+  // ==========================================================================
+  void _jumpToEnd() {
+    _setTeleprompterPosition(_teleprompterScriptDocument.wordCount - 1);
   }
 
   // ==========================================================================
@@ -470,31 +590,51 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     switch (event.type) {
       case SpeechEventType.started:
         setState(() {
+          _recognitionStarting = false;
+
           _recognitionRunning = true;
+
+          _hasStartedOnce = true;
+
+          _controlsVisible = false;
 
           _errorMessage = '';
 
           _statusMessage = AppLocalizations.of(context).listening;
         });
 
+        widget.onRunningChanged?.call(true);
+
       case SpeechEventType.stopped:
         setState(() {
+          _recognitionStarting = false;
+
           _recognitionRunning = false;
+
+          _controlsVisible = true;
 
           _statusMessage = AppLocalizations.of(context).ready;
         });
+
+        widget.onRunningChanged?.call(false);
 
       case SpeechEventType.result:
         _handleSpeechResult(event);
 
       case SpeechEventType.failed:
         setState(() {
+          _recognitionStarting = false;
+
           _recognitionRunning = false;
+
+          _controlsVisible = true;
 
           _statusMessage = '';
 
           _errorMessage = _speechErrorMessage(event.resultCode);
         });
+
+        widget.onRunningChanged?.call(false);
     }
   }
 
@@ -551,62 +691,66 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds controls shown when the speech model is not yet available.
+  //   Builds the temporary model-management overlay shown when speech support
+  //   is not yet available.
   //
   // ==========================================================================
   Widget _buildModelControls() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (_modelDownloading) ...[
-          LinearProgressIndicator(
-            value: _modelDownloadProgress > 0 ? _modelDownloadProgress : null,
-          ),
-          const SizedBox(height: 16),
-          Text(AppLocalizations.of(context).downloadingSpeechModel),
-        ] else ...[
-          Text(
-            AppLocalizations.of(context).speechModelDownloadExplanation,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _downloadModel,
-            icon: const Icon(Icons.download),
-            label: Text(AppLocalizations.of(context).downloadSpeechModelButton),
-          ),
-        ],
-      ],
-    );
-  }
+    final localizations = AppLocalizations.of(context);
 
-  // ==========================================================================
-  // _buildRecognitionControls
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Builds the Start/Stop controls for an installed speech model.
-  //
-  // ==========================================================================
-  Widget _buildRecognitionControls() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        FilledButton.icon(
-          onPressed:
-              !_modelInstalled || !_speechEngineReady || _recognitionRunning
-              ? null
-              : _startRecognition,
-          icon: const Icon(Icons.mic),
-          label: Text(AppLocalizations.of(context).startButton),
+    return SafeArea(
+      minimum: const EdgeInsets.all(16),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Material(
+          color: Colors.black.withValues(alpha: 0.78),
+          borderRadius: BorderRadius.circular(20),
+          elevation: 8,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_modelDownloading) ...[
+                    LinearProgressIndicator(
+                      value: _modelDownloadProgress > 0
+                          ? _modelDownloadProgress
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(localizations.downloadingSpeechModel),
+                  ] else if (_modelCheckComplete) ...[
+                    Text(
+                      localizations.speechModelDownloadExplanation,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _downloadModel,
+                      icon: const Icon(Icons.download),
+                      label: Text(localizations.downloadSpeechModelButton),
+                    ),
+                  ] else ...[
+                    const CircularProgressIndicator(),
+                  ],
+                  if (_errorMessage.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _errorMessage,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
-        const SizedBox(width: 16),
-        OutlinedButton.icon(
-          onPressed: _recognitionRunning ? _stopRecognition : null,
-          icon: const Icon(Icons.stop),
-          label: Text(AppLocalizations.of(context).stopButton),
-        ),
-      ],
+      ),
     );
   }
 
@@ -615,48 +759,52 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the complete teleprompter session UI.
+  //   Builds the teleprompter as an immersive display with controls layered on
+  //   top only while the session is paused.
   //
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final canSeek = !_recognitionRunning && !_recognitionStarting;
+
+    final canResume =
+        _modelInstalled &&
+        _speechEngineReady &&
+        !_recognitionRunning &&
+        !_recognitionStarting;
+
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        Expanded(
-          child: Container(
-            color: Colors.black,
-            width: double.infinity,
+        ColoredBox(
+          color: Colors.black,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _handleTeleprompterTap,
             child: TeleprompterView(
               lines: _teleprompterScriptDocument.lines,
               currentWordIndex: _currentWordIndex,
+              positionRequestId: _teleprompterPositionRequestId,
             ),
           ),
         ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!_modelInstalled)
-                _buildModelControls()
-              else
-                _buildRecognitionControls(),
-              if (_statusMessage.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(_statusMessage),
-              ],
-              if (_errorMessage.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _errorMessage,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-            ],
+        if (!_modelInstalled) _buildModelControls(),
+        if (_modelInstalled && _controlsVisible)
+          TeleprompterTransportOverlay(
+            currentWordIndex: _currentWordIndex,
+            wordCount: _teleprompterScriptDocument.wordCount,
+            hasStartedOnce: _hasStartedOnce,
+            canSeek: canSeek,
+            canResume: canResume,
+            statusMessage: _statusMessage,
+            errorMessage: _errorMessage,
+            onSeek: _setTeleprompterPosition,
+            onJumpToStart: _jumpToStart,
+            onJumpToEnd: _jumpToEnd,
+            onResume: () {
+              unawaited(_startRecognition());
+            },
           ),
-        ),
       ],
     );
   }

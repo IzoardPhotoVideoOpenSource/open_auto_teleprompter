@@ -51,5 +51,9 @@
   "speechModelDownloadExplanation": "Le modèle de reconnaissance vocale doit être téléchargé avant de pouvoir utiliser le défilement commandé par la voix.",
   "downloadSpeechModelButton": "Télécharger le modèle vocal",
   "startButton": "Démarrer",
+  "resumeButton": "Reprendre",
+  "jumpToStartTooltip": "Aller au début",
+  "jumpToEndTooltip": "Aller à la fin",
+  "teleprompterProgressLabel": "Position dans le téléprompteur",
   "stopButton": "Arrêter"
 }

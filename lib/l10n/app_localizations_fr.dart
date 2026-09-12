@@ -199,5 +199,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get startButton => 'Démarrer';
 
   @override
+  String get resumeButton => 'Reprendre';
+
+  @override
+  String get jumpToStartTooltip => 'Aller au début';
+
+  @override
+  String get jumpToEndTooltip => 'Aller à la fin';
+
+  @override
+  String get teleprompterProgressLabel => 'Position dans le téléprompteur';
+
+  @override
   String get stopButton => 'Arrêter';
 }

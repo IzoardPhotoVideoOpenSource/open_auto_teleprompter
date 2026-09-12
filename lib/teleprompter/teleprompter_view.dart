@@ -36,6 +36,8 @@ class TeleprompterView extends StatefulWidget {
 
   final int currentWordIndex;
 
+  final int positionRequestId;
+
   final double fontSize;
 
   final double lineHeight;
@@ -54,6 +56,7 @@ class TeleprompterView extends StatefulWidget {
     super.key,
     required this.lines,
     required this.currentWordIndex,
+    this.positionRequestId = 0,
     this.fontSize = 32,
     this.lineHeight = 1.5,
     this.textColor = Colors.white,
@@ -121,6 +124,7 @@ class _TeleprompterViewState extends State<TeleprompterView> {
     }
 
     if (oldWidget.currentWordIndex != widget.currentWordIndex ||
+        oldWidget.positionRequestId != widget.positionRequestId ||
         oldWidget.lines != widget.lines) {
       _scheduleScroll();
     }
@@ -493,6 +497,14 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // Purpose:
   //   Builds the scrollable teleprompter surface.
   //
+  //   The entire teleprompter script is laid out eagerly so every spoken word
+  //   has a live RenderParagraph that can be measured when transport controls
+  //   seek to an arbitrary position.
+  //
+  //   User-driven vertical scrolling is disabled. The visual position is
+  //   controlled by the same spoken-word position used by ScriptMatcher,
+  //   preventing the display and matcher from drifting apart.
+  //
   //   Large leading and trailing padding allow words near the beginning and
   //   end of the document to reach the configured reading position.
   //
@@ -503,16 +515,19 @@ class _TeleprompterViewState extends State<TeleprompterView> {
       builder: (context, constraints) {
         final verticalPadding = constraints.maxHeight * 0.40;
 
-        return ListView.builder(
+        return SingleChildScrollView(
           key: _viewportKey,
           controller: _scrollController,
+          physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.symmetric(vertical: verticalPadding),
-          itemCount: widget.lines.length,
-          itemBuilder: (context, lineIndex) {
-            final line = widget.lines[lineIndex];
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: List<Widget>.generate(widget.lines.length, (lineIndex) {
+              final line = widget.lines[lineIndex];
 
-            return _buildLine(line, lineIndex);
-          },
+              return _buildLine(line, lineIndex);
+            }),
+          ),
         );
       },
     );

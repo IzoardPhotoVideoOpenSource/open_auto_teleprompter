@@ -404,6 +404,30 @@ abstract class AppLocalizations {
   /// **'Start'**
   String get startButton;
 
+  /// No description provided for @resumeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeButton;
+
+  /// No description provided for @jumpToStartTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to start'**
+  String get jumpToStartTooltip;
+
+  /// No description provided for @jumpToEndTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to end'**
+  String get jumpToEndTooltip;
+
+  /// No description provided for @teleprompterProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Teleprompter position'**
+  String get teleprompterProgressLabel;
+
   /// No description provided for @stopButton.
   ///
   /// In en, this message translates to:

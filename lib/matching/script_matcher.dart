@@ -81,27 +81,20 @@ class ScriptMatcher {
   // ==========================================================================
   //
   // Purpose:
-  //   Explicitly changes the current matching position.
+  //   Moves the matcher's current position to an explicit spoken-word index.
+  //
+  //   This is used by teleprompter transport controls when the session is
+  //   paused. Existing transcript matching behaviour is otherwise unchanged.
   //
   // ==========================================================================
-  void setCurrentWordIndex(int index) {
+  void setCurrentWordIndex(int wordIndex) {
     if (document.wordCount == 0) {
       _currentWordIndex = 0;
 
       return;
     }
 
-    var targetIndex = index.clamp(0, document.wordCount - 1).toInt();
-
-    if (!_isMatchableWordIndex(targetIndex)) {
-      final nextIndex = _nextMatchableWordIndex(targetIndex);
-
-      if (nextIndex >= 0) {
-        targetIndex = nextIndex;
-      }
-    }
-
-    _currentWordIndex = targetIndex;
+    _currentWordIndex = wordIndex.clamp(0, document.wordCount - 1).toInt();
   }
 
   // ==========================================================================
@@ -471,23 +464,5 @@ class ScriptMatcher {
     }
 
     return 0;
-  }
-
-  // ==========================================================================
-  // _nextMatchableWordIndex
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Finds the first matchable document word at or after a supplied index.
-  //
-  // ==========================================================================
-  int _nextMatchableWordIndex(int startIndex) {
-    for (var index = startIndex; index < document.wordCount; index++) {
-      if (_isMatchableWordIndex(index)) {
-        return index;
-      }
-    }
-
-    return -1;
   }
 }

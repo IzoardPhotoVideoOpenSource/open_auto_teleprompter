@@ -62,6 +62,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String? _selectedTeleprompterScriptLanguageTag;
 
+  bool _teleprompterRunning = false;
+
   // ==========================================================================
   // _handleTeleprompterScriptSelected
   // ==========================================================================
@@ -101,6 +103,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() {
       _selectedTabIndex = tabIndex;
+    });
+  }
+
+  // ==========================================================================
+  // _handleTeleprompterRunningChanged
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Enters or leaves the immersive teleprompter presentation state.
+  //
+  //   While recognition is running, the app bar and bottom navigation are
+  //   removed so the teleprompter can use the full display. Pausing restores
+  //   the normal application shell.
+  //
+  // ==========================================================================
+  void _handleTeleprompterRunningChanged(bool running) {
+    if (_teleprompterRunning == running) {
+      return;
+    }
+
+    setState(() {
+      _teleprompterRunning = running;
     });
   }
 
@@ -232,6 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
       )),
       teleprompterScriptDocument: teleprompterScriptDocument,
       teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
+      onRunningChanged: _handleTeleprompterRunningChanged,
     );
   }
 
@@ -247,16 +272,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context).appTitle),
-        actions: [
-          IconButton(
-            onPressed: _openSettings,
-            tooltip: AppLocalizations.of(context).settingsTooltip,
-            icon: const Icon(Icons.settings),
-          ),
-        ],
-      ),
+      appBar: _teleprompterRunning
+          ? null
+          : AppBar(
+              title: Text(AppLocalizations.of(context).appTitle),
+              actions: [
+                IconButton(
+                  onPressed: _openSettings,
+                  tooltip: AppLocalizations.of(context).settingsTooltip,
+                  icon: const Icon(Icons.settings),
+                ),
+              ],
+            ),
       body: IndexedStack(
         index: _selectedTabIndex,
         children: [
@@ -270,22 +297,24 @@ class _HomeScreenState extends State<HomeScreen> {
           _buildTeleprompterTab(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedTabIndex,
-        onDestinationSelected: _selectTab,
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.description_outlined),
-            selectedIcon: Icon(Icons.description),
-            label: AppLocalizations.of(context).scriptTabLabel,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.slideshow_outlined),
-            selectedIcon: Icon(Icons.slideshow),
-            label: AppLocalizations.of(context).teleprompterTabLabel,
-          ),
-        ],
-      ),
+      bottomNavigationBar: _teleprompterRunning
+          ? null
+          : NavigationBar(
+              selectedIndex: _selectedTabIndex,
+              onDestinationSelected: _selectTab,
+              destinations: [
+                NavigationDestination(
+                  icon: Icon(Icons.description_outlined),
+                  selectedIcon: Icon(Icons.description),
+                  label: AppLocalizations.of(context).scriptTabLabel,
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.slideshow_outlined),
+                  selectedIcon: Icon(Icons.slideshow),
+                  label: AppLocalizations.of(context).teleprompterTabLabel,
+                ),
+              ],
+            ),
     );
   }
 }
