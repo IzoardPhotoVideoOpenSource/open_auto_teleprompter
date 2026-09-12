@@ -1,0 +1,404 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
+
+  /// Application title.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Teleprompter'**
+  String get appTitle;
+
+  /// Tooltip for the Settings button.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTooltip;
+
+  /// No description provided for @scriptTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Script'**
+  String get scriptTabLabel;
+
+  /// No description provided for @teleprompterTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Teleprompter'**
+  String get teleprompterTabLabel;
+
+  /// No description provided for @noTeleprompterScriptSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No teleprompter script selected'**
+  String get noTeleprompterScriptSelected;
+
+  /// No description provided for @chooseTeleprompterScriptBeforeStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a teleprompter script before starting the teleprompter.'**
+  String get chooseTeleprompterScriptBeforeStarting;
+
+  /// No description provided for @chooseScriptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Script'**
+  String get chooseScriptButton;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @teleprompterScriptsSettingsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Teleprompter Scripts'**
+  String get teleprompterScriptsSettingsSection;
+
+  /// No description provided for @defaultScriptLanguageExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language to use when a teleprompter script does not specify its own language.'**
+  String get defaultScriptLanguageExplanation;
+
+  /// No description provided for @defaultTeleprompterScriptLanguageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default teleprompter script language'**
+  String get defaultTeleprompterScriptLanguageLabel;
+
+  /// No description provided for @declaredLanguageOverridesDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'A language explicitly declared by a teleprompter script always takes precedence over this default.'**
+  String get declaredLanguageOverridesDefault;
+
+  /// No description provided for @unableToLoadSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load settings.'**
+  String get unableToLoadSettings;
+
+  /// No description provided for @unableToSaveDefaultScriptLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save the default teleprompter script language.'**
+  String get unableToSaveDefaultScriptLanguage;
+
+  /// No description provided for @chooseTeleprompterScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a teleprompter script'**
+  String get chooseTeleprompterScript;
+
+  /// No description provided for @teleprompterScriptReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Teleprompter script ready'**
+  String get teleprompterScriptReady;
+
+  /// Number of spoken words in the loaded teleprompter script.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spoken word} other{{count} spoken words}}'**
+  String spokenWordCount(int count);
+
+  /// Displays the resolved language of the selected teleprompter script.
+  ///
+  /// In en, this message translates to:
+  /// **'Language: {language}'**
+  String scriptLanguage(String language);
+
+  /// Displays the resolved language when it came from the user's default.
+  ///
+  /// In en, this message translates to:
+  /// **'Language: {language} (default)'**
+  String scriptLanguageDefault(String language);
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @chooseAnotherScriptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Another Script'**
+  String get chooseAnotherScriptButton;
+
+  /// No description provided for @openScriptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Script'**
+  String get openScriptButton;
+
+  /// No description provided for @selectedScriptContainsNoSpokenText.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected teleprompter script contains no spoken text.'**
+  String get selectedScriptContainsNoSpokenText;
+
+  /// No description provided for @unableToLoadSelectedScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the selected teleprompter script.'**
+  String get unableToLoadSelectedScript;
+
+  /// No description provided for @teleprompterScriptLanguageEnglishUnitedKingdom.
+  ///
+  /// In en, this message translates to:
+  /// **'English (UK)'**
+  String get teleprompterScriptLanguageEnglishUnitedKingdom;
+
+  /// No description provided for @speechModelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech model required.'**
+  String get speechModelRequired;
+
+  /// No description provided for @downloadingSpeechModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading speech model...'**
+  String get downloadingSpeechModel;
+
+  /// No description provided for @ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready.'**
+  String get ready;
+
+  /// No description provided for @starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting...'**
+  String get starting;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get listening;
+
+  /// No description provided for @unsupportedSpeechLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected speech language is not supported.'**
+  String get unsupportedSpeechLanguage;
+
+  /// No description provided for @speechModelNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model could not be downloaded because of a network error.'**
+  String get speechModelNetworkError;
+
+  /// No description provided for @speechModelServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model server returned an error.'**
+  String get speechModelServerError;
+
+  /// No description provided for @speechModelMetadataError.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model metadata could not be verified.'**
+  String get speechModelMetadataError;
+
+  /// No description provided for @speechModelIntegrityError.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded speech model failed its integrity check.'**
+  String get speechModelIntegrityError;
+
+  /// No description provided for @speechModelInstallError.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model could not be installed.'**
+  String get speechModelInstallError;
+
+  /// No description provided for @speechModelInternalDownloadError.
+  ///
+  /// In en, this message translates to:
+  /// **'An internal error occurred while downloading the speech model.'**
+  String get speechModelInternalDownloadError;
+
+  /// No description provided for @microphonePermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is required for voice-controlled prompting.'**
+  String get microphonePermissionRequired;
+
+  /// No description provided for @microphoneCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone could not be started.'**
+  String get microphoneCouldNotStart;
+
+  /// No description provided for @speechRecognizerCouldNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech recognizer could not be started.'**
+  String get speechRecognizerCouldNotStart;
+
+  /// No description provided for @internalSpeechRecognitionError.
+  ///
+  /// In en, this message translates to:
+  /// **'An internal speech-recognition error occurred.'**
+  String get internalSpeechRecognitionError;
+
+  /// No description provided for @speechModelDownloadExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech recognition model must be downloaded before voice-controlled prompting can be used.'**
+  String get speechModelDownloadExplanation;
+
+  /// No description provided for @downloadSpeechModelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Speech Model'**
+  String get downloadSpeechModelButton;
+
+  /// No description provided for @startButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startButton;
+
+  /// No description provided for @stopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopButton;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

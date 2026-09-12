@@ -5,19 +5,14 @@
 // Purpose:
 //   Describes one user-selectable language for teleprompter scripts.
 //
-//   The application uses BCP-47 language tags internally, while the UI uses
-//   displayName so users do not need to understand language-tag syntax.
+//   User-facing language names are deliberately kept out of this model because
+//   they belong to application-interface localisation.
 //
 // ============================================================================
 class TeleprompterScriptLanguage {
   final String languageTag;
 
-  final String displayName;
-
-  const TeleprompterScriptLanguage({
-    required this.languageTag,
-    required this.displayName,
-  });
+  const TeleprompterScriptLanguage({required this.languageTag});
 }
 
 // ============================================================================
@@ -28,16 +23,10 @@ class TeleprompterScriptLanguage {
 //   Defines the teleprompter-script languages currently supported by the
 //   application's speech-recognition implementation.
 //
-//   Additional languages can be added here as corresponding speech-model
-//   support becomes available.
-//
 // ============================================================================
 abstract final class TeleprompterScriptLanguages {
   static const TeleprompterScriptLanguage englishUnitedKingdom =
-      TeleprompterScriptLanguage(
-        languageTag: 'en-GB',
-        displayName: 'English (UK)',
-      );
+      TeleprompterScriptLanguage(languageTag: 'en-GB');
 
   static const List<TeleprompterScriptLanguage>
   supportedTeleprompterScriptLanguages = [englishUnitedKingdom];
@@ -63,24 +52,5 @@ abstract final class TeleprompterScriptLanguages {
     }
 
     return null;
-  }
-
-  // ==========================================================================
-  // displayNameForLanguageTag
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Returns a user-facing language name when the language is known.
-  //
-  //   Unknown tags are returned unchanged so the application can still
-  //   describe a teleprompter script that declares a language for which speech
-  //   support has not yet been implemented.
-  //
-  // ==========================================================================
-  static String displayNameForLanguageTag(
-    String teleprompterScriptLanguageTag,
-  ) {
-    return findByLanguageTag(teleprompterScriptLanguageTag)?.displayName ??
-        teleprompterScriptLanguageTag;
   }
 }

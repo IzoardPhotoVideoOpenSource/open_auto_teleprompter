@@ -1,0 +1,180 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appTitle => 'Téléprompteur automatique';
+
+  @override
+  String get settingsTooltip => 'Paramètres';
+
+  @override
+  String get scriptTabLabel => 'Script';
+
+  @override
+  String get teleprompterTabLabel => 'Téléprompteur';
+
+  @override
+  String get noTeleprompterScriptSelected =>
+      'Aucun script de téléprompteur sélectionné';
+
+  @override
+  String get chooseTeleprompterScriptBeforeStarting =>
+      'Choisissez un script de téléprompteur avant de démarrer le téléprompteur.';
+
+  @override
+  String get chooseScriptButton => 'Choisir un script';
+
+  @override
+  String get settingsTitle => 'Paramètres';
+
+  @override
+  String get teleprompterScriptsSettingsSection => 'Scripts de téléprompteur';
+
+  @override
+  String get defaultScriptLanguageExplanation =>
+      'Choisissez la langue à utiliser lorsqu’un script de téléprompteur ne précise pas sa propre langue.';
+
+  @override
+  String get defaultTeleprompterScriptLanguageLabel =>
+      'Langue par défaut du script de téléprompteur';
+
+  @override
+  String get declaredLanguageOverridesDefault =>
+      'Une langue explicitement déclarée dans un script de téléprompteur a toujours priorité sur ce choix par défaut.';
+
+  @override
+  String get unableToLoadSettings => 'Impossible de charger les paramètres.';
+
+  @override
+  String get unableToSaveDefaultScriptLanguage =>
+      'Impossible d’enregistrer la langue par défaut du script de téléprompteur.';
+
+  @override
+  String get chooseTeleprompterScript =>
+      'Choisissez un script de téléprompteur';
+
+  @override
+  String get teleprompterScriptReady => 'Script de téléprompteur prêt';
+
+  @override
+  String spokenWordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mots à prononcer',
+      one: '1 mot à prononcer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scriptLanguage(String language) {
+    return 'Langue : $language';
+  }
+
+  @override
+  String scriptLanguageDefault(String language) {
+    return 'Langue : $language (par défaut)';
+  }
+
+  @override
+  String get loading => 'Chargement…';
+
+  @override
+  String get chooseAnotherScriptButton => 'Choisir un autre script';
+
+  @override
+  String get openScriptButton => 'Ouvrir un script';
+
+  @override
+  String get selectedScriptContainsNoSpokenText =>
+      'Le script de téléprompteur sélectionné ne contient aucun texte à prononcer.';
+
+  @override
+  String get unableToLoadSelectedScript =>
+      'Impossible de charger le script de téléprompteur sélectionné.';
+
+  @override
+  String get teleprompterScriptLanguageEnglishUnitedKingdom =>
+      'Anglais (Royaume-Uni)';
+
+  @override
+  String get speechModelRequired => 'Modèle de reconnaissance vocale requis.';
+
+  @override
+  String get downloadingSpeechModel =>
+      'Téléchargement du modèle de reconnaissance vocale…';
+
+  @override
+  String get ready => 'Prêt.';
+
+  @override
+  String get starting => 'Démarrage…';
+
+  @override
+  String get listening => 'Écoute…';
+
+  @override
+  String get unsupportedSpeechLanguage =>
+      'La langue de reconnaissance vocale sélectionnée n’est pas prise en charge.';
+
+  @override
+  String get speechModelNetworkError =>
+      'Le modèle de reconnaissance vocale n’a pas pu être téléchargé en raison d’une erreur réseau.';
+
+  @override
+  String get speechModelServerError =>
+      'Le serveur du modèle de reconnaissance vocale a renvoyé une erreur.';
+
+  @override
+  String get speechModelMetadataError =>
+      'Les métadonnées du modèle de reconnaissance vocale n’ont pas pu être vérifiées.';
+
+  @override
+  String get speechModelIntegrityError =>
+      'Le modèle de reconnaissance vocale téléchargé a échoué au contrôle d’intégrité.';
+
+  @override
+  String get speechModelInstallError =>
+      'Le modèle de reconnaissance vocale n’a pas pu être installé.';
+
+  @override
+  String get speechModelInternalDownloadError =>
+      'Une erreur interne s’est produite pendant le téléchargement du modèle de reconnaissance vocale.';
+
+  @override
+  String get microphonePermissionRequired =>
+      'L’autorisation d’utiliser le microphone est nécessaire pour le défilement commandé par la voix.';
+
+  @override
+  String get microphoneCouldNotStart => 'Le microphone n’a pas pu démarrer.';
+
+  @override
+  String get speechRecognizerCouldNotStart =>
+      'Le système de reconnaissance vocale n’a pas pu démarrer.';
+
+  @override
+  String get internalSpeechRecognitionError =>
+      'Une erreur interne de reconnaissance vocale s’est produite.';
+
+  @override
+  String get speechModelDownloadExplanation =>
+      'Le modèle de reconnaissance vocale doit être téléchargé avant de pouvoir utiliser le défilement commandé par la voix.';
+
+  @override
+  String get downloadSpeechModelButton => 'Télécharger le modèle vocal';
+
+  @override
+  String get startButton => 'Démarrer';
+
+  @override
+  String get stopButton => 'Arrêter';
+}

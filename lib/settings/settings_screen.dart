@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../language/teleprompter_script_language.dart';
+import '../language/teleprompter_script_language_localizations.dart';
+import '../l10n/app_localizations.dart';
 import 'teleprompter_settings.dart';
 
 // ============================================================================
@@ -92,7 +94,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() {
         _loading = false;
 
-        _errorMessage = 'Unable to load settings.';
+        _errorMessage = AppLocalizations.of(context).unableToLoadSettings;
       });
     }
   }
@@ -146,8 +148,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() {
         _saving = false;
 
-        _errorMessage =
-            'Unable to save the default teleprompter script language.';
+        _errorMessage = AppLocalizations.of(context)
+            .unableToSaveDefaultScriptLanguage;
       });
     }
   }
@@ -163,25 +165,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).settingsTitle)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(24),
               children: [
                 Text(
-                  'Teleprompter Scripts',
+                  AppLocalizations.of(context)
+                      .teleprompterScriptsSettingsSection,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Choose the language to use when a teleprompter script does not specify its own language.',
+                Text(
+                  AppLocalizations.of(context).defaultScriptLanguageExplanation,
                 ),
                 const SizedBox(height: 24),
                 DropdownButtonFormField<String>(
                   initialValue: _defaultTeleprompterScriptLanguageTag,
-                  decoration: const InputDecoration(
-                    labelText: 'Default teleprompter script language',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)
+                        .defaultTeleprompterScriptLanguageLabel,
                     border: OutlineInputBorder(),
                   ),
                   items: TeleprompterScriptLanguages
@@ -189,7 +193,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       .map((teleprompterScriptLanguage) {
                         return DropdownMenuItem<String>(
                           value: teleprompterScriptLanguage.languageTag,
-                          child: Text(teleprompterScriptLanguage.displayName),
+                          child: Text(
+                            TeleprompterScriptLanguageLocalizations.displayNameForLanguageTag(
+                              context,
+                              teleprompterScriptLanguage.languageTag,
+                            ),
+                          ),
                         );
                       })
                       .toList(),
@@ -210,8 +219,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const LinearProgressIndicator(),
                 ],
                 const SizedBox(height: 12),
-                const Text(
-                  'A language explicitly declared by a teleprompter script always takes precedence over this default.',
+                Text(
+                  AppLocalizations.of(context).declaredLanguageOverridesDefault,
                 ),
                 if (_errorMessage.isNotEmpty) ...[
                   const SizedBox(height: 20),

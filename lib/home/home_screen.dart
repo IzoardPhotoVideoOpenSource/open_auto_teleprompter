@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../language/teleprompter_script_language_resolver.dart';
+import '../l10n/app_localizations.dart';
 import '../models/teleprompter_document.dart';
 import '../scripts/teleprompter_script_tab.dart';
 import '../settings/settings_screen.dart';
@@ -184,13 +185,14 @@ class _HomeScreenState extends State<HomeScreen> {
               const Icon(Icons.slideshow_outlined, size: 72),
               const SizedBox(height: 24),
               Text(
-                'No teleprompter script selected',
+                AppLocalizations.of(context).noTeleprompterScriptSelected,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Choose a teleprompter script before starting the teleprompter.',
+              Text(
+                AppLocalizations.of(context)
+                    .chooseTeleprompterScriptBeforeStarting,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -199,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _selectTab(_teleprompterScriptTabIndex);
                 },
                 icon: const Icon(Icons.folder_open),
-                label: const Text('Choose Script'),
+                label: Text(AppLocalizations.of(context).chooseScriptButton),
               ),
             ],
           ),
@@ -230,11 +232,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Auto Teleprompter'),
+        title: Text(AppLocalizations.of(context).appTitle),
         actions: [
           IconButton(
             onPressed: _openSettings,
-            tooltip: 'Settings',
+            tooltip: AppLocalizations.of(context).settingsTooltip,
             icon: const Icon(Icons.settings),
           ),
         ],
@@ -255,16 +257,16 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTabIndex,
         onDestinationSelected: _selectTab,
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.description_outlined),
             selectedIcon: Icon(Icons.description),
-            label: 'Script',
+            label: AppLocalizations.of(context).scriptTabLabel,
           ),
           NavigationDestination(
             icon: Icon(Icons.slideshow_outlined),
             selectedIcon: Icon(Icons.slideshow),
-            label: 'Teleprompter',
+            label: AppLocalizations.of(context).teleprompterTabLabel,
           ),
         ],
       ),

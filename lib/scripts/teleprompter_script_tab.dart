@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../language/teleprompter_script_language.dart';
+import '../language/teleprompter_script_language_localizations.dart';
+import '../l10n/app_localizations.dart';
 import '../language/teleprompter_script_language_resolver.dart';
 import '../models/teleprompter_document.dart';
 import '../settings/teleprompter_settings.dart';
@@ -112,8 +114,8 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
       if (teleprompterScriptDocument.wordCount == 0) {
         setState(() {
           _loading = false;
-          _errorMessage =
-              'The selected teleprompter script contains no spoken text.';
+          _errorMessage = AppLocalizations.of(context)
+              .selectedScriptContainsNoSpokenText;
         });
 
         return;
@@ -148,7 +150,7 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
 
       setState(() {
         _loading = false;
-        _errorMessage = 'Unable to load the selected teleprompter script.';
+        _errorMessage = AppLocalizations.of(context).unableToLoadSelectedScript;
       });
     }
   }
@@ -175,7 +177,8 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
     final teleprompterScriptLanguageDisplayName =
         selectedTeleprompterScriptLanguageTag == null
         ? null
-        : TeleprompterScriptLanguages.displayNameForLanguageTag(
+        : TeleprompterScriptLanguageLocalizations.displayNameForLanguageTag(
+            context,
             selectedTeleprompterScriptLanguageTag,
           );
 
@@ -200,22 +203,28 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
             const SizedBox(height: 24),
             Text(
               hasSelectedTeleprompterScript
-                  ? 'Teleprompter script ready'
-                  : 'Choose a teleprompter script',
+                  ? AppLocalizations.of(context).teleprompterScriptReady
+                  : AppLocalizations.of(context).chooseTeleprompterScript,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             if (hasSelectedTeleprompterScript) ...[
               const SizedBox(height: 16),
               Text(
-                '${selectedTeleprompterScriptDocument.wordCount} spoken words',
+                AppLocalizations.of(
+                  context,
+                ).spokenWordCount(selectedTeleprompterScriptDocument.wordCount),
               ),
               if (teleprompterScriptLanguageDisplayName != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Language: '
-                  '$teleprompterScriptLanguageDisplayName'
-                  '${teleprompterScriptUsesDefaultLanguage ? ' (default)' : ''}',
+                  teleprompterScriptUsesDefaultLanguage
+                      ? AppLocalizations.of(context).scriptLanguageDefault(
+                          teleprompterScriptLanguageDisplayName,
+                        )
+                      : AppLocalizations.of(
+                          context,
+                        ).scriptLanguage(teleprompterScriptLanguageDisplayName),
                 ),
               ],
             ],
@@ -225,10 +234,10 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
               icon: const Icon(Icons.folder_open),
               label: Text(
                 _loading
-                    ? 'Loading...'
+                    ? AppLocalizations.of(context).loading
                     : hasSelectedTeleprompterScript
-                    ? 'Choose Another Script'
-                    : 'Open Script',
+                    ? AppLocalizations.of(context).chooseAnotherScriptButton
+                    : AppLocalizations.of(context).openScriptButton,
               ),
             ),
             if (_errorMessage.isNotEmpty) ...[

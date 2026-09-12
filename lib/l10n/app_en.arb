@@ -1,0 +1,78 @@
+{
+  "@@locale": "en",
+  "appTitle": "Auto Teleprompter",
+  "@appTitle": {
+    "description": "Application title."
+  },
+  "settingsTooltip": "Settings",
+  "@settingsTooltip": {
+    "description": "Tooltip for the Settings button."
+  },
+  "scriptTabLabel": "Script",
+  "teleprompterTabLabel": "Teleprompter",
+  "noTeleprompterScriptSelected": "No teleprompter script selected",
+  "chooseTeleprompterScriptBeforeStarting": "Choose a teleprompter script before starting the teleprompter.",
+  "chooseScriptButton": "Choose Script",
+  "settingsTitle": "Settings",
+  "teleprompterScriptsSettingsSection": "Teleprompter Scripts",
+  "defaultScriptLanguageExplanation": "Choose the language to use when a teleprompter script does not specify its own language.",
+  "defaultTeleprompterScriptLanguageLabel": "Default teleprompter script language",
+  "declaredLanguageOverridesDefault": "A language explicitly declared by a teleprompter script always takes precedence over this default.",
+  "unableToLoadSettings": "Unable to load settings.",
+  "unableToSaveDefaultScriptLanguage": "Unable to save the default teleprompter script language.",
+  "chooseTeleprompterScript": "Choose a teleprompter script",
+  "teleprompterScriptReady": "Teleprompter script ready",
+  "spokenWordCount": "{count, plural, =1{1 spoken word} other{{count} spoken words}}",
+  "@spokenWordCount": {
+    "description": "Number of spoken words in the loaded teleprompter script.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scriptLanguage": "Language: {language}",
+  "@scriptLanguage": {
+    "description": "Displays the resolved language of the selected teleprompter script.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "scriptLanguageDefault": "Language: {language} (default)",
+  "@scriptLanguageDefault": {
+    "description": "Displays the resolved language when it came from the user's default.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "loading": "Loading...",
+  "chooseAnotherScriptButton": "Choose Another Script",
+  "openScriptButton": "Open Script",
+  "selectedScriptContainsNoSpokenText": "The selected teleprompter script contains no spoken text.",
+  "unableToLoadSelectedScript": "Unable to load the selected teleprompter script.",
+  "teleprompterScriptLanguageEnglishUnitedKingdom": "English (UK)",
+  "speechModelRequired": "Speech model required.",
+  "downloadingSpeechModel": "Downloading speech model...",
+  "ready": "Ready.",
+  "starting": "Starting...",
+  "listening": "Listening...",
+  "unsupportedSpeechLanguage": "The selected speech language is not supported.",
+  "speechModelNetworkError": "The speech model could not be downloaded because of a network error.",
+  "speechModelServerError": "The speech model server returned an error.",
+  "speechModelMetadataError": "The speech model metadata could not be verified.",
+  "speechModelIntegrityError": "The downloaded speech model failed its integrity check.",
+  "speechModelInstallError": "The speech model could not be installed.",
+  "speechModelInternalDownloadError": "An internal error occurred while downloading the speech model.",
+  "microphonePermissionRequired": "Microphone permission is required for voice-controlled prompting.",
+  "microphoneCouldNotStart": "The microphone could not be started.",
+  "speechRecognizerCouldNotStart": "The speech recognizer could not be started.",
+  "internalSpeechRecognitionError": "An internal speech-recognition error occurred.",
+  "speechModelDownloadExplanation": "The speech recognition model must be downloaded before voice-controlled prompting can be used.",
+  "downloadSpeechModelButton": "Download Speech Model",
+  "startButton": "Start",
+  "stopButton": "Stop"
+}

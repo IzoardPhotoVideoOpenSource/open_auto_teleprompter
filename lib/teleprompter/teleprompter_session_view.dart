@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
 
 import '../logging/logging_config.dart';
+import '../l10n/app_localizations.dart';
 import '../matching/script_matcher.dart';
 import '../models/teleprompter_document.dart';
 import '../speech/model_download_event.dart';
@@ -180,7 +181,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _errorMessage = '';
 
       if (!installed) {
-        _statusMessage = 'Speech model required.';
+        _statusMessage = AppLocalizations.of(context).speechModelRequired;
       }
     });
 
@@ -225,7 +226,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _speechEngineReady = resultCode == SpeechResultCode.ok;
 
       if (_speechEngineReady) {
-        _statusMessage = 'Ready.';
+        _statusMessage = AppLocalizations.of(context).ready;
       } else {
         _errorMessage = _speechErrorMessage(resultCode);
       }
@@ -252,7 +253,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
       _errorMessage = '';
 
-      _statusMessage = 'Downloading speech model...';
+      _statusMessage = AppLocalizations.of(context).downloadingSpeechModel;
     });
 
     await _speechEngine.downloadModel(_teleprompterScriptLanguageTag);
@@ -281,7 +282,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _errorMessage = '';
 
-          _statusMessage = 'Downloading speech model...';
+          _statusMessage = AppLocalizations.of(context).downloadingSpeechModel;
         });
 
       case ModelDownloadEventType.progress:
@@ -290,7 +291,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _modelDownloadProgress = event.progressFraction;
 
-          _statusMessage = 'Downloading speech model...';
+          _statusMessage = AppLocalizations.of(context).downloadingSpeechModel;
         });
 
       case ModelDownloadEventType.completed:
@@ -361,25 +362,25 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         return '';
 
       case ModelDownloadResultCode.unsupportedLanguage:
-        return 'The selected speech language is not supported.';
+        return AppLocalizations.of(context).unsupportedSpeechLanguage;
 
       case ModelDownloadResultCode.networkError:
-        return 'The speech model could not be downloaded because of a network error.';
+        return AppLocalizations.of(context).speechModelNetworkError;
 
       case ModelDownloadResultCode.serverError:
-        return 'The speech model server returned an error.';
+        return AppLocalizations.of(context).speechModelServerError;
 
       case ModelDownloadResultCode.metadataError:
-        return 'The speech model metadata could not be verified.';
+        return AppLocalizations.of(context).speechModelMetadataError;
 
       case ModelDownloadResultCode.integrityError:
-        return 'The downloaded speech model failed its integrity check.';
+        return AppLocalizations.of(context).speechModelIntegrityError;
 
       case ModelDownloadResultCode.installError:
-        return 'The speech model could not be installed.';
+        return AppLocalizations.of(context).speechModelInstallError;
 
       case ModelDownloadResultCode.internalError:
-        return 'An internal error occurred while downloading the speech model.';
+        return AppLocalizations.of(context).speechModelInternalDownloadError;
     }
   }
 
@@ -397,19 +398,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         return '';
 
       case SpeechResultCode.unsupportedLanguage:
-        return 'The selected speech language is not supported.';
+        return AppLocalizations.of(context).unsupportedSpeechLanguage;
 
       case SpeechResultCode.microphonePermissionDenied:
-        return 'Microphone permission is required for voice-controlled prompting.';
+        return AppLocalizations.of(context).microphonePermissionRequired;
 
       case SpeechResultCode.audioInputError:
-        return 'The microphone could not be started.';
+        return AppLocalizations.of(context).microphoneCouldNotStart;
 
       case SpeechResultCode.recognizerError:
-        return 'The speech recognizer could not be started.';
+        return AppLocalizations.of(context).speechRecognizerCouldNotStart;
 
       case SpeechResultCode.internalError:
-        return 'An internal speech-recognition error occurred.';
+        return AppLocalizations.of(context).internalSpeechRecognitionError;
     }
   }
 
@@ -430,7 +431,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     setState(() {
       _errorMessage = '';
 
-      _statusMessage = 'Starting...';
+      _statusMessage = AppLocalizations.of(context).starting;
     });
 
     await _speechEngine.startRecognition(_teleprompterScriptLanguageTag);
@@ -473,14 +474,14 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _errorMessage = '';
 
-          _statusMessage = 'Listening...';
+          _statusMessage = AppLocalizations.of(context).listening;
         });
 
       case SpeechEventType.stopped:
         setState(() {
           _recognitionRunning = false;
 
-          _statusMessage = 'Ready.';
+          _statusMessage = AppLocalizations.of(context).ready;
         });
 
       case SpeechEventType.result:
@@ -562,17 +563,17 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             value: _modelDownloadProgress > 0 ? _modelDownloadProgress : null,
           ),
           const SizedBox(height: 16),
-          const Text('Downloading speech model...'),
+          Text(AppLocalizations.of(context).downloadingSpeechModel),
         ] else ...[
-          const Text(
-            'The speech recognition model must be downloaded before voice-controlled prompting can be used.',
+          Text(
+            AppLocalizations.of(context).speechModelDownloadExplanation,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: _downloadModel,
             icon: const Icon(Icons.download),
-            label: const Text('Download Speech Model'),
+            label: Text(AppLocalizations.of(context).downloadSpeechModelButton),
           ),
         ],
       ],
@@ -597,13 +598,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               ? null
               : _startRecognition,
           icon: const Icon(Icons.mic),
-          label: const Text('Start'),
+          label: Text(AppLocalizations.of(context).startButton),
         ),
         const SizedBox(width: 16),
         OutlinedButton.icon(
           onPressed: _recognitionRunning ? _stopRecognition : null,
           icon: const Icon(Icons.stop),
-          label: const Text('Stop'),
+          label: Text(AppLocalizations.of(context).stopButton),
         ),
       ],
     );

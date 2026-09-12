@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../home/home_screen.dart';
+import '../l10n/app_localizations.dart';
 
 // ============================================================================
 // AutoTeleprompterApp
@@ -9,8 +10,9 @@ import '../home/home_screen.dart';
 // Purpose:
 //   Defines the root Flutter application.
 //
-//   HomeScreen owns the application's primary navigation and the current
-//   teleprompter-script selection.
+//   Application-interface localisation is deliberately independent from
+//   teleprompter-script language selection. The application's locale follows
+//   the operating system for now.
 //
 // ============================================================================
 class AutoTeleprompterApp extends StatelessWidget {
@@ -19,8 +21,10 @@ class AutoTeleprompterApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Auto Teleprompter',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         brightness: Brightness.dark,
         colorSchemeSeed: Colors.blue,
