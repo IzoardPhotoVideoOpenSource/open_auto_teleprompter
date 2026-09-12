@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../language/teleprompter_script_language.dart';
 import '../language/teleprompter_script_language_resolver.dart';
 import '../models/teleprompter_document.dart';
 import '../settings/teleprompter_settings.dart';
@@ -165,8 +166,24 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
     final selectedTeleprompterScriptDocument =
         widget.selectedTeleprompterScriptDocument;
 
+    final selectedTeleprompterScriptLanguageTag =
+        widget.selectedTeleprompterScriptLanguageTag;
+
     final hasSelectedTeleprompterScript =
         selectedTeleprompterScriptDocument != null;
+
+    final teleprompterScriptLanguageDisplayName =
+        selectedTeleprompterScriptLanguageTag == null
+        ? null
+        : TeleprompterScriptLanguages.displayNameForLanguageTag(
+            selectedTeleprompterScriptLanguageTag,
+          );
+
+    final teleprompterScriptUsesDefaultLanguage =
+        selectedTeleprompterScriptDocument != null &&
+        selectedTeleprompterScriptDocument
+                .declaredTeleprompterScriptLanguageTag ==
+            null;
 
     return Center(
       child: SingleChildScrollView(
@@ -193,11 +210,12 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
               Text(
                 '${selectedTeleprompterScriptDocument.wordCount} spoken words',
               ),
-              if (widget.selectedTeleprompterScriptLanguageTag != null) ...[
+              if (teleprompterScriptLanguageDisplayName != null) ...[
                 const SizedBox(height: 8),
                 Text(
                   'Language: '
-                  '${widget.selectedTeleprompterScriptLanguageTag}',
+                  '$teleprompterScriptLanguageDisplayName'
+                  '${teleprompterScriptUsesDefaultLanguage ? ' (default)' : ''}',
                 ),
               ],
             ],

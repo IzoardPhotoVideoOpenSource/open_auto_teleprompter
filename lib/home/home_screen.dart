@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../language/teleprompter_script_language_resolver.dart';
 import '../models/teleprompter_document.dart';
 import '../scripts/teleprompter_script_tab.dart';
+import '../settings/settings_screen.dart';
+import '../settings/teleprompter_settings.dart';
 import '../teleprompter/teleprompter_session_view.dart';
 
 // ============================================================================
@@ -39,6 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
   static const int _teleprompterScriptTabIndex = 0;
 
   static const int _teleprompterTabIndex = 1;
+
+  final TeleprompterSettings _teleprompterSettings = TeleprompterSettings();
 
   int _selectedTabIndex = _teleprompterScriptTabIndex;
 
@@ -78,8 +83,78 @@ class _HomeScreenState extends State<HomeScreen> {
   //
   // ==========================================================================
   void _selectTab(int tabIndex) {
+    if (tabIndex != _teleprompterScriptTabIndex &&
+        tabIndex != _teleprompterTabIndex) {
+      return;
+    }
+
     setState(() {
       _selectedTabIndex = tabIndex;
+    });
+  }
+
+  // ==========================================================================
+  // _openSettings
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Opens application settings and then refreshes the effective language of
+  //   the currently selected teleprompter script.
+  //
+  //   Scripts which declare their own language remain unchanged. Scripts which
+  //   rely on the user's default language adopt the newly selected default.
+  //
+  // ==========================================================================
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (context) => const SettingsScreen()),
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    await _refreshSelectedTeleprompterScriptLanguage();
+  }
+
+  // ==========================================================================
+  // _refreshSelectedTeleprompterScriptLanguage
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Re-resolves the effective language of the selected teleprompter script
+  //   using the current default teleprompter-script language setting.
+  //
+  //   Updating the resolved language changes the key of
+  //   TeleprompterSessionView, causing a new speech session to be constructed
+  //   only when the effective language actually changes.
+  //
+  // ==========================================================================
+  Future<void> _refreshSelectedTeleprompterScriptLanguage() async {
+    final teleprompterScriptDocument = _selectedTeleprompterScriptDocument;
+
+    if (teleprompterScriptDocument == null) {
+      return;
+    }
+
+    final defaultTeleprompterScriptLanguageTag = await _teleprompterSettings
+        .getDefaultTeleprompterScriptLanguageTag();
+
+    final teleprompterScriptLanguageTag =
+        TeleprompterScriptLanguageResolver.resolveLanguageTag(
+          teleprompterScriptDocument: teleprompterScriptDocument,
+          defaultTeleprompterScriptLanguageTag:
+              defaultTeleprompterScriptLanguageTag,
+        );
+
+    if (!mounted ||
+        teleprompterScriptLanguageTag ==
+            _selectedTeleprompterScriptLanguageTag) {
+      return;
+    }
+
+    setState(() {
+      _selectedTeleprompterScriptLanguageTag = teleprompterScriptLanguageTag;
     });
   }
 
@@ -133,7 +208,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return TeleprompterSessionView(
-      key: ValueKey<TeleprompterDocument>(teleprompterScriptDocument),
+      key: ValueKey<(TeleprompterDocument, String)>((
+        teleprompterScriptDocument,
+        teleprompterScriptLanguageTag,
+      )),
       teleprompterScriptDocument: teleprompterScriptDocument,
       teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
     );
@@ -144,13 +222,23 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the main application shell with Script and Teleprompter tabs.
+  //   Builds the main application shell with Script and Teleprompter tabs plus
+  //   access to application settings.
   //
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Auto Teleprompter')),
+      appBar: AppBar(
+        title: const Text('Auto Teleprompter'),
+        actions: [
+          IconButton(
+            onPressed: _openSettings,
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings),
+          ),
+        ],
+      ),
       body: IndexedStack(
         index: _selectedTabIndex,
         children: [
