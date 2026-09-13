@@ -11,6 +11,7 @@ import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_engine.dart';
 import '../speech/speech_event.dart';
+import '../settings/teleprompter_display_settings.dart';
 import 'teleprompter_transport_overlay.dart';
 import 'teleprompter_view.dart';
 
@@ -79,6 +80,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   late final SpeechEngine _speechEngine;
 
+  final TeleprompterDisplaySettings _teleprompterDisplaySettings =
+      TeleprompterDisplaySettings();
+
   StreamSubscription<SpeechEvent>? _speechSubscription;
 
   StreamSubscription<ModelDownloadEvent>? _modelDownloadSubscription;
@@ -106,6 +110,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   int _currentWordIndex = 0;
 
   int _teleprompterPositionRequestId = 0;
+
+  TeleprompterDisplayPreferences _displayPreferences =
+      const TeleprompterDisplayPreferences();
 
   String _statusMessage = '';
 
@@ -146,6 +153,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       '|effective=$_teleprompterScriptLanguageTag',
     );
 
+    unawaited(_loadDisplayPreferences());
+
     unawaited(_checkModelInstallation());
   }
 
@@ -166,6 +175,98 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     unawaited(_modelDownloadSubscription?.cancel());
 
     super.dispose();
+  }
+
+  // ==========================================================================
+  // _loadDisplayPreferences
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Loads the user's persistent teleprompter presentation preferences.
+  //
+  // ==========================================================================
+  Future<void> _loadDisplayPreferences() async {
+    try {
+      final displayPreferences = await _teleprompterDisplaySettings.load();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _displayPreferences = displayPreferences;
+        _teleprompterPositionRequestId++;
+      });
+    } catch (_) {
+      // Keep safe in-memory defaults if preferences cannot be read.
+    }
+  }
+
+  // ==========================================================================
+  // _updateFontSize
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Applies a font-size change immediately while paused.
+  //
+  // ==========================================================================
+  void _updateFontSize(double fontSize) {
+    setState(() {
+      _displayPreferences = _displayPreferences.copyWith(fontSize: fontSize);
+    });
+  }
+
+  // ==========================================================================
+  // _updateTextWidthFraction
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Applies a text-width change immediately while paused.
+  //
+  // ==========================================================================
+  void _updateTextWidthFraction(double textWidthFraction) {
+    setState(() {
+      _displayPreferences = _displayPreferences.copyWith(
+        textWidthFraction: textWidthFraction,
+      );
+    });
+  }
+
+  // ==========================================================================
+  // _updateMirrorText
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Applies horizontal mirroring and persists it immediately.
+  //
+  // ==========================================================================
+  void _updateMirrorText(bool mirrorText) {
+    setState(() {
+      _displayPreferences = _displayPreferences.copyWith(
+        mirrorText: mirrorText,
+      );
+    });
+
+    unawaited(_saveDisplayPreferences());
+  }
+
+  // ==========================================================================
+  // _saveDisplayPreferences
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Persists the current teleprompter presentation preferences.
+  //
+  //   Slider movement updates the UI continuously, but persistence is deferred
+  //   until the drag ends so SharedPreferences is not written on every frame.
+  //
+  // ==========================================================================
+  Future<void> _saveDisplayPreferences() async {
+    try {
+      await _teleprompterDisplaySettings.save(_displayPreferences);
+    } catch (_) {
+      // Display settings are non-critical. Keep current in-memory values.
+    }
   }
 
   // ==========================================================================
@@ -785,6 +886,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               lines: _teleprompterScriptDocument.lines,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
+              fontSize: _displayPreferences.fontSize,
+              textWidthFraction: _displayPreferences.textWidthFraction,
+              mirrorText: _displayPreferences.mirrorText,
             ),
           ),
         ),
@@ -798,6 +902,18 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             canResume: canResume,
             statusMessage: _statusMessage,
             errorMessage: _errorMessage,
+            fontSize: _displayPreferences.fontSize,
+            textWidthFraction: _displayPreferences.textWidthFraction,
+            mirrorText: _displayPreferences.mirrorText,
+            onFontSizeChanged: _updateFontSize,
+            onFontSizeChangeEnd: (_) {
+              unawaited(_saveDisplayPreferences());
+            },
+            onTextWidthFractionChanged: _updateTextWidthFraction,
+            onTextWidthFractionChangeEnd: (_) {
+              unawaited(_saveDisplayPreferences());
+            },
+            onMirrorTextChanged: _updateMirrorText,
             onSeek: _setTeleprompterPosition,
             onJumpToStart: _jumpToStart,
             onJumpToEnd: _jumpToEnd,

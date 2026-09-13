@@ -199,6 +199,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get startButton => 'Démarrer';
 
   @override
+  String get stopButton => 'Arrêter';
+
+  @override
   String get resumeButton => 'Reprendre';
 
   @override
@@ -211,5 +214,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get teleprompterProgressLabel => 'Position dans le téléprompteur';
 
   @override
-  String get stopButton => 'Arrêter';
+  String get displayControlsTooltip => 'Réglages d’affichage';
+
+  @override
+  String fontSizeControlLabel(int size) {
+    return 'Taille du texte : $size';
+  }
+
+  @override
+  String textWidthControlLabel(int percent) {
+    return 'Largeur du texte : $percent %';
+  }
+
+  @override
+  String get mirrorTextLabel => 'Texte en miroir';
+
+  @override
+  String get mirrorTextExplanation =>
+      'Retourner horizontalement le texte pour un téléprompteur à réflexion.';
 }

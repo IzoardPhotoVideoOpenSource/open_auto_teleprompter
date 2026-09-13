@@ -404,6 +404,12 @@ abstract class AppLocalizations {
   /// **'Start'**
   String get startButton;
 
+  /// No description provided for @stopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopButton;
+
   /// No description provided for @resumeButton.
   ///
   /// In en, this message translates to:
@@ -428,11 +434,35 @@ abstract class AppLocalizations {
   /// **'Teleprompter position'**
   String get teleprompterProgressLabel;
 
-  /// No description provided for @stopButton.
+  /// No description provided for @displayControlsTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Stop'**
-  String get stopButton;
+  /// **'Display settings'**
+  String get displayControlsTooltip;
+
+  /// Current teleprompter font size.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size: {size}'**
+  String fontSizeControlLabel(int size);
+
+  /// Current teleprompter text width as a percentage of display width.
+  ///
+  /// In en, this message translates to:
+  /// **'Text width: {percent}%'**
+  String textWidthControlLabel(int percent);
+
+  /// No description provided for @mirrorTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror text'**
+  String get mirrorTextLabel;
+
+  /// No description provided for @mirrorTextExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip the teleprompter text horizontally for a reflective teleprompter.'**
+  String get mirrorTextExplanation;
 }
 
 class _AppLocalizationsDelegate

@@ -195,6 +195,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startButton => 'Start';
 
   @override
+  String get stopButton => 'Stop';
+
+  @override
   String get resumeButton => 'Resume';
 
   @override
@@ -207,5 +210,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teleprompterProgressLabel => 'Teleprompter position';
 
   @override
-  String get stopButton => 'Stop';
+  String get displayControlsTooltip => 'Display settings';
+
+  @override
+  String fontSizeControlLabel(int size) {
+    return 'Font size: $size';
+  }
+
+  @override
+  String textWidthControlLabel(int percent) {
+    return 'Text width: $percent%';
+  }
+
+  @override
+  String get mirrorTextLabel => 'Mirror text';
+
+  @override
+  String get mirrorTextExplanation =>
+      'Flip the teleprompter text horizontally for a reflective teleprompter.';
 }

@@ -81,9 +81,30 @@
   "speechModelDownloadExplanation": "The speech recognition model must be downloaded before voice-controlled prompting can be used.",
   "downloadSpeechModelButton": "Download Speech Model",
   "startButton": "Start",
+  "stopButton": "Stop",
   "resumeButton": "Resume",
   "jumpToStartTooltip": "Jump to start",
   "jumpToEndTooltip": "Jump to end",
   "teleprompterProgressLabel": "Teleprompter position",
-  "stopButton": "Stop"
+  "displayControlsTooltip": "Display settings",
+  "fontSizeControlLabel": "Font size: {size}",
+  "@fontSizeControlLabel": {
+    "description": "Current teleprompter font size.",
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "textWidthControlLabel": "Text width: {percent}%",
+  "@textWidthControlLabel": {
+    "description": "Current teleprompter text width as a percentage of display width.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mirrorTextLabel": "Mirror text",
+  "mirrorTextExplanation": "Flip the teleprompter text horizontally for a reflective teleprompter."
 }

@@ -1,47 +1,46 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../settings/teleprompter_display_settings.dart';
 
 // ============================================================================
 // TeleprompterTransportOverlay
 // ============================================================================
 //
 // Purpose:
-//   Presents teleprompter transport controls as an overlay on top of the
-//   teleprompter text.
+//   Presents paused teleprompter controls as an overlay on top of the text.
 //
-//   The overlay is intended for the paused state. It provides:
-//     - jump to start;
-//     - seek to an arbitrary spoken-word position;
-//     - jump to end;
-//     - Start/Resume.
+//   The primary row provides transport controls. A compact secondary display
+//   panel can be opened with the typography button to adjust font size, text
+//   width, and horizontal mirroring.
 //
-//   The teleprompter session remains responsible for recognition and matching;
-//   this widget is deliberately presentation-only.
+//   Display controls affect only the teleprompter text. The overlay itself is
+//   never mirrored.
 //
 // ============================================================================
-class TeleprompterTransportOverlay extends StatelessWidget {
+class TeleprompterTransportOverlay extends StatefulWidget {
   final int currentWordIndex;
-
   final int wordCount;
-
   final bool hasStartedOnce;
-
   final bool canSeek;
-
   final bool canResume;
-
   final String statusMessage;
-
   final String errorMessage;
 
+  final double fontSize;
+  final double textWidthFraction;
+  final bool mirrorText;
+
   final ValueChanged<int> onSeek;
-
   final VoidCallback onJumpToStart;
-
   final VoidCallback onJumpToEnd;
-
   final VoidCallback onResume;
+
+  final ValueChanged<double> onFontSizeChanged;
+  final ValueChanged<double> onFontSizeChangeEnd;
+  final ValueChanged<double> onTextWidthFractionChanged;
+  final ValueChanged<double> onTextWidthFractionChangeEnd;
+  final ValueChanged<bool> onMirrorTextChanged;
 
   const TeleprompterTransportOverlay({
     super.key,
@@ -52,60 +51,119 @@ class TeleprompterTransportOverlay extends StatelessWidget {
     required this.canResume,
     required this.statusMessage,
     required this.errorMessage,
+    required this.fontSize,
+    required this.textWidthFraction,
+    required this.mirrorText,
     required this.onSeek,
     required this.onJumpToStart,
     required this.onJumpToEnd,
     required this.onResume,
+    required this.onFontSizeChanged,
+    required this.onFontSizeChangeEnd,
+    required this.onTextWidthFractionChanged,
+    required this.onTextWidthFractionChangeEnd,
+    required this.onMirrorTextChanged,
   });
 
-  // ==========================================================================
-  // _maximumWordIndex
-  // ==========================================================================
+  @override
+  State<TeleprompterTransportOverlay> createState() =>
+      _TeleprompterTransportOverlayState();
+}
+
+// ============================================================================
+// _TeleprompterTransportOverlayState
+// ============================================================================
+//
+// Purpose:
+//   Owns only the temporary expanded/collapsed state of the display-control
+//   panel.
+//
+// ============================================================================
+class _TeleprompterTransportOverlayState
+    extends State<TeleprompterTransportOverlay> {
+  bool _displayControlsVisible = false;
+
+  int get _maximumWordIndex => widget.wordCount <= 1 ? 0 : widget.wordCount - 1;
+
+  double get _sliderMaximum =>
+      _maximumWordIndex == 0 ? 1 : _maximumWordIndex.toDouble();
+
+  // ========================================================================
+  // _toggleDisplayControls
+  // ========================================================================
   //
   // Purpose:
-  //   Returns the highest valid spoken-word index in the current teleprompter
-  //   script.
+  //   Shows or hides the secondary presentation controls.
   //
-  // ==========================================================================
-  int get _maximumWordIndex {
-    if (wordCount <= 1) {
-      return 0;
-    }
-
-    return wordCount - 1;
+  // ========================================================================
+  void _toggleDisplayControls() {
+    setState(() {
+      _displayControlsVisible = !_displayControlsVisible;
+    });
   }
 
-  // ==========================================================================
-  // _sliderMaximum
-  // ==========================================================================
+  // ========================================================================
+  // _buildDisplayControls
+  // ========================================================================
   //
   // Purpose:
-  //   Supplies Slider with a non-zero range even for a one-word script.
+  //   Builds the live teleprompter presentation controls.
   //
-  //   Seeking remains disabled when the script contains fewer than two words.
-  //
-  // ==========================================================================
-  double get _sliderMaximum {
-    if (_maximumWordIndex == 0) {
-      return 1;
-    }
+  // ========================================================================
+  Widget _buildDisplayControls(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    final roundedFontSize = widget.fontSize.round();
+    final textWidthPercent = (widget.textWidthFraction * 100).round();
 
-    return _maximumWordIndex.toDouble();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Divider(height: 24),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(localizations.fontSizeControlLabel(roundedFontSize)),
+        ),
+        Slider(
+          min: TeleprompterDisplayPreferences.minimumFontSize,
+          max: TeleprompterDisplayPreferences.maximumFontSize,
+          divisions:
+              (TeleprompterDisplayPreferences.maximumFontSize -
+                      TeleprompterDisplayPreferences.minimumFontSize)
+                  .round(),
+          value: widget.fontSize,
+          onChanged: widget.onFontSizeChanged,
+          onChangeEnd: widget.onFontSizeChangeEnd,
+        ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(localizations.textWidthControlLabel(textWidthPercent)),
+        ),
+        Slider(
+          min: TeleprompterDisplayPreferences.minimumTextWidthFraction,
+          max: TeleprompterDisplayPreferences.maximumTextWidthFraction,
+          divisions: 60,
+          value: widget.textWidthFraction,
+          onChanged: widget.onTextWidthFractionChanged,
+          onChangeEnd: widget.onTextWidthFractionChangeEnd,
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(localizations.mirrorTextLabel),
+          subtitle: Text(localizations.mirrorTextExplanation),
+          value: widget.mirrorText,
+          onChanged: widget.onMirrorTextChanged,
+        ),
+      ],
+    );
   }
 
-  // ==========================================================================
-  // build
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Builds the paused transport-control overlay.
-  //
-  // ==========================================================================
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-
-    final sliderValue = currentWordIndex.clamp(0, _maximumWordIndex).toDouble();
+    final sliderValue = widget.currentWordIndex
+        .clamp(0, _maximumWordIndex)
+        .toDouble();
 
     return SafeArea(
       minimum: const EdgeInsets.all(16),
@@ -128,45 +186,53 @@ class TeleprompterTransportOverlay extends StatelessWidget {
                       min: 0,
                       max: _sliderMaximum,
                       value: sliderValue,
-                      onChanged: canSeek && _maximumWordIndex > 0
-                          ? (value) {
-                              onSeek(value.round());
-                            }
+                      onChanged: widget.canSeek && _maximumWordIndex > 0
+                          ? (value) => widget.onSeek(value.round())
                           : null,
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 14,
+                    runSpacing: 10,
                     children: [
                       IconButton.filledTonal(
-                        onPressed: canSeek ? onJumpToStart : null,
+                        onPressed: widget.canSeek ? widget.onJumpToStart : null,
                         tooltip: localizations.jumpToStartTooltip,
                         icon: const Icon(Icons.first_page),
                       ),
                       FilledButton.icon(
-                        onPressed: canResume ? onResume : null,
+                        onPressed: widget.canResume ? widget.onResume : null,
                         icon: const Icon(Icons.play_arrow),
                         label: Text(
-                          hasStartedOnce
+                          widget.hasStartedOnce
                               ? localizations.resumeButton
                               : localizations.startButton,
                         ),
                       ),
                       IconButton.filledTonal(
-                        onPressed: canSeek ? onJumpToEnd : null,
+                        onPressed: widget.canSeek ? widget.onJumpToEnd : null,
                         tooltip: localizations.jumpToEndTooltip,
                         icon: const Icon(Icons.last_page),
                       ),
+                      IconButton.filledTonal(
+                        onPressed: _toggleDisplayControls,
+                        tooltip: localizations.displayControlsTooltip,
+                        isSelected: _displayControlsVisible,
+                        icon: const Icon(Icons.text_fields),
+                      ),
                     ],
                   ),
-                  if (statusMessage.isNotEmpty) ...[
+                  if (_displayControlsVisible) _buildDisplayControls(context),
+                  if (widget.statusMessage.isNotEmpty) ...[
                     const SizedBox(height: 10),
-                    Text(statusMessage, textAlign: TextAlign.center),
+                    Text(widget.statusMessage, textAlign: TextAlign.center),
                   ],
-                  if (errorMessage.isNotEmpty) ...[
+                  if (widget.errorMessage.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(
-                      errorMessage,
+                      widget.errorMessage,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,

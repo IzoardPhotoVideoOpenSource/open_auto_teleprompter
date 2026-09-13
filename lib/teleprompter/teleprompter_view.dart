@@ -40,6 +40,10 @@ class TeleprompterView extends StatefulWidget {
 
   final double fontSize;
 
+  final double textWidthFraction;
+
+  final bool mirrorText;
+
   final double lineHeight;
 
   final Color textColor;
@@ -58,6 +62,8 @@ class TeleprompterView extends StatefulWidget {
     required this.currentWordIndex,
     this.positionRequestId = 0,
     this.fontSize = 32,
+    this.textWidthFraction = 1.0,
+    this.mirrorText = false,
     this.lineHeight = 1.5,
     this.textColor = Colors.white,
     this.highlightColor = Colors.amber,
@@ -125,6 +131,8 @@ class _TeleprompterViewState extends State<TeleprompterView> {
 
     if (oldWidget.currentWordIndex != widget.currentWordIndex ||
         oldWidget.positionRequestId != widget.positionRequestId ||
+        oldWidget.fontSize != widget.fontSize ||
+        oldWidget.textWidthFraction != widget.textWidthFraction ||
         oldWidget.lines != widget.lines) {
       _scheduleScroll();
     }
@@ -490,43 +498,51 @@ class _TeleprompterViewState extends State<TeleprompterView> {
     }
   }
 
-  // ==========================================================================
+  // ============================================================================
   // build
-  // ==========================================================================
+  // ============================================================================
   //
   // Purpose:
   //   Builds the scrollable teleprompter surface.
   //
-  //   The entire teleprompter script is laid out eagerly so every spoken word
-  //   has a live RenderParagraph that can be measured when transport controls
-  //   seek to an arbitrary position.
+  //   The entire script is laid out eagerly so every spoken word can be
+  //   measured when transport controls seek to an arbitrary position.
   //
-  //   User-driven vertical scrolling is disabled. The visual position is
-  //   controlled by the same spoken-word position used by ScriptMatcher,
-  //   preventing the display and matcher from drifting apart.
+  //   User-driven vertical scrolling is disabled. Text width is expressed as
+  //   a fraction of the available display width. Horizontal mirroring applies
+  //   only to this teleprompter surface; controls remain normally oriented.
   //
-  //   Large leading and trailing padding allow words near the beginning and
-  //   end of the document to reach the configured reading position.
-  //
-  // ==========================================================================
+  // ============================================================================
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final verticalPadding = constraints.maxHeight * 0.40;
+        final textWidth = constraints.maxWidth * widget.textWidthFraction;
 
-        return SingleChildScrollView(
-          key: _viewportKey,
-          controller: _scrollController,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(vertical: verticalPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: List<Widget>.generate(widget.lines.length, (lineIndex) {
-              final line = widget.lines[lineIndex];
+        final teleprompterSurface = SizedBox(
+          width: textWidth,
+          height: constraints.maxHeight,
+          child: SingleChildScrollView(
+            key: _viewportKey,
+            controller: _scrollController,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.symmetric(vertical: verticalPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: List<Widget>.generate(widget.lines.length, (lineIndex) {
+                final line = widget.lines[lineIndex];
 
-              return _buildLine(line, lineIndex);
-            }),
+                return _buildLine(line, lineIndex);
+              }),
+            ),
+          ),
+        );
+
+        return Center(
+          child: Transform.flip(
+            flipX: widget.mirrorText,
+            child: teleprompterSurface,
           ),
         );
       },
