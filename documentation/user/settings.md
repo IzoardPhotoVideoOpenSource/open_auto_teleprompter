@@ -1,0 +1,45 @@
+# Settings
+
+Open Settings using the settings control in the main application.
+
+<!-- Screenshot to add: images/settings.png -->
+
+## Application language
+
+The application interface can use:
+
+- **System default**;
+- **English**;
+- **Français**.
+
+With **System default**, Auto Teleprompter follows the operating-system language
+when that language is supported by the application.
+
+Changing the application language changes menus, labels and other interface
+text. It does **not** change the language of the teleprompter script.
+
+## Default teleprompter script language
+
+The default teleprompter script language is used when a script does not declare
+its own language. The current initial default is:
+
+```text
+English (United Kingdom) — en-GB
+```
+
+A script can override the default with:
+
+```markdown
+<!-- teleprompter-language: en-GB -->
+```
+
+## Application language and script language are independent
+
+For example, you can use a French application interface with an English
+teleprompter script and English speech recognition.
+
+## Teleprompter display preferences
+
+Text size, spoken-text width and mirror mode are adjusted from the paused
+teleprompter controls. These choices are remembered so that you do not need to
+configure them again for every script.

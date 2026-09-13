@@ -1,0 +1,77 @@
+# Troubleshooting
+
+## The teleprompter does not follow my speech
+
+Check that the teleprompter is running rather than paused, microphone permission
+has been granted, the script language is supported, and you are speaking words
+that occur near the current script position.
+
+If the application has lost your position, pause it, move the script-position
+control to the correct place, and resume.
+
+## The teleprompter is at the wrong part of the script
+
+Pause the teleprompter and reposition it using the transport controls. Do not
+try to correct the position by manually dragging the script vertically; the
+teleprompter uses one synchronized spoken-word position for display and speech
+matching.
+
+## The script will not open
+
+Check that the file is a `.md` Markdown file or `.txt` text file and contains
+UTF-8 text.
+
+## The script picker opens in an unexpected folder on desktop
+
+After a successful script selection, Auto Teleprompter remembers that script's
+directory and uses it as the starting point next time. If no previous directory
+has been stored, the operating system chooses the initial location.
+
+## Speech recognition is not ready the first time I use it
+
+Auto Teleprompter downloads the speech-recognition model when it is needed. An
+Internet connection may therefore be required before first use of a supported
+speech language. Once installed, speech recognition itself runs locally.
+
+## My heading or stage direction is being spoken
+
+Check the script syntax. A heading uses Markdown heading syntax:
+
+```markdown
+## Section heading
+```
+
+A stage direction uses a stage block:
+
+```markdown
+:::stage
+Pause and look at the camera.
+:::
+```
+
+Ordinary paragraphs are treated as spoken text.
+
+## Blank lines create too much or too little space
+
+Blank lines in the source script deliberately control visual spacing. Edit the
+source script and add or remove blank lines until the layout is comfortable.
+
+## The text is too wide to read comfortably
+
+Pause the teleprompter and reduce the spoken-text width. A narrower column
+reduces the distance your eyes travel across each line.
+
+## Text appears backwards
+
+If you are reading the screen directly, disable **Mirror**. Enable Mirror only
+when the display is being viewed through reflective teleprompter glass.
+
+## I changed the application language but speech recognition did not change
+
+This is expected. The application-interface language and teleprompter-script
+language are independent.
+
+## A problem persists
+
+Record the platform, application version or build, what you expected, what
+actually happened, and the smallest script that reproduces the problem.
