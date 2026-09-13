@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../models/script_line.dart';
 
@@ -52,7 +53,7 @@ class TeleprompterView extends StatefulWidget {
 
   final Color highlightTextColor;
 
-  final Color stageDirectionColor;
+  final Color nonSpokenTextColor;
 
   final double readingPosition;
 
@@ -68,13 +69,24 @@ class TeleprompterView extends StatefulWidget {
     this.textColor = Colors.white,
     this.highlightColor = Colors.amber,
     this.highlightTextColor = Colors.black,
-    this.stageDirectionColor = Colors.white60,
+    this.nonSpokenTextColor = Colors.white60,
     this.readingPosition = 0.30,
   });
 
   @override
   State<TeleprompterView> createState() => _TeleprompterViewState();
 }
+
+// ============================================================================
+// _ScrollMode
+// ============================================================================
+//
+// Purpose:
+//   Distinguishes normal recognition following from explicit visual
+//   repositioning operations.
+//
+// ============================================================================
+enum _ScrollMode { smoothFollow, quickReposition, immediate }
 
 // ============================================================================
 // _TeleprompterViewState
@@ -85,12 +97,23 @@ class TeleprompterView extends StatefulWidget {
 //   currently spoken word on screen.
 //
 // ============================================================================
-class _TeleprompterViewState extends State<TeleprompterView> {
+class _TeleprompterViewState extends State<TeleprompterView>
+    with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
 
   final GlobalKey _viewportKey = GlobalKey();
 
   late List<GlobalKey> _lineKeys;
+
+  late final Ticker _scrollTicker;
+
+  double? _targetScrollOffset;
+
+  Duration _previousTickElapsed = Duration.zero;
+
+  static const double _smoothFollowRate = 4.5;
+
+  static const double _settledDistance = 0.25;
 
   // ==========================================================================
   // initState
@@ -104,9 +127,11 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   void initState() {
     super.initState();
 
+    _scrollTicker = createTicker(_handleScrollTick);
+
     _createLineKeys();
 
-    _scheduleScroll();
+    _scheduleScroll(mode: _ScrollMode.immediate);
   }
 
   // ==========================================================================
@@ -129,12 +154,23 @@ class _TeleprompterViewState extends State<TeleprompterView> {
       _createLineKeys();
     }
 
-    if (oldWidget.currentWordIndex != widget.currentWordIndex ||
-        oldWidget.positionRequestId != widget.positionRequestId ||
+    final transportPositionChanged =
+        oldWidget.positionRequestId != widget.positionRequestId;
+
+    final layoutChanged =
         oldWidget.fontSize != widget.fontSize ||
         oldWidget.textWidthFraction != widget.textWidthFraction ||
-        oldWidget.lines != widget.lines) {
-      _scheduleScroll();
+        oldWidget.lines != widget.lines;
+
+    final currentWordChanged =
+        oldWidget.currentWordIndex != widget.currentWordIndex;
+
+    if (transportPositionChanged) {
+      _scheduleScroll(mode: _ScrollMode.quickReposition);
+    } else if (layoutChanged) {
+      _scheduleScroll(mode: _ScrollMode.immediate);
+    } else if (currentWordChanged) {
+      _scheduleScroll(mode: _ScrollMode.smoothFollow);
     }
   }
 
@@ -148,6 +184,8 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   @override
   void dispose() {
+    _scrollTicker.dispose();
+
     _scrollController.dispose();
 
     super.dispose();
@@ -180,11 +218,15 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   //   Defers word-position measurement until after Flutter has completed the
   //   current layout pass.
   //
+  //   Normal speech progression uses smooth-follow behaviour. Explicit
+  //   transport seeks use a short repositioning animation, while layout
+  //   changes caused by display controls reposition immediately.
+  //
   // ==========================================================================
-  void _scheduleScroll() {
+  void _scheduleScroll({required _ScrollMode mode}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _scrollToCurrentWord();
+        _scrollToCurrentWord(mode: mode);
       }
     });
   }
@@ -194,17 +236,18 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Scrolls the current spoken word towards the configured reading position.
+  //   Calculates the visual target corresponding to the current spoken word.
   //
-  //   The position of the actual rendered word is measured from
-  //   RenderParagraph, so scrolling remains accurate even when spoken lines
-  //   wrap across several visual lines.
+  //   During normal speech following, horizontal progress through the current
+  //   wrapped line is converted into a small vertical progression. This means
+  //   the scroll target advances on every matched word rather than only when
+  //   the text wraps onto a new visual line.
   //
-  //   Headings, stage directions and spacers remain part of the visual layout
-  //   but can never themselves become the current spoken word.
+  //   The highlighted word therefore moves through a narrow reading band while
+  //   the script itself travels smoothly upwards.
   //
   // ==========================================================================
-  void _scrollToCurrentWord() {
+  void _scrollToCurrentWord({required _ScrollMode mode}) {
     if (!_scrollController.hasClients) {
       return;
     }
@@ -221,13 +264,13 @@ class _TeleprompterViewState extends State<TeleprompterView> {
       return;
     }
 
-    final context = _lineKeys[lineIndex].currentContext;
+    final lineContext = _lineKeys[lineIndex].currentContext;
 
-    if (context == null) {
+    if (lineContext == null) {
       return;
     }
 
-    final renderObject = context.findRenderObject();
+    final renderObject = lineContext.findRenderObject();
 
     if (renderObject is! RenderParagraph) {
       return;
@@ -273,18 +316,142 @@ class _TeleprompterViewState extends State<TeleprompterView> {
 
     final desiredY = viewportRenderObject.size.height * widget.readingPosition;
 
-    final targetOffset = _scrollController.offset + wordCenterY - desiredY;
+    var targetOffset = _scrollController.offset + wordCenterY - desiredY;
+
+    if (mode == _ScrollMode.smoothFollow && renderObject.size.width > 0) {
+      final wordCenterX = wordRect.left + wordRect.width / 2;
+
+      var lineProgress = (wordCenterX / renderObject.size.width).clamp(
+        0.0,
+        1.0,
+      );
+
+      if (Directionality.of(context) == TextDirection.rtl) {
+        lineProgress = 1.0 - lineProgress;
+      }
+
+      final visualLineHeight = widget.fontSize * widget.lineHeight;
+
+      targetOffset += (lineProgress - 0.5) * visualLineHeight;
+    }
 
     final clampedOffset = targetOffset.clamp(
       _scrollController.position.minScrollExtent,
       _scrollController.position.maxScrollExtent,
     );
 
-    _scrollController.animateTo(
-      clampedOffset.toDouble(),
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOut,
+    switch (mode) {
+      case _ScrollMode.smoothFollow:
+        _setSmoothScrollTarget(clampedOffset.toDouble());
+
+      case _ScrollMode.quickReposition:
+        _stopSmoothFollower();
+
+        _scrollController.animateTo(
+          clampedOffset.toDouble(),
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+        );
+
+      case _ScrollMode.immediate:
+        _stopSmoothFollower();
+
+        _scrollController.jumpTo(clampedOffset.toDouble());
+    }
+  }
+
+  // ==========================================================================
+  // _setSmoothScrollTarget
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Updates the continuous follower's destination without starting a new
+  //   discrete animation for every matched word.
+  //
+  // ==========================================================================
+  void _setSmoothScrollTarget(double targetScrollOffset) {
+    _targetScrollOffset = targetScrollOffset;
+
+    if (!_scrollTicker.isActive) {
+      _previousTickElapsed = Duration.zero;
+
+      _scrollTicker.start();
+    }
+  }
+
+  // ==========================================================================
+  // _handleScrollTick
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Moves the visual scroll offset a small distance towards the latest target
+  //   on every display frame.
+  //
+  //   New recognition results can replace the target while the follower is
+  //   already moving, producing one continuous motion rather than a sequence
+  //   of start/stop animations.
+  //
+  // ==========================================================================
+  void _handleScrollTick(Duration elapsed) {
+    if (!_scrollController.hasClients || _targetScrollOffset == null) {
+      _stopSmoothFollower();
+
+      return;
+    }
+
+    final targetScrollOffset = _targetScrollOffset!;
+
+    final currentScrollOffset = _scrollController.offset;
+
+    final distance = targetScrollOffset - currentScrollOffset;
+
+    if (distance.abs() <= _settledDistance) {
+      _scrollController.jumpTo(targetScrollOffset);
+
+      _stopSmoothFollower();
+
+      return;
+    }
+
+    final elapsedDelta = elapsed - _previousTickElapsed;
+
+    _previousTickElapsed = elapsed;
+
+    final deltaSeconds =
+        elapsedDelta.inMicroseconds / Duration.microsecondsPerSecond;
+
+    if (deltaSeconds <= 0) {
+      return;
+    }
+
+    final followFraction = (deltaSeconds * _smoothFollowRate).clamp(0.0, 1.0);
+
+    final nextScrollOffset = currentScrollOffset + distance * followFraction;
+
+    final clampedOffset = nextScrollOffset.clamp(
+      _scrollController.position.minScrollExtent,
+      _scrollController.position.maxScrollExtent,
     );
+
+    _scrollController.jumpTo(clampedOffset.toDouble());
+  }
+
+  // ==========================================================================
+  // _stopSmoothFollower
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Stops continuous following and clears its pending target.
+  //
+  // ==========================================================================
+  void _stopSmoothFollower() {
+    if (_scrollTicker.isActive) {
+      _scrollTicker.stop();
+    }
+
+    _targetScrollOffset = null;
+
+    _previousTickElapsed = Duration.zero;
   }
 
   // ==========================================================================
@@ -393,9 +560,15 @@ class _TeleprompterViewState extends State<TeleprompterView> {
       );
     }
 
-    return RichText(
-      key: _lineKeys[lineIndex],
-      text: TextSpan(children: spans),
+    return Align(
+      alignment: Alignment.center,
+      child: FractionallySizedBox(
+        widthFactor: widget.textWidthFraction,
+        child: RichText(
+          key: _lineKeys[lineIndex],
+          text: TextSpan(children: spans),
+        ),
+      ),
     );
   }
 
@@ -420,7 +593,7 @@ class _TeleprompterViewState extends State<TeleprompterView> {
           line.text,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: widget.stageDirectionColor,
+            color: widget.nonSpokenTextColor,
             fontSize: widget.fontSize * 0.78,
             height: widget.lineHeight,
             fontStyle: FontStyle.italic,
@@ -437,9 +610,12 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   // Purpose:
   //   Builds visible non-spoken Markdown heading text.
   //
-  //   Headings are larger and bold so document structure is immediately
-  //   apparent while prompting. They do not participate in speech matching or
-  //   current-word highlighting.
+  //   Headings are larger and italic so document structure is immediately
+  //   apparent while prompting. Italic presentation is the teleprompter's
+  //   visual convention for visible text that should not be spoken.
+  //
+  //   Headings do not participate in speech matching or current-word
+  //   highlighting.
   //
   // ==========================================================================
   Widget _buildHeading(ScriptLine line, int lineIndex) {
@@ -450,10 +626,11 @@ class _TeleprompterViewState extends State<TeleprompterView> {
         line.text,
         textAlign: TextAlign.center,
         style: TextStyle(
-          color: widget.textColor,
+          color: widget.nonSpokenTextColor,
           fontSize: widget.fontSize * 1.20,
           height: widget.lineHeight,
-          fontWeight: FontWeight.bold,
+          fontStyle: FontStyle.italic,
+          fontWeight: FontWeight.normal,
         ),
       ),
     );
@@ -508,9 +685,13 @@ class _TeleprompterViewState extends State<TeleprompterView> {
   //   The entire script is laid out eagerly so every spoken word can be
   //   measured when transport controls seek to an arbitrary position.
   //
-  //   User-driven vertical scrolling is disabled. Text width is expressed as
-  //   a fraction of the available display width. Horizontal mirroring applies
-  //   only to this teleprompter surface; controls remain normally oriented.
+  //   User-driven vertical scrolling is disabled. The teleprompter surface
+  //   itself remains full-width. The text-width preference is applied only to
+  //   spoken lines, while headings and stage directions retain the full
+  //   available width.
+  //
+  //   Horizontal mirroring applies only to this teleprompter surface; controls
+  //   remain normally oriented.
   //
   // ============================================================================
   @override
@@ -518,10 +699,9 @@ class _TeleprompterViewState extends State<TeleprompterView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final verticalPadding = constraints.maxHeight * 0.40;
-        final textWidth = constraints.maxWidth * widget.textWidthFraction;
 
         final teleprompterSurface = SizedBox(
-          width: textWidth,
+          width: constraints.maxWidth,
           height: constraints.maxHeight,
           child: SingleChildScrollView(
             key: _viewportKey,
