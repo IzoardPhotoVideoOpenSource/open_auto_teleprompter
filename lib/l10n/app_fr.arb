@@ -60,5 +60,7 @@
   "fontSizeControlLabel": "Taille du texte : {size}",
   "textWidthControlLabel": "Largeur du texte : {percent} %",
   "mirrorTextLabel": "Texte en miroir",
-  "mirrorTextExplanation": "Retourner horizontalement le texte pour un téléprompteur à réflexion."
+  "mirrorTextExplanation": "Retourner horizontalement le texte pour un téléprompteur à réflexion.",
+  "currentWordIndicatorLabel": "Afficher le mot actuel",
+  "currentWordIndicatorExplanation": "Souligner discrètement le mot actuellement suivi par la reconnaissance vocale."
 }

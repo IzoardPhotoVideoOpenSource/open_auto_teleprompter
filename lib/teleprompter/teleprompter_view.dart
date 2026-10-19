@@ -15,7 +15,8 @@ import '../models/script_line.dart';
 //
 //       spoken
 //           Rendered as normal teleprompter text. The current spoken word can
-//           be highlighted and automatically scrolled to the reading position.
+//           optionally be indicated with a subtle underline and is
+//           automatically scrolled to the reading position.
 //
 //       stageDirection
 //           Rendered visibly but distinctly from spoken text. Stage directions
@@ -45,13 +46,13 @@ class TeleprompterView extends StatefulWidget {
 
   final bool mirrorText;
 
+  final bool showCurrentWordIndicator;
+
   final double lineHeight;
 
   final Color textColor;
 
-  final Color highlightColor;
-
-  final Color highlightTextColor;
+  final Color currentWordIndicatorColor;
 
   final Color nonSpokenTextColor;
 
@@ -65,10 +66,10 @@ class TeleprompterView extends StatefulWidget {
     this.fontSize = 32,
     this.textWidthFraction = 1.0,
     this.mirrorText = false,
+    this.showCurrentWordIndicator = false,
     this.lineHeight = 1.5,
     this.textColor = Colors.white,
-    this.highlightColor = Colors.amber,
-    this.highlightTextColor = Colors.black,
+    this.currentWordIndicatorColor = const Color(0xFFB8A45A),
     this.nonSpokenTextColor = Colors.white60,
     this.readingPosition = 0.30,
   });
@@ -536,9 +537,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
       height: widget.lineHeight,
     );
 
-    final highlightStyle = normalStyle.copyWith(
-      color: widget.highlightTextColor,
-      backgroundColor: widget.highlightColor,
+    final currentWordStyle = normalStyle.copyWith(
+      decoration: TextDecoration.underline,
+      decorationColor: widget.currentWordIndicatorColor,
+      decorationThickness: 1.5,
     );
 
     final spans = <InlineSpan>[];
@@ -555,7 +557,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
           text:
               '${line.words[wordIndex]}'
               '${isLastWord ? '' : ' '}',
-          style: isCurrentWord ? highlightStyle : normalStyle,
+          style: widget.showCurrentWordIndicator && isCurrentWord
+              ? currentWordStyle
+              : normalStyle,
         ),
       );
     }

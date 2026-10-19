@@ -232,4 +232,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get mirrorTextExplanation =>
       'Retourner horizontalement le texte pour un téléprompteur à réflexion.';
+
+  @override
+  String get currentWordIndicatorLabel => 'Afficher le mot actuel';
+
+  @override
+  String get currentWordIndicatorExplanation =>
+      'Souligner discrètement le mot actuellement suivi par la reconnaissance vocale.';
 }

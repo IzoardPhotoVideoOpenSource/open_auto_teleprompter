@@ -228,4 +228,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mirrorTextExplanation =>
       'Flip the teleprompter text horizontally for a reflective teleprompter.';
+
+  @override
+  String get currentWordIndicatorLabel => 'Show current word';
+
+  @override
+  String get currentWordIndicatorExplanation =>
+      'Underline the recognizer’s current word with a subtle marker.';
 }

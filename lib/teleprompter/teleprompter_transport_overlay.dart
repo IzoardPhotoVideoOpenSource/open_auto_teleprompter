@@ -12,7 +12,7 @@ import '../settings/teleprompter_display_settings.dart';
 //
 //   The primary row provides transport controls. A compact secondary display
 //   panel can be opened with the typography button to adjust font size, text
-//   width, and horizontal mirroring.
+//   width, horizontal mirroring, and the optional current-word indicator.
 //
 //   Display controls affect only the teleprompter text. The overlay itself is
 //   never mirrored.
@@ -30,6 +30,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
   final double fontSize;
   final double textWidthFraction;
   final bool mirrorText;
+  final bool showCurrentWordIndicator;
 
   final ValueChanged<int> onSeek;
   final VoidCallback onJumpToStart;
@@ -41,6 +42,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
   final ValueChanged<double> onTextWidthFractionChanged;
   final ValueChanged<double> onTextWidthFractionChangeEnd;
   final ValueChanged<bool> onMirrorTextChanged;
+  final ValueChanged<bool> onShowCurrentWordIndicatorChanged;
 
   const TeleprompterTransportOverlay({
     super.key,
@@ -54,6 +56,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.fontSize,
     required this.textWidthFraction,
     required this.mirrorText,
+    required this.showCurrentWordIndicator,
     required this.onSeek,
     required this.onJumpToStart,
     required this.onJumpToEnd,
@@ -63,6 +66,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.onTextWidthFractionChanged,
     required this.onTextWidthFractionChangeEnd,
     required this.onMirrorTextChanged,
+    required this.onShowCurrentWordIndicatorChanged,
   });
 
   @override
@@ -146,6 +150,13 @@ class _TeleprompterTransportOverlayState
           value: widget.textWidthFraction,
           onChanged: widget.onTextWidthFractionChanged,
           onChangeEnd: widget.onTextWidthFractionChangeEnd,
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(localizations.currentWordIndicatorLabel),
+          subtitle: Text(localizations.currentWordIndicatorExplanation),
+          value: widget.showCurrentWordIndicator,
+          onChanged: widget.onShowCurrentWordIndicatorChanged,
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

@@ -22,14 +22,18 @@ class TeleprompterDisplayPreferences {
 
   static const bool defaultMirrorText = false;
 
+  static const bool defaultShowCurrentWordIndicator = false;
+
   final double fontSize;
   final double textWidthFraction;
   final bool mirrorText;
+  final bool showCurrentWordIndicator;
 
   const TeleprompterDisplayPreferences({
     this.fontSize = defaultFontSize,
     this.textWidthFraction = defaultTextWidthFraction,
     this.mirrorText = defaultMirrorText,
+    this.showCurrentWordIndicator = defaultShowCurrentWordIndicator,
   });
 
   // ========================================================================
@@ -44,11 +48,14 @@ class TeleprompterDisplayPreferences {
     double? fontSize,
     double? textWidthFraction,
     bool? mirrorText,
+    bool? showCurrentWordIndicator,
   }) {
     return TeleprompterDisplayPreferences(
       fontSize: fontSize ?? this.fontSize,
       textWidthFraction: textWidthFraction ?? this.textWidthFraction,
       mirrorText: mirrorText ?? this.mirrorText,
+      showCurrentWordIndicator:
+          showCurrentWordIndicator ?? this.showCurrentWordIndicator,
     );
   }
 }
@@ -69,6 +76,8 @@ class TeleprompterDisplaySettings {
   static const String _textWidthFractionKey =
       'teleprompter_display_text_width_fraction';
   static const String _mirrorTextKey = 'teleprompter_display_mirror_text';
+  static const String _showCurrentWordIndicatorKey =
+      'teleprompter_display_show_current_word_indicator';
 
   final SharedPreferencesAsync _preferences;
 
@@ -89,12 +98,18 @@ class TeleprompterDisplaySettings {
       _textWidthFractionKey,
     );
     final storedMirrorText = await _preferences.getBool(_mirrorTextKey);
+    final storedShowCurrentWordIndicator = await _preferences.getBool(
+      _showCurrentWordIndicatorKey,
+    );
 
     return TeleprompterDisplayPreferences(
       fontSize: _validatedFontSize(storedFontSize),
       textWidthFraction: _validatedTextWidthFraction(storedTextWidthFraction),
       mirrorText:
           storedMirrorText ?? TeleprompterDisplayPreferences.defaultMirrorText,
+      showCurrentWordIndicator:
+          storedShowCurrentWordIndicator ??
+          TeleprompterDisplayPreferences.defaultShowCurrentWordIndicator,
     );
   }
 
@@ -113,6 +128,10 @@ class TeleprompterDisplaySettings {
       preferences.textWidthFraction,
     );
     await _preferences.setBool(_mirrorTextKey, preferences.mirrorText);
+    await _preferences.setBool(
+      _showCurrentWordIndicatorKey,
+      preferences.showCurrentWordIndicator,
+    );
   }
 
   // ========================================================================

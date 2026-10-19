@@ -463,6 +463,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Flip the teleprompter text horizontally for a reflective teleprompter.'**
   String get mirrorTextExplanation;
+
+  /// No description provided for @currentWordIndicatorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show current word'**
+  String get currentWordIndicatorLabel;
+
+  /// No description provided for @currentWordIndicatorExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline the recognizer’s current word with a subtle marker.'**
+  String get currentWordIndicatorExplanation;
 }
 
 class _AppLocalizationsDelegate

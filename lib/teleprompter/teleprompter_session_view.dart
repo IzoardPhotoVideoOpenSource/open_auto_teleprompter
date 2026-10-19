@@ -300,6 +300,25 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   // ==========================================================================
+  // _updateShowCurrentWordIndicator
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Shows or hides the optional visual indicator for the recognizer's current
+  //   spoken-word position and persists the choice immediately.
+  //
+  // ==========================================================================
+  void _updateShowCurrentWordIndicator(bool showCurrentWordIndicator) {
+    setState(() {
+      _displayPreferences = _displayPreferences.copyWith(
+        showCurrentWordIndicator: showCurrentWordIndicator,
+      );
+    });
+
+    unawaited(_saveDisplayPreferences());
+  }
+
+  // ==========================================================================
   // _saveDisplayPreferences
   // ==========================================================================
   //
@@ -944,6 +963,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               fontSize: _displayPreferences.fontSize,
               textWidthFraction: _displayPreferences.textWidthFraction,
               mirrorText: _displayPreferences.mirrorText,
+              showCurrentWordIndicator:
+                  _displayPreferences.showCurrentWordIndicator,
             ),
           ),
         ),
@@ -960,6 +981,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             fontSize: _displayPreferences.fontSize,
             textWidthFraction: _displayPreferences.textWidthFraction,
             mirrorText: _displayPreferences.mirrorText,
+            showCurrentWordIndicator:
+                _displayPreferences.showCurrentWordIndicator,
             onFontSizeChanged: _updateFontSize,
             onFontSizeChangeEnd: (_) {
               unawaited(_saveDisplayPreferences());
@@ -969,6 +992,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               unawaited(_saveDisplayPreferences());
             },
             onMirrorTextChanged: _updateMirrorText,
+            onShowCurrentWordIndicatorChanged: _updateShowCurrentWordIndicator,
             onSeek: _setTeleprompterPosition,
             onJumpToStart: _jumpToStart,
             onJumpToEnd: _jumpToEnd,

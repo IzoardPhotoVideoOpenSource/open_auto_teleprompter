@@ -106,5 +106,7 @@
     }
   },
   "mirrorTextLabel": "Mirror text",
-  "mirrorTextExplanation": "Flip the teleprompter text horizontally for a reflective teleprompter."
+  "mirrorTextExplanation": "Flip the teleprompter text horizontally for a reflective teleprompter.",
+  "currentWordIndicatorLabel": "Show current word",
+  "currentWordIndicatorExplanation": "Underline the recognizer’s current word with a subtle marker."
 }
