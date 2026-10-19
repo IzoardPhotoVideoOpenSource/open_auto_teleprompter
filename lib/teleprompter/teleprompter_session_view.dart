@@ -65,6 +65,7 @@ class TeleprompterSessionView extends StatefulWidget {
 //     - pass speech transcripts to ScriptMatcher;
 //     - expose the matcher's current word to TeleprompterView;
 //     - pause and reveal controls when the running teleprompter is tapped;
+//     - keep the display awake only while recognition is running and visible;
 //     - provide explicit start/end/seek transport positioning.
 //
 // ============================================================================
@@ -80,6 +81,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   late final ScriptMatcher _matcher;
 
   late final SpeechEngine _speechEngine;
+
+  late final AppLifecycleListener _appLifecycleListener;
 
   final TeleprompterDisplaySettings _teleprompterDisplaySettings =
       TeleprompterDisplaySettings();
@@ -101,6 +104,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _recognitionRunning = false;
 
   bool _recognitionStarting = false;
+
+  bool _appVisible = true;
 
   bool _controlsVisible = true;
 
@@ -131,6 +136,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   void initState() {
     super.initState();
+
+    _appLifecycleListener = AppLifecycleListener(
+      onHide: _handleAppHidden,
+      onResume: _handleAppResumed,
+    );
 
     _teleprompterScriptDocument = widget.teleprompterScriptDocument;
 
@@ -169,6 +179,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   @override
   void dispose() {
+    _appLifecycleListener.dispose();
+
     WakelockPlus.disable();
 
     unawaited(_speechEngine.stopRecognition());
@@ -178,6 +190,40 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     unawaited(_modelDownloadSubscription?.cancel());
 
     super.dispose();
+  }
+
+  // ==========================================================================
+  // _handleAppHidden
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Releases the screen wakelock when the application is no longer visible.
+  //
+  //   Recognition state is left unchanged. If recognition is still running
+  //   when the application returns to the foreground, the wakelock is restored.
+  //
+  // ==========================================================================
+  void _handleAppHidden() {
+    _appVisible = false;
+
+    unawaited(WakelockPlus.disable());
+  }
+
+  // ==========================================================================
+  // _handleAppResumed
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Restores the screen wakelock when the application returns to the
+  //   foreground and speech recognition is still running.
+  //
+  // ==========================================================================
+  void _handleAppResumed() {
+    _appVisible = true;
+
+    if (_recognitionRunning) {
+      unawaited(WakelockPlus.enable());
+    }
   }
 
   // ==========================================================================
@@ -693,7 +739,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     switch (event.type) {
       case SpeechEventType.started:
-        unawaited(WakelockPlus.enable());
+        if (_appVisible) {
+          unawaited(WakelockPlus.enable());
+        }
+
         setState(() {
           _recognitionStarting = false;
 
