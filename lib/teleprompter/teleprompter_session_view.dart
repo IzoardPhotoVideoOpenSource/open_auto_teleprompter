@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../logging/logging_config.dart';
 import '../l10n/app_localizations.dart';
@@ -168,6 +169,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   @override
   void dispose() {
+    WakelockPlus.disable();
+
     unawaited(_speechEngine.stopRecognition());
 
     unawaited(_speechSubscription?.cancel());
@@ -690,6 +693,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     switch (event.type) {
       case SpeechEventType.started:
+        unawaited(WakelockPlus.enable());
         setState(() {
           _recognitionStarting = false;
 
@@ -707,6 +711,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         widget.onRunningChanged?.call(true);
 
       case SpeechEventType.stopped:
+        unawaited(WakelockPlus.disable());
         setState(() {
           _recognitionStarting = false;
 
@@ -723,6 +728,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         _handleSpeechResult(event);
 
       case SpeechEventType.failed:
+        unawaited(WakelockPlus.disable());
         setState(() {
           _recognitionStarting = false;
 
