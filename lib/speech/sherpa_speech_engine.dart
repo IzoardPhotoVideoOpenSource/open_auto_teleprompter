@@ -39,11 +39,9 @@ import 'android_audio_input_capabilities.dart';
 //
 // ============================================================================
 class SherpaSpeechEngine implements SpeechEngine {
-  static final Logger _logger = LoggingConfig.createLogger('SherpaSpeechEngine');
-
-  // Fixed contextual-biasing vocabulary for the first controlled experiment.
-  // Multiple per-stream hotwords are separated with '/' by sherpa-onnx.
-  static const String _testHotwords = 'HDR/H D R/DYNAMIC RANGE/CONTENT CREATORS/VIDEO PRODUCTION';
+  static final Logger _logger = LoggingConfig.createLogger(
+    'SherpaSpeechEngine',
+  );
 
   static const int _preferredInputSampleRate = 16000;
 
@@ -51,13 +49,16 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   final AudioRecorder _audioRecorder = AudioRecorder();
 
-  final AndroidAudioInputCapabilities _androidAudioInputCapabilities = AndroidAudioInputCapabilities();
+  final AndroidAudioInputCapabilities _androidAudioInputCapabilities =
+      AndroidAudioInputCapabilities();
 
   final SherpaModelManager _modelManager = SherpaModelManager();
 
-  final StreamController<SpeechEvent> _speechEventController = StreamController<SpeechEvent>.broadcast();
+  final StreamController<SpeechEvent> _speechEventController =
+      StreamController<SpeechEvent>.broadcast();
 
-  final StreamController<ModelDownloadEvent> _modelDownloadEventController = StreamController<ModelDownloadEvent>.broadcast();
+  final StreamController<ModelDownloadEvent> _modelDownloadEventController =
+      StreamController<ModelDownloadEvent>.broadcast();
 
   sherpa.OnlineRecognizer? _recognizer;
   sherpa.OnlineStream? _stream;
@@ -70,6 +71,23 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   int _activeInputSampleRate = _preferredInputSampleRate;
   int _activeInputChannelCount = 1;
+
+  final String _teleprompterScriptHotwords;
+
+  // ==========================================================================
+  // Constructor
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Creates a Sherpa speech engine with optional contextual hotwords derived
+  //   by the owning teleprompter session.
+  //
+  //   SherpaSpeechEngine receives only the completed hotword string. It does
+  //   not inspect or otherwise depend on TeleprompterDocument.
+  //
+  // ==========================================================================
+  SherpaSpeechEngine({String teleprompterScriptHotwords = ''})
+    : _teleprompterScriptHotwords = teleprompterScriptHotwords.trim();
 
   // ============================================================================
   // Speech startup timing diagnostics
@@ -171,7 +189,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   @override
-  Stream<ModelDownloadEvent> get modelDownloadEvents => _modelDownloadEventController.stream;
+  Stream<ModelDownloadEvent> get modelDownloadEvents =>
+      _modelDownloadEventController.stream;
 
   // ==========================================================================
   // isModelDownloaded
@@ -235,10 +254,14 @@ class SherpaSpeechEngine implements SpeechEngine {
           if (!startedEmitted) {
             startedEmitted = true;
 
-            _modelDownloadEventController.add(ModelDownloadEvent.started(total: total));
+            _modelDownloadEventController.add(
+              ModelDownloadEvent.started(total: total),
+            );
           }
 
-          _modelDownloadEventController.add(ModelDownloadEvent.progress(downloaded: downloaded, total: total));
+          _modelDownloadEventController.add(
+            ModelDownloadEvent.progress(downloaded: downloaded, total: total),
+          );
         },
       );
 
@@ -246,13 +269,22 @@ class SherpaSpeechEngine implements SpeechEngine {
       // retained as a defensive fallback should the model-manager contract
       // ever change.
       if (!startedEmitted) {
-        _modelDownloadEventController.add(ModelDownloadEvent.started(total: lastTotal));
+        _modelDownloadEventController.add(
+          ModelDownloadEvent.started(total: lastTotal),
+        );
       }
 
-      _modelDownloadEventController.add(ModelDownloadEvent.completed(total: lastTotal));
+      _modelDownloadEventController.add(
+        ModelDownloadEvent.completed(total: lastTotal),
+      );
     } on SherpaModelException catch (e) {
       _modelDownloadEventController.add(
-        ModelDownloadEvent.failed(resultCode: _modelDownloadResultCode(e.failure), message: e.message, downloaded: lastDownloaded, total: lastTotal),
+        ModelDownloadEvent.failed(
+          resultCode: _modelDownloadResultCode(e.failure),
+          message: e.message,
+          downloaded: lastDownloaded,
+          total: lastTotal,
+        ),
       );
     } on FileSystemException catch (e) {
       _modelDownloadEventController.add(
@@ -299,7 +331,12 @@ class SherpaSpeechEngine implements SpeechEngine {
     if (!_supportsLanguage(language)) {
       const resultCode = SpeechResultCode.unsupportedLanguage;
 
-      _speechEventController.add(SpeechEvent.failed(resultCode: resultCode, message: 'Unsupported speech recognition language: $language'));
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: resultCode,
+          message: 'Unsupported speech recognition language: $language',
+        ),
+      );
 
       return resultCode;
     }
@@ -342,7 +379,12 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       const resultCode = SpeechResultCode.recognizerError;
 
-      _speechEventController.add(SpeechEvent.failed(resultCode: resultCode, message: 'Failed to prepare speech recognizer: $error'));
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: resultCode,
+          message: 'Failed to prepare speech recognizer: $error',
+        ),
+      );
 
       return resultCode;
     }
@@ -386,7 +428,11 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('start_rejected_not_prepared');
 
       _speechEventController.add(
-        SpeechEvent.failed(resultCode: SpeechResultCode.internalError, message: 'Speech recognition was started before the engine was prepared.'),
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.internalError,
+          message:
+              'Speech recognition was started before the engine was prepared.',
+        ),
       );
 
       return;
@@ -415,7 +461,10 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     if (!hasPermission) {
       _speechEventController.add(
-        SpeechEvent.failed(resultCode: SpeechResultCode.microphonePermissionDenied, message: 'Microphone permission was not granted.'),
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.microphonePermissionDenied,
+          message: 'Microphone permission was not granted.',
+        ),
       );
 
       return;
@@ -446,13 +495,16 @@ class SherpaSpeechEngine implements SpeechEngine {
       // Every recognition session gets a new Sherpa stream.
       _stream?.free();
 
-      _stream = _recognizer!.createStream(hotwords: _testHotwords);
+      _stream = _teleprompterScriptHotwords.isEmpty
+          ? _recognizer!.createStream()
+          : _recognizer!.createStream(hotwords: _teleprompterScriptHotwords);
 
       _logger.fine(
         'TP_HOTWORDS'
         '|event=stream_created'
+        '|source=teleprompter_script'
         '|score=2.0'
-        '|hotwords=${_audioLogValue(_testHotwords)}',
+        '|hotwords=${_teleprompterScriptHotwords.isEmpty ? "<none>" : _audioLogValue(_teleprompterScriptHotwords)}',
       );
 
       //Timing diagnostic
@@ -485,7 +537,10 @@ class SherpaSpeechEngine implements SpeechEngine {
       //Timing diagnostic
       _logTiming('microphone_start_end');
 
-      _audioSubscription = audioStream.listen(_processAudio, onError: _handleAudioError);
+      _audioSubscription = audioStream.listen(
+        _processAudio,
+        onError: _handleAudioError,
+      );
 
       //Timing diagnostic
       _logTiming('audio_subscription_attached');
@@ -580,7 +635,12 @@ class SherpaSpeechEngine implements SpeechEngine {
         _firstInputDeviceOfType(inputDevices, InputDeviceType.usb) ??
         _firstInputDeviceOfType(inputDevices, InputDeviceType.wiredHeadset) ??
         _firstInputDeviceOfType(inputDevices, InputDeviceType.lineIn) ??
-        _firstMatchingInputDevice(inputDevices, const <String>['dji', 'usb', 'external', 'wired']);
+        _firstMatchingInputDevice(inputDevices, const <String>[
+          'dji',
+          'usb',
+          'external',
+          'wired',
+        ]);
 
     if (preferredDevice == null) {
       _logger.fine(
@@ -665,7 +725,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     try {
-      final capabilities = await _androidAudioInputCapabilities.getDevice(inputDevice.id);
+      final capabilities = await _androidAudioInputCapabilities.getDevice(
+        inputDevice.id,
+      );
 
       if (capabilities == null) {
         _logger.fine(
@@ -687,7 +749,12 @@ class SherpaSpeechEngine implements SpeechEngine {
         '|native_sample_rates=${capabilities.sampleRates.join(",")}',
       );
 
-      final channelCounts = capabilities.channelCounts.where((channelCount) => channelCount > 0).toSet().toList()..sort();
+      final channelCounts =
+          capabilities.channelCounts
+              .where((channelCount) => channelCount > 0)
+              .toSet()
+              .toList()
+            ..sort();
 
       if (channelCounts.contains(1)) {
         return 1;
@@ -727,7 +794,10 @@ class SherpaSpeechEngine implements SpeechEngine {
   //   type.
   //
   // ==========================================================================
-  InputDevice? _firstInputDeviceOfType(List<InputDevice> inputDevices, InputDeviceType type) {
+  InputDevice? _firstInputDeviceOfType(
+    List<InputDevice> inputDevices,
+    InputDeviceType type,
+  ) {
     for (final device in inputDevices) {
       if (device.type == type) {
         return device;
@@ -747,7 +817,10 @@ class SherpaSpeechEngine implements SpeechEngine {
   //   identifies an external recording input.
   //
   // ==========================================================================
-  InputDevice? _firstMatchingInputDevice(List<InputDevice> inputDevices, List<String> searchTerms) {
+  InputDevice? _firstMatchingInputDevice(
+    List<InputDevice> inputDevices,
+    List<String> searchTerms,
+  ) {
     for (final device in inputDevices) {
       final searchableText = '${device.label} ${device.id}'.toLowerCase();
 
@@ -771,7 +844,10 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   String _audioLogValue(String value) {
-    return value.replaceAll('|', '/').replaceAll('\n', ' ').replaceAll('\r', ' ');
+    return value
+        .replaceAll('|', '/')
+        .replaceAll('\n', ' ')
+        .replaceAll('\r', ' ');
   }
 
   // ==========================================================================
@@ -874,7 +950,11 @@ class SherpaSpeechEngine implements SpeechEngine {
     _logTiming('model_files_resolved');
 
     final modelConfig = sherpa.OnlineModelConfig(
-      transducer: sherpa.OnlineTransducerModelConfig(encoder: modelFiles.encoder, decoder: modelFiles.decoder, joiner: modelFiles.joiner),
+      transducer: sherpa.OnlineTransducerModelConfig(
+        encoder: modelFiles.encoder,
+        decoder: modelFiles.decoder,
+        joiner: modelFiles.joiner,
+      ),
       tokens: modelFiles.tokens,
       numThreads: 2,
       modelType: 'zipformer',
@@ -885,7 +965,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     final recognizerConfig = sherpa.OnlineRecognizerConfig(
       model: modelConfig,
       decodingMethod: 'modified_beam_search',
-      maxActivePaths: 4,
+      maxActivePaths: 8,
       hotwordsScore: 2.0,
       enableEndpoint: true,
     );
@@ -930,10 +1010,16 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     try {
       final samples = _activeInputChannelCount > 1
-          ? _pcm16InterleavedToMonoFloat32(bytes, channelCount: _activeInputChannelCount)
+          ? _pcm16InterleavedToMonoFloat32(
+              bytes,
+              channelCount: _activeInputChannelCount,
+            )
           : _pcm16ToFloat32(bytes);
 
-      _stream!.acceptWaveform(samples: samples, sampleRate: _activeInputSampleRate);
+      _stream!.acceptWaveform(
+        samples: samples,
+        sampleRate: _activeInputSampleRate,
+      );
 
       while (_recognizer!.isReady(_stream!)) {
         if (!_timingFirstDecodeLogged) {
@@ -958,7 +1044,9 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       if (isEndpoint) {
         if (text.isNotEmpty) {
-          _speechEventController.add(SpeechEvent.result(text: text, isFinal: true));
+          _speechEventController.add(
+            SpeechEvent.result(text: text, isFinal: true),
+          );
         }
 
         _recognizer!.reset(_stream!);
@@ -971,7 +1059,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       if (text.isNotEmpty && text != _lastPartial) {
         _lastPartial = text;
 
-        _speechEventController.add(SpeechEvent.result(text: text, isFinal: false));
+        _speechEventController.add(
+          SpeechEvent.result(text: text, isFinal: false),
+        );
       }
     } catch (e) {
       _speechEventController.add(
@@ -1013,7 +1103,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       final text = recognizer.getResult(stream).text.trim();
 
       if (text.isNotEmpty && text != _lastPartial) {
-        _speechEventController.add(SpeechEvent.result(text: text, isFinal: true));
+        _speechEventController.add(
+          SpeechEvent.result(text: text, isFinal: true),
+        );
       }
     } finally {
       stream.free();
@@ -1039,7 +1131,12 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   void _handleAudioError(Object error, StackTrace stackTrace) {
-    _speechEventController.add(SpeechEvent.failed(resultCode: SpeechResultCode.audioInputError, message: 'Microphone input stream failed: $error'));
+    _speechEventController.add(
+      SpeechEvent.failed(
+        resultCode: SpeechResultCode.audioInputError,
+        message: 'Microphone input stream failed: $error',
+      ),
+    );
   }
 
   // ==========================================================================
@@ -1056,7 +1153,10 @@ class SherpaSpeechEngine implements SpeechEngine {
   //   16-bit values cannot overflow during the downmix.
   //
   // ==========================================================================
-  Float32List _pcm16InterleavedToMonoFloat32(Uint8List bytes, {required int channelCount}) {
+  Float32List _pcm16InterleavedToMonoFloat32(
+    Uint8List bytes, {
+    required int channelCount,
+  }) {
     if (channelCount <= 1) {
       return _pcm16ToFloat32(bytes);
     }

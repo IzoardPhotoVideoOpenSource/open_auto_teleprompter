@@ -12,6 +12,7 @@ import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_engine.dart';
 import '../speech/speech_event.dart';
+import '../speech/teleprompter_script_hotwords.dart';
 import '../settings/teleprompter_display_settings.dart';
 import 'teleprompter_transport_overlay.dart';
 import 'teleprompter_view.dart';
@@ -155,7 +156,23 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     _currentWordIndex = _matcher.currentWordIndex;
 
-    _speechEngine = SherpaSpeechEngine();
+    final teleprompterScriptHotwords = TeleprompterScriptHotwords()
+        .buildInitialismHotwords(_teleprompterScriptDocument);
+
+    final teleprompterScriptHotwordCount = teleprompterScriptHotwords.isEmpty
+        ? 0
+        : teleprompterScriptHotwords.split('/').length;
+
+    _logger.fine(
+      'TP_HOTWORDS'
+      '|event=derived_from_teleprompter_script'
+      '|hotword_count=$teleprompterScriptHotwordCount'
+      '|hotwords=${teleprompterScriptHotwords.isEmpty ? "<none>" : teleprompterScriptHotwords}',
+    );
+
+    _speechEngine = SherpaSpeechEngine(
+      teleprompterScriptHotwords: teleprompterScriptHotwords,
+    );
 
     _speechSubscription = _speechEngine.speechEvents.listen(_handleSpeechEvent);
 
