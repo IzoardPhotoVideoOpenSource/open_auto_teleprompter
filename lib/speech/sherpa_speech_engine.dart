@@ -11,6 +11,7 @@ import 'sherpa_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
 import '../logging/logging_config.dart';
+import 'android_audio_input_capabilities.dart';
 
 // ============================================================================
 // SherpaSpeechEngine
@@ -30,14 +31,10 @@ import '../logging/logging_config.dart';
 //   Keeping these streams separate prevents model-management state from
 //   becoming mixed with live speech-recognition state.
 //
-//   Microphone audio is captured as:
-//
-//       16 kHz
-//       mono
-//       signed 16-bit PCM
-//
-//   Audio is converted to normalized Float32 samples and passed directly to
-//   a sherpa-onnx OnlineStream.
+//   Microphone capture follows the capabilities of the selected input device.
+//   The preferred capture rate is 16 kHz when supported. Multi-channel PCM16
+//   input is downmixed to mono before normalized Float32 samples are passed to
+//   a sherpa-onnx OnlineStream. Sherpa is always told the actual capture rate.
 //
 // ============================================================================
 class SherpaSpeechEngine implements SpeechEngine {
@@ -50,6 +47,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   static bool _bindingsInitialized = false;
 
   final AudioRecorder _audioRecorder = AudioRecorder();
+
+  final AndroidAudioInputCapabilities _androidAudioInputCapabilities =
+      AndroidAudioInputCapabilities();
 
   final SherpaModelManager _modelManager = SherpaModelManager();
 
@@ -487,7 +487,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       final inputDevice = await _selectPreferredInputDevice();
 
       _activeInputSampleRate = _selectInputSampleRate(inputDevice);
-      _activeInputChannelCount = _selectInputChannelCount(inputDevice);
+      _activeInputChannelCount = await _selectInputChannelCount(inputDevice);
 
       _logger.fine(
         'TP_AUDIO'
@@ -679,25 +679,82 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   //
   // Purpose:
-  //   PROVISIONAL diagnostic behaviour for the current USB microphone issue.
+  //   Chooses the capture channel count for the selected input device.
   //
-  //   AudioFlinger shows that the DJI USB receiver delivers interleaved stereo
-  //   PCM even when mono was requested. For this test, explicit USB inputs are
-  //   therefore opened as two-channel streams and downmixed to mono before
-  //   being passed to Sherpa.
+  //   On Android, the exact AudioDeviceInfo identified by record's InputDevice
+  //   ID is queried through a platform channel. Mono is preferred when the
+  //   device advertises it. Otherwise the smallest advertised positive channel
+  //   count is used and the resulting interleaved PCM is downmixed to mono
+  //   before being passed to Sherpa.
   //
-  //   All other inputs retain the existing mono path.
-  //
-  //   Once this diagnosis is confirmed, replace this transport-based rule with
-  //   proper platform channel-capability discovery.
+  //   If Android cannot provide capability information, mono is retained as the
+  //   conservative fallback. Other platforms continue to use mono.
   //
   // ==========================================================================
-  int _selectInputChannelCount(InputDevice? inputDevice) {
-    if (Platform.isAndroid && inputDevice?.type == InputDeviceType.usb) {
-      return 2;
+  Future<int> _selectInputChannelCount(InputDevice? inputDevice) async {
+    if (!Platform.isAndroid || inputDevice == null) {
+      return 1;
     }
 
-    return 1;
+    try {
+      final capabilities = await _androidAudioInputCapabilities.getDevice(
+        inputDevice.id,
+      );
+
+      if (capabilities == null) {
+        _logger.fine(
+          'TP_AUDIO'
+          '|event=input_capabilities_unavailable'
+          '|id=${_audioLogValue(inputDevice.id)}'
+          '|fallback_channel_count=1',
+        );
+
+        return 1;
+      }
+
+      _logger.fine(
+        'TP_AUDIO'
+        '|event=input_capabilities'
+        '|id=${_audioLogValue(inputDevice.id)}'
+        '|product=${_audioLogValue(capabilities.productName)}'
+        '|channel_counts=${capabilities.channelCounts.join(",")}'
+        '|native_sample_rates=${capabilities.sampleRates.join(",")}',
+      );
+
+      final channelCounts =
+          capabilities.channelCounts
+              .where((channelCount) => channelCount > 0)
+              .toSet()
+              .toList()
+            ..sort();
+
+      if (channelCounts.contains(1)) {
+        return 1;
+      }
+
+      if (channelCounts.isNotEmpty) {
+        return channelCounts.first;
+      }
+
+      _logger.fine(
+        'TP_AUDIO'
+        '|event=input_channel_counts_empty'
+        '|id=${_audioLogValue(inputDevice.id)}'
+        '|fallback_channel_count=1',
+      );
+
+      return 1;
+    } catch (error) {
+      _logger.fine(
+        'TP_AUDIO'
+        '|event=input_capability_query_failed'
+        '|id=${_audioLogValue(inputDevice.id)}'
+        '|error=${_audioLogValue(error.toString())}'
+        '|fallback_channel_count=1',
+      );
+
+      return 1;
+    }
   }
 
   // ==========================================================================
@@ -912,8 +969,11 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     try {
-      final samples = _activeInputChannelCount == 2
-          ? _pcm16StereoToMonoFloat32(bytes)
+      final samples = _activeInputChannelCount > 1
+          ? _pcm16InterleavedToMonoFloat32(
+              bytes,
+              channelCount: _activeInputChannelCount,
+            )
           : _pcm16ToFloat32(bytes);
 
       _stream!.acceptWaveform(
@@ -1040,33 +1100,43 @@ class SherpaSpeechEngine implements SpeechEngine {
   }
 
   // ==========================================================================
-  // _pcm16StereoToMonoFloat32
+  // _pcm16InterleavedToMonoFloat32
   // ==========================================================================
   //
   // Purpose:
-  //   Converts interleaved little-endian stereo PCM16:
+  //   Converts interleaved little-endian multi-channel PCM16:
   //
-  //       L0, R0, L1, R1, ...
+  //       C0F0, C1F0, ... CnF0, C0F1, C1F1, ... CnF1, ...
   //
-  //   into a mono Float32 stream for Sherpa by averaging each left/right frame.
-  //   Conversion to floating point occurs before averaging so the two signed
+  //   into a mono Float32 stream for Sherpa by averaging all channels in each
+  //   frame. Conversion to floating point occurs before summing so signed
   //   16-bit values cannot overflow during the downmix.
   //
   // ==========================================================================
-  Float32List _pcm16StereoToMonoFloat32(Uint8List bytes) {
-    const bytesPerStereoFrame = 4;
+  Float32List _pcm16InterleavedToMonoFloat32(
+    Uint8List bytes, {
+    required int channelCount,
+  }) {
+    if (channelCount <= 1) {
+      return _pcm16ToFloat32(bytes);
+    }
 
-    final frameCount = bytes.lengthInBytes ~/ bytesPerStereoFrame;
+    const bytesPerSample = 2;
+    final bytesPerFrame = bytesPerSample * channelCount;
+    final frameCount = bytes.lengthInBytes ~/ bytesPerFrame;
     final samples = Float32List(frameCount);
     final data = ByteData.sublistView(bytes);
 
     for (var frame = 0; frame < frameCount; frame++) {
-      final offset = frame * bytesPerStereoFrame;
+      final frameOffset = frame * bytesPerFrame;
+      var sum = 0.0;
 
-      final left = data.getInt16(offset, Endian.little) / 32768.0;
-      final right = data.getInt16(offset + 2, Endian.little) / 32768.0;
+      for (var channel = 0; channel < channelCount; channel++) {
+        final sampleOffset = frameOffset + (channel * bytesPerSample);
+        sum += data.getInt16(sampleOffset, Endian.little) / 32768.0;
+      }
 
-      samples[frame] = (left + right) * 0.5;
+      samples[frame] = sum / channelCount;
     }
 
     return samples;
