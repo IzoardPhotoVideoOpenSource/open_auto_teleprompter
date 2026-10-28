@@ -233,12 +233,18 @@ class ScriptMatcher {
   // Purpose:
   //   Attempts to match one normalized multi-word sequence.
   //
-  //   The current logical line is preferred before the bounded lookahead
-  //   search. This reduces accidental jumps when wording is repeated.
+  //   A sequence that overlaps the current word is preferred. This is important
+  //   for growing interim recognition results: the first word of a newly
+  //   reported two- or three-word sequence may already be just behind the
+  //   current matcher position.
+  //
+  //   If no overlapping sequence matches, the normal bounded lookahead search
+  //   is used. This prevents a repeated phrase later in a long paragraph from
+  //   causing an arbitrarily large forward jump.
   //
   // ==========================================================================
   MatchResult _matchSequence(List<String> sequence) {
-    var index = _findSequenceInCurrentLine(sequence);
+    var index = _findSequenceOverlappingCurrentPosition(sequence);
 
     if (index >= 0) {
       return _acceptSequenceMatch(index, sequence.length);
@@ -254,35 +260,43 @@ class ScriptMatcher {
   }
 
   // ==========================================================================
-  // _findSequenceInCurrentLine
+  // _findSequenceOverlappingCurrentPosition
   // ==========================================================================
   //
   // Purpose:
-  //   Searches for a word sequence between the current position and the end
-  //   of the current spoken line.
+  //   Searches for a multi-word sequence whose range includes the current
+  //   matcher position.
+  //
+  //   Recognition hypotheses grow over time. For example, after matching
+  //   "range of", the next three-word hypothesis may be
+  //   "range of brightness". Its first word is now behind the current position,
+  //   but the phrase is still the natural continuation of the same speech.
+  //
+  //   Candidate starts are checked from newest to oldest so, where repeated
+  //   words make more than one overlapping match possible, forward progress is
+  //   preferred over merely re-confirming the current position.
   //
   // ==========================================================================
-  int _findSequenceInCurrentLine(List<String> sequence) {
-    final line = document.lineForWord(_currentWordIndex);
-
-    if (line == null || line.words.isEmpty) {
+  int _findSequenceOverlappingCurrentPosition(List<String> sequence) {
+    if (sequence.isEmpty || document.wordCount == 0) {
       return -1;
     }
 
-    if (skipCoHostLines && line.isCoHost) {
-      return -1;
+    var earliestStart = _currentWordIndex - sequence.length + 1;
+
+    if (earliestStart < 0) {
+      earliestStart = 0;
     }
 
-    var firstIndex = _currentWordIndex;
+    var latestStart = _currentWordIndex;
 
-    if (firstIndex < line.startWordIndex) {
-      firstIndex = line.startWordIndex;
+    final lastPossibleDocumentStart = document.wordCount - sequence.length;
+
+    if (latestStart > lastPossibleDocumentStart) {
+      latestStart = lastPossibleDocumentStart;
     }
 
-    final lastPossibleStart =
-        line.startWordIndex + line.words.length - sequence.length;
-
-    for (var index = firstIndex; index <= lastPossibleStart; index++) {
+    for (var index = latestStart; index >= earliestStart; index--) {
       if (_sequenceMatchesAt(index, sequence)) {
         return index;
       }
