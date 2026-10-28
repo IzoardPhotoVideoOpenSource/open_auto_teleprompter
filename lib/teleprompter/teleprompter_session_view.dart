@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
+import 'package:logging/logging.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../logging/logging_config.dart';
@@ -163,7 +163,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _handleModelDownloadEvent,
     );
 
-    _logger.d(
+    _logger.fine(
       'TP_LANGUAGE'
       '|declared=${_teleprompterScriptDocument.declaredTeleprompterScriptLanguageTag}'
       '|effective=$_teleprompterScriptLanguageTag',
@@ -354,7 +354,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Future<void> _checkModelInstallation() async {
-    _logger.d(
+    _logger.fine(
       'TP_MODEL'
       '|event=check_begin'
       '|language=$_teleprompterScriptLanguageTag',
@@ -364,7 +364,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _teleprompterScriptLanguageTag,
     );
 
-    _logger.d(
+    _logger.fine(
       'TP_MODEL'
       '|event=check_complete'
       '|installed=$installed',
@@ -712,7 +712,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _controlsVisible = false;
     });
 
-    _logger.d(
+    _logger.fine(
       'TP_TRANSPORT'
       '|event=manual_scroll_begin'
       '|current=$_currentWordIndex',
@@ -752,7 +752,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _manualRepositionWordIndex = clampedWordIndex;
     });
 
-    _logger.d(
+    _logger.fine(
       'TP_TRANSPORT'
       '|event=manual_scroll_end'
       '|previous=$previousWordIndex'
@@ -817,7 +817,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _teleprompterPositionRequestId++;
     });
 
-    _logger.d(
+    _logger.fine(
       'TP_TRANSPORT'
       '|event=seek'
       '|previous=$previousWordIndex'
@@ -974,7 +974,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     final currentWord = _teleprompterScriptDocument.wordAt(currentWordIndex);
 
-    _logger.d(
+    _logger.fine(
       'TP_MATCH'
       '|final=${event.isFinal}'
       '|previous=$previousWordIndex'

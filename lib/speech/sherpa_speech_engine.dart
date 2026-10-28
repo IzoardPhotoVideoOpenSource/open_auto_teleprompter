@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:record/record.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
-import 'package:logger/logger.dart';
+import 'package:logging/logging.dart';
 
 import 'model_download_event.dart';
 import 'sherpa_model_manager.dart';
@@ -45,7 +45,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     'SherpaSpeechEngine',
   );
 
-  static const int _sampleRate = 16000;
+  static const int _preferredInputSampleRate = 16000;
 
   static bool _bindingsInitialized = false;
 
@@ -67,6 +67,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   bool _listening = false;
 
   String _lastPartial = '';
+
+  int _activeInputSampleRate = _preferredInputSampleRate;
+  int _activeInputChannelCount = 1;
 
   // ============================================================================
   // Speech startup timing diagnostics
@@ -118,7 +121,7 @@ class SherpaSpeechEngine implements SpeechEngine {
   // Purpose:
   //   Records one speech startup timing diagnostic.
   //
-  //   Timing diagnostics use debug level and retain the TP_TIMING marker so
+  //   Timing diagnostics use fine level and retain the TP_TIMING marker so
   //   they can be extracted easily from captured application logs.
   //
   // ============================================================================
@@ -127,7 +130,7 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     final detailText = detail.isEmpty ? '' : '|$detail';
 
-    _logger.d(
+    _logger.fine(
       'TP_TIMING'
       '|session=$_timingSessionId'
       '|event=$event'
@@ -321,7 +324,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     if (_recognizer != null) {
-      _logger.d(
+      _logger.fine(
         'TP_TIMING'
         '|phase=prepare'
         '|event=recognizer_already_prepared',
@@ -333,7 +336,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     final stopwatch = Stopwatch()..start();
 
     void logPreparationTiming(String event) {
-      _logger.d(
+      _logger.fine(
         'TP_TIMING'
         '|phase=prepare'
         '|event=$event'
@@ -483,10 +486,21 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       final inputDevice = await _selectPreferredInputDevice();
 
+      _activeInputSampleRate = _selectInputSampleRate(inputDevice);
+      _activeInputChannelCount = _selectInputChannelCount(inputDevice);
+
+      _logger.fine(
+        'TP_AUDIO'
+        '|event=capture_config'
+        '|sample_rate=$_activeInputSampleRate'
+        '|preferred_sample_rate=$_preferredInputSampleRate'
+        '|channel_count=$_activeInputChannelCount',
+      );
+
       final config = RecordConfig(
         encoder: AudioEncoder.pcm16bits,
-        sampleRate: _sampleRate,
-        numChannels: 1,
+        sampleRate: _activeInputSampleRate,
+        numChannels: _activeInputChannelCount,
         device: inputDevice,
       );
 
@@ -549,7 +563,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     try {
       inputDevices = await _audioRecorder.listInputDevices();
     } catch (error) {
-      _logger.d(
+      _logger.fine(
         'TP_AUDIO'
         '|event=input_device_list_failed'
         '|error=${_audioLogValue(error.toString())}',
@@ -558,7 +572,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       return null;
     }
 
-    _logger.d(
+    _logger.fine(
       'TP_AUDIO'
       '|event=input_devices'
       '|count=${inputDevices.length}',
@@ -567,7 +581,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     for (var index = 0; index < inputDevices.length; index++) {
       final device = inputDevices[index];
 
-      _logger.d(
+      _logger.fine(
         'TP_AUDIO'
         '|event=input_device'
         '|index=$index'
@@ -579,7 +593,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     if (!Platform.isAndroid) {
-      _logger.d(
+      _logger.fine(
         'TP_AUDIO'
         '|event=input_selected'
         '|mode=platform_default'
@@ -601,7 +615,7 @@ class SherpaSpeechEngine implements SpeechEngine {
         ]);
 
     if (preferredDevice == null) {
-      _logger.d(
+      _logger.fine(
         'TP_AUDIO'
         '|event=input_selected'
         '|mode=platform_default'
@@ -611,7 +625,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       return null;
     }
 
-    _logger.d(
+    _logger.fine(
       'TP_AUDIO'
       '|event=input_selected'
       '|mode=explicit_external'
@@ -622,6 +636,68 @@ class SherpaSpeechEngine implements SpeechEngine {
     );
 
     return preferredDevice;
+  }
+
+  // ==========================================================================
+  // _selectInputSampleRate
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Chooses the PCM capture sample rate for the selected input device.
+  //
+  //   16 kHz remains the preferred rate because it matches the Sherpa speech
+  //   model. If the selected device does not advertise 16 kHz, use the lowest
+  //   supported rate above it. If only lower rates are available, use the
+  //   highest supported rate.
+  //
+  //   A null device means Android will choose the platform-default input, for
+  //   which the preferred 16 kHz rate continues to be requested.
+  //
+  // ==========================================================================
+  int _selectInputSampleRate(InputDevice? inputDevice) {
+    if (inputDevice == null || inputDevice.sampleRates.isEmpty) {
+      return _preferredInputSampleRate;
+    }
+
+    if (inputDevice.sampleRates.contains(_preferredInputSampleRate)) {
+      return _preferredInputSampleRate;
+    }
+
+    final rates = inputDevice.sampleRates.toList()..sort();
+
+    for (final rate in rates) {
+      if (rate > _preferredInputSampleRate) {
+        return rate;
+      }
+    }
+
+    return rates.last;
+  }
+
+  // ==========================================================================
+  // _selectInputChannelCount
+  // ==========================================================================
+  //
+  // Purpose:
+  //   PROVISIONAL diagnostic behaviour for the current USB microphone issue.
+  //
+  //   AudioFlinger shows that the DJI USB receiver delivers interleaved stereo
+  //   PCM even when mono was requested. For this test, explicit USB inputs are
+  //   therefore opened as two-channel streams and downmixed to mono before
+  //   being passed to Sherpa.
+  //
+  //   All other inputs retain the existing mono path.
+  //
+  //   Once this diagnosis is confirmed, replace this transport-based rule with
+  //   proper platform channel-capability discovery.
+  //
+  // ==========================================================================
+  int _selectInputChannelCount(InputDevice? inputDevice) {
+    if (Platform.isAndroid && inputDevice?.type == InputDeviceType.usb) {
+      return 2;
+    }
+
+    return 1;
   }
 
   // ==========================================================================
@@ -836,9 +912,14 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     try {
-      final samples = _pcm16ToFloat32(bytes);
+      final samples = _activeInputChannelCount == 2
+          ? _pcm16StereoToMonoFloat32(bytes)
+          : _pcm16ToFloat32(bytes);
 
-      _stream!.acceptWaveform(samples: samples, sampleRate: _sampleRate);
+      _stream!.acceptWaveform(
+        samples: samples,
+        sampleRate: _activeInputSampleRate,
+      );
 
       while (_recognizer!.isReady(_stream!)) {
         if (!_timingFirstDecodeLogged) {
@@ -956,6 +1037,39 @@ class SherpaSpeechEngine implements SpeechEngine {
         message: 'Microphone input stream failed: $error',
       ),
     );
+  }
+
+  // ==========================================================================
+  // _pcm16StereoToMonoFloat32
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Converts interleaved little-endian stereo PCM16:
+  //
+  //       L0, R0, L1, R1, ...
+  //
+  //   into a mono Float32 stream for Sherpa by averaging each left/right frame.
+  //   Conversion to floating point occurs before averaging so the two signed
+  //   16-bit values cannot overflow during the downmix.
+  //
+  // ==========================================================================
+  Float32List _pcm16StereoToMonoFloat32(Uint8List bytes) {
+    const bytesPerStereoFrame = 4;
+
+    final frameCount = bytes.lengthInBytes ~/ bytesPerStereoFrame;
+    final samples = Float32List(frameCount);
+    final data = ByteData.sublistView(bytes);
+
+    for (var frame = 0; frame < frameCount; frame++) {
+      final offset = frame * bytesPerStereoFrame;
+
+      final left = data.getInt16(offset, Endian.little) / 32768.0;
+      final right = data.getInt16(offset + 2, Endian.little) / 32768.0;
+
+      samples[frame] = (left + right) * 0.5;
+    }
+
+    return samples;
   }
 
   // ==========================================================================

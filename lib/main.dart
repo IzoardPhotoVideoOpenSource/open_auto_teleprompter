@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app/auto_teleprompter_app.dart';
+import 'logging/logging_config.dart';
 import 'settings/application_settings.dart';
 
 // ============================================================================
@@ -17,6 +18,7 @@ import 'settings/application_settings.dart';
 // ============================================================================
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LoggingConfig.initialize();
 
   final applicationSettings = ApplicationSettings();
 
