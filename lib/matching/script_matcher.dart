@@ -26,6 +26,9 @@ class ScriptMatcher {
 
   final bool skipCoHostLines;
 
+  late final List<_TeleprompterScriptRecognitionAlias>
+  _teleprompterScriptRecognitionAliases;
+
   int _currentWordIndex = 0;
 
   // ==========================================================================
@@ -41,6 +44,9 @@ class ScriptMatcher {
     this.lookaheadWindow = 10,
     this.skipCoHostLines = true,
   }) {
+    _teleprompterScriptRecognitionAliases =
+        _collectTeleprompterScriptRecognitionAliases();
+
     reset();
   }
 
@@ -131,7 +137,14 @@ class ScriptMatcher {
       return MatchResult.noMatch;
     }
 
-    final transcriptWords = normalizeTranscriptWords(transcript);
+    final normalizedTranscriptWords = normalizeTranscriptWords(transcript);
+
+    final recognitionNormalization =
+        _collapseTeleprompterScriptRecognitionAliases(
+          normalizedTranscriptWords,
+        );
+
+    final transcriptWords = recognitionNormalization.words;
 
     if (transcriptWords.isEmpty) {
       return MatchResult.noMatch;
@@ -144,6 +157,14 @@ class ScriptMatcher {
         return sequenceResult;
       }
 
+      final aliasResult = _matchRecognitionAliasWords(
+        recognitionNormalization.aliasWords,
+      );
+
+      if (aliasResult.matched) {
+        return aliasResult;
+      }
+
       return _matchSingleWord(transcriptWords.last);
     }
 
@@ -153,7 +174,246 @@ class ScriptMatcher {
       return sequenceResult;
     }
 
+    final aliasResult = _matchRecognitionAliasWords(
+      recognitionNormalization.aliasWords,
+    );
+
+    if (aliasResult.matched) {
+      return aliasResult;
+    }
+
     return _matchSingleWord(transcriptWords.last);
+  }
+
+  // ==========================================================================
+  // _collectTeleprompterScriptRecognitionAliases
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Builds alternative recognition sequences for technical teleprompter
+  //   script words that contain an initialism.
+  //
+  //   Examples:
+  //
+  //       HDR
+  //           H D R
+  //
+  //       HDR-capable
+  //           H D R CAPABLE
+  //
+  //       HDR-to-SDR
+  //           H D R TO S D R
+  //
+  //   Each recognition sequence maps back to the normalized form of the
+  //   original single teleprompter-script word. This preserves document word
+  //   indexing while allowing speech recognition to represent spoken
+  //   initialisms as separate letter tokens.
+  //
+  // ==========================================================================
+  List<_TeleprompterScriptRecognitionAlias>
+  _collectTeleprompterScriptRecognitionAliases() {
+    final result = <_TeleprompterScriptRecognitionAlias>[];
+
+    for (var index = 0; index < document.wordCount; index++) {
+      if (!_isMatchableWordIndex(index)) {
+        continue;
+      }
+
+      final originalWord = document.wordAt(index);
+      final normalizedWord = document.normalizedWordAt(index);
+
+      if (originalWord == null ||
+          normalizedWord == null ||
+          normalizedWord.isEmpty) {
+        continue;
+      }
+
+      final components = RegExp(r'[A-Za-z]+')
+          .allMatches(originalWord)
+          .map((match) => match.group(0)!)
+          .toList();
+
+      if (components.isEmpty) {
+        continue;
+      }
+
+      final recognitionWords = <String>[];
+      var containsInitialism = false;
+
+      for (final component in components) {
+        if (_isTeleprompterScriptInitialismComponent(component)) {
+          containsInitialism = true;
+
+          recognitionWords.addAll(component.toLowerCase().split(''));
+
+          continue;
+        }
+
+        recognitionWords.addAll(normalizeTranscriptWords(component));
+      }
+
+      if (!containsInitialism || recognitionWords.length < 2) {
+        continue;
+      }
+
+      result.add(
+        _TeleprompterScriptRecognitionAlias(
+          recognitionWords: recognitionWords,
+          normalizedTeleprompterScriptWord: normalizedWord,
+        ),
+      );
+    }
+
+    result.sort(
+      (left, right) =>
+          right.recognitionWords.length.compareTo(left.recognitionWords.length),
+    );
+
+    return result;
+  }
+
+  // ==========================================================================
+  // _isTeleprompterScriptInitialismComponent
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Identifies short all-capitals alphabetic components that are likely to
+  //   be spoken as individual letters.
+  //
+  //   The rule deliberately applies only to components found inside the
+  //   loaded teleprompter script. Ordinary recognition output is never joined
+  //   merely because it happens to contain consecutive single letters.
+  //
+  // ==========================================================================
+  bool _isTeleprompterScriptInitialismComponent(String component) {
+    if (component.length < 2 || component.length > 6) {
+      return false;
+    }
+
+    if (!RegExp(r'^[A-Z]+$').hasMatch(component)) {
+      return false;
+    }
+
+    return true;
+  }
+
+  // ==========================================================================
+  // _collapseTeleprompterScriptRecognitionAliases
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Replaces recognition sequences derived from technical script words with
+  //   the normalized form of the corresponding single script word.
+  //
+  //   For example, when the script contains "HDR-capable":
+  //
+  //       recognized:   an h d r capable display
+  //       matcher sees: an hdrcapable display
+  //
+  //   The exact replacement token comes from TeleprompterDocument rather than
+  //   being reconstructed here, so this method remains consistent with the
+  //   document's own word-normalization rules.
+  //
+  // ==========================================================================
+  _TeleprompterScriptRecognitionNormalization
+  _collapseTeleprompterScriptRecognitionAliases(List<String> transcriptWords) {
+    if (_teleprompterScriptRecognitionAliases.isEmpty ||
+        transcriptWords.length < 2) {
+      return _TeleprompterScriptRecognitionNormalization(
+        words: transcriptWords,
+        aliasWords: const <String>[],
+      );
+    }
+
+    final result = <String>[];
+    final aliasWords = <String>[];
+
+    var index = 0;
+
+    while (index < transcriptWords.length) {
+      _TeleprompterScriptRecognitionAlias? matchedAlias;
+
+      for (final alias in _teleprompterScriptRecognitionAliases) {
+        if (index + alias.recognitionWords.length > transcriptWords.length) {
+          continue;
+        }
+
+        var matches = true;
+
+        for (var offset = 0; offset < alias.recognitionWords.length; offset++) {
+          if (transcriptWords[index + offset] !=
+              alias.recognitionWords[offset]) {
+            matches = false;
+            break;
+          }
+        }
+
+        if (matches) {
+          matchedAlias = alias;
+          break;
+        }
+      }
+
+      if (matchedAlias != null) {
+        result.add(matchedAlias.normalizedTeleprompterScriptWord);
+        aliasWords.add(matchedAlias.normalizedTeleprompterScriptWord);
+        index += matchedAlias.recognitionWords.length;
+        continue;
+      }
+
+      result.add(transcriptWords[index]);
+      index++;
+    }
+
+    return _TeleprompterScriptRecognitionNormalization(
+      words: result,
+      aliasWords: aliasWords,
+    );
+  }
+
+  // ==========================================================================
+  // _matchRecognitionAliasWords
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Treats a successfully collapsed recognition alias as stronger evidence
+  //   than an ordinary single recognized word.
+  //
+  //   This matters when the recognizer has already started a poor hypothesis
+  //   for the following word. For example:
+  //
+  //       H D R VI
+  //
+  //   may normalize to:
+  //
+  //       hdr vi
+  //
+  //   The normal latest two-word match fails because "vi" is wrong. The
+  //   script-derived "hdr" alias is nevertheless reliable evidence of the
+  //   speaker's position and may advance the matcher on its own.
+  //
+  //   Alias matching remains bounded by lookaheadWindow, preserving the
+  //   matcher's existing protection against arbitrary forward jumps.
+  //
+  // ==========================================================================
+  MatchResult _matchRecognitionAliasWords(List<String> aliasWords) {
+    if (aliasWords.isEmpty) {
+      return MatchResult.noMatch;
+    }
+
+    final candidates = _candidateWordIndices(lookaheadWindow + 1);
+
+    for (final aliasWord in aliasWords.reversed) {
+      for (final index in candidates) {
+        if (document.normalizedWordAt(index) == aliasWord) {
+          _currentWordIndex = index;
+
+          return MatchResult(index: index, wordsUsed: 1);
+        }
+      }
+    }
+
+    return MatchResult.noMatch;
   }
 
   // ==========================================================================
@@ -479,4 +739,45 @@ class ScriptMatcher {
 
     return 0;
   }
+}
+
+// ============================================================================
+// _TeleprompterScriptRecognitionNormalization
+// ============================================================================
+//
+// Purpose:
+//   Holds the normalized transcript presented to ScriptMatcher together with
+//   the subset of words that were produced by script-derived recognition
+//   aliases.
+//
+// ============================================================================
+class _TeleprompterScriptRecognitionNormalization {
+  final List<String> words;
+
+  final List<String> aliasWords;
+
+  const _TeleprompterScriptRecognitionNormalization({
+    required this.words,
+    required this.aliasWords,
+  });
+}
+
+// ============================================================================
+// _TeleprompterScriptRecognitionAlias
+// ============================================================================
+//
+// Purpose:
+//   Associates one speech-recognition word sequence with the normalized form
+//   of the single teleprompter-script word that sequence represents.
+//
+// ============================================================================
+class _TeleprompterScriptRecognitionAlias {
+  final List<String> recognitionWords;
+
+  final String normalizedTeleprompterScriptWord;
+
+  const _TeleprompterScriptRecognitionAlias({
+    required this.recognitionWords,
+    required this.normalizedTeleprompterScriptWord,
+  });
 }

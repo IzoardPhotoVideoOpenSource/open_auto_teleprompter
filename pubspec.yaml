@@ -29,5 +29,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
-    generate: true
-    uses-material-design: true
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab
+    
