@@ -481,10 +481,13 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       _lastPartial = '';
 
-      const config = RecordConfig(
+      final inputDevice = await _selectPreferredInputDevice();
+
+      final config = RecordConfig(
         encoder: AudioEncoder.pcm16bits,
         sampleRate: _sampleRate,
         numChannels: 1,
+        device: inputDevice,
       );
 
       final audioStream = await _audioRecorder.startStream(config);
@@ -521,6 +524,169 @@ class SherpaSpeechEngine implements SpeechEngine {
         ),
       );
     }
+  }
+
+  // ==========================================================================
+  // _selectPreferredInputDevice
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Enumerates recording inputs immediately before each recognition session
+  //   and, on Android, prefers an explicitly connected external microphone.
+  //
+  //   Device transport type is authoritative when available. USB is preferred
+  //   first, followed by wired-headset and line-in devices. A label/id fallback
+  //   is retained for Android implementations that expose an external device
+  //   with an unknown transport type.
+  //
+  //   If no suitable external input is found, null is returned so the record
+  //   package retains its normal platform-default input.
+  //
+  // ==========================================================================
+  Future<InputDevice?> _selectPreferredInputDevice() async {
+    List<InputDevice> inputDevices;
+
+    try {
+      inputDevices = await _audioRecorder.listInputDevices();
+    } catch (error) {
+      _logger.d(
+        'TP_AUDIO'
+        '|event=input_device_list_failed'
+        '|error=${_audioLogValue(error.toString())}',
+      );
+
+      return null;
+    }
+
+    _logger.d(
+      'TP_AUDIO'
+      '|event=input_devices'
+      '|count=${inputDevices.length}',
+    );
+
+    for (var index = 0; index < inputDevices.length; index++) {
+      final device = inputDevices[index];
+
+      _logger.d(
+        'TP_AUDIO'
+        '|event=input_device'
+        '|index=$index'
+        '|type=${device.type.name}'
+        '|id=${_audioLogValue(device.id)}'
+        '|label=${_audioLogValue(device.label)}'
+        '|sample_rates=${device.sampleRates.join(",")}',
+      );
+    }
+
+    if (!Platform.isAndroid) {
+      _logger.d(
+        'TP_AUDIO'
+        '|event=input_selected'
+        '|mode=platform_default'
+        '|reason=non_android',
+      );
+
+      return null;
+    }
+
+    final preferredDevice =
+        _firstInputDeviceOfType(inputDevices, InputDeviceType.usb) ??
+        _firstInputDeviceOfType(inputDevices, InputDeviceType.wiredHeadset) ??
+        _firstInputDeviceOfType(inputDevices, InputDeviceType.lineIn) ??
+        _firstMatchingInputDevice(inputDevices, const <String>[
+          'dji',
+          'usb',
+          'external',
+          'wired',
+        ]);
+
+    if (preferredDevice == null) {
+      _logger.d(
+        'TP_AUDIO'
+        '|event=input_selected'
+        '|mode=platform_default'
+        '|reason=no_external_input',
+      );
+
+      return null;
+    }
+
+    _logger.d(
+      'TP_AUDIO'
+      '|event=input_selected'
+      '|mode=explicit_external'
+      '|type=${preferredDevice.type.name}'
+      '|id=${_audioLogValue(preferredDevice.id)}'
+      '|label=${_audioLogValue(preferredDevice.label)}'
+      '|sample_rates=${preferredDevice.sampleRates.join(",")}',
+    );
+
+    return preferredDevice;
+  }
+
+  // ==========================================================================
+  // _firstInputDeviceOfType
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Returns the first available recording input with the requested transport
+  //   type.
+  //
+  // ==========================================================================
+  InputDevice? _firstInputDeviceOfType(
+    List<InputDevice> inputDevices,
+    InputDeviceType type,
+  ) {
+    for (final device in inputDevices) {
+      if (device.type == type) {
+        return device;
+      }
+    }
+
+    return null;
+  }
+
+  // ==========================================================================
+  // _firstMatchingInputDevice
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Provides a defensive fallback for devices whose platform transport type
+  //   is reported as unknown but whose label or identifier still clearly
+  //   identifies an external recording input.
+  //
+  // ==========================================================================
+  InputDevice? _firstMatchingInputDevice(
+    List<InputDevice> inputDevices,
+    List<String> searchTerms,
+  ) {
+    for (final device in inputDevices) {
+      final searchableText = '${device.label} ${device.id}'.toLowerCase();
+
+      for (final searchTerm in searchTerms) {
+        if (searchableText.contains(searchTerm)) {
+          return device;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  // ==========================================================================
+  // _audioLogValue
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Sanitizes free-form audio-device text so one diagnostic value cannot
+  //   accidentally break the pipe-delimited TP_AUDIO log format.
+  //
+  // ==========================================================================
+  String _audioLogValue(String value) {
+    return value
+        .replaceAll('|', '/')
+        .replaceAll('\n', ' ')
+        .replaceAll('\r', ' ');
   }
 
   // ==========================================================================

@@ -37,6 +37,10 @@ Before starting, you can adjust the display to suit your camera position and
 reading distance. Useful first adjustments are text size, spoken-text width and
 mirror mode if you are using a physical reflective teleprompter.
 
+You can also enable **Show current word** if you want a subtle underline showing
+the application's current spoken-word position. This indicator is optional and
+is off by default.
+
 <!-- Screenshot to add: images/teleprompter-paused.png -->
 
 ## 4. Start speaking
@@ -44,7 +48,9 @@ mirror mode if you are using a physical reflective teleprompter.
 Start the teleprompter and speak the words in the script naturally.
 
 The application listens to your speech and advances its position through the
-script. The current word is highlighted, and the display follows your progress.
+script. The display follows your progress smoothly. If **Show current word** is
+enabled, the current spoken word is shown with a subtle underline.
+
 You do not need to maintain a predetermined speaking rate.
 
 <!-- Screenshot to add: images/teleprompter-running.png -->
@@ -57,15 +63,25 @@ Controls remain visible while the teleprompter is paused.
 
 ## 6. Reposition if necessary
 
-While paused, you can jump to the beginning, move to a different point in the
-script, jump to the end, or change display settings. The manually selected
-position becomes the new speech-following position.
+While the teleprompter is running, swipe vertically on the script if you need to
+move to a different position. Speech recognition temporarily stops while you
+scroll.
 
-## 7. Resume
+When scrolling settles, Auto Teleprompter selects a spoken word near the centre
+of the display, makes that the new speech-following position, and resumes
+recognition automatically.
 
-Use the central start/resume control when you are ready. The teleprompter
-resumes from the current script position and returns to the distraction-free
-running display.
+When paused, you can still use the transport controls to jump to the beginning,
+seek to a different point in the script, or jump to the end. This is useful for
+making larger moves through a long script.
+
+## 7. Resume after a pause
+
+If you paused by tapping the display, use the central start/resume control when
+you are ready. The teleprompter resumes from the current script position and
+returns to the distraction-free running display.
+
+After swipe-to-reposition, no manual resume is required.
 
 !!! tip
     For your first real recording, use a short script. This makes it easier to

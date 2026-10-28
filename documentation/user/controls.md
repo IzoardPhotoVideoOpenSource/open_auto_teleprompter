@@ -29,6 +29,26 @@ The position control lets you seek through the spoken words in the script while
 paused. Moving it changes both the position shown in the teleprompter and the
 position used by speech matching.
 
+## Manual repositioning while running
+
+While the teleprompter is running, swipe vertically on the script to move to a
+different position.
+
+Speech recognition temporarily stops as soon as manual scrolling begins, so the
+recognizer cannot continue advancing the script while you move it. You can drag
+or flick through the text normally.
+
+When scrolling settles, Auto Teleprompter selects a spoken word near the centre
+of the display and makes it the new current position. The speech matcher is
+moved to the same word, keeping the visible script and recognition position
+synchronized.
+
+Speech recognition then resumes automatically. The teleprompter controls remain
+hidden throughout the repositioning operation.
+
+The **Script position** control remains available while paused and is useful for
+making larger jumps through a long script.
+
 ## Display controls
 
 ### Text size
@@ -49,11 +69,14 @@ space.
 Horizontally mirrors the teleprompter content for use with reflective
 teleprompter glass. The application controls themselves are not mirrored.
 
-## Current-word highlight
+### Show current word
 
-The current spoken word is highlighted while the teleprompter follows your
-speech. The highlight indicates the application's current logical position in
-the script.
+Enables an optional subtle underline beneath the current spoken word. This
+indicates the application's current logical position in the script without
+using a prominent background highlight.
+
+The indicator is off by default. It can be useful when checking speech tracking
+or confirming the new position after manually scrolling the script.
 
 ## Smooth following
 

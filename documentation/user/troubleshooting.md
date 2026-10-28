@@ -6,15 +6,24 @@ Check that the teleprompter is running rather than paused, microphone permission
 has been granted, the script language is supported, and you are speaking words
 that occur near the current script position.
 
-If the application has lost your position, pause it, move the script-position
-control to the correct place, and resume.
+If the application has lost your position while running, swipe vertically to
+the correct part of the script. Speech recognition stops temporarily while you
+scroll, then resumes automatically from a spoken word near the centre of the
+display.
+
+You can also pause and use the script-position control for a larger jump.
 
 ## The teleprompter is at the wrong part of the script
 
-Pause the teleprompter and reposition it using the transport controls. Do not
-try to correct the position by manually dragging the script vertically; the
-teleprompter uses one synchronized spoken-word position for display and speech
-matching.
+While the teleprompter is running, swipe vertically to the correct part of the
+script. Recognition temporarily stops while you scroll.
+
+When scrolling settles, Auto Teleprompter selects a spoken word near the centre
+of the display and synchronizes the speech matcher to that position before
+recognition resumes automatically.
+
+For a large move through the script, you can instead tap to pause and use the
+transport controls.
 
 ## The script will not open
 
@@ -60,6 +69,14 @@ source script and add or remove blank lines until the layout is comfortable.
 
 Pause the teleprompter and reduce the spoken-text width. A narrower column
 reduces the distance your eyes travel across each line.
+
+## I cannot see the current-word indicator
+
+The current-word indicator is optional and is off by default. Pause the
+teleprompter, open the display controls and enable **Show current word**.
+
+When enabled, the current word is marked with a subtle underline rather than a
+prominent background highlight.
 
 ## Text appears backwards
 

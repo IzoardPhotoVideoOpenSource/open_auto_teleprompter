@@ -40,6 +40,10 @@ teleprompter script and English speech recognition.
 
 ## Teleprompter display preferences
 
-Text size, spoken-text width and mirror mode are adjusted from the paused
-teleprompter controls. These choices are remembered so that you do not need to
-configure them again for every script.
+Text size, spoken-text width, mirror mode and the optional **Show current
+word** indicator are adjusted from the paused teleprompter controls. These
+choices are remembered so that you do not need to configure them again for
+every script.
+
+**Show current word** adds a subtle underline beneath the application's current
+spoken-word position. It is off by default.

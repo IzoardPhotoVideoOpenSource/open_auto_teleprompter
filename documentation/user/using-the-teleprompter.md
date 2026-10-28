@@ -14,14 +14,19 @@ resume it.
 ### Running
 
 When running, speech following is active, teleprompter controls and application
-navigation are hidden, the current spoken position is highlighted, and the
-script follows your progress.
+navigation are hidden, and the script follows your progress.
+
+If **Show current word** is enabled in the display controls, the current spoken
+position is indicated with a subtle underline. This indicator is optional and is
+off by default.
 
 ## Pausing a take
 
-Tap the teleprompter display while it is running. Any deliberate interaction
-with the running teleprompter pauses the take, preventing an adjustment from
-occurring while speech recognition continues to advance the script.
+Tap the teleprompter display while it is running. A tap pauses speech following
+and reveals the teleprompter controls.
+
+A vertical swipe has a different purpose: it lets you reposition the script
+without leaving the immersive teleprompter view.
 
 ## Resuming
 
@@ -44,14 +49,31 @@ You can stop speaking for as long as necessary. There is no fixed scroll rate
 to run away from you. When you continue speaking, Auto Teleprompter continues
 matching your speech against the script.
 
-## If the teleprompter loses your position
+## Repositioning while the teleprompter is running
 
-Pause the teleprompter and use the position control to move to the correct part
-of the script. When you resume, that manually selected word position becomes
-the new starting point for speech matching.
+If the teleprompter loses your position, or if you deliberately want to move to
+a different part of the script, swipe vertically on the teleprompter display.
 
-This is preferable to manually dragging the script vertically, because the
-visible position and speech-matching position remain synchronized.
+As soon as you begin scrolling, speech recognition temporarily stops so that it
+cannot continue advancing the script while you reposition it. You can drag or
+flick through the text normally.
+
+When scrolling comes to rest, Auto Teleprompter selects a spoken word near the
+centre of the screen and makes that the new current word. The speech matcher is
+moved to the same position, so the visible text and recognition position remain
+synchronized.
+
+Speech recognition then resumes automatically from the new position. You do not
+need to press **Resume** after a manual scroll.
+
+If **Show current word** is enabled, the underline moves to the newly selected
+word when the repositioning completes.
+
+## Repositioning while paused
+
+When the teleprompter is paused, you can still use the position control to make
+larger jumps through the script. When you resume, the selected word becomes the
+new starting point for speech matching.
 
 ## Physical teleprompters
 
