@@ -30,7 +30,9 @@ import '../models/script_line.dart';
 //       spacer
 //           Produces visual spacing between script elements.
 //
-//   Speech matching remains entirely outside this widget.
+//   Speech matching remains entirely outside this widget. When manual
+//   scrolling is enabled, the view reports the spoken word nearest the centre
+//   of the screen so the session can synchronise the matcher to that position.
 //
 // ============================================================================
 class TeleprompterView extends StatefulWidget {
@@ -47,6 +49,14 @@ class TeleprompterView extends StatefulWidget {
   final bool mirrorText;
 
   final bool showCurrentWordIndicator;
+
+  final bool manualScrollingEnabled;
+
+  final bool manualRepositioning;
+
+  final VoidCallback? onManualScrollStart;
+
+  final ValueChanged<int>? onManualScrollEnd;
 
   final double lineHeight;
 
@@ -67,6 +77,10 @@ class TeleprompterView extends StatefulWidget {
     this.textWidthFraction = 1.0,
     this.mirrorText = false,
     this.showCurrentWordIndicator = false,
+    this.manualScrollingEnabled = false,
+    this.manualRepositioning = false,
+    this.onManualScrollStart,
+    this.onManualScrollEnd,
     this.lineHeight = 1.5,
     this.textColor = Colors.white,
     this.currentWordIndicatorColor = const Color(0xFFB8A45A),
@@ -111,6 +125,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   double? _targetScrollOffset;
 
   Duration _previousTickElapsed = Duration.zero;
+
+  bool _manualScrollActive = false;
 
   static const double _smoothFollowRate = 4.5;
 
@@ -170,7 +186,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       _scheduleScroll(mode: _ScrollMode.quickReposition);
     } else if (layoutChanged) {
       _scheduleScroll(mode: _ScrollMode.immediate);
-    } else if (currentWordChanged) {
+    } else if (currentWordChanged && !widget.manualRepositioning) {
       _scheduleScroll(mode: _ScrollMode.smoothFollow);
     }
   }
@@ -209,6 +225,168 @@ class _TeleprompterViewState extends State<TeleprompterView>
       widget.lines.length,
       (_) => GlobalKey(),
     );
+  }
+
+  // ==========================================================================
+  // _handleScrollNotification
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Detects user-driven vertical scrolling without treating programmatic
+  //   smooth-follow movement as manual transport.
+  //
+  //   A touch drag stops the automatic smooth follower immediately. When the
+  //   drag and any resulting ballistic scroll have settled, the spoken word
+  //   nearest the centre of the viewport is reported to the session.
+  //
+  // ==========================================================================
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (!widget.manualScrollingEnabled) {
+      return false;
+    }
+
+    if (notification is ScrollStartNotification &&
+        notification.dragDetails != null) {
+      if (!_manualScrollActive) {
+        _manualScrollActive = true;
+
+        _stopSmoothFollower();
+
+        widget.onManualScrollStart?.call();
+      }
+
+      return false;
+    }
+
+    if (notification is ScrollEndNotification && _manualScrollActive) {
+      _manualScrollActive = false;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+
+        final nearestWordIndex = _findWordNearestViewportCenter();
+
+        if (nearestWordIndex != null) {
+          widget.onManualScrollEnd?.call(nearestWordIndex);
+        }
+      });
+    }
+
+    return false;
+  }
+
+  // ==========================================================================
+  // _findWordNearestViewportCenter
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Finds the visible spoken word whose rendered centre is nearest the centre
+  //   of the teleprompter viewport.
+  //
+  //   Only visible spoken lines are inspected. Headings, stage directions and
+  //   spacers contain no matchable words and are deliberately ignored.
+  //
+  // ==========================================================================
+  int? _findWordNearestViewportCenter() {
+    final viewportContext = _viewportKey.currentContext;
+
+    if (viewportContext == null) {
+      return null;
+    }
+
+    final viewportRenderObject = viewportContext.findRenderObject();
+
+    if (viewportRenderObject is! RenderBox) {
+      return null;
+    }
+
+    final viewportCenter = Offset(
+      viewportRenderObject.size.width / 2,
+      viewportRenderObject.size.height / 2,
+    );
+
+    int? nearestWordIndex;
+
+    var nearestDistanceSquared = double.infinity;
+
+    for (var lineIndex = 0; lineIndex < widget.lines.length; lineIndex++) {
+      final line = widget.lines[lineIndex];
+
+      if (!line.isSpoken || line.words.isEmpty) {
+        continue;
+      }
+
+      final lineContext = _lineKeys[lineIndex].currentContext;
+
+      if (lineContext == null) {
+        continue;
+      }
+
+      final renderObject = lineContext.findRenderObject();
+
+      if (renderObject is! RenderParagraph) {
+        continue;
+      }
+
+      final lineTopLeft = renderObject.localToGlobal(
+        Offset.zero,
+        ancestor: viewportRenderObject,
+      );
+
+      final lineBottom = lineTopLeft.dy + renderObject.size.height;
+
+      if (lineBottom < 0 || lineTopLeft.dy > viewportRenderObject.size.height) {
+        continue;
+      }
+
+      for (
+        var localWordIndex = 0;
+        localWordIndex < line.words.length;
+        localWordIndex++
+      ) {
+        final globalWordIndex = line.globalWordIndex(localWordIndex);
+
+        final characterRange = _wordCharacterRange(line, globalWordIndex);
+
+        if (characterRange == null) {
+          continue;
+        }
+
+        final boxes = renderObject.getBoxesForSelection(
+          TextSelection(
+            baseOffset: characterRange.$1,
+            extentOffset: characterRange.$2,
+          ),
+        );
+
+        if (boxes.isEmpty) {
+          continue;
+        }
+
+        for (final box in boxes) {
+          final wordRect = box.toRect();
+
+          final wordCenter = renderObject.localToGlobal(
+            wordRect.center,
+            ancestor: viewportRenderObject,
+          );
+
+          final deltaX = wordCenter.dx - viewportCenter.dx;
+          final deltaY = wordCenter.dy - viewportCenter.dy;
+
+          final distanceSquared = deltaX * deltaX + deltaY * deltaY;
+
+          if (distanceSquared < nearestDistanceSquared) {
+            nearestDistanceSquared = distanceSquared;
+            nearestWordIndex = globalWordIndex;
+          }
+        }
+      }
+    }
+
+    return nearestWordIndex;
   }
 
   // ==========================================================================
@@ -689,10 +867,14 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //   The entire script is laid out eagerly so every spoken word can be
   //   measured when transport controls seek to an arbitrary position.
   //
-  //   User-driven vertical scrolling is disabled. The teleprompter surface
-  //   itself remains full-width. The text-width preference is applied only to
-  //   spoken lines, while headings and stage directions retain the full
-  //   available width.
+  //   User-driven vertical scrolling can be enabled by the session while the
+  //   teleprompter is running. Manual scrolling is treated as transport: when
+  //   scrolling settles, the word nearest the centre of the viewport becomes
+  //   the new logical speech-following position.
+  //
+  //   The teleprompter surface itself remains full-width. The text-width
+  //   preference is applied only to spoken lines, while headings and stage
+  //   directions retain the full available width.
   //
   //   Horizontal mirroring applies only to this teleprompter surface; controls
   //   remain normally oriented.
@@ -707,18 +889,25 @@ class _TeleprompterViewState extends State<TeleprompterView>
         final teleprompterSurface = SizedBox(
           width: constraints.maxWidth,
           height: constraints.maxHeight,
-          child: SingleChildScrollView(
-            key: _viewportKey,
-            controller: _scrollController,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(vertical: verticalPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: List<Widget>.generate(widget.lines.length, (lineIndex) {
-                final line = widget.lines[lineIndex];
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _handleScrollNotification,
+            child: SingleChildScrollView(
+              key: _viewportKey,
+              controller: _scrollController,
+              physics: widget.manualScrollingEnabled
+                  ? const ClampingScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(vertical: verticalPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: List<Widget>.generate(widget.lines.length, (
+                  lineIndex,
+                ) {
+                  final line = widget.lines[lineIndex];
 
-                return _buildLine(line, lineIndex);
-              }),
+                  return _buildLine(line, lineIndex);
+                }),
+              ),
             ),
           ),
         );

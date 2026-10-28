@@ -66,6 +66,7 @@ class TeleprompterSessionView extends StatefulWidget {
 //     - expose the matcher's current word to TeleprompterView;
 //     - pause and reveal controls when the running teleprompter is tapped;
 //     - keep the display awake only while recognition is running and visible;
+//     - coordinate swipe-to-reposition transport while preserving immersion;
 //     - provide explicit start/end/seek transport positioning.
 //
 // ============================================================================
@@ -104,6 +105,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _recognitionRunning = false;
 
   bool _recognitionStarting = false;
+
+  bool _manualRepositioning = false;
+
+  int? _manualRepositionWordIndex;
 
   bool _appVisible = true;
 
@@ -676,9 +681,110 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   void _handleTeleprompterTap() {
-    if (_recognitionRunning) {
+    if (_recognitionRunning && !_manualRepositioning) {
       unawaited(_pauseRecognition());
     }
+  }
+
+  // ==========================================================================
+  // _handleManualScrollStart
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Begins a temporary manual transport operation while the teleprompter is
+  //   running.
+  //
+  //   Recognition is stopped so speech results cannot fight the user's scroll.
+  //   The teleprompter remains immersive and its normal pause controls stay
+  //   hidden.
+  //
+  // ==========================================================================
+  void _handleManualScrollStart() {
+    if (!_recognitionRunning || _manualRepositioning) {
+      return;
+    }
+
+    setState(() {
+      _manualRepositioning = true;
+
+      _manualRepositionWordIndex = null;
+
+      _controlsVisible = false;
+    });
+
+    _logger.d(
+      'TP_TRANSPORT'
+      '|event=manual_scroll_begin'
+      '|current=$_currentWordIndex',
+    );
+
+    unawaited(_speechEngine.stopRecognition());
+  }
+
+  // ==========================================================================
+  // _handleManualScrollEnd
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Synchronises ScriptMatcher and the teleprompter's logical word position
+  //   to the spoken word nearest the centre of the screen after a manual scroll.
+  //
+  //   Recognition resumes automatically once the speech engine has confirmed
+  //   that the previous recognition session has stopped.
+  //
+  // ==========================================================================
+  void _handleManualScrollEnd(int wordIndex) {
+    if (!_manualRepositioning || _teleprompterScriptDocument.wordCount == 0) {
+      return;
+    }
+
+    final maximumWordIndex = _teleprompterScriptDocument.wordCount - 1;
+
+    final clampedWordIndex = wordIndex.clamp(0, maximumWordIndex).toInt();
+
+    final previousWordIndex = _currentWordIndex;
+
+    _matcher.setCurrentWordIndex(clampedWordIndex);
+
+    setState(() {
+      _currentWordIndex = clampedWordIndex;
+
+      _manualRepositionWordIndex = clampedWordIndex;
+    });
+
+    _logger.d(
+      'TP_TRANSPORT'
+      '|event=manual_scroll_end'
+      '|previous=$previousWordIndex'
+      '|current=$clampedWordIndex',
+    );
+
+    _resumeAfterManualRepositionIfReady();
+  }
+
+  // ==========================================================================
+  // _resumeAfterManualRepositionIfReady
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Restarts recognition only after both halves of manual repositioning are
+  //   complete:
+  //
+  //     - the user's scroll has settled and selected a new word; and
+  //     - the previous recognition session has emitted its stopped event.
+  //
+  //   This avoids racing speech-engine stop and start operations.
+  //
+  // ==========================================================================
+  void _resumeAfterManualRepositionIfReady() {
+    if (!_manualRepositioning ||
+        _manualRepositionWordIndex == null ||
+        _recognitionRunning ||
+        _recognitionStarting) {
+      return;
+    }
+
+    unawaited(_startRecognition());
   }
 
   // ==========================================================================
@@ -767,6 +873,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _recognitionRunning = true;
 
+          _manualRepositioning = false;
+
+          _manualRepositionWordIndex = null;
+
           _hasStartedOnce = true;
 
           _controlsVisible = false;
@@ -779,7 +889,24 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         widget.onRunningChanged?.call(true);
 
       case SpeechEventType.stopped:
+        if (_manualRepositioning) {
+          setState(() {
+            _recognitionStarting = false;
+
+            _recognitionRunning = false;
+
+            _controlsVisible = false;
+
+            _statusMessage = AppLocalizations.of(context).ready;
+          });
+
+          _resumeAfterManualRepositionIfReady();
+
+          return;
+        }
+
         unawaited(WakelockPlus.disable());
+
         setState(() {
           _recognitionStarting = false;
 
@@ -793,14 +920,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         widget.onRunningChanged?.call(false);
 
       case SpeechEventType.result:
-        _handleSpeechResult(event);
+        if (!_manualRepositioning) {
+          _handleSpeechResult(event);
+        }
 
       case SpeechEventType.failed:
         unawaited(WakelockPlus.disable());
+
         setState(() {
           _recognitionStarting = false;
 
           _recognitionRunning = false;
+
+          _manualRepositioning = false;
+
+          _manualRepositionWordIndex = null;
 
           _controlsVisible = true;
 
@@ -965,6 +1099,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               mirrorText: _displayPreferences.mirrorText,
               showCurrentWordIndicator:
                   _displayPreferences.showCurrentWordIndicator,
+              manualScrollingEnabled:
+                  _recognitionRunning || _manualRepositioning,
+              manualRepositioning: _manualRepositioning,
+              onManualScrollStart: _handleManualScrollStart,
+              onManualScrollEnd: _handleManualScrollEnd,
             ),
           ),
         ),
