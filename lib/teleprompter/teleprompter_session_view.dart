@@ -205,7 +205,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     WakelockPlus.disable();
 
-    unawaited(_speechEngine.stopRecognition());
+    unawaited(_speechEngine.dispose().catchError(
+      (Object error, StackTrace trace) {
+        _logger.warning('TP_AUDIO|event=dispose_failed|error=$error');
+      },
+    ));
 
     unawaited(_speechSubscription?.cancel());
 
