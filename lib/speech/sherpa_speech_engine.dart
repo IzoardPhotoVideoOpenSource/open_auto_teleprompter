@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:record/record.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 import 'package:logging/logging.dart';
 
@@ -11,8 +10,9 @@ import 'sherpa_bpe_vocab.dart';
 import 'sherpa_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
+import 'audio_input.dart';
+import 'record_audio_input.dart';
 import '../logging/logging_config.dart';
-import 'android_audio_input_capabilities.dart';
 
 // ============================================================================
 // SherpaSpeechEngine
@@ -32,10 +32,12 @@ import 'android_audio_input_capabilities.dart';
 //   Keeping these streams separate prevents model-management state from
 //   becoming mixed with live speech-recognition state.
 //
-//   Microphone capture follows the capabilities of the selected input device.
-//   The preferred capture rate is 16 kHz when supported. Multi-channel PCM16
-//   input is downmixed to mono before normalized Float32 samples are passed to
-//   a sherpa-onnx OnlineStream. Sherpa is always told the actual capture rate.
+//   Microphone capture uses record's cross-platform input-device and effective
+//   configuration APIs. The preferred capture rate is 16 kHz when supported.
+//   If the platform adjusts the requested format, record reports the effective
+//   sample rate and channel count. Multi-channel PCM16 input is downmixed to
+//   mono before normalized Float32 samples are passed to a sherpa-onnx
+//   OnlineStream. Sherpa is always told the effective capture rate.
 //
 // ============================================================================
 class SherpaSpeechEngine implements SpeechEngine {
@@ -43,14 +45,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     'SherpaSpeechEngine',
   );
 
-  static const int _preferredInputSampleRate = 16000;
-
   static bool _bindingsInitialized = false;
 
-  final AudioRecorder _audioRecorder = AudioRecorder();
-
-  final AndroidAudioInputCapabilities _androidAudioInputCapabilities =
-      AndroidAudioInputCapabilities();
+  final AudioInput _audioInput = RecordAudioInput();
 
   final SherpaModelManager _modelManager = SherpaModelManager();
 
@@ -63,14 +60,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   sherpa.OnlineRecognizer? _recognizer;
   sherpa.OnlineStream? _stream;
 
-  StreamSubscription<Uint8List>? _audioSubscription;
-
   bool _listening = false;
 
   String _lastPartial = '';
-
-  int _activeInputSampleRate = _preferredInputSampleRate;
-  int _activeInputChannelCount = 1;
 
   final String _teleprompterScriptHotwords;
 
@@ -438,63 +430,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
 
-    // -----------------------------------------------------------------------
-    // Check microphone permission.
-    // -----------------------------------------------------------------------
-
-    bool hasPermission;
-
+    // Create a new Sherpa stream for every recognition session.
     try {
-      hasPermission = await _audioRecorder.hasPermission();
-    } catch (e) {
-      _speechEventController.add(
-        SpeechEvent.failed(
-          resultCode: SpeechResultCode.audioInputError,
-          message:
-              'Unable to determine microphone '
-              'permission: $e',
-        ),
-      );
-
-      return;
-    }
-
-    if (!hasPermission) {
-      _speechEventController.add(
-        SpeechEvent.failed(
-          resultCode: SpeechResultCode.microphonePermissionDenied,
-          message: 'Microphone permission was not granted.',
-        ),
-      );
-
-      return;
-    }
-
-    // -----------------------------------------------------------------------
-    // Configure and start microphone capture.
-    // -----------------------------------------------------------------------
-
-    try {
-      const encoder = AudioEncoder.pcm16bits;
-
-      final encoderSupported = await _audioRecorder.isEncoderSupported(encoder);
-
-      if (!encoderSupported) {
-        _speechEventController.add(
-          SpeechEvent.failed(
-            resultCode: SpeechResultCode.audioInputError,
-            message:
-                'PCM16 microphone streaming is not '
-                'supported on this platform.',
-          ),
-        );
-
-        return;
-      }
-
-      // Every recognition session gets a new Sherpa stream.
       _stream?.free();
-
       _stream = _teleprompterScriptHotwords.isEmpty
           ? _recognizer!.createStream()
           : _recognizer!.createStream(hotwords: _teleprompterScriptHotwords);
@@ -506,343 +444,50 @@ class SherpaSpeechEngine implements SpeechEngine {
         '|score=2.0'
         '|hotwords=${_teleprompterScriptHotwords.isEmpty ? "<none>" : _audioLogValue(_teleprompterScriptHotwords)}',
       );
-
-      //Timing diagnostic
       _logTiming('recognition_stream_created');
-
       _lastPartial = '';
 
-      final inputDevice = await _selectPreferredInputDevice();
-
-      _activeInputSampleRate = _selectInputSampleRate(inputDevice);
-      _activeInputChannelCount = await _selectInputChannelCount(inputDevice);
-
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=capture_config'
-        '|sample_rate=$_activeInputSampleRate'
-        '|preferred_sample_rate=$_preferredInputSampleRate'
-        '|channel_count=$_activeInputChannelCount',
-      );
-
-      final config = RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: _activeInputSampleRate,
-        numChannels: _activeInputChannelCount,
-        device: inputDevice,
-      );
-
-      final audioStream = await _audioRecorder.startStream(config);
-
-      //Timing diagnostic
-      _logTiming('microphone_start_end');
-
-      _audioSubscription = audioStream.listen(
-        _processAudio,
+      // Set listening before capture starts so early microphone samples
+      // cannot be dropped by _processAudio.
+      _listening = true;
+      await _audioInput.start(
+        onAudio: _processAudio,
         onError: _handleAudioError,
       );
-
-      //Timing diagnostic
+      _logTiming('microphone_start_end');
       _logTiming('audio_subscription_attached');
-
-      _listening = true;
-
       _speechEventController.add(SpeechEvent.started());
-
-      //Timing diagnostic
       _logTiming('started_event_emitted');
-    } catch (e) {
-      //Timing diagnostic
+    } on AudioInputException catch (e) {
       _logTiming('start_failed');
-
       _listening = false;
-
+      _stream?.free();
+      _stream = null;
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: e.failure == AudioInputFailure.permissionDenied
+              ? SpeechResultCode.microphonePermissionDenied
+              : SpeechResultCode.audioInputError,
+          message: e.message,
+        ),
+      );
+    } catch (e) {
+      _logTiming('start_failed');
+      _listening = false;
+      _stream?.free();
+      _stream = null;
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: SpeechResultCode.audioInputError,
-          message:
-              'Microphone input could not be '
-              'started: $e',
+          message: 'Microphone input could not be started: $e',
         ),
       );
     }
   }
 
-  // ==========================================================================
-  // _selectPreferredInputDevice
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Enumerates recording inputs immediately before each recognition session
-  //   and, on Android, prefers an explicitly connected external microphone.
-  //
-  //   Device transport type is authoritative when available. USB is preferred
-  //   first, followed by wired-headset and line-in devices. A label/id fallback
-  //   is retained for Android implementations that expose an external device
-  //   with an unknown transport type.
-  //
-  //   If no suitable external input is found, null is returned so the record
-  //   package retains its normal platform-default input.
-  //
-  // ==========================================================================
-  Future<InputDevice?> _selectPreferredInputDevice() async {
-    List<InputDevice> inputDevices;
-
-    try {
-      inputDevices = await _audioRecorder.listInputDevices();
-    } catch (error) {
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_device_list_failed'
-        '|error=${_audioLogValue(error.toString())}',
-      );
-
-      return null;
-    }
-
-    _logger.fine(
-      'TP_AUDIO'
-      '|event=input_devices'
-      '|count=${inputDevices.length}',
-    );
-
-    for (var index = 0; index < inputDevices.length; index++) {
-      final device = inputDevices[index];
-
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_device'
-        '|index=$index'
-        '|type=${device.type.name}'
-        '|id=${_audioLogValue(device.id)}'
-        '|label=${_audioLogValue(device.label)}'
-        '|sample_rates=${device.sampleRates.join(",")}',
-      );
-    }
-
-    if (!Platform.isAndroid) {
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_selected'
-        '|mode=platform_default'
-        '|reason=non_android',
-      );
-
-      return null;
-    }
-
-    final preferredDevice =
-        _firstInputDeviceOfType(inputDevices, InputDeviceType.usb) ??
-        _firstInputDeviceOfType(inputDevices, InputDeviceType.wiredHeadset) ??
-        _firstInputDeviceOfType(inputDevices, InputDeviceType.lineIn) ??
-        _firstMatchingInputDevice(inputDevices, const <String>[
-          'dji',
-          'usb',
-          'external',
-          'wired',
-        ]);
-
-    if (preferredDevice == null) {
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_selected'
-        '|mode=platform_default'
-        '|reason=no_external_input',
-      );
-
-      return null;
-    }
-
-    _logger.fine(
-      'TP_AUDIO'
-      '|event=input_selected'
-      '|mode=explicit_external'
-      '|type=${preferredDevice.type.name}'
-      '|id=${_audioLogValue(preferredDevice.id)}'
-      '|label=${_audioLogValue(preferredDevice.label)}'
-      '|sample_rates=${preferredDevice.sampleRates.join(",")}',
-    );
-
-    return preferredDevice;
-  }
-
-  // ==========================================================================
-  // _selectInputSampleRate
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Chooses the PCM capture sample rate for the selected input device.
-  //
-  //   16 kHz remains the preferred rate because it matches the Sherpa speech
-  //   model. If the selected device does not advertise 16 kHz, use the lowest
-  //   supported rate above it. If only lower rates are available, use the
-  //   highest supported rate.
-  //
-  //   A null device means Android will choose the platform-default input, for
-  //   which the preferred 16 kHz rate continues to be requested.
-  //
-  // ==========================================================================
-  int _selectInputSampleRate(InputDevice? inputDevice) {
-    if (inputDevice == null || inputDevice.sampleRates.isEmpty) {
-      return _preferredInputSampleRate;
-    }
-
-    if (inputDevice.sampleRates.contains(_preferredInputSampleRate)) {
-      return _preferredInputSampleRate;
-    }
-
-    final rates = inputDevice.sampleRates.toList()..sort();
-
-    for (final rate in rates) {
-      if (rate > _preferredInputSampleRate) {
-        return rate;
-      }
-    }
-
-    return rates.last;
-  }
-
-  // ==========================================================================
-  // _selectInputChannelCount
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Chooses the capture channel count for the selected input device.
-  //
-  //   On Android, the exact AudioDeviceInfo identified by record's InputDevice
-  //   ID is queried through a platform channel. Mono is preferred when the
-  //   device advertises it. Otherwise the smallest advertised positive channel
-  //   count is used and the resulting interleaved PCM is downmixed to mono
-  //   before being passed to Sherpa.
-  //
-  //   If Android cannot provide capability information, mono is retained as the
-  //   conservative fallback. Other platforms continue to use mono.
-  //
-  // ==========================================================================
-  Future<int> _selectInputChannelCount(InputDevice? inputDevice) async {
-    if (!Platform.isAndroid || inputDevice == null) {
-      return 1;
-    }
-
-    try {
-      final capabilities = await _androidAudioInputCapabilities.getDevice(
-        inputDevice.id,
-      );
-
-      if (capabilities == null) {
-        _logger.fine(
-          'TP_AUDIO'
-          '|event=input_capabilities_unavailable'
-          '|id=${_audioLogValue(inputDevice.id)}'
-          '|fallback_channel_count=1',
-        );
-
-        return 1;
-      }
-
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_capabilities'
-        '|id=${_audioLogValue(inputDevice.id)}'
-        '|product=${_audioLogValue(capabilities.productName)}'
-        '|channel_counts=${capabilities.channelCounts.join(",")}'
-        '|native_sample_rates=${capabilities.sampleRates.join(",")}',
-      );
-
-      final channelCounts =
-          capabilities.channelCounts
-              .where((channelCount) => channelCount > 0)
-              .toSet()
-              .toList()
-            ..sort();
-
-      if (channelCounts.contains(1)) {
-        return 1;
-      }
-
-      if (channelCounts.isNotEmpty) {
-        return channelCounts.first;
-      }
-
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_channel_counts_empty'
-        '|id=${_audioLogValue(inputDevice.id)}'
-        '|fallback_channel_count=1',
-      );
-
-      return 1;
-    } catch (error) {
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_capability_query_failed'
-        '|id=${_audioLogValue(inputDevice.id)}'
-        '|error=${_audioLogValue(error.toString())}'
-        '|fallback_channel_count=1',
-      );
-
-      return 1;
-    }
-  }
-
-  // ==========================================================================
-  // _firstInputDeviceOfType
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Returns the first available recording input with the requested transport
-  //   type.
-  //
-  // ==========================================================================
-  InputDevice? _firstInputDeviceOfType(
-    List<InputDevice> inputDevices,
-    InputDeviceType type,
-  ) {
-    for (final device in inputDevices) {
-      if (device.type == type) {
-        return device;
-      }
-    }
-
-    return null;
-  }
-
-  // ==========================================================================
-  // _firstMatchingInputDevice
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Provides a defensive fallback for devices whose platform transport type
-  //   is reported as unknown but whose label or identifier still clearly
-  //   identifies an external recording input.
-  //
-  // ==========================================================================
-  InputDevice? _firstMatchingInputDevice(
-    List<InputDevice> inputDevices,
-    List<String> searchTerms,
-  ) {
-    for (final device in inputDevices) {
-      final searchableText = '${device.label} ${device.id}'.toLowerCase();
-
-      for (final searchTerm in searchTerms) {
-        if (searchableText.contains(searchTerm)) {
-          return device;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  // ==========================================================================
+  // ============================================================================
   // _audioLogValue
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Sanitizes free-form audio-device text so one diagnostic value cannot
-  //   accidentally break the pipe-delimited TP_AUDIO log format.
-  //
-  // ==========================================================================
+  // ============================================================================
   String _audioLogValue(String value) {
     return value
         .replaceAll('|', '/')
@@ -872,11 +517,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     // -----------------------------------------------------------------------
 
     try {
-      await _audioRecorder.stop();
-
-      await _audioSubscription?.cancel();
-
-      _audioSubscription = null;
+      await _audioInput.stop();
     } catch (e) {
       _speechEventController.add(
         SpeechEvent.failed(
@@ -996,7 +637,7 @@ class SherpaSpeechEngine implements SpeechEngine {
   //       SpeechEvent
   //
   // ==========================================================================
-  void _processAudio(Uint8List bytes) {
+  void _processAudio(Uint8List bytes, AudioCaptureFormat format) {
     if (!_timingFirstAudioLogged) {
       _timingFirstAudioLogged = true;
 
@@ -1009,17 +650,14 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     try {
-      final samples = _activeInputChannelCount > 1
+      final samples = format.channelCount > 1
           ? _pcm16InterleavedToMonoFloat32(
               bytes,
-              channelCount: _activeInputChannelCount,
+              channelCount: format.channelCount,
             )
           : _pcm16ToFloat32(bytes);
 
-      _stream!.acceptWaveform(
-        samples: samples,
-        sampleRate: _activeInputSampleRate,
-      );
+      _stream!.acceptWaveform(samples: samples, sampleRate: format.sampleRate);
 
       while (_recognizer!.isReady(_stream!)) {
         if (!_timingFirstDecodeLogged) {
