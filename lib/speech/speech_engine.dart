@@ -40,4 +40,7 @@ abstract class SpeechEngine {
   Future<void> startRecognition(String language);
 
   Future<void> stopRecognition();
+
+  /// Permanently releases audio capture, recognizer and event streams.
+  Future<void> dispose();
 }
