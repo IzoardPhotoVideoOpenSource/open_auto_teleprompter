@@ -281,5 +281,132 @@ void main() {
 
       expect(matcher.currentWordIndex, greaterThan(0));
     });
+
+    test('recovers past misrecognised EOTF terms using nearby ordinary words', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Opening words before the challenging technical passage. '
+        'Several ordinary sentences follow before the acronyms begin. '
+        'The camera and monitor can display images in different ways. '
+        'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
+        'or use ST2084 for a PQ delivery. '
+        'The EOTF OETF and OOTF describe different stages of the signal '
+        'and confusing these terms can lead to unexpected brightness.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+
+      // Simulate continued recognition without any usable local match.
+      expect(
+        matcher.processTranscript('unrecognised technical speech', isFinal: false).matched,
+        isFalse,
+      );
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript(
+        'PIQUA DELIVERY THE EOT F O E T F AND O O T F '
+        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.wordsUsed, 4);
+      expect(matcher.currentWordIndex, document.words.indexOf('signal'));
+      expect(matcher.currentWordIndex, greaterThan(10));
+    });
+
+    test('does not widen search before the recovery delay', () {
+      var elapsed = Duration.zero;
+      final matcher = _createMatcher(
+        'Alpha beta gamma delta epsilon zeta eta theta iota kappa '
+        'lambda mu nu xi omicron pi rho sigma tau upsilon '
+        'distinctive passage appears here at last.',
+      );
+      // Using a separate matcher with injectable time keeps the test
+      // deterministic without waiting in real time.
+      final controlled = ScriptMatcher(
+        document: matcher.document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      controlled.processTranscript('unknown speech', isFinal: false);
+      elapsed = const Duration(milliseconds: 1400);
+      final result = controlled.processTranscript(
+        'distinctive passage appears here',
+        isFinal: false,
+      );
+      expect(result.matched, isFalse);
+      expect(controlled.currentWordIndex, 0);
+    });
+
+    test('rejects ambiguous repeated phrases in the wider window', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Beginning words provide a position anchor for the speaker. '
+        'Many other words appear here before the repeated text. '
+        'Describe different stages of the signal and then continue. '
+        'Several intervening phrases occupy the following lines of text. '
+        'Describe different stages of the signal and then continue.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unknown speech', isFinal: false);
+      elapsed = const Duration(seconds: 3);
+      final result = matcher.processTranscript(
+        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+        isFinal: false,
+      );
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
+    });
+
+    test('recent final evidence takes precedence over stale earlier phrases', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Starting point with other words we might mention. '
+        'Some ordinary words occupy the space between these ideas. '
+        'Even more ordinary speech carries on for a while. '
+        'The EOTF and OETF describe different stages of the signal.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unrelated recognition', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+      final result = matcher.processTranscript(
+        'WE MIGHT PEKIU DELIVERY E O T F '
+        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+        isFinal: true,
+      );
+      expect(result.matched, isTrue);
+      expect(matcher.currentWordIndex, document.words.indexOf('signal.'));
+    });
+
+    test('manual seek clears accumulated recovery time', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'One two three four five six seven eight nine ten '
+        'eleven twelve thirteen fourteen fifteen sixteen '
+        'distinctive recovery phrase comes now.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unknown speech', isFinal: false);
+      elapsed = const Duration(seconds: 5);
+      matcher.setCurrentWordIndex(0);
+      // The first result after seeking establishes a new timing anchor.
+      final result = matcher.processTranscript(
+        'distinctive recovery phrase comes',
+        isFinal: false,
+      );
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
+    });
   });
 }
