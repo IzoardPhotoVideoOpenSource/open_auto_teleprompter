@@ -123,6 +123,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   int _teleprompterPositionRequestId = 0;
 
+  // Monotonic, per-recognition-session timing. A stationary position does not
+  // prove that the presenter is speaking; correlate with other diagnostics.
+  final Stopwatch _followDiagnosticsClock = Stopwatch();
+  int _lastPositionAdvanceMs = 0;
+  bool _positionStallReported = false;
+  static const int _positionStallThresholdMs = 1500;
+
   TeleprompterDisplayPreferences _displayPreferences =
       const TeleprompterDisplayPreferences();
 
@@ -885,6 +892,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     switch (event.type) {
       case SpeechEventType.started:
+        _followDiagnosticsClock
+          ..reset()
+          ..start();
+        _lastPositionAdvanceMs = 0;
+        _positionStallReported = false;
+
         if (_appVisible) {
           unawaited(WakelockPlus.enable());
         }
@@ -910,6 +923,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         widget.onRunningChanged?.call(true);
 
       case SpeechEventType.stopped:
+        _followDiagnosticsClock.stop();
+
         if (_manualRepositioning) {
           setState(() {
             _recognitionStarting = false;
@@ -946,6 +961,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
+        _followDiagnosticsClock.stop();
+
         unawaited(WakelockPlus.disable());
 
         setState(() {
@@ -995,8 +1012,42 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     final currentWord = _teleprompterScriptDocument.wordAt(currentWordIndex);
 
+    final elapsedMs = _followDiagnosticsClock.elapsedMilliseconds;
+    final deltaWords = currentWordIndex - previousWordIndex;
+    final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
+
+    if (deltaWords > 0) {
+      if (_positionStallReported) {
+        _logger.fine(
+          'TP_FOLLOW'
+          '|event=position_stall_end'
+          '|elapsed_ms=$elapsedMs'
+          '|no_advance_ms=$noAdvanceMs'
+          '|jump_words=$deltaWords'
+          '|previous=$previousWordIndex'
+          '|current=$currentWordIndex',
+        );
+        _positionStallReported = false;
+      }
+      _lastPositionAdvanceMs = elapsedMs;
+    } else if (!_positionStallReported &&
+        noAdvanceMs >= _positionStallThresholdMs) {
+      // Observed at a result event, not at the instant the threshold elapsed.
+      _positionStallReported = true;
+      _logger.fine(
+        'TP_FOLLOW'
+        '|event=position_stall_observed'
+        '|elapsed_ms=$elapsedMs'
+        '|no_advance_ms=$noAdvanceMs'
+        '|current=$currentWordIndex',
+      );
+    }
+
     _logger.fine(
       'TP_MATCH'
+      '|elapsed_ms=$elapsedMs'
+      '|no_advance_ms=${elapsedMs - _lastPositionAdvanceMs}'
+      '|delta_words=$deltaWords'
       '|final=${event.isFinal}'
       '|previous=$previousWordIndex'
       '|matched=${result.matched}'
