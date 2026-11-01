@@ -363,6 +363,30 @@ void main() {
       expect(matcher.currentWordIndex, 0);
     });
 
+    test('nearby duplicate also blocks an otherwise unique distant recovery', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Describe different stages of the signal in our opening words. '
+        'Many intervening words help the presenter move on with this passage. '
+        'The camera and the monitor should agree on output transforms. '
+        'Describe different stages of the signal once again at the end.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unknown', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+      final result = matcher.processTranscript(
+        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+        isFinal: false,
+      );
+      // The same four-word sequences exist near the current position and
+      // farther ahead, so the wider recovery search must reject them.
+      expect(matcher.currentWordIndex, lessThanOrEqualTo(10));
+      expect(result.index, lessThanOrEqualTo(10));
+    });
+
     test('recent final evidence takes precedence over stale earlier phrases', () {
       var elapsed = Duration.zero;
       final document = _createDocument(
