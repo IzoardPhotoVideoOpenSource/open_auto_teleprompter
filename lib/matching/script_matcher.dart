@@ -26,6 +26,17 @@ class ScriptMatcher {
 
   final bool skipCoHostLines;
 
+  // A wider search is permitted only after a sustained absence of progress.
+  // These defaults are deliberately conservative and are separately testable.
+  final Duration recoveryDelay;
+  final int recoveryLookaheadWindow;
+  final Duration Function()? _recoveryElapsedOverride;
+  final Stopwatch _recoveryClock = Stopwatch()..start();
+  Duration? _lastAdvanceAt;
+
+  Duration get _recoveryElapsed =>
+      _recoveryElapsedOverride?.call() ?? _recoveryClock.elapsed;
+
   late final List<_TeleprompterScriptRecognitionAlias>
   _teleprompterScriptRecognitionAliases;
 
@@ -43,7 +54,10 @@ class ScriptMatcher {
     required this.document,
     this.lookaheadWindow = 10,
     this.skipCoHostLines = true,
-  }) {
+    this.recoveryDelay = const Duration(milliseconds: 1500),
+    this.recoveryLookaheadWindow = 80,
+    Duration Function()? recoveryElapsedTime,
+  }) : _recoveryElapsedOverride = recoveryElapsedTime {
     _teleprompterScriptRecognitionAliases =
         _collectTeleprompterScriptRecognitionAliases();
 
@@ -80,6 +94,7 @@ class ScriptMatcher {
   // ==========================================================================
   void reset() {
     _currentWordIndex = _firstMatchableWordIndex();
+    _lastAdvanceAt = null;
   }
 
   // ==========================================================================
@@ -96,11 +111,13 @@ class ScriptMatcher {
   void setCurrentWordIndex(int wordIndex) {
     if (document.wordCount == 0) {
       _currentWordIndex = 0;
+      _lastAdvanceAt = null;
 
       return;
     }
 
     _currentWordIndex = wordIndex.clamp(0, document.wordCount - 1).toInt();
+    _lastAdvanceAt = null;
   }
 
   // ==========================================================================
@@ -133,6 +150,21 @@ class ScriptMatcher {
   //
   // ==========================================================================
   MatchResult processTranscript(String transcript, {required bool isFinal}) {
+    final previousWordIndex = _currentWordIndex;
+    final result = _processTranscriptInternal(transcript, isFinal: isFinal);
+
+    // Merely re-confirming the same position is not forward progress.
+    if (_currentWordIndex > previousWordIndex) {
+      _lastAdvanceAt = _recoveryElapsed;
+    }
+
+    return result;
+  }
+
+  MatchResult _processTranscriptInternal(
+    String transcript, {
+    required bool isFinal,
+  }) {
     if (document.wordCount == 0) {
       return MatchResult.noMatch;
     }
@@ -148,6 +180,18 @@ class ScriptMatcher {
 
     if (transcriptWords.isEmpty) {
       return MatchResult.noMatch;
+    }
+
+    // Anchor the timer at the first usable hypothesis, not at UI creation.
+    final now = _recoveryElapsed;
+    _lastAdvanceAt ??= now;
+    final isStalled = now - _lastAdvanceAt! >= recoveryDelay;
+
+    if (isStalled) {
+      final recovered = _matchExtendedRecovery(transcriptWords);
+      if (recovered.matched) {
+        return recovered;
+      }
     }
 
     if (!isFinal) {
@@ -168,7 +212,11 @@ class ScriptMatcher {
       return _matchSingleWord(transcriptWords.last);
     }
 
-    final sequenceResult = _matchAllSequences(transcriptWords);
+    // During a stall, do not let a stale phrase near the beginning of a
+    // long final hypothesis displace evidence from its most recent words.
+    final sequenceResult = isStalled
+        ? _matchLatestSequences(transcriptWords)
+        : _matchAllSequences(transcriptWords);
 
     if (sequenceResult.matched) {
       return sequenceResult;
@@ -183,6 +231,68 @@ class ScriptMatcher {
     }
 
     return _matchSingleWord(transcriptWords.last);
+  }
+
+  // ==========================================================================
+  // _matchExtendedRecovery
+  // ==========================================================================
+  //
+  // A stalled matcher may have fallen beyond normal lookahead. Look for an
+  // exact, contiguous four-word phrase in the recent tail of the transcript
+  // (not necessarily its final words), within a bounded forward region.
+  //
+  // Four-word evidence avoids trusting isolated misrecognised acronyms. A
+  // phrase must appear only once in the recovery region; repeated phrases
+  // provide ambiguous positioning evidence and are not accepted.
+  //
+  // Skipped co-host words remain unmatchable, as with normal matching.
+  // ==========================================================================
+  MatchResult _matchExtendedRecovery(List<String> transcriptWords) {
+    const phraseLength = 4;
+    const recentWordCount = 12;
+
+    if (transcriptWords.length < phraseLength ||
+        recoveryLookaheadWindow <= lookaheadWindow) {
+      return MatchResult.noMatch;
+    }
+
+    final candidates = _candidateWordIndices(recoveryLookaheadWindow + 1);
+    final earliestTranscriptStart =
+        (transcriptWords.length - recentWordCount).clamp(0, transcriptWords.length);
+
+    // Most recent complete phrase first. A later phrase gives a better
+    // estimate of where the presenter is now than an older phrase.
+    for (var start = transcriptWords.length - phraseLength;
+        start >= earliestTranscriptStart;
+        start--) {
+      final phrase = transcriptWords.sublist(start, start + phraseLength);
+
+      int? uniqueStart;
+      var ambiguous = false;
+
+      for (final index in candidates) {
+        if (index <= _currentWordIndex + lookaheadWindow) {
+          continue;
+        }
+
+        if (!_sequenceMatchesAt(index, phrase)) {
+          continue;
+        }
+
+        if (uniqueStart != null) {
+          ambiguous = true;
+          break;
+        }
+
+        uniqueStart = index;
+      }
+
+      if (uniqueStart != null && !ambiguous) {
+        return _acceptSequenceMatch(uniqueStart, phraseLength);
+      }
+    }
+
+    return MatchResult.noMatch;
   }
 
   // ==========================================================================
