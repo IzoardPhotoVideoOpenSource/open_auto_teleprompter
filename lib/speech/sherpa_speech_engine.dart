@@ -111,6 +111,10 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   bool _timingFirstResultLogged = false;
 
+  // Throttled capture-delivery telemetry (not voice activity detection).
+  int _lastAudioActivityLogMs = -1000;
+  int _audioFramesReceived = 0;
+
   // ============================================================================
   // _beginTimingSession
   // ============================================================================
@@ -130,6 +134,8 @@ class SherpaSpeechEngine implements SpeechEngine {
     _timingFirstAudioLogged = false;
     _timingFirstDecodeLogged = false;
     _timingFirstResultLogged = false;
+    _lastAudioActivityLogMs = -1000;
+    _audioFramesReceived = 0;
 
     _logTiming('start_requested');
   }
@@ -689,6 +695,22 @@ class SherpaSpeechEngine implements SpeechEngine {
             )
           : _pcm16ToFloat32(bytes);
 
+      // Audio buffers can arrive during silence: do not infer speech activity.
+      _audioFramesReceived += samples.length;
+      final audioElapsedMs = _timingStopwatch?.elapsedMilliseconds ?? -1;
+      if (audioElapsedMs >= 0 &&
+          audioElapsedMs - _lastAudioActivityLogMs >= 1000) {
+        _lastAudioActivityLogMs = audioElapsedMs;
+        _logger.fine(
+          'TP_AUDIO_ACTIVITY'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=$audioElapsedMs'
+          '|frames=$_audioFramesReceived'
+          '|sample_rate=${format.sampleRate}'
+          '|channels=${format.channelCount}',
+        );
+      }
+
       _stream!.acceptWaveform(samples: samples, sampleRate: format.sampleRate);
 
       while (_recognizer!.isReady(_stream!)) {
@@ -714,6 +736,13 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       if (isEndpoint) {
         if (text.isNotEmpty) {
+          _logger.fine(
+            'TP_RECOGNITION'
+            '|session=$_timingSessionId'
+            '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+            '|final=true'
+            '|text=${_audioLogValue(text)}',
+          );
           _speechEventController.add(
             SpeechEvent.result(text: text, isFinal: true),
           );
@@ -728,6 +757,14 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       if (text.isNotEmpty && text != _lastPartial) {
         _lastPartial = text;
+
+        _logger.fine(
+          'TP_RECOGNITION'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+          '|final=false'
+          '|text=${_audioLogValue(text)}',
+        );
 
         _speechEventController.add(
           SpeechEvent.result(text: text, isFinal: false),
