@@ -47,7 +47,14 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   static bool _bindingsInitialized = false;
 
-  final AudioInput _audioInput = RecordAudioInput();
+  final AudioInput _audioInput;
+
+  // Queue native capture transitions so Start/Stop/Dispose never overlap.
+  Future<void> _lifecycleQueue = Future<void>.value();
+  bool _disposeRequested = false;
+  bool _disposed = false;
+  bool _audioFailurePending = false;
+  Future<void>? _preparationTask;
 
   final SherpaModelManager _modelManager = SherpaModelManager();
 
@@ -78,8 +85,11 @@ class SherpaSpeechEngine implements SpeechEngine {
   //   not inspect or otherwise depend on TeleprompterDocument.
   //
   // ==========================================================================
-  SherpaSpeechEngine({String teleprompterScriptHotwords = ''})
-    : _teleprompterScriptHotwords = teleprompterScriptHotwords.trim();
+  SherpaSpeechEngine({
+    String teleprompterScriptHotwords = '',
+    AudioInput? audioInput,
+  }) : _teleprompterScriptHotwords = teleprompterScriptHotwords.trim(),
+       _audioInput = audioInput ?? RecordAudioInput();
 
   // ============================================================================
   // Speech startup timing diagnostics
@@ -159,7 +169,7 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ============================================================================
   @override
-  bool get isPrepared => _recognizer != null;
+  bool get isPrepared => !_disposeRequested && _recognizer != null;
 
   // ==========================================================================
   // speechEvents
@@ -319,7 +329,16 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ============================================================================
   @override
-  Future<SpeechResultCode> prepare(String language) async {
+  Future<SpeechResultCode> prepare(String language) {
+    if (_disposeRequested) {
+      return Future<SpeechResultCode>.value(SpeechResultCode.internalError);
+    }
+    final task = _prepareInternal(language);
+    _preparationTask = task.then<void>((_) {});
+    return task;
+  }
+
+  Future<SpeechResultCode> _prepareInternal(String language) async {
     if (!_supportsLanguage(language)) {
       const resultCode = SpeechResultCode.unsupportedLanguage;
 
@@ -394,7 +413,11 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   @override
-  Future<void> startRecognition(String language) async {
+  Future<void> startRecognition(String language) =>
+      _enqueueLifecycle(() => _startRecognitionInternal(language));
+
+  Future<void> _startRecognitionInternal(String language) async {
+    if (_disposeRequested || _disposed) return;
     if (_listening) {
       return;
     }
@@ -449,6 +472,7 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       // Set listening before capture starts so early microphone samples
       // cannot be dropped by _processAudio.
+      _audioFailurePending = false;
       _listening = true;
       await _audioInput.start(
         onAudio: _processAudio,
@@ -456,13 +480,16 @@ class SherpaSpeechEngine implements SpeechEngine {
       );
       _logTiming('microphone_start_end');
       _logTiming('audio_subscription_attached');
+      if (_audioFailurePending || _disposeRequested) return;
       _speechEventController.add(SpeechEvent.started());
       _logTiming('started_event_emitted');
     } on AudioInputException catch (e) {
       _logTiming('start_failed');
       _listening = false;
+      await _cleanupFailedStart();
       _stream?.free();
       _stream = null;
+      if (_disposeRequested) return;
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: e.failure == AudioInputFailure.permissionDenied
@@ -474,8 +501,10 @@ class SherpaSpeechEngine implements SpeechEngine {
     } catch (e) {
       _logTiming('start_failed');
       _listening = false;
+      await _cleanupFailedStart();
       _stream?.free();
       _stream = null;
+      if (_disposeRequested) return;
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: SpeechResultCode.audioInputError,
@@ -505,10 +534,11 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   @override
-  Future<void> stopRecognition() async {
-    if (!_listening) {
-      return;
-    }
+  Future<void> stopRecognition() =>
+      _enqueueLifecycle(() => _stopRecognitionInternal());
+
+  Future<void> _stopRecognitionInternal({bool emitStopped = true}) async {
+    if (!_listening && _stream == null) return;
 
     _listening = false;
 
@@ -546,7 +576,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       );
     }
 
-    _speechEventController.add(SpeechEvent.stopped());
+    if (emitStopped && !_disposed && !_disposeRequested) {
+      _speechEventController.add(SpeechEvent.stopped());
+    }
   }
 
   // ==========================================================================
@@ -769,12 +801,70 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   void _handleAudioError(Object error, StackTrace stackTrace) {
-    _speechEventController.add(
-      SpeechEvent.failed(
-        resultCode: SpeechResultCode.audioInputError,
-        message: 'Microphone input stream failed: $error',
-      ),
+    if (!_listening || _audioFailurePending || _disposeRequested) return;
+    _audioFailurePending = true;
+    unawaited(_enqueueLifecycle(() async {
+      try {
+        await _stopRecognitionInternal(emitStopped: false);
+        if (!_disposed && !_disposeRequested) {
+          _speechEventController.add(
+            SpeechEvent.failed(
+              resultCode: SpeechResultCode.audioInputError,
+              message: 'Microphone input stream failed: $error',
+            ),
+          );
+        }
+      } finally {
+        _audioFailurePending = false;
+      }
+    }));
+  }
+
+  // Preserve the original startup exception if cleanup also fails.
+  Future<void> _cleanupFailedStart() async {
+    try {
+      await _audioInput.stop();
+    } catch (error) {
+      _logger.warning('TP_AUDIO|event=start_cleanup_failed|error=$error');
+    }
+  }
+
+  Future<void> _enqueueLifecycle(Future<void> Function() action) {
+    final completion = _lifecycleQueue.then((_) => action());
+    // A failed operation must not prevent subsequent cleanup.
+    _lifecycleQueue = completion.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace trace) {
+        _logger.warning('TP_AUDIO|event=lifecycle_operation_failed|error=$error');
+      },
     );
+    return completion;
+  }
+
+  @override
+  Future<void> dispose() {
+    if (_disposeRequested) return _lifecycleQueue;
+    _disposeRequested = true;
+    return _enqueueLifecycle(() async {
+      if (_disposed) return;
+      _disposed = true;
+      try {
+        await _preparationTask;
+        await _stopRecognitionInternal(emitStopped: false);
+      } finally {
+        try {
+          await _audioInput.dispose();
+        } finally {
+          _stream?.free();
+          _stream = null;
+          _recognizer?.free();
+          _recognizer = null;
+          _timingStopwatch?.stop();
+          await _speechEventController.close();
+          await _modelDownloadEventController.close();
+        }
+      }
+    });
   }
 
   // ==========================================================================

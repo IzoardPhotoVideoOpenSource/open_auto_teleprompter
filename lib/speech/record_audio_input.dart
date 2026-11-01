@@ -116,18 +116,22 @@ class RecordAudioInput implements AudioInput {
         },
       );
     } on AudioInputException {
+      await _cleanupFailedStart();
       rethrow;
     } catch (error) {
-      // If startStream partially succeeds, release any native capture state.
-      try {
-        await stop();
-      } catch (_) {
-        // Keep the original startup failure.
-      }
+      await _cleanupFailedStart();
       throw AudioInputException(
         AudioInputFailure.captureError,
         'Unable to start microphone capture: $error',
       );
+    }
+  }
+
+  Future<void> _cleanupFailedStart() async {
+    try {
+      await stop();
+    } catch (error) {
+      _logger.warning('TP_AUDIO|event=start_cleanup_failed|error=$error');
     }
   }
 
