@@ -271,14 +271,12 @@ class ScriptMatcher {
       var ambiguous = false;
 
       for (final index in candidates) {
-        if (index <= _currentWordIndex + lookaheadWindow) {
-          continue;
-        }
-
         if (!_sequenceMatchesAt(index, phrase)) {
           continue;
         }
 
+        // Count even the nearby occurrences: they also make a distant
+        // recovery match ambiguous.
         if (uniqueStart != null) {
           ambiguous = true;
           break;
@@ -287,7 +285,9 @@ class ScriptMatcher {
         uniqueStart = index;
       }
 
-      if (uniqueStart != null && !ambiguous) {
+      if (uniqueStart != null &&
+          !ambiguous &&
+          uniqueStart > _currentWordIndex + lookaheadWindow) {
         return _acceptSequenceMatch(uniqueStart, phraseLength);
       }
     }
