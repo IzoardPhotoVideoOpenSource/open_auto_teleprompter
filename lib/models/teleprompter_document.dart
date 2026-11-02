@@ -75,7 +75,12 @@ class TeleprompterDocument {
       for (final word in line.words) {
         words.add(word);
 
-        normalizedWords.add(normalizeTeleprompterWord(word));
+        normalizedWords.add(
+          normalizeTeleprompterWord(
+            word,
+            languageTag: declaredTeleprompterScriptLanguageTag,
+          ),
+        );
 
         wordLineIndices.add(lineIndex);
       }
