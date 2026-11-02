@@ -151,8 +151,8 @@ void main() {
       expect(result.matched, isTrue);
       expect(result.wordsUsed, 3);
       expect(matcher.currentWordIndex, document.words.indexOf('systems.'));
-      expect(document.wordAt(5), 'colour');
-      expect(document.normalizedWordAt(5), 'color');
+      expect(document.wordAt(6), 'colour');
+      expect(document.normalizedWordAt(6), 'color');
     });
 
     test('American script matches British recognition spelling', () {
@@ -167,6 +167,23 @@ void main() {
 
       expect(result.matched, isTrue);
       expect(matcher.currentWord, 'center.');
+    });
+
+    test('French document does not apply English spelling equivalents', () {
+      final document = ScriptParser().parse(
+        'Le programme est au centre.',
+      );
+      // The document is constructed with an explicit regional tag to ensure
+      // future multilingual models don't inherit English transformations.
+      final frenchDocument = TeleprompterDocument(
+        sourceText: document.sourceText,
+        lines: document.lines,
+        declaredTeleprompterScriptLanguageTag: 'fr-CA',
+      );
+
+      expect(frenchDocument.normalizedWordAt(1), 'programme');
+      expect(frenchDocument.normalizedWordAt(4), 'centre');
+      expect(document.normalizedWordAt(1), 'program');
     });
 
     test('equivalence also supports a distant recovery phrase', () {
