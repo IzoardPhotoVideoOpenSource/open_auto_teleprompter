@@ -270,16 +270,19 @@ class ScriptMatcher {
       }
 
       final recentWordCount = phraseLength == 4 ? 12 : 6;
-      final earliestStart = (transcriptWords.length - recentWordCount)
-          .clamp(0, transcriptWords.length);
+      final earliestStart = (transcriptWords.length - recentWordCount).clamp(
+        0,
+        transcriptWords.length,
+      );
 
-      for (var start = transcriptWords.length - phraseLength;
-          start >= earliestStart;
-          start--) {
+      for (
+        var start = transcriptWords.length - phraseLength;
+        start >= earliestStart;
+        start--
+      ) {
         final phrase = transcriptWords.sublist(start, start + phraseLength);
 
-        if (phraseLength == 3 &&
-            !phrase.any((word) => word.length >= 5)) {
+        if (phraseLength == 3 && !phrase.any((word) => word.length >= 5)) {
           continue;
         }
 

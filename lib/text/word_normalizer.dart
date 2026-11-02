@@ -111,7 +111,8 @@ String normalizeTeleprompterWord(String word, {String? languageTag}) {
       .replaceAll(RegExp(r'[^a-z0-9]+'), '');
 
   final language = languageTag?.toLowerCase().replaceAll('_', '-');
-  final isEnglish = language == null ||
+  final isEnglish =
+      language == null ||
       language.isEmpty ||
       language == 'en' ||
       language.startsWith('en-');

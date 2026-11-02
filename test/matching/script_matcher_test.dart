@@ -170,9 +170,7 @@ void main() {
     });
 
     test('French document does not apply English spelling equivalents', () {
-      final document = ScriptParser().parse(
-        'Le programme est au centre.',
-      );
+      final document = ScriptParser().parse('Le programme est au centre.');
       // The document is constructed with an explicit regional tag to ensure
       // future multilingual models don't inherit English transformations.
       final frenchDocument = TeleprompterDocument(
@@ -357,32 +355,35 @@ void main() {
       expect(matcher.currentWordIndex, greaterThan(0));
     });
 
-    test('recovers on a distinctive three-word phrase before a fourth word', () {
-      var elapsed = Duration.zero;
-      final document = _createDocument(
-        'A LUT can help but it is not necessarily the same thing as a '
-        'colour space transform. '
-        'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
-        'or use ST2084 for a PQ delivery.',
-      );
-      final matcher = ScriptMatcher(
-        document: document,
-        recoveryElapsedTime: () => elapsed,
-      );
-      matcher.setCurrentWordIndex(document.words.indexOf('transform.'));
-      matcher.processTranscript('indiving she', isFinal: false);
-      elapsed = const Duration(seconds: 2);
+    test(
+      'recovers on a distinctive three-word phrase before a fourth word',
+      () {
+        var elapsed = Duration.zero;
+        final document = _createDocument(
+          'A LUT can help but it is not necessarily the same thing as a '
+          'colour space transform. '
+          'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
+          'or use ST2084 for a PQ delivery.',
+        );
+        final matcher = ScriptMatcher(
+          document: document,
+          recoveryElapsedTime: () => elapsed,
+        );
+        matcher.setCurrentWordIndex(document.words.indexOf('transform.'));
+        matcher.processTranscript('indiving she', isFinal: false);
+        elapsed = const Duration(seconds: 2);
 
-      // Sherpa produced RESOLVE WE MIGHT before it recognised TRANSFORM.
-      final result = matcher.processTranscript(
-        'INDIVING SHE RESOLVE WE MIGHT',
-        isFinal: false,
-      );
+        // Sherpa produced RESOLVE WE MIGHT before it recognised TRANSFORM.
+        final result = matcher.processTranscript(
+          'INDIVING SHE RESOLVE WE MIGHT',
+          isFinal: false,
+        );
 
-      expect(result.matched, isTrue);
-      expect(result.wordsUsed, 3);
-      expect(matcher.currentWordIndex, document.words.indexOf('might'));
-    });
+        expect(result.matched, isTrue);
+        expect(result.wordsUsed, 3);
+        expect(matcher.currentWordIndex, document.words.indexOf('might'));
+      },
+    );
 
     test('three-word recovery rejects repeated distant evidence', () {
       var elapsed = Duration.zero;
@@ -429,40 +430,48 @@ void main() {
       expect(matcher.currentWordIndex, 0);
     });
 
-    test('recovers past misrecognised EOTF terms using nearby ordinary words', () {
-      var elapsed = Duration.zero;
-      final document = _createDocument(
-        'Opening words before the challenging technical passage. '
-        'Several ordinary sentences follow before the acronyms begin. '
-        'The camera and monitor can display images in different ways. '
-        'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
-        'or use ST2084 for a PQ delivery. '
-        'The EOTF OETF and OOTF describe different stages of the signal '
-        'and confusing these terms can lead to unexpected brightness.',
-      );
-      final matcher = ScriptMatcher(
-        document: document,
-        recoveryElapsedTime: () => elapsed,
-      );
+    test(
+      'recovers past misrecognised EOTF terms using nearby ordinary words',
+      () {
+        var elapsed = Duration.zero;
+        final document = _createDocument(
+          'Opening words before the challenging technical passage. '
+          'Several ordinary sentences follow before the acronyms begin. '
+          'The camera and monitor can display images in different ways. '
+          'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
+          'or use ST2084 for a PQ delivery. '
+          'The EOTF OETF and OOTF describe different stages of the signal '
+          'and confusing these terms can lead to unexpected brightness.',
+        );
+        final matcher = ScriptMatcher(
+          document: document,
+          recoveryElapsedTime: () => elapsed,
+        );
 
-      // Simulate continued recognition without any usable local match.
-      expect(
-        matcher.processTranscript('unrecognised technical speech', isFinal: false).matched,
-        isFalse,
-      );
-      elapsed = const Duration(seconds: 2);
+        // Simulate continued recognition without any usable local match.
+        expect(
+          matcher
+              .processTranscript(
+                'unrecognised technical speech',
+                isFinal: false,
+              )
+              .matched,
+          isFalse,
+        );
+        elapsed = const Duration(seconds: 2);
 
-      final result = matcher.processTranscript(
-        'PIQUA DELIVERY THE EOT F O E T F AND O O T F '
-        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
-        isFinal: false,
-      );
+        final result = matcher.processTranscript(
+          'PIQUA DELIVERY THE EOT F O E T F AND O O T F '
+          'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+          isFinal: false,
+        );
 
-      expect(result.matched, isTrue);
-      expect(result.wordsUsed, 4);
-      expect(matcher.currentWordIndex, document.words.indexOf('signal'));
-      expect(matcher.currentWordIndex, greaterThan(10));
-    });
+        expect(result.matched, isTrue);
+        expect(result.wordsUsed, 4);
+        expect(matcher.currentWordIndex, document.words.indexOf('signal'));
+        expect(matcher.currentWordIndex, greaterThan(10));
+      },
+    );
 
     test('does not widen search before the recovery delay', () {
       var elapsed = Duration.zero;
@@ -534,28 +543,31 @@ void main() {
       expect(result.index, lessThanOrEqualTo(10));
     });
 
-    test('recent final evidence takes precedence over stale earlier phrases', () {
-      var elapsed = Duration.zero;
-      final document = _createDocument(
-        'Starting point with other words we might mention. '
-        'Some ordinary words occupy the space between these ideas. '
-        'Even more ordinary speech carries on for a while. '
-        'The EOTF and OETF describe different stages of the signal.',
-      );
-      final matcher = ScriptMatcher(
-        document: document,
-        recoveryElapsedTime: () => elapsed,
-      );
-      matcher.processTranscript('unrelated recognition', isFinal: false);
-      elapsed = const Duration(seconds: 2);
-      final result = matcher.processTranscript(
-        'WE MIGHT PEKIU DELIVERY E O T F '
-        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
-        isFinal: true,
-      );
-      expect(result.matched, isTrue);
-      expect(matcher.currentWordIndex, document.words.indexOf('signal.'));
-    });
+    test(
+      'recent final evidence takes precedence over stale earlier phrases',
+      () {
+        var elapsed = Duration.zero;
+        final document = _createDocument(
+          'Starting point with other words we might mention. '
+          'Some ordinary words occupy the space between these ideas. '
+          'Even more ordinary speech carries on for a while. '
+          'The EOTF and OETF describe different stages of the signal.',
+        );
+        final matcher = ScriptMatcher(
+          document: document,
+          recoveryElapsedTime: () => elapsed,
+        );
+        matcher.processTranscript('unrelated recognition', isFinal: false);
+        elapsed = const Duration(seconds: 2);
+        final result = matcher.processTranscript(
+          'WE MIGHT PEKIU DELIVERY E O T F '
+          'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+          isFinal: true,
+        );
+        expect(result.matched, isTrue);
+        expect(matcher.currentWordIndex, document.words.indexOf('signal.'));
+      },
+    );
 
     test('manual seek clears accumulated recovery time', () {
       var elapsed = Duration.zero;
