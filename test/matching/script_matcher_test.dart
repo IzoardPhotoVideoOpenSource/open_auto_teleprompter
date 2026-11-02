@@ -282,6 +282,78 @@ void main() {
       expect(matcher.currentWordIndex, greaterThan(0));
     });
 
+    test('recovers on a distinctive three-word phrase before a fourth word', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'A LUT can help but it is not necessarily the same thing as a '
+        'colour space transform. '
+        'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
+        'or use ST2084 for a PQ delivery.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.setCurrentWordIndex(document.words.indexOf('transform.'));
+      matcher.processTranscript('indiving she', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      // Sherpa produced RESOLVE WE MIGHT before it recognised TRANSFORM.
+      final result = matcher.processTranscript(
+        'INDIVING SHE RESOLVE WE MIGHT',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.wordsUsed, 3);
+      expect(matcher.currentWordIndex, document.words.indexOf('might'));
+    });
+
+    test('three-word recovery rejects repeated distant evidence', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Starting passage has enough words to establish the position. '
+        'Several other words separate the first and second examples. '
+        'Resolve we might encounter an unusual expression here. '
+        'Many more words lead to the next example in the passage. '
+        'Resolve we might continue with another example today.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unrecognised', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript(
+        'RESOLVE WE MIGHT',
+        isFinal: false,
+      );
+
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
+    });
+
+    test('three common short words cannot trigger distant recovery', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'An opening sentence sets the place for the presenter. '
+        'Many other words intervene before the phrase at the end. '
+        'For a PQ delivery additional transforms are available.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unrecognised', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript('FOR A PQ', isFinal: false);
+
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
+    });
+
     test('recovers past misrecognised EOTF terms using nearby ordinary words', () {
       var elapsed = Duration.zero;
       final document = _createDocument(
