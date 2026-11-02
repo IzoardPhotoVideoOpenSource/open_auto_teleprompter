@@ -136,6 +136,64 @@ void main() {
       expect(matcher.currentWord, 'crème');
     });
 
+    test('British script matches American recognition spelling', () {
+      final document = _createDocument(
+        'The camera and display use different colour systems.',
+      );
+      final matcher = ScriptMatcher(document: document);
+      matcher.setCurrentWordIndex(document.words.indexOf('display'));
+
+      final result = matcher.processTranscript(
+        'DIFFERENT COLOR SYSTEMS',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.wordsUsed, 3);
+      expect(matcher.currentWordIndex, document.words.indexOf('systems.'));
+      expect(document.wordAt(5), 'colour');
+      expect(document.normalizedWordAt(5), 'color');
+    });
+
+    test('American script matches British recognition spelling', () {
+      final matcher = _createMatcher(
+        'We organize the color program in the center.',
+      );
+
+      final result = matcher.processTranscript(
+        'ORGANISE THE COLOUR PROGRAMME IN THE CENTRE',
+        isFinal: true,
+      );
+
+      expect(result.matched, isTrue);
+      expect(matcher.currentWord, 'center.');
+    });
+
+    test('equivalence also supports a distant recovery phrase', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'The opening words establish the current reading position. '
+        'Some other sentences explain the camera and its operation. '
+        'More words make this a sufficiently long passage to recover. '
+        'The display uses different colour systems in its output.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('incorrect text', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript(
+        'DIFFERENT COLOR SYSTEMS IN',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.wordsUsed, 4);
+      expect(matcher.currentWordIndex, document.words.indexOf('in'));
+    });
+
     test('stage directions do not interfere with matching', () {
       final document = _createDocument(
         'Before the pause.\n'
