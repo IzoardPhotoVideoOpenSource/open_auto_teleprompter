@@ -240,10 +240,12 @@ class ScriptMatcher {
   // A stalled matcher may have fallen beyond normal lookahead. Look for an
   // exact, contiguous four-word phrase in the recent tail of the transcript
   // (not necessarily its final words), within a bounded forward region.
+  // When none matches, accept a unique recent three-word phrase only if it
+  // contains at least one substantial (five-character) word.
   //
-  // Four-word evidence avoids trusting isolated misrecognised acronyms. A
-  // phrase must appear only once in the recovery region; repeated phrases
-  // provide ambiguous positioning evidence and are not accepted.
+  // This avoids trusting isolated misrecognised acronyms. Any recovery phrase
+  // must appear only once in the search region; repeated phrases are ambiguous
+  // and must not trigger a distant jump.
   //
   // Skipped co-host words remain unmatchable, as with normal matching.
   // ==========================================================================
