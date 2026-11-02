@@ -169,7 +169,10 @@ class ScriptMatcher {
       return MatchResult.noMatch;
     }
 
-    final normalizedTranscriptWords = normalizeTranscriptWords(transcript);
+    final normalizedTranscriptWords = normalizeTranscriptWords(
+      transcript,
+      languageTag: document.declaredTeleprompterScriptLanguageTag,
+    );
 
     final recognitionNormalization =
         _collapseTeleprompterScriptRecognitionAliases(
@@ -372,7 +375,12 @@ class ScriptMatcher {
           continue;
         }
 
-        recognitionWords.addAll(normalizeTranscriptWords(component));
+        recognitionWords.addAll(
+          normalizeTranscriptWords(
+            component,
+            languageTag: document.declaredTeleprompterScriptLanguageTag,
+          ),
+        );
       }
 
       if (!containsInitialism || recognitionWords.length < 2) {
