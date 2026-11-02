@@ -248,47 +248,58 @@ class ScriptMatcher {
   // Skipped co-host words remain unmatchable, as with normal matching.
   // ==========================================================================
   MatchResult _matchExtendedRecovery(List<String> transcriptWords) {
-    const phraseLength = 4;
-    const recentWordCount = 12;
-
-    if (transcriptWords.length < phraseLength ||
+    if (transcriptWords.length < 3 ||
         recoveryLookaheadWindow <= lookaheadWindow) {
       return MatchResult.noMatch;
     }
 
     final candidates = _candidateWordIndices(recoveryLookaheadWindow + 1);
-    final earliestTranscriptStart =
-        (transcriptWords.length - recentWordCount).clamp(0, transcriptWords.length);
 
-    // Most recent complete phrase first. A later phrase gives a better
-    // estimate of where the presenter is now than an older phrase.
-    for (var start = transcriptWords.length - phraseLength;
-        start >= earliestTranscriptStart;
-        start--) {
-      final phrase = transcriptWords.sublist(start, start + phraseLength);
+    // Try the stronger four-word evidence first. If it is unavailable, a
+    // unique three-word phrase containing a substantial word can also
+    // establish position. Restrict three-word evidence to the most recent
+    // transcript tail to avoid catching up using stale final hypotheses.
+    for (final phraseLength in const <int>[4, 3]) {
+      if (transcriptWords.length < phraseLength) {
+        continue;
+      }
 
-      int? uniqueStart;
-      var ambiguous = false;
+      final recentWordCount = phraseLength == 4 ? 12 : 6;
+      final earliestStart = (transcriptWords.length - recentWordCount)
+          .clamp(0, transcriptWords.length);
 
-      for (final index in candidates) {
-        if (!_sequenceMatchesAt(index, phrase)) {
+      for (var start = transcriptWords.length - phraseLength;
+          start >= earliestStart;
+          start--) {
+        final phrase = transcriptWords.sublist(start, start + phraseLength);
+
+        if (phraseLength == 3 &&
+            !phrase.any((word) => word.length >= 5)) {
           continue;
         }
 
-        // Count even the nearby occurrences: they also make a distant
-        // recovery match ambiguous.
-        if (uniqueStart != null) {
-          ambiguous = true;
-          break;
+        int? uniqueStart;
+        var ambiguous = false;
+
+        for (final index in candidates) {
+          if (!_sequenceMatchesAt(index, phrase)) {
+            continue;
+          }
+
+          // Nearby occurrences also make a distant match ambiguous.
+          if (uniqueStart != null) {
+            ambiguous = true;
+            break;
+          }
+
+          uniqueStart = index;
         }
 
-        uniqueStart = index;
-      }
-
-      if (uniqueStart != null &&
-          !ambiguous &&
-          uniqueStart > _currentWordIndex + lookaheadWindow) {
-        return _acceptSequenceMatch(uniqueStart, phraseLength);
+        if (uniqueStart != null &&
+            !ambiguous &&
+            uniqueStart > _currentWordIndex + lookaheadWindow) {
+          return _acceptSequenceMatch(uniqueStart, phraseLength);
+        }
       }
     }
 
