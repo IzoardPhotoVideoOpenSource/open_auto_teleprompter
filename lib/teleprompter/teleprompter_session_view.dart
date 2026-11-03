@@ -1025,10 +1025,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
 
     if (deltaWords > 0) {
-      _readingRateEstimator.observeConfirmedPosition(
-        wordIndex: currentWordIndex,
-        elapsedMs: elapsedMs,
-      );
       if (_positionStallReported) {
         _logger.fine(
           'TP_FOLLOW'
@@ -1067,6 +1063,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         '|estimated_words=${_readingRateEstimator.estimatedWordsSinceMatch(noAdvanceMs).toStringAsFixed(1)}'
         '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
         '|learned=${_readingRateEstimator.hasLearnedRate}',
+      );
+    }
+
+    if (deltaWords > 0) {
+      _readingRateEstimator.observeConfirmedPosition(
+        wordIndex: currentWordIndex,
+        elapsedMs: elapsedMs,
       );
     }
 
