@@ -8,6 +8,7 @@ import '../logging/logging_config.dart';
 import '../l10n/app_localizations.dart';
 import '../matching/script_matcher.dart';
 import '../models/teleprompter_document.dart';
+import '../matching/teleprompter_reading_rate_estimator.dart';
 import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_engine.dart';
@@ -126,6 +127,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // Monotonic, per-recognition-session timing. A stationary position does not
   // prove that the presenter is speaking; correlate with other diagnostics.
   final Stopwatch _followDiagnosticsClock = Stopwatch();
+  final TeleprompterReadingRateEstimator _readingRateEstimator =
+      TeleprompterReadingRateEstimator();
   int _lastPositionAdvanceMs = 0;
   bool _positionStallReported = false;
   static const int _positionStallThresholdMs = 1500;
@@ -897,6 +900,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           ..start();
         _lastPositionAdvanceMs = 0;
         _positionStallReported = false;
+        _readingRateEstimator.reset();
+        _logger.fine(
+          'TP_PACE|event=session_start'
+          '|fallback_wpm=${_readingRateEstimator.defaultWordsPerMinute}',
+        );
 
         if (_appVisible) {
           unawaited(WakelockPlus.enable());
@@ -1017,6 +1025,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
 
     if (deltaWords > 0) {
+      _readingRateEstimator.observeConfirmedPosition(
+        wordIndex: currentWordIndex,
+        elapsedMs: elapsedMs,
+      );
       if (_positionStallReported) {
         _logger.fine(
           'TP_FOLLOW'
@@ -1026,6 +1038,14 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           '|jump_words=$deltaWords'
           '|previous=$previousWordIndex'
           '|current=$currentWordIndex',
+        );
+        _logger.fine(
+          'TP_PACE|event=stall_end'
+          '|duration_ms=$noAdvanceMs'
+          '|estimated_words=${_readingRateEstimator.estimatedWordsSinceMatch(noAdvanceMs).toStringAsFixed(1)}'
+          '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
+          '|learned=${_readingRateEstimator.hasLearnedRate}'
+          '|actual_jump_words=$deltaWords',
         );
         _positionStallReported = false;
       }
@@ -1040,6 +1060,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         '|elapsed_ms=$elapsedMs'
         '|no_advance_ms=$noAdvanceMs'
         '|current=$currentWordIndex',
+      );
+      _logger.fine(
+        'TP_PACE|event=stall_start'
+        '|duration_ms=$noAdvanceMs'
+        '|estimated_words=${_readingRateEstimator.estimatedWordsSinceMatch(noAdvanceMs).toStringAsFixed(1)}'
+        '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
+        '|learned=${_readingRateEstimator.hasLearnedRate}',
       );
     }
 
