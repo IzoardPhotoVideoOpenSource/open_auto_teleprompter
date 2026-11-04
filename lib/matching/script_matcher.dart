@@ -675,11 +675,12 @@ class ScriptMatcher {
   int _findNearbyInflectionVariant(List<String> sequence) {
     if (sequence.length != 2) return -1;
 
-    final firstStart = (_currentWordIndex - 1).clamp(0, document.wordCount).toInt();
-    final lastStart = (_currentWordIndex + 3).clamp(
-      0,
-      document.wordCount - sequence.length,
-    ).toInt();
+    final firstStart = (_currentWordIndex - 1)
+        .clamp(0, document.wordCount)
+        .toInt();
+    final lastStart = (_currentWordIndex + 3)
+        .clamp(0, document.wordCount - sequence.length)
+        .toInt();
 
     for (var start = firstStart; start <= lastStart; start++) {
       var exactWords = 0;
