@@ -9,6 +9,8 @@ import '../l10n/app_localizations.dart';
 import '../matching/script_matcher.dart';
 import '../models/teleprompter_document.dart';
 import '../matching/teleprompter_reading_rate_estimator.dart';
+import '../matching/teleprompter_speech_gap_estimator.dart';
+import '../speech/teleprompter_speech_activity_snapshot.dart';
 import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_engine.dart';
@@ -91,6 +93,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       TeleprompterDisplaySettings();
 
   StreamSubscription<SpeechEvent>? _speechSubscription;
+  StreamSubscription<TeleprompterSpeechActivitySnapshot>?
+      _speechActivitySubscription;
 
   StreamSubscription<ModelDownloadEvent>? _modelDownloadSubscription;
 
@@ -129,6 +133,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   final Stopwatch _followDiagnosticsClock = Stopwatch();
   final TeleprompterReadingRateEstimator _readingRateEstimator =
       TeleprompterReadingRateEstimator();
+  final TeleprompterSpeechGapEstimator _speechGapEstimator =
+      TeleprompterSpeechGapEstimator();
+  int _lastSustainedSpeechMs = 0;
+  int _lastGapLogMs = -1000;
   int _lastPositionAdvanceMs = 0;
   bool _positionStallReported = false;
   static const int _positionStallThresholdMs = 1500;
@@ -185,6 +193,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     );
 
     _speechSubscription = _speechEngine.speechEvents.listen(_handleSpeechEvent);
+    _speechActivitySubscription = _speechEngine.speechActivitySnapshots.listen(
+      _handleSpeechActivitySnapshot,
+    );
 
     _modelDownloadSubscription = _speechEngine.modelDownloadEvents.listen(
       _handleModelDownloadEvent,
@@ -222,6 +233,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     );
 
     unawaited(_speechSubscription?.cancel());
+    unawaited(_speechActivitySubscription?.cancel());
 
     unawaited(_modelDownloadSubscription?.cancel());
 
@@ -901,6 +913,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         _lastPositionAdvanceMs = 0;
         _positionStallReported = false;
         _readingRateEstimator.reset();
+        _lastSustainedSpeechMs = 0;
+        _lastGapLogMs = -1000;
+        _speechGapEstimator.reset(
+          confirmedWordIndex: _matcher.currentWordIndex,
+        );
         _logger.fine(
           'TP_PACE|event=session_start'
           '|fallback_wpm=${_readingRateEstimator.defaultWordsPerMinute}',
@@ -994,6 +1011,48 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   // ==========================================================================
+  // _handleSpeechActivitySnapshot
+  // ==========================================================================
+  //
+  // Diagnostic hypothesis only: count sustained VAD speech since the latest
+  // confirmed match, not elapsed wall time. Silence and brief detected bursts
+  // do not advance this estimate. No scroll or matcher updates occur here.
+  // ==========================================================================
+  void _handleSpeechActivitySnapshot(
+    TeleprompterSpeechActivitySnapshot snapshot,
+  ) {
+    if (!_recognitionRunning || _manualRepositioning) return;
+
+    _lastSustainedSpeechMs = snapshot.sustainedSpeechMilliseconds;
+    final elapsedMs = _followDiagnosticsClock.elapsedMilliseconds;
+    final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
+    if (noAdvanceMs < _positionStallThresholdMs ||
+        elapsedMs - _lastGapLogMs < 1000) {
+      return;
+    }
+    _lastGapLogMs = elapsedMs;
+    final estimate = _speechGapEstimator.estimate(
+      sustainedSpeechMilliseconds: _lastSustainedSpeechMs,
+      wordsPerMinute: _readingRateEstimator.wordsPerMinute,
+      wordCount: _teleprompterScriptDocument.wordCount,
+    );
+    _logger.fine(
+      'TP_FALLBACK_ESTIMATE'
+      '|event=snapshot'
+      '|elapsed_ms=$elapsedMs'
+      '|no_advance_ms=$noAdvanceMs'
+      '|confirmed_word=${_matcher.currentWordIndex}'
+      '|estimated_word=${estimate.estimatedWordIndex}'
+      '|estimated_words=${estimate.estimatedWords.toStringAsFixed(2)}'
+      '|sustained_since_confirmed_ms=${estimate.sustainedSpeechSinceConfirmationMs}'
+      '|vad_speech_detected=${snapshot.speechDetected}'
+      '|eligible=${estimate.eligible}'
+      '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
+      '|mode=diagnostic_only',
+    );
+  }
+
+  // ==========================================================================
   // _handleSpeechResult
   // ==========================================================================
   //
@@ -1026,6 +1085,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     if (deltaWords > 0) {
       if (_positionStallReported) {
+        final estimateBeforeRecovery = _speechGapEstimator.estimate(
+          sustainedSpeechMilliseconds: _lastSustainedSpeechMs,
+          wordsPerMinute: _readingRateEstimator.wordsPerMinute,
+          wordCount: _teleprompterScriptDocument.wordCount,
+        );
+        _logger.fine(
+          'TP_FALLBACK_ESTIMATE'
+          '|event=recovery'
+          '|elapsed_ms=$elapsedMs'
+          '|confirmed_before=$previousWordIndex'
+          '|estimated_word=${estimateBeforeRecovery.estimatedWordIndex}'
+          '|actual_word=$currentWordIndex'
+          '|error_words=${estimateBeforeRecovery.estimatedWordIndex - currentWordIndex}'
+          '|mode=diagnostic_only',
+        );
         _logger.fine(
           'TP_FOLLOW'
           '|event=position_stall_end'
@@ -1067,6 +1141,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     if (deltaWords > 0) {
+      _speechGapEstimator.confirm(
+        wordIndex: currentWordIndex,
+        sustainedSpeechMilliseconds: _lastSustainedSpeechMs,
+      );
       _readingRateEstimator.observeConfirmedPosition(
         wordIndex: currentWordIndex,
         elapsedMs: elapsedMs,
