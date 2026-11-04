@@ -4,7 +4,9 @@ Today we're looking at a straightforward way to make better looking video withou
 
 The Canon EOS R5 Mark II can capture C-Log 2, while the DJI Osmo Pocket 3 offers D-Log M and HLG. A smartphone may offer Apple Log or another logarithmic recording profile. HDR footage can look flat before the correct colour transform is applied. A LUT can help, but it isn't necessarily the same thing as a colour space transform.
 
-[Pause here for approximately three seconds before continuing.]
+:::stage
+Pause here for approximately three seconds before continuing.
+:::
 
 In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG or use ST2084 for a PQ delivery. The EOTF, OETF and OOTF describe different stages of the signal, and confusing these terms can lead to unexpected brightness. When comparing SDR and HDR output, I usually check the scopes before making any adjustment to the image.
 
