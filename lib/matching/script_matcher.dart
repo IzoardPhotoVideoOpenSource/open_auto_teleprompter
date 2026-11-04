@@ -647,10 +647,71 @@ class ScriptMatcher {
     index = _findSequenceAhead(sequence);
 
     if (index >= 0) {
+      // A short exact phrase farther ahead can be a false match when the
+      // recognizer changes a nearby plural into a singular (or vice versa).
+      // Prefer the nearby near-match rather than skipping intervening speech.
+      if (sequence.length == 2 && index > _currentWordIndex + 3) {
+        final nearbyStart = _findNearbyInflectionVariant(sequence);
+        if (nearbyStart >= 0) {
+          return _acceptSequenceMatch(nearbyStart, sequence.length);
+        }
+      }
+
       return _acceptSequenceMatch(index, sequence.length);
     }
 
     return MatchResult.noMatch;
+  }
+
+  // ==========================================================================
+  // _findNearbyInflectionVariant
+  // ==========================================================================
+  //
+  // A two-word recognition phrase may differ from nearby script text only in
+  // singular/plural form. This is weaker evidence than an exact phrase, so
+  // use it ONLY to avoid a distant jump when an exact match was found later.
+  // Never use it as general fuzzy matching or extended recovery.
+  // ==========================================================================
+  int _findNearbyInflectionVariant(List<String> sequence) {
+    if (sequence.length != 2) return -1;
+
+    final firstStart = (_currentWordIndex - 1).clamp(0, document.wordCount);
+    final lastStart = (_currentWordIndex + 3).clamp(
+      0,
+      document.wordCount - sequence.length,
+    );
+
+    for (var start = firstStart; start <= lastStart; start++) {
+      var exactWords = 0;
+      var inflectedWords = 0;
+
+      for (var offset = 0; offset < sequence.length; offset++) {
+        final wordIndex = start + offset;
+        if (!_isMatchableWordIndex(wordIndex)) break;
+
+        final expected = document.normalizedWordAt(wordIndex);
+        final recognized = sequence[offset];
+        if (expected == recognized) {
+          exactWords++;
+        } else if (expected != null &&
+            _differsOnlyByPluralS(expected, recognized)) {
+          inflectedWords++;
+        } else {
+          break;
+        }
+      }
+
+      if (exactWords == 1 && inflectedWords == 1) {
+        return start;
+      }
+    }
+
+    return -1;
+  }
+
+  bool _differsOnlyByPluralS(String first, String second) {
+    if (first.length < 5 || second.length < 5) return false;
+    return first == '${second}s' || second == '${first}s';
   }
 
   // ==========================================================================
