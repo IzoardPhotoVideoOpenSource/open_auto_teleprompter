@@ -13,6 +13,7 @@ import 'speech_event.dart';
 import 'audio_input.dart';
 import 'record_audio_input.dart';
 import 'teleprompter_audio_activity_meter.dart';
+import 'teleprompter_voice_activity_detector.dart';
 import '../logging/logging_config.dart';
 
 // ============================================================================
@@ -117,6 +118,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   int _audioFramesReceived = 0;
   final TeleprompterAudioActivityMeter _audioActivityMeter =
       TeleprompterAudioActivityMeter();
+  final TeleprompterVoiceActivityDetector _voiceActivityDetector =
+      TeleprompterVoiceActivityDetector();
+  bool _vadInputRateWarningLogged = false;
 
   // ============================================================================
   // _beginTimingSession
@@ -140,6 +144,8 @@ class SherpaSpeechEngine implements SpeechEngine {
     _lastAudioActivityLogMs = -1000;
     _audioFramesReceived = 0;
     _audioActivityMeter.reset();
+    _voiceActivityDetector.reset();
+    _vadInputRateWarningLogged = false;
 
     _logTiming('start_requested');
   }
@@ -387,6 +393,10 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     try {
       await _ensureRecognizer();
+
+      // VAD is optional and diagnostic-only; recognition must work without it.
+      final vadAvailable = await _voiceActivityDetector.prepare();
+      _logger.fine('TP_VAD|event=prepared|available=$vadAvailable');
 
       logPreparationTiming('prepare_complete');
 
@@ -701,6 +711,24 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       // This is an RMS-based energy gate, not verified voice activity.
       _audioActivityMeter.observe(samples, sampleRate: format.sampleRate);
+      if (_voiceActivityDetector.available) {
+        if (format.sampleRate == TeleprompterVoiceActivityDetector.sampleRate) {
+          try {
+            _voiceActivityDetector.observe(
+              samples,
+              captureSampleRate: format.sampleRate,
+            );
+          } catch (error) {
+            _logger.warning('TP_VAD|event=disabled_after_error|error=$error');
+            _voiceActivityDetector.dispose();
+          }
+        } else if (!_vadInputRateWarningLogged) {
+          _vadInputRateWarningLogged = true;
+          _logger.fine(
+            'TP_VAD|event=unsupported_input_rate|sample_rate=${format.sampleRate}',
+          );
+        }
+      }
       _audioFramesReceived += samples.length;
       final audioElapsedMs = _timingStopwatch?.elapsedMilliseconds ?? -1;
       if (audioElapsedMs >= 0 &&
@@ -713,6 +741,15 @@ class SherpaSpeechEngine implements SpeechEngine {
           '|frames=$_audioFramesReceived'
           '|sample_rate=${format.sampleRate}'
           '|channels=${format.channelCount}',
+        );
+        _logger.fine(
+          'TP_VAD'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=$audioElapsedMs'
+          '|available=${_voiceActivityDetector.available}'
+          '|speech_detected=${_voiceActivityDetector.speechDetected}'
+          '|speech_ms=${_voiceActivityDetector.speechMilliseconds}'
+          '|observed_ms=${_voiceActivityDetector.observedMilliseconds}',
         );
         _logger.fine(
           'TP_ENERGY_ACTIVITY'
@@ -916,6 +953,7 @@ class SherpaSpeechEngine implements SpeechEngine {
           _stream = null;
           _recognizer?.free();
           _recognizer = null;
+          _voiceActivityDetector.dispose();
           _timingStopwatch?.stop();
           await _speechEventController.close();
           await _modelDownloadEventController.close();
