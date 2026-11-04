@@ -5,7 +5,7 @@ set -euo pipefail
 # at runtime; this download is only a development-time preparation step.
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 destination="$root/assets/vad/silero_vad.onnx"
-url="https://github.com/k2-fsa/sherpa-onnx/releases/download/vad-models/silero_vad.onnx"
+url="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
 
 mkdir -p "$(dirname "$destination")"
 if [[ -s "$destination" ]]; then
