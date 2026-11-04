@@ -74,6 +74,7 @@ class TeleprompterVoiceActivityDetector {
   int _speechSamples = 0;
   int _sustainedSpeechSamples = 0;
   int _consecutiveSpeechSamples = 0;
+  int _speechRunId = 0;
   // Ignore the first 1.5 seconds of each uninterrupted detected-speech run.
   // Short throat-clears should not count towards predictive progress.
   static const int sustainedSpeechThresholdSamples = 24000;
@@ -83,6 +84,7 @@ class TeleprompterVoiceActivityDetector {
 
   bool get available => _vad != null;
   bool get speechDetected => _speechDetected;
+  int get speechRunId => _speechRunId;
   int get observedMilliseconds => _observedSamples * 1000 ~/ sampleRate;
   int get speechMilliseconds => _speechSamples * 1000 ~/ sampleRate;
   int get sustainedSpeechMilliseconds =>
@@ -151,7 +153,9 @@ class TeleprompterVoiceActivityDetector {
 
       if (_pendingLength == windowSize) {
         vad.acceptWaveform(_pending);
+        final wasSpeechDetected = _speechDetected;
         _speechDetected = vad.isDetected();
+        if (_speechDetected && !wasSpeechDetected) _speechRunId++;
         _observedSamples += windowSize;
         if (_speechDetected) {
           _speechSamples += windowSize;
@@ -183,6 +187,7 @@ class TeleprompterVoiceActivityDetector {
     _speechSamples = 0;
     _sustainedSpeechSamples = 0;
     _consecutiveSpeechSamples = 0;
+    _speechRunId = 0;
     _speechDetected = false;
     _transitionTracker.reset();
   }
@@ -193,6 +198,7 @@ class TeleprompterVoiceActivityDetector {
     _pendingLength = 0;
     _sustainedSpeechSamples = 0;
     _consecutiveSpeechSamples = 0;
+    _speechRunId = 0;
     _speechDetected = false;
     _transitionTracker.reset();
   }
