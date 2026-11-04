@@ -12,6 +12,7 @@ import 'speech_engine.dart';
 import 'speech_event.dart';
 import 'audio_input.dart';
 import 'record_audio_input.dart';
+import 'teleprompter_audio_activity_meter.dart';
 import '../logging/logging_config.dart';
 
 // ============================================================================
@@ -114,6 +115,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   // Throttled capture-delivery telemetry (not voice activity detection).
   int _lastAudioActivityLogMs = -1000;
   int _audioFramesReceived = 0;
+  final TeleprompterAudioActivityMeter _audioActivityMeter =
+      TeleprompterAudioActivityMeter();
 
   // ============================================================================
   // _beginTimingSession
@@ -136,6 +139,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     _timingFirstResultLogged = false;
     _lastAudioActivityLogMs = -1000;
     _audioFramesReceived = 0;
+    _audioActivityMeter.reset();
 
     _logTiming('start_requested');
   }
@@ -695,7 +699,8 @@ class SherpaSpeechEngine implements SpeechEngine {
             )
           : _pcm16ToFloat32(bytes);
 
-      // Audio buffers can arrive during silence: do not infer speech activity.
+      // This is an RMS-based energy gate, not verified voice activity.
+      _audioActivityMeter.observe(samples, sampleRate: format.sampleRate);
       _audioFramesReceived += samples.length;
       final audioElapsedMs = _timingStopwatch?.elapsedMilliseconds ?? -1;
       if (audioElapsedMs >= 0 &&
@@ -708,6 +713,17 @@ class SherpaSpeechEngine implements SpeechEngine {
           '|frames=$_audioFramesReceived'
           '|sample_rate=${format.sampleRate}'
           '|channels=${format.channelCount}',
+        );
+        _logger.fine(
+          'TP_ENERGY_ACTIVITY'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=$audioElapsedMs'
+          '|rms=${_audioActivityMeter.lastRms.toStringAsFixed(4)}'
+          '|above_threshold=${_audioActivityMeter.isAboveThreshold}'
+          '|active_ms=${_audioActivityMeter.activeMilliseconds.toStringAsFixed(0)}'
+          '|captured_ms=${_audioActivityMeter.capturedMilliseconds.toStringAsFixed(0)}'
+          '|active_fraction=${_audioActivityMeter.activeFraction.toStringAsFixed(3)}'
+          '|threshold_rms=${_audioActivityMeter.thresholdRms}',
         );
       }
 
