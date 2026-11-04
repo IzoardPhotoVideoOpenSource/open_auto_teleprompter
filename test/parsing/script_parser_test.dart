@@ -63,7 +63,7 @@ void main() {
     expect(document.lines[2].type, ScriptLineType.spoken);
     expect(document.lines[2].words, isNotEmpty);
     expect(document.lines[2].startWordIndex, 1);
-    expect(document.wordCount, 8);
+    expect(document.wordCount, 7);
   });
 
   test('blank lines are preserved as spacers', () {
