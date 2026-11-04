@@ -569,6 +569,46 @@ void main() {
       },
     );
 
+    test('nearby plural wording prevents a jump to a repeated singular phrase', () {
+      final document = _createDocument(
+        'The aim is to keep the presenters place even when one or two '
+        'unfamiliar expressions are missed. The words before and after '
+        'an unfamiliar expression often tell us enough to continue safely.',
+      );
+      final matcher = ScriptMatcher(document: document);
+      final firstUnfamiliar = document.words.indexOf('unfamiliar');
+      final firstExpressions = document.words.indexOf('expressions');
+      final secondExpression = document.words.indexOf('expression');
+
+      matcher.setCurrentWordIndex(firstUnfamiliar);
+      final result = matcher.processTranscript(
+        'UNFAMILIAR EXPRESSION',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.index, firstExpressions);
+      expect(result.index, isNot(secondExpression));
+      expect(matcher.currentWordIndex, firstExpressions);
+    });
+
+    test('a genuinely distant exact phrase still matches without nearby variant', () {
+      final document = _createDocument(
+        'An ordinary opening passage describes a familiar concept before '
+        'another unrelated thought. At last an unfamiliar expression appears.',
+      );
+      final matcher = ScriptMatcher(document: document);
+      matcher.setCurrentWordIndex(document.words.indexOf('another'));
+
+      final result = matcher.processTranscript(
+        'UNFAMILIAR EXPRESSION',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.index, document.words.indexOf('expression'));
+    });
+
     test('manual seek clears accumulated recovery time', () {
       var elapsed = Duration.zero;
       final document = _createDocument(
