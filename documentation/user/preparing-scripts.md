@@ -38,8 +38,8 @@ Now I will demonstrate the feature.
 ```
 
 The leading `#` characters are not shown in the teleprompter. Headings are
-visible but are **not spoken text**. They are displayed larger than normal text
-and in a subdued italic style.
+visible but are **not spoken text**. They are displayed at **65% of the spoken
+text size** in a subdued italic style, with section spacing.
 
 ## Stage directions
 
@@ -52,7 +52,9 @@ Pause. Look directly at the camera.
 ```
 
 Stage directions remain visible, are not included in speech matching, and are
-displayed in a subdued italic style. An opening `:::stage` without a closing
+displayed at **65% of the spoken text size** in a subdued italic style. Use a
+`:::stage` block rather than square brackets: bracketed text on an ordinary
+line is treated as spoken text. An opening `:::stage` without a closing
 marker is treated as a stage direction through to the end of the file.
 
 ## Script language
