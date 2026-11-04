@@ -137,6 +137,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   static const double _smoothFollowRate = 4.5;
 
+  // Shared scale for all visible, non-spoken text. May become a display setting.
+  static const double _nonSpokenFontScale = 0.65;
+
   static const double _settledDistance = 0.25;
 
   // ==========================================================================
@@ -813,7 +816,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
           textAlign: TextAlign.center,
           style: TextStyle(
             color: widget.nonSpokenTextColor,
-            fontSize: widget.fontSize * 0.78,
+            fontSize: widget.fontSize * _nonSpokenFontScale,
             height: widget.lineHeight,
             fontStyle: FontStyle.italic,
           ),
@@ -829,9 +832,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // Purpose:
   //   Builds visible non-spoken Markdown heading text.
   //
-  //   Headings are larger and italic so document structure is immediately
-  //   apparent while prompting. Italic presentation is the teleprompter's
-  //   visual convention for visible text that should not be spoken.
+  //   Headings share the smaller non-spoken text scale and italic styling
+  //   with stage directions. Their padding retains a visual section break.
   //
   //   Headings do not participate in speech matching or current-word
   //   highlighting.
@@ -846,7 +848,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
         textAlign: TextAlign.center,
         style: TextStyle(
           color: widget.nonSpokenTextColor,
-          fontSize: widget.fontSize * 1.20,
+          fontSize: widget.fontSize * _nonSpokenFontScale,
           height: widget.lineHeight,
           fontStyle: FontStyle.italic,
           fontWeight: FontWeight.normal,
