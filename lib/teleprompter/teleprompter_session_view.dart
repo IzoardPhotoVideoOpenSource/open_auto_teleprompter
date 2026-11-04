@@ -1012,9 +1012,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // _handleSpeechActivitySnapshot
   // ==========================================================================
   //
-  // Diagnostic hypothesis only: count sustained VAD speech since the latest
-  // confirmed match, not elapsed wall time. Silence and brief detected bursts
-  // do not advance this estimate. No scroll or matcher updates occur here.
+  // Diagnostic hypothesis only: count sustained VAD speech after an observed
+  // recognition gap begins. Silence and new speech runs suspend/rebase the
+  // active proposal. No scroll or matcher updates occur here.
   // ==========================================================================
   void _handleSpeechActivitySnapshot(
     TeleprompterSpeechActivitySnapshot snapshot,
