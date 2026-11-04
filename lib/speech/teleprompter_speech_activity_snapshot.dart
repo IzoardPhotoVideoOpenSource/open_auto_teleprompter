@@ -5,11 +5,13 @@ class TeleprompterSpeechActivitySnapshot {
   final int speechMilliseconds;
   final int sustainedSpeechMilliseconds;
   final bool speechDetected;
+  final int speechRunId;
 
   const TeleprompterSpeechActivitySnapshot({
     required this.observedMilliseconds,
     required this.speechMilliseconds,
     required this.sustainedSpeechMilliseconds,
     required this.speechDetected,
+    required this.speechRunId,
   });
 }
