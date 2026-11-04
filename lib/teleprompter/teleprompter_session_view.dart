@@ -135,7 +135,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       TeleprompterReadingRateEstimator();
   final TeleprompterSpeechGapEstimator _speechGapEstimator =
       TeleprompterSpeechGapEstimator();
-  int _lastSustainedSpeechMs = 0;
   int _lastGapLogMs = -1000;
   int _lastPositionAdvanceMs = 0;
   bool _positionStallReported = false;
@@ -913,7 +912,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         _lastPositionAdvanceMs = 0;
         _positionStallReported = false;
         _readingRateEstimator.reset();
-        _lastSustainedSpeechMs = 0;
         _lastGapLogMs = -1000;
         _speechGapEstimator.reset(
           confirmedWordIndex: _matcher.currentWordIndex,
@@ -1023,19 +1021,36 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   ) {
     if (!_recognitionRunning || _manualRepositioning) return;
 
-    _lastSustainedSpeechMs = snapshot.sustainedSpeechMilliseconds;
+    _speechGapEstimator.observeActivity(
+      sustainedSpeechMilliseconds: snapshot.sustainedSpeechMilliseconds,
+      speechDetected: snapshot.speechDetected,
+      speechRunId: snapshot.speechRunId,
+    );
+
     final elapsedMs = _followDiagnosticsClock.elapsedMilliseconds;
     final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
-    if (noAdvanceMs < _positionStallThresholdMs ||
-        elapsedMs - _lastGapLogMs < 1000) {
-      return;
+    if (noAdvanceMs < _positionStallThresholdMs) return;
+
+    // Anchor at the point a gap is observed, not at the last match.
+    if (!_speechGapEstimator.gapActive) {
+      _speechGapEstimator.beginGap();
+      _logger.fine(
+        'TP_FALLBACK_ESTIMATE'
+        '|event=gap_begin'
+        '|elapsed_ms=$elapsedMs'
+        '|confirmed_word=${_matcher.currentWordIndex}'
+        '|no_advance_ms=$noAdvanceMs'
+        '|mode=diagnostic_only',
+      );
     }
-    _lastGapLogMs = elapsedMs;
+
+    // Evaluate on each snapshot; only logging is throttled.
     final estimate = _speechGapEstimator.estimate(
-      sustainedSpeechMilliseconds: _lastSustainedSpeechMs,
       wordsPerMinute: _readingRateEstimator.wordsPerMinute,
       wordCount: _teleprompterScriptDocument.wordCount,
     );
+    if (elapsedMs - _lastGapLogMs < 1000) return;
+    _lastGapLogMs = elapsedMs;
     _logger.fine(
       'TP_FALLBACK_ESTIMATE'
       '|event=snapshot'
@@ -1044,9 +1059,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       '|confirmed_word=${_matcher.currentWordIndex}'
       '|estimated_word=${estimate.estimatedWordIndex}'
       '|estimated_words=${estimate.estimatedWords.toStringAsFixed(2)}'
-      '|sustained_since_confirmed_ms=${estimate.sustainedSpeechSinceConfirmationMs}'
+      '|speech_during_gap_ms=${estimate.speechDuringGapMs}'
       '|vad_speech_detected=${snapshot.speechDetected}'
-      '|eligible=${estimate.eligible}'
+      '|speech_run_id=${snapshot.speechRunId}'
+      '|would_authorize=${estimate.proposalAuthorized}'
+      '|reason=${estimate.reason}'
       '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
       '|mode=diagnostic_only',
     );
@@ -1086,18 +1103,20 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (deltaWords > 0) {
       if (_positionStallReported) {
         final estimateBeforeRecovery = _speechGapEstimator.estimate(
-          sustainedSpeechMilliseconds: _lastSustainedSpeechMs,
           wordsPerMinute: _readingRateEstimator.wordsPerMinute,
           wordCount: _teleprompterScriptDocument.wordCount,
         );
+        final peakAuthorized = _speechGapEstimator.highestAuthorizedWordIndex;
         _logger.fine(
           'TP_FALLBACK_ESTIMATE'
           '|event=recovery'
           '|elapsed_ms=$elapsedMs'
           '|confirmed_before=$previousWordIndex'
-          '|estimated_word=${estimateBeforeRecovery.estimatedWordIndex}'
+          '|active_estimated_word=${estimateBeforeRecovery.estimatedWordIndex}'
+          '|active_authorized=${estimateBeforeRecovery.proposalAuthorized}'
+          '|peak_authorized_word=${peakAuthorized ?? -1}'
           '|actual_word=$currentWordIndex'
-          '|error_words=${estimateBeforeRecovery.estimatedWordIndex - currentWordIndex}'
+          '|peak_error_words=${peakAuthorized == null ? "na" : peakAuthorized - currentWordIndex}'
           '|mode=diagnostic_only',
         );
         _logger.fine(
@@ -1141,10 +1160,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     if (deltaWords > 0) {
-      _speechGapEstimator.confirm(
-        wordIndex: currentWordIndex,
-        sustainedSpeechMilliseconds: _lastSustainedSpeechMs,
-      );
+      _speechGapEstimator.confirm(wordIndex: currentWordIndex);
       _readingRateEstimator.observeConfirmedPosition(
         wordIndex: currentWordIndex,
         elapsedMs: elapsedMs,
