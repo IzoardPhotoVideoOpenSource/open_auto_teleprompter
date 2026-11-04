@@ -20,8 +20,7 @@ class TeleprompterReadingRateEstimator {
   int? _lastConfirmedTimeMs;
   int? _lastConfirmedWordIndex;
 
-  double get wordsPerMinute =>
-      _learnedWordsPerMinute ?? defaultWordsPerMinute;
+  double get wordsPerMinute => _learnedWordsPerMinute ?? defaultWordsPerMinute;
 
   bool get hasLearnedRate => _learnedWordsPerMinute != null;
 
@@ -47,10 +46,9 @@ class TeleprompterReadingRateEstimator {
           deltaMs >= 250 &&
           deltaMs <= 5000) {
         final measured = deltaWords * 60000.0 / deltaMs;
-        final bounded = measured.clamp(
-          minimumWordsPerMinute,
-          maximumWordsPerMinute,
-        ).toDouble();
+        final bounded = measured
+            .clamp(minimumWordsPerMinute, maximumWordsPerMinute)
+            .toDouble();
         _learnedWordsPerMinute = _learnedWordsPerMinute == null
             ? bounded
             : (_learnedWordsPerMinute! * 0.8 + bounded * 0.2);

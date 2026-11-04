@@ -856,21 +856,23 @@ class SherpaSpeechEngine implements SpeechEngine {
   void _handleAudioError(Object error, StackTrace stackTrace) {
     if (!_listening || _audioFailurePending || _disposeRequested) return;
     _audioFailurePending = true;
-    unawaited(_enqueueLifecycle(() async {
-      try {
-        await _stopRecognitionInternal(emitStopped: false);
-        if (!_disposed && !_disposeRequested) {
-          _speechEventController.add(
-            SpeechEvent.failed(
-              resultCode: SpeechResultCode.audioInputError,
-              message: 'Microphone input stream failed: $error',
-            ),
-          );
+    unawaited(
+      _enqueueLifecycle(() async {
+        try {
+          await _stopRecognitionInternal(emitStopped: false);
+          if (!_disposed && !_disposeRequested) {
+            _speechEventController.add(
+              SpeechEvent.failed(
+                resultCode: SpeechResultCode.audioInputError,
+                message: 'Microphone input stream failed: $error',
+              ),
+            );
+          }
+        } finally {
+          _audioFailurePending = false;
         }
-      } finally {
-        _audioFailurePending = false;
-      }
-    }));
+      }),
+    );
   }
 
   // Preserve the original startup exception if cleanup also fails.
@@ -888,7 +890,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     _lifecycleQueue = completion.then<void>(
       (_) {},
       onError: (Object error, StackTrace trace) {
-        _logger.warning('TP_AUDIO|event=lifecycle_operation_failed|error=$error');
+        _logger.warning(
+          'TP_AUDIO|event=lifecycle_operation_failed|error=$error',
+        );
       },
     );
     return completion;
