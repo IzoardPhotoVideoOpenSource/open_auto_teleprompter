@@ -72,6 +72,11 @@ class TeleprompterVoiceActivityDetector {
   int _pendingLength = 0;
   int _observedSamples = 0;
   int _speechSamples = 0;
+  int _sustainedSpeechSamples = 0;
+  int _consecutiveSpeechSamples = 0;
+  // Ignore the first 1.5 seconds of each uninterrupted detected-speech run.
+  // Short throat-clears should not count towards predictive progress.
+  static const int sustainedSpeechThresholdSamples = 24000;
   bool _speechDetected = false;
   final TeleprompterVadTransitionTracker _transitionTracker =
       TeleprompterVadTransitionTracker();
@@ -80,6 +85,8 @@ class TeleprompterVoiceActivityDetector {
   bool get speechDetected => _speechDetected;
   int get observedMilliseconds => _observedSamples * 1000 ~/ sampleRate;
   int get speechMilliseconds => _speechSamples * 1000 ~/ sampleRate;
+  int get sustainedSpeechMilliseconds =>
+      _sustainedSpeechSamples * 1000 ~/ sampleRate;
 
   // An absent optional asset disables diagnostics without affecting ASR.
   Future<bool> prepare() async {
@@ -146,7 +153,15 @@ class TeleprompterVoiceActivityDetector {
         vad.acceptWaveform(_pending);
         _speechDetected = vad.isDetected();
         _observedSamples += windowSize;
-        if (_speechDetected) _speechSamples += windowSize;
+        if (_speechDetected) {
+          _speechSamples += windowSize;
+          _consecutiveSpeechSamples += windowSize;
+          if (_consecutiveSpeechSamples > sustainedSpeechThresholdSamples) {
+            _sustainedSpeechSamples += windowSize;
+          }
+        } else {
+          _consecutiveSpeechSamples = 0;
+        }
         final transition = _transitionTracker.observe(
           speechDetected: _speechDetected,
           observedSamples: _observedSamples,
@@ -166,6 +181,8 @@ class TeleprompterVoiceActivityDetector {
     _pendingLength = 0;
     _observedSamples = 0;
     _speechSamples = 0;
+    _sustainedSpeechSamples = 0;
+    _consecutiveSpeechSamples = 0;
     _speechDetected = false;
     _transitionTracker.reset();
   }
@@ -174,6 +191,8 @@ class TeleprompterVoiceActivityDetector {
     _vad?.free();
     _vad = null;
     _pendingLength = 0;
+    _sustainedSpeechSamples = 0;
+    _consecutiveSpeechSamples = 0;
     _speechDetected = false;
     _transitionTracker.reset();
   }
