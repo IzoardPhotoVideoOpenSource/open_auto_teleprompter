@@ -14,6 +14,7 @@ import 'audio_input.dart';
 import 'record_audio_input.dart';
 import 'teleprompter_audio_activity_meter.dart';
 import 'teleprompter_voice_activity_detector.dart';
+import 'teleprompter_speech_activity_snapshot.dart';
 import '../logging/logging_config.dart';
 
 // ============================================================================
@@ -65,6 +66,14 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   final StreamController<ModelDownloadEvent> _modelDownloadEventController =
       StreamController<ModelDownloadEvent>.broadcast();
+
+  final StreamController<TeleprompterSpeechActivitySnapshot>
+      _speechActivityController =
+      StreamController<TeleprompterSpeechActivitySnapshot>.broadcast();
+
+  @override
+  Stream<TeleprompterSpeechActivitySnapshot> get speechActivitySnapshots =>
+      _speechActivityController.stream;
 
   sherpa.OnlineRecognizer? _recognizer;
   sherpa.OnlineStream? _stream;
@@ -761,6 +770,17 @@ class SherpaSpeechEngine implements SpeechEngine {
           '|speech_ms=${_voiceActivityDetector.speechMilliseconds}'
           '|observed_ms=${_voiceActivityDetector.observedMilliseconds}',
         );
+        if (_voiceActivityDetector.available && !_speechActivityController.isClosed) {
+          _speechActivityController.add(
+            TeleprompterSpeechActivitySnapshot(
+              observedMilliseconds: _voiceActivityDetector.observedMilliseconds,
+              speechMilliseconds: _voiceActivityDetector.speechMilliseconds,
+              sustainedSpeechMilliseconds:
+                  _voiceActivityDetector.sustainedSpeechMilliseconds,
+              speechDetected: _voiceActivityDetector.speechDetected,
+            ),
+          );
+        }
         _logger.fine(
           'TP_ENERGY_ACTIVITY'
           '|session=$_timingSessionId'
@@ -966,6 +986,7 @@ class SherpaSpeechEngine implements SpeechEngine {
           _voiceActivityDetector.dispose();
           _timingStopwatch?.stop();
           await _speechEventController.close();
+          await _speechActivityController.close();
           await _modelDownloadEventController.close();
         }
       }
