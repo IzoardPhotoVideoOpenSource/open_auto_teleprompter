@@ -48,6 +48,24 @@ void main() {
     expect(document.lines[2].startWordIndex, 3);
   });
 
+  test('stage blocks are non-spoken but bracketed text remains spoken', () {
+    final document = parser.parse(
+      'Before.\n'
+      ':::stage\n'
+      'Pause here for three seconds.\n'
+      ':::\n'
+      '[This is ordinary spoken text.]\n'
+      'After.',
+    );
+
+    expect(document.lines[1].type, ScriptLineType.stageDirection);
+    expect(document.lines[1].words, isEmpty);
+    expect(document.lines[2].type, ScriptLineType.spoken);
+    expect(document.lines[2].words, isNotEmpty);
+    expect(document.lines[2].startWordIndex, 1);
+    expect(document.wordCount, 8);
+  });
+
   test('blank lines are preserved as spacers', () {
     final document = parser.parse(
       'First paragraph.\n'
