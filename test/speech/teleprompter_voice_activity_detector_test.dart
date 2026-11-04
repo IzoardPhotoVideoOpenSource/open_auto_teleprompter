@@ -4,6 +4,61 @@ import 'package:auto_teleprompter/speech/teleprompter_voice_activity_detector.da
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('TeleprompterVadTransitionTracker', () {
+    test('logs only transitions with sample-based times and speech duration', () {
+      final tracker = TeleprompterVadTransitionTracker();
+
+      expect(
+        tracker.observe(speechDetected: false, observedSamples: 512),
+        isNull,
+      );
+      final start = tracker.observe(
+        speechDetected: true,
+        observedSamples: 1024,
+      )!;
+      expect(start.speechDetected, isTrue);
+      expect(start.audioMilliseconds, 64);
+      expect(start.speechDurationMilliseconds, isNull);
+
+      expect(
+        tracker.observe(speechDetected: true, observedSamples: 1536),
+        isNull,
+      );
+      final end = tracker.observe(
+        speechDetected: false,
+        observedSamples: 9216,
+      )!;
+      expect(end.speechDetected, isFalse);
+      expect(end.audioMilliseconds, 576);
+      expect(end.speechDurationMilliseconds, 512);
+      expect(
+        tracker.observe(speechDetected: false, observedSamples: 9728),
+        isNull,
+      );
+    });
+
+    test('reset discards previous speech interval', () {
+      final tracker = TeleprompterVadTransitionTracker();
+      tracker.observe(speechDetected: true, observedSamples: 512);
+      tracker.reset();
+
+      expect(
+        tracker.observe(speechDetected: false, observedSamples: 512),
+        isNull,
+      );
+      final start = tracker.observe(
+        speechDetected: true,
+        observedSamples: 1024,
+      )!;
+      expect(start.audioMilliseconds, 64);
+      final end = tracker.observe(
+        speechDetected: false,
+        observedSamples: 1536,
+      )!;
+      expect(end.speechDurationMilliseconds, 32);
+    });
+  });
+
   group('TeleprompterVoiceActivityDetector', () {
     test('disabled detector never infers speech from audio samples', () {
       final detector = TeleprompterVoiceActivityDetector();
