@@ -717,6 +717,16 @@ class SherpaSpeechEngine implements SpeechEngine {
             _voiceActivityDetector.observe(
               samples,
               captureSampleRate: format.sampleRate,
+              onTransition: (transition) {
+                _logger.fine(
+                  'TP_VAD'
+                  '|event=${transition.speechDetected ? "speech_start" : "speech_end"}'
+                  '|session=$_timingSessionId'
+                  '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+                  '|audio_ms=${transition.audioMilliseconds}'
+                  '${transition.speechDurationMilliseconds == null ? "" : "|speech_duration_ms=${transition.speechDurationMilliseconds}"}',
+                );
+              },
             );
           } catch (error) {
             _logger.warning('TP_VAD|event=disabled_after_error|error=$error');
