@@ -5,6 +5,60 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
+// A model-state transition, timed by processed audio samples rather than the
+// wall clock. Silero's speech/silence thresholds introduce detection latency,
+// so audioMilliseconds marks the reported state change, not the acoustic onset.
+class TeleprompterVadTransition {
+  final bool speechDetected;
+  final int audioMilliseconds;
+  final int? speechDurationMilliseconds;
+
+  const TeleprompterVadTransition({
+    required this.speechDetected,
+    required this.audioMilliseconds,
+    this.speechDurationMilliseconds,
+  });
+}
+
+// Native-independent transition bookkeeping; unit tests can exercise this
+// without loading an ONNX model.
+class TeleprompterVadTransitionTracker {
+  bool _speechDetected = false;
+  int? _speechStartSamples;
+
+  TeleprompterVadTransition? observe({
+    required bool speechDetected,
+    required int observedSamples,
+  }) {
+    if (speechDetected == _speechDetected) return null;
+    _speechDetected = speechDetected;
+    if (speechDetected) {
+      _speechStartSamples = observedSamples;
+      return TeleprompterVadTransition(
+        speechDetected: true,
+        audioMilliseconds: observedSamples * 1000 ~/
+            TeleprompterVoiceActivityDetector.sampleRate,
+      );
+    }
+    final start = _speechStartSamples;
+    _speechStartSamples = null;
+    return TeleprompterVadTransition(
+      speechDetected: false,
+      audioMilliseconds: observedSamples * 1000 ~/
+          TeleprompterVoiceActivityDetector.sampleRate,
+      speechDurationMilliseconds: start == null
+          ? null
+          : (observedSamples - start) * 1000 ~/
+              TeleprompterVoiceActivityDetector.sampleRate,
+    );
+  }
+
+  void reset() {
+    _speechDetected = false;
+    _speechStartSamples = null;
+  }
+}
+
 // VAD observes the same mono PCM16-derived samples as the recognizer. It
 // never gates audio to ASR or moves the teleprompter. Silero expects exactly
 // 512 samples per call at 16 kHz; capture callbacks can have other sizes.
@@ -19,6 +73,8 @@ class TeleprompterVoiceActivityDetector {
   int _observedSamples = 0;
   int _speechSamples = 0;
   bool _speechDetected = false;
+  final TeleprompterVadTransitionTracker _transitionTracker =
+      TeleprompterVadTransitionTracker();
 
   bool get available => _vad != null;
   bool get speechDetected => _speechDetected;
@@ -64,7 +120,11 @@ class TeleprompterVoiceActivityDetector {
     }
   }
 
-  void observe(Float32List samples, {required int captureSampleRate}) {
+  void observe(
+    Float32List samples, {
+    required int captureSampleRate,
+    void Function(TeleprompterVadTransition transition)? onTransition,
+  }) {
     final vad = _vad;
     if (vad == null || captureSampleRate != sampleRate) return;
 
@@ -87,6 +147,11 @@ class TeleprompterVoiceActivityDetector {
         _speechDetected = vad.isDetected();
         _observedSamples += windowSize;
         if (_speechDetected) _speechSamples += windowSize;
+        final transition = _transitionTracker.observe(
+          speechDetected: _speechDetected,
+          observedSamples: _observedSamples,
+        );
+        if (transition != null) onTransition?.call(transition);
         // We need only activity state, not completed speech audio segments.
         while (!vad.isEmpty()) {
           vad.pop();
@@ -102,6 +167,7 @@ class TeleprompterVoiceActivityDetector {
     _observedSamples = 0;
     _speechSamples = 0;
     _speechDetected = false;
+    _transitionTracker.reset();
   }
 
   void dispose() {
@@ -109,5 +175,6 @@ class TeleprompterVoiceActivityDetector {
     _vad = null;
     _pendingLength = 0;
     _speechDetected = false;
+    _transitionTracker.reset();
   }
 }
