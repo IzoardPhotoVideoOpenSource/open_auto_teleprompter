@@ -778,6 +778,7 @@ class SherpaSpeechEngine implements SpeechEngine {
               sustainedSpeechMilliseconds:
                   _voiceActivityDetector.sustainedSpeechMilliseconds,
               speechDetected: _voiceActivityDetector.speechDetected,
+              speechRunId: _voiceActivityDetector.speechRunId,
             ),
           );
         }
