@@ -871,18 +871,25 @@ class _TeleprompterViewState extends State<TeleprompterView>
       0,
       widget.spokenWordCount - 1,
     ).toInt();
-    double? current = _scrollOffsetForWord(
+    final initialOffset = _scrollOffsetForWord(
       index,
       includeLineProgress: true,
     );
-    if (current == null) {
+    if (initialOffset == null) {
       return _velocityVisualWordPosition!;
     }
+    var current = initialOffset;
 
     while (index > 0 && scrollOffset < current) {
       index--;
-      current = _scrollOffsetForWord(index, includeLineProgress: true);
-      if (current == null) return _velocityVisualWordPosition!;
+      final previousOffset = _scrollOffsetForWord(
+        index,
+        includeLineProgress: true,
+      );
+      if (previousOffset == null) {
+        return _velocityVisualWordPosition!;
+      }
+      current = previousOffset;
     }
 
     while (index < widget.spokenWordCount - 1) {
