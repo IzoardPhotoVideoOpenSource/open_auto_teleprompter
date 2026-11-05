@@ -95,7 +95,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   StreamSubscription<SpeechEvent>? _speechSubscription;
   StreamSubscription<TeleprompterSpeechActivitySnapshot>?
-      _speechActivitySubscription;
+  _speechActivitySubscription;
 
   StreamSubscription<ModelDownloadEvent>? _modelDownloadSubscription;
 
@@ -1313,8 +1313,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               lines: _teleprompterScriptDocument.lines,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
-              velocityFollowingActive: _recognitionRunning &&
-                  !_manualRepositioning && !_controlsVisible,
+              velocityFollowingActive:
+                  _recognitionRunning &&
+                  !_manualRepositioning &&
+                  !_controlsVisible,
               velocityController: _velocityController,
               velocityElapsedMilliseconds: () =>
                   _followDiagnosticsClock.elapsedMilliseconds,

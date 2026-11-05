@@ -648,7 +648,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // calibrate normal physical scrolling speed. In particular, the distance
   // across a heading or stage direction must never increase this scale.
   double _measureNormalPixelsPerWord(int aroundWord) {
-    final first = (aroundWord - 12).clamp(0, widget.spokenWordCount - 1).toInt();
+    final first = (aroundWord - 12)
+        .clamp(0, widget.spokenWordCount - 1)
+        .toInt();
     final last = (aroundWord + 24).clamp(0, widget.spokenWordCount - 1).toInt();
     var totalDistance = 0.0;
     var intervals = 0;
@@ -657,14 +659,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
       if (_findLineForWord(index) != _findLineForWord(index + 1)) {
         continue;
       }
-      final before = _scrollOffsetForWord(
-        index,
-        includeLineProgress: true,
-      );
-      final after = _scrollOffsetForWord(
-        index + 1,
-        includeLineProgress: true,
-      );
+      final before = _scrollOffsetForWord(index, includeLineProgress: true);
+      final after = _scrollOffsetForWord(index + 1, includeLineProgress: true);
       if (before == null || after == null) {
         continue;
       }
@@ -686,13 +682,11 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // slowly between the two surrounding spoken words as pixels move at the
   // ordinary reading rate.
   double _visualWordAtScrollOffset(double scrollOffset) {
-    var index = _velocityVisualWordPosition!.floor().clamp(
-      0,
-      widget.spokenWordCount - 1,
-    ).toInt();
-    final initialOffset = _velocityVisualOffsetForWord(
-      index,
-    );
+    var index = _velocityVisualWordPosition!
+        .floor()
+        .clamp(0, widget.spokenWordCount - 1)
+        .toInt();
+    final initialOffset = _velocityVisualOffsetForWord(index);
     if (initialOffset == null) {
       return _velocityVisualWordPosition!;
     }
@@ -700,9 +694,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
     while (index > 0 && scrollOffset < current) {
       index--;
-      final previousOffset = _velocityVisualOffsetForWord(
-        index,
-        );
+      final previousOffset = _velocityVisualOffsetForWord(index);
       if (previousOffset == null) {
         return _velocityVisualWordPosition!;
       }
@@ -710,13 +702,13 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     while (index < widget.spokenWordCount - 1) {
-      final next = _velocityVisualOffsetForWord(
-        index + 1,
-        );
+      final next = _velocityVisualOffsetForWord(index + 1);
       if (next == null || next > scrollOffset) {
         if (next == null || next <= current) return index.toDouble();
-        final fraction = ((scrollOffset - current) / (next - current))
-            .clamp(0.0, 1.0);
+        final fraction = ((scrollOffset - current) / (next - current)).clamp(
+          0.0,
+          1.0,
+        );
         return index + fraction.toDouble();
       }
       index++;
@@ -761,20 +753,14 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   // Speech following targets the physical centre of the viewport.
   double? _velocityCentreOffsetForWord(int wordIndex) {
-    final offset = _scrollOffsetForWord(
-      wordIndex,
-      includeLineProgress: false,
-    );
+    final offset = _scrollOffsetForWord(wordIndex, includeLineProgress: false);
     return offset;
   }
 
   // Fractional progress logging uses the same centre reference as the
   // spoken-row controller, retaining the narrow intra-line smoothing.
   double? _velocityVisualOffsetForWord(int wordIndex) {
-    final offset = _scrollOffsetForWord(
-      wordIndex,
-      includeLineProgress: true,
-    );
+    final offset = _scrollOffsetForWord(wordIndex, includeLineProgress: true);
     return offset;
   }
 
@@ -813,7 +799,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
     final previousElapsed = _previousTickElapsed;
     _previousTickElapsed = elapsed;
-    final dt = (elapsed - previousElapsed).inMicroseconds /
+    final dt =
+        (elapsed - previousElapsed).inMicroseconds /
         Duration.microsecondsPerSecond;
 
     final currentVisualWord = _velocityVisualWordPosition?.floor();
@@ -841,7 +828,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
       normalPixelsPerWord: _velocityPixelsPerWord,
     );
 
-    if (dt <= 0 || _velocityVisualWordPosition == null ||
+    if (dt <= 0 ||
+        _velocityVisualWordPosition == null ||
         _velocityPixelsPerWord == null) {
       return;
     }
@@ -858,9 +846,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
     final nextSpokenWord =
         output.state == TeleprompterVelocityState.sustainedSilence &&
-                confirmedIndex != null
-            ? _nextSpokenWordAfterNonSpokenBlock(confirmedIndex)
-            : null;
+            confirmedIndex != null
+        ? _nextSpokenWordAfterNonSpokenBlock(confirmedIndex)
+        : null;
     if (nextSpokenWord != null) {
       stageTargetOffset = _velocityCentreOffsetForWord(nextSpokenWord);
       if (stageTargetOffset != null && stageTargetOffset > currentOffset) {
@@ -869,10 +857,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
           _stageAdvanceWordsPerSecond = 0;
         }
         final baseWordsPerSecond = baseWpm / 60.0;
-        _stageAdvanceWordsPerSecond =
-            (_stageAdvanceWordsPerSecond + 3.0 * dt)
-                .clamp(0.0, baseWordsPerSecond)
-                .toDouble();
+        _stageAdvanceWordsPerSecond = (_stageAdvanceWordsPerSecond + 3.0 * dt)
+            .clamp(0.0, baseWordsPerSecond)
+            .toDouble();
         desiredAdvancePixels =
             _stageAdvanceWordsPerSecond * _velocityPixelsPerWord! * dt;
       } else {

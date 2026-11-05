@@ -17,7 +17,10 @@ void main() {
   ];
 
   double offset(WidgetTester tester) {
-    return tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+    return tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position
+        .pixels;
   }
 
   testWidgets('stopped teleprompter does not scroll without recognition', (
@@ -111,32 +114,60 @@ void main() {
     expect(controller.confirmedWordIndex, 11);
   });
 
-  testWidgets('silence traverses stage direction but not normal prose', (tester) async {
+  testWidgets('silence traverses stage direction but not normal prose', (
+    tester,
+  ) async {
     final intro = List<String>.generate(12, (i) => 'intro$i');
     final outro = List<String>.generate(12, (i) => 'outro$i');
     final gapLines = <ScriptLine>[
-      ScriptLine(text: intro.join(' '), words: intro, startWordIndex: 0,
-          type: ScriptLineType.spoken, isCoHost: false),
+      ScriptLine(
+        text: intro.join(' '),
+        words: intro,
+        startWordIndex: 0,
+        type: ScriptLineType.spoken,
+        isCoHost: false,
+      ),
       for (var i = 0; i < 6; i++)
-        ScriptLine(text: 'Stage direction $i: adjust camera and lighting',
-            words: const [], startWordIndex: 12,
-            type: ScriptLineType.stageDirection, isCoHost: false),
-      ScriptLine(text: '', words: const [], startWordIndex: 12,
-          type: ScriptLineType.spacer, isCoHost: false),
-      ScriptLine(text: outro.join(' '), words: outro, startWordIndex: 12,
-          type: ScriptLineType.spoken, isCoHost: false),
+        ScriptLine(
+          text: 'Stage direction $i: adjust camera and lighting',
+          words: const [],
+          startWordIndex: 12,
+          type: ScriptLineType.stageDirection,
+          isCoHost: false,
+        ),
+      ScriptLine(
+        text: '',
+        words: const [],
+        startWordIndex: 12,
+        type: ScriptLineType.spacer,
+        isCoHost: false,
+      ),
+      ScriptLine(
+        text: outro.join(' '),
+        words: outro,
+        startWordIndex: 12,
+        type: ScriptLineType.spoken,
+        isCoHost: false,
+      ),
     ];
     Future<double> runPause(List<ScriptLine> testLines, int confirmed) async {
       final controller = TeleprompterVelocityController()..start();
       var elapsedMs = 0;
       await tester.pumpWidget(
-        MaterialApp(home: Scaffold(body: TeleprompterView(
-          lines: testLines, currentWordIndex: confirmed,
-          spokenWordCount: 24,
-          velocityFollowingActive: true, velocityController: controller,
-          velocityElapsedMilliseconds: () => elapsedMs,
-          velocityBaseWordsPerMinute: () => 120, fontSize: 30,
-        ))),
+        MaterialApp(
+          home: Scaffold(
+            body: TeleprompterView(
+              lines: testLines,
+              currentWordIndex: confirmed,
+              spokenWordCount: 24,
+              velocityFollowingActive: true,
+              velocityController: controller,
+              velocityElapsedMilliseconds: () => elapsedMs,
+              velocityBaseWordsPerMinute: () => 120,
+              fontSize: 30,
+            ),
+          ),
+        ),
       );
       controller.observeConfirmedWord(wordIndex: confirmed, elapsedMs: 0);
       elapsedMs = 100;
@@ -194,7 +225,7 @@ void main() {
               lines: lines,
               currentWordIndex: 30,
               spokenWordCount: words.length,
-                velocityFollowingActive: true,
+              velocityFollowingActive: true,
               velocityController: controller,
               velocityElapsedMilliseconds: () => elapsedMs,
               velocityBaseWordsPerMinute: () => 120,
@@ -217,36 +248,37 @@ void main() {
     expect(firstOffset, closeTo(secondOffset, 1));
   });
 
-  testWidgets('first recognition does not reposition the centred opening text', (
-    tester,
-  ) async {
-    final controller = TeleprompterVelocityController()..start();
-    var elapsedMs = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: TeleprompterView(
-            lines: lines,
-            currentWordIndex: 0,
-            spokenWordCount: words.length,
-            velocityFollowingActive: true,
-            velocityController: controller,
-            velocityElapsedMilliseconds: () => elapsedMs,
-            velocityBaseWordsPerMinute: () => 120,
-            fontSize: 30,
+  testWidgets(
+    'first recognition does not reposition the centred opening text',
+    (tester) async {
+      final controller = TeleprompterVelocityController()..start();
+      var elapsedMs = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TeleprompterView(
+              lines: lines,
+              currentWordIndex: 0,
+              spokenWordCount: words.length,
+              velocityFollowingActive: true,
+              velocityController: controller,
+              velocityElapsedMilliseconds: () => elapsedMs,
+              velocityBaseWordsPerMinute: () => 120,
+              fontSize: 30,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    final initialOffset = offset(tester);
+      );
+      await tester.pump();
+      final initialOffset = offset(tester);
 
-    // Simulate a first ASR match several words into the opening passage.
-    // With zero elapsed time, only the anchor may act; it must not jump.
-    controller.observeConfirmedWord(wordIndex: 2, elapsedMs: 0);
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(offset(tester), closeTo(initialOffset, 0.1));
-  });
+      // Simulate a first ASR match several words into the opening passage.
+      // With zero elapsed time, only the anchor may act; it must not jump.
+      controller.observeConfirmedWord(wordIndex: 2, elapsedMs: 0);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(offset(tester), closeTo(initialOffset, 0.1));
+    },
+  );
 
   testWidgets('velocity mode advances visually while match stays stationary', (
     tester,
