@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../logging/logging_config.dart';
 
 import '../models/script_line.dart';
+import 'teleprompter_velocity_controller.dart';
 
 // ============================================================================
 // TeleprompterView
@@ -45,6 +46,16 @@ class TeleprompterView extends StatefulWidget {
 
   final int positionRequestId;
 
+  final bool velocityFollowingActive;
+
+  final TeleprompterVelocityController? velocityController;
+
+  final int Function()? velocityElapsedMilliseconds;
+
+  final double Function()? velocityBaseWordsPerMinute;
+
+  final int spokenWordCount;
+
   final double fontSize;
 
   final double textWidthFraction;
@@ -69,13 +80,16 @@ class TeleprompterView extends StatefulWidget {
 
   final Color nonSpokenTextColor;
 
-  final double readingPosition;
-
   const TeleprompterView({
     super.key,
     required this.lines,
     required this.currentWordIndex,
     this.positionRequestId = 0,
+    this.velocityFollowingActive = false,
+    this.velocityController,
+    this.velocityElapsedMilliseconds,
+    this.velocityBaseWordsPerMinute,
+    this.spokenWordCount = 0,
     this.fontSize = 32,
     this.textWidthFraction = 1.0,
     this.mirrorText = false,
@@ -88,7 +102,6 @@ class TeleprompterView extends StatefulWidget {
     this.textColor = Colors.white,
     this.currentWordIndicatorColor = const Color(0xFFB8A45A),
     this.nonSpokenTextColor = Colors.white60,
-    this.readingPosition = 0.30,
   });
 
   @override
@@ -104,7 +117,7 @@ class TeleprompterView extends StatefulWidget {
 //   repositioning operations.
 //
 // ============================================================================
-enum _ScrollMode { smoothFollow, quickReposition, immediate }
+enum _ScrollMode { quickReposition, immediate }
 
 // ============================================================================
 // _TeleprompterViewState
@@ -119,7 +132,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
     with SingleTickerProviderStateMixin {
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
-  int _lastScrollSampleMs = -250;
 
   final ScrollController _scrollController = ScrollController();
 
@@ -129,18 +141,20 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   late final Ticker _scrollTicker;
 
-  double? _targetScrollOffset;
-
   Duration _previousTickElapsed = Duration.zero;
 
   bool _manualScrollActive = false;
 
-  static const double _smoothFollowRate = 4.5;
+  // Visual progress is independent of ScriptMatcher.currentWordIndex.
+  double? _velocityVisualWordPosition;
+  double? _velocityPixelsPerWord;
+  int? _velocityScaleReferenceWord;
+  int _lastVelocitySampleMs = -250;
+  double _stageAdvanceWordsPerSecond = 0;
+  int? _stageAdvanceAfterWord;
 
   // Shared scale for all visible, non-spoken text. May become a display setting.
   static const double _nonSpokenFontScale = 0.65;
-
-  static const double _settledDistance = 0.25;
 
   // ==========================================================================
   // initState
@@ -154,12 +168,20 @@ class _TeleprompterViewState extends State<TeleprompterView>
   void initState() {
     super.initState();
 
-    _scrollTicker = createTicker(_handleScrollTick);
+    _scrollTicker = createTicker(_handleVelocityTick);
 
     _createLineKeys();
 
     _scheduleScroll(mode: _ScrollMode.immediate);
   }
+
+  bool get _canRunVelocity =>
+      widget.velocityFollowingActive &&
+      !widget.manualRepositioning &&
+      widget.velocityController != null &&
+      widget.velocityElapsedMilliseconds != null &&
+      widget.velocityBaseWordsPerMinute != null &&
+      widget.spokenWordCount > 0;
 
   // ==========================================================================
   // didUpdateWidget
@@ -189,15 +211,26 @@ class _TeleprompterViewState extends State<TeleprompterView>
         oldWidget.textWidthFraction != widget.textWidthFraction ||
         oldWidget.lines != widget.lines;
 
-    final currentWordChanged =
-        oldWidget.currentWordIndex != widget.currentWordIndex;
-
-    if (transportPositionChanged) {
-      _scheduleScroll(mode: _ScrollMode.quickReposition);
-    } else if (layoutChanged) {
-      _scheduleScroll(mode: _ScrollMode.immediate);
-    } else if (currentWordChanged && !widget.manualRepositioning) {
-      _scheduleScroll(mode: _ScrollMode.smoothFollow);
+    final wasVelocityRunning =
+        oldWidget.velocityFollowingActive && !oldWidget.manualRepositioning;
+    if (wasVelocityRunning && !_canRunVelocity) {
+      _stopSmoothFollower();
+      _velocityVisualWordPosition = null;
+      _velocityPixelsPerWord = null;
+      _velocityScaleReferenceWord = null;
+    }
+    if (transportPositionChanged || layoutChanged) {
+      _velocityVisualWordPosition = null;
+      _velocityPixelsPerWord = null;
+      _velocityScaleReferenceWord = null;
+      _scheduleScroll(
+        mode: transportPositionChanged
+            ? _ScrollMode.quickReposition
+            : _ScrollMode.immediate,
+      );
+    }
+    if (_canRunVelocity) {
+      _startVelocityTicker();
     }
   }
 
@@ -261,6 +294,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
         _manualScrollActive = true;
 
         _stopSmoothFollower();
+        _velocityVisualWordPosition = null;
+        _velocityPixelsPerWord = null;
+        _velocityScaleReferenceWord = null;
 
         widget.onManualScrollStart?.call();
       }
@@ -414,10 +450,128 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // ==========================================================================
   void _scheduleScroll({required _ScrollMode mode}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _scrollToCurrentWord(mode: mode);
+      if (!mounted) {
+        return;
+      }
+
+      _scrollToCurrentWord(mode: mode);
+
+      // Restart velocity following after explicit layout or seek positioning.
+      if (_canRunVelocity) {
+        _startVelocityTicker();
       }
     });
+  }
+
+  // ==========================================================================
+  // _scrollOffsetForWord
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Returns the absolute, unclamped scroll offset for a spoken word using
+  //   its rendered geometry. A smooth-follow coordinate includes horizontal
+  //   progress through the visual line; transport positioning does not.
+  //
+  //   This measurement is independent of scrolling, allowing a future
+  //   velocity follower to derive layout-aware pixels-per-word from adjacent
+  //   word coordinates, even across wraps and non-spoken elements.
+  //
+  //   Returns null if geometry is unavailable. Do not clamp here: clamping
+  //   would flatten measured spacing near the ends of the document.
+  //
+  // ==========================================================================
+  double? _scrollOffsetForWord(
+    int wordIndex, {
+    required bool includeLineProgress,
+  }) {
+    if (!_scrollController.hasClients) {
+      return null;
+    }
+
+    final lineIndex = _findLineForWord(wordIndex);
+
+    if (lineIndex < 0 || lineIndex >= _lineKeys.length) {
+      return null;
+    }
+
+    final line = widget.lines[lineIndex];
+
+    if (!line.isSpoken) {
+      return null;
+    }
+
+    final lineContext = _lineKeys[lineIndex].currentContext;
+
+    if (lineContext == null) {
+      return null;
+    }
+
+    final renderObject = lineContext.findRenderObject();
+
+    if (renderObject is! RenderParagraph) {
+      return null;
+    }
+
+    final viewportContext = _viewportKey.currentContext;
+
+    if (viewportContext == null) {
+      return null;
+    }
+
+    final viewportRenderObject = viewportContext.findRenderObject();
+
+    if (viewportRenderObject is! RenderBox) {
+      return null;
+    }
+
+    final characterRange = _wordCharacterRange(line, wordIndex);
+
+    if (characterRange == null) {
+      return null;
+    }
+
+    final boxes = renderObject.getBoxesForSelection(
+      TextSelection(
+        baseOffset: characterRange.$1,
+        extentOffset: characterRange.$2,
+      ),
+    );
+
+    if (boxes.isEmpty) {
+      return null;
+    }
+
+    final wordRect = boxes.first.toRect();
+
+    final wordTop = renderObject.localToGlobal(
+      Offset(wordRect.left, wordRect.top),
+      ancestor: viewportRenderObject,
+    );
+
+    final wordCenterY = wordTop.dy + wordRect.height / 2;
+
+    final desiredY = viewportRenderObject.size.height * 0.5;
+
+    var targetOffset = _scrollController.offset + wordCenterY - desiredY;
+
+    if (includeLineProgress && renderObject.size.width > 0) {
+      final wordCenterX = wordRect.left + wordRect.width / 2;
+
+      var lineProgress = (wordCenterX / renderObject.size.width).clamp(
+        0.0,
+        1.0,
+      );
+
+      if (Directionality.of(context) == TextDirection.rtl) {
+        lineProgress = 1.0 - lineProgress;
+      }
+
+      final visualLineHeight = widget.fontSize * widget.lineHeight;
+
+      targetOffset += (lineProgress - 0.5) * visualLineHeight;
+    }
+
+    return targetOffset;
   }
 
   // ==========================================================================
@@ -437,91 +591,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //
   // ==========================================================================
   void _scrollToCurrentWord({required _ScrollMode mode}) {
-    if (!_scrollController.hasClients) {
+    final targetOffset = _velocityCentreOffsetForWord(widget.currentWordIndex);
+
+    if (targetOffset == null) {
       return;
-    }
-
-    final lineIndex = _findLineForWord(widget.currentWordIndex);
-
-    if (lineIndex < 0 || lineIndex >= _lineKeys.length) {
-      return;
-    }
-
-    final line = widget.lines[lineIndex];
-
-    if (!line.isSpoken) {
-      return;
-    }
-
-    final lineContext = _lineKeys[lineIndex].currentContext;
-
-    if (lineContext == null) {
-      return;
-    }
-
-    final renderObject = lineContext.findRenderObject();
-
-    if (renderObject is! RenderParagraph) {
-      return;
-    }
-
-    final viewportContext = _viewportKey.currentContext;
-
-    if (viewportContext == null) {
-      return;
-    }
-
-    final viewportRenderObject = viewportContext.findRenderObject();
-
-    if (viewportRenderObject is! RenderBox) {
-      return;
-    }
-
-    final characterRange = _wordCharacterRange(line, widget.currentWordIndex);
-
-    if (characterRange == null) {
-      return;
-    }
-
-    final boxes = renderObject.getBoxesForSelection(
-      TextSelection(
-        baseOffset: characterRange.$1,
-        extentOffset: characterRange.$2,
-      ),
-    );
-
-    if (boxes.isEmpty) {
-      return;
-    }
-
-    final wordRect = boxes.first.toRect();
-
-    final wordTop = renderObject.localToGlobal(
-      Offset(wordRect.left, wordRect.top),
-      ancestor: viewportRenderObject,
-    );
-
-    final wordCenterY = wordTop.dy + wordRect.height / 2;
-
-    final desiredY = viewportRenderObject.size.height * widget.readingPosition;
-
-    var targetOffset = _scrollController.offset + wordCenterY - desiredY;
-
-    if (mode == _ScrollMode.smoothFollow && renderObject.size.width > 0) {
-      final wordCenterX = wordRect.left + wordRect.width / 2;
-
-      var lineProgress = (wordCenterX / renderObject.size.width).clamp(
-        0.0,
-        1.0,
-      );
-
-      if (Directionality.of(context) == TextDirection.rtl) {
-        lineProgress = 1.0 - lineProgress;
-      }
-
-      final visualLineHeight = widget.fontSize * widget.lineHeight;
-
-      targetOffset += (lineProgress - 0.5) * visualLineHeight;
     }
 
     final clampedOffset = targetOffset.clamp(
@@ -541,9 +614,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
     );
 
     switch (mode) {
-      case _ScrollMode.smoothFollow:
-        _setSmoothScrollTarget(clampedOffset.toDouble());
-
       case _ScrollMode.quickReposition:
         _stopSmoothFollower();
 
@@ -561,96 +631,283 @@ class _TeleprompterViewState extends State<TeleprompterView>
   }
 
   // ==========================================================================
-  // _setSmoothScrollTarget
+  // Velocity-controlled speech following
   // ==========================================================================
   //
-  // Purpose:
-  //   Updates the continuous follower's destination without starting a new
-  //   discrete animation for every matched word.
+  // The controller is owned by the session. This widget owns only visual word
+  // progress, rendered geometry and frame-by-frame physical movement.
   //
-  // ==========================================================================
-  void _setSmoothScrollTarget(double targetScrollOffset) {
-    _targetScrollOffset = targetScrollOffset;
-
+  void _startVelocityTicker() {
     if (!_scrollTicker.isActive) {
       _previousTickElapsed = Duration.zero;
-
       _scrollTicker.start();
     }
   }
 
-  // ==========================================================================
-  // _handleScrollTick
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Moves the visual scroll offset a small distance towards the latest target
-  //   on every display frame.
-  //
-  //   New recognition results can replace the target while the follower is
-  //   already moving, producing one continuous motion rather than a sequence
-  //   of start/stop animations.
-  //
-  // ==========================================================================
-  void _handleScrollTick(Duration elapsed) {
-    if (!_scrollController.hasClients || _targetScrollOffset == null) {
-      _stopSmoothFollower();
+  // Use only neighbouring words within the same spoken document line to
+  // calibrate normal physical scrolling speed. In particular, the distance
+  // across a heading or stage direction must never increase this scale.
+  double _measureNormalPixelsPerWord(int aroundWord) {
+    final first = (aroundWord - 12)
+        .clamp(0, widget.spokenWordCount - 1)
+        .toInt();
+    final last = (aroundWord + 24).clamp(0, widget.spokenWordCount - 1).toInt();
+    var totalDistance = 0.0;
+    var intervals = 0;
 
+    for (var index = first; index < last; index++) {
+      if (_findLineForWord(index) != _findLineForWord(index + 1)) {
+        continue;
+      }
+      final before = _scrollOffsetForWord(index, includeLineProgress: true);
+      final after = _scrollOffsetForWord(index + 1, includeLineProgress: true);
+      if (before == null || after == null) {
+        continue;
+      }
+      final distance = after - before;
+      if (distance > 0) {
+        totalDistance += distance;
+        intervals++;
+      }
+    }
+
+    // Short passages can lack two spoken words in one line.
+    return intervals > 0
+        ? totalDistance / intervals
+        : widget.fontSize * widget.lineHeight / 10.0;
+  }
+
+  // Derive the visual word coordinate from *actual physical movement*, not
+  // the other way around. During non-spoken material, this value progresses
+  // slowly between the two surrounding spoken words as pixels move at the
+  // ordinary reading rate.
+  double _visualWordAtScrollOffset(double scrollOffset) {
+    var index = _velocityVisualWordPosition!
+        .floor()
+        .clamp(0, widget.spokenWordCount - 1)
+        .toInt();
+    final initialOffset = _velocityVisualOffsetForWord(index);
+    if (initialOffset == null) {
+      return _velocityVisualWordPosition!;
+    }
+    var current = initialOffset;
+
+    while (index > 0 && scrollOffset < current) {
+      index--;
+      final previousOffset = _velocityVisualOffsetForWord(index);
+      if (previousOffset == null) {
+        return _velocityVisualWordPosition!;
+      }
+      current = previousOffset;
+    }
+
+    while (index < widget.spokenWordCount - 1) {
+      final next = _velocityVisualOffsetForWord(index + 1);
+      if (next == null || next > scrollOffset) {
+        if (next == null || next <= current) return index.toDouble();
+        final fraction = ((scrollOffset - current) / (next - current)).clamp(
+          0.0,
+          1.0,
+        );
+        return index + fraction.toDouble();
+      }
+      index++;
+      current = next;
+    }
+    return index.toDouble();
+  }
+
+  // If a reliably confirmed spoken passage ends before a block of non-spoken
+  // material, a VAD-confirmed pause can prepare the next spoken passage.
+  // Its real rendered position includes stage directions, headings and
+  // subsequent blank lines. Ordinary pauses never activate this behaviour.
+  int? _nextSpokenWordAfterNonSpokenBlock(int confirmedWordIndex) {
+    final currentLineIndex = _findLineForWord(confirmedWordIndex);
+    if (currentLineIndex < 0) {
+      return null;
+    }
+    final line = widget.lines[currentLineIndex];
+    // Permit the last one or two words of a spoken line to be missed by
+    // ASR before a VAD-confirmed pause. Never use this tolerance in prose.
+    // Only the final three words of a line qualify.
+    final lastWordIndex = line.startWordIndex + line.words.length - 1;
+    if (lastWordIndex - confirmedWordIndex > 2) {
+      return null;
+    }
+
+    var nextLineIndex = currentLineIndex + 1;
+    if (nextLineIndex >= widget.lines.length ||
+        widget.lines[nextLineIndex].isSpoken) {
+      return null;
+    }
+    while (nextLineIndex < widget.lines.length &&
+        !widget.lines[nextLineIndex].isSpoken) {
+      nextLineIndex++;
+    }
+    if (nextLineIndex >= widget.lines.length ||
+        widget.lines[nextLineIndex].words.isEmpty) {
+      return null;
+    }
+    return widget.lines[nextLineIndex].startWordIndex;
+  }
+
+  // Speech following targets the physical centre of the viewport.
+  double? _velocityCentreOffsetForWord(int wordIndex) {
+    final offset = _scrollOffsetForWord(wordIndex, includeLineProgress: false);
+    return offset;
+  }
+
+  // Fractional progress logging uses the same centre reference as the
+  // spoken-row controller, retaining the narrow intra-line smoothing.
+  double? _velocityVisualOffsetForWord(int wordIndex) {
+    final offset = _scrollOffsetForWord(wordIndex, includeLineProgress: true);
+    return offset;
+  }
+
+  void _handleVelocityTick(Duration elapsed) {
+    if (!_canRunVelocity || !_scrollController.hasClients) {
+      _stopSmoothFollower();
       return;
     }
 
-    final targetScrollOffset = _targetScrollOffset!;
+    final controller = widget.velocityController!;
+    final confirmedIndex = controller.confirmedWordIndex;
+    final elapsedMs = widget.velocityElapsedMilliseconds!();
+    final baseWpm = widget.velocityBaseWordsPerMinute!();
 
-    final currentScrollOffset = _scrollController.offset;
-
-    final distance = targetScrollOffset - currentScrollOffset;
-
-    if (distance.abs() <= _settledDistance) {
-      _logger.fine(
-        'TP_SCROLL'
-        '|event=settled'
-        '|elapsed_ms=${_scrollDiagnosticsClock.elapsedMilliseconds}'
-        '|offset_px=${targetScrollOffset.toStringAsFixed(1)}',
+    if (confirmedIndex != null && _velocityVisualWordPosition == null) {
+      // Initial layout has already centred the opening reading row. The
+      // first ASR confirmation must not teleport the visible text to a
+      // different row; it establishes feedback without moving the display.
+      // The inverse geometry lookup uses the previous visual word as its
+      // search seed. Initialise that seed before asking for the coordinate.
+      _velocityVisualWordPosition = widget.currentWordIndex
+          .clamp(0, widget.spokenWordCount - 1)
+          .toDouble();
+      _velocityVisualWordPosition = _visualWordAtScrollOffset(
+        _scrollController.offset,
       );
-      _scrollController.jumpTo(targetScrollOffset);
-
-      _stopSmoothFollower();
-
-      return;
+      _velocityPixelsPerWord = null;
+      _velocityScaleReferenceWord = null;
+      _logger.fine(
+        'TP_VELOCITY|event=anchor|word=$confirmedIndex'
+        '|elapsed_ms=$elapsedMs'
+        '|offset_px=${_scrollController.offset.toStringAsFixed(1)}'
+        '|mode=retain_visual_position',
+      );
     }
 
-    final elapsedDelta = elapsed - _previousTickElapsed;
-
+    final previousElapsed = _previousTickElapsed;
     _previousTickElapsed = elapsed;
+    final dt =
+        (elapsed - previousElapsed).inMicroseconds /
+        Duration.microsecondsPerSecond;
 
-    final deltaSeconds =
-        elapsedDelta.inMicroseconds / Duration.microsecondsPerSecond;
-
-    if (deltaSeconds <= 0) {
-      return;
+    final currentVisualWord = _velocityVisualWordPosition?.floor();
+    if (currentVisualWord != null &&
+        (_velocityPixelsPerWord == null ||
+            _velocityScaleReferenceWord == null ||
+            (currentVisualWord - _velocityScaleReferenceWord!).abs() >= 20)) {
+      _velocityPixelsPerWord = _measureNormalPixelsPerWord(currentVisualWord);
+      _velocityScaleReferenceWord = currentVisualWord;
     }
 
-    final followFraction = (deltaSeconds * _smoothFollowRate).clamp(0.0, 1.0);
-
-    final nextScrollOffset = currentScrollOffset + distance * followFraction;
-
-    final clampedOffset = nextScrollOffset.clamp(
-      _scrollController.position.minScrollExtent,
-      _scrollController.position.maxScrollExtent,
+    // The difference between the desired and current scroll offsets is the
+    // confirmed word's vertical displacement from the centre reading row.
+    // Unlike an index error, this accounts for actual wrapping and layout.
+    final confirmedTarget = confirmedIndex == null
+        ? null
+        : _velocityCentreOffsetForWord(confirmedIndex);
+    final errorPixels = confirmedTarget == null
+        ? null
+        : confirmedTarget - _scrollController.offset;
+    final output = controller.update(
+      elapsedMs: elapsedMs,
+      baseWordsPerMinute: baseWpm,
+      displayErrorPixels: errorPixels,
+      normalPixelsPerWord: _velocityPixelsPerWord,
     );
 
-    _scrollController.jumpTo(clampedOffset.toDouble());
+    if (dt <= 0 ||
+        _velocityVisualWordPosition == null ||
+        _velocityPixelsPerWord == null) {
+      return;
+    }
 
-    final elapsedMs = _scrollDiagnosticsClock.elapsedMilliseconds;
-    if (elapsedMs - _lastScrollSampleMs >= 250) {
-      _lastScrollSampleMs = elapsedMs;
+    // Integrate in physical space, including through any non-spoken lines.
+    // When VAD reports sustained silence *at a confirmed passage boundary*,
+    // prepare the next passage at a normal, smoothly accelerated scroll rate.
+    // The exact target comes from rendered geometry; it includes blank lines.
+    // There is no automatic movement in silence anywhere else.
+    final currentOffset = _scrollController.offset;
+    double desiredAdvancePixels =
+        output.wordsPerSecond * _velocityPixelsPerWord! * dt;
+    double? stageTargetOffset;
+
+    final nextSpokenWord =
+        output.state == TeleprompterVelocityState.sustainedSilence &&
+            confirmedIndex != null
+        ? _nextSpokenWordAfterNonSpokenBlock(confirmedIndex)
+        : null;
+    if (nextSpokenWord != null) {
+      stageTargetOffset = _velocityCentreOffsetForWord(nextSpokenWord);
+      if (stageTargetOffset != null && stageTargetOffset > currentOffset) {
+        if (_stageAdvanceAfterWord != confirmedIndex) {
+          _stageAdvanceAfterWord = confirmedIndex;
+          _stageAdvanceWordsPerSecond = 0;
+        }
+        final baseWordsPerSecond = baseWpm / 60.0;
+        _stageAdvanceWordsPerSecond = (_stageAdvanceWordsPerSecond + 3.0 * dt)
+            .clamp(0.0, baseWordsPerSecond)
+            .toDouble();
+        desiredAdvancePixels =
+            _stageAdvanceWordsPerSecond * _velocityPixelsPerWord! * dt;
+      } else {
+        desiredAdvancePixels = 0;
+        stageTargetOffset = null;
+        _stageAdvanceWordsPerSecond = 0;
+      }
+    } else {
+      _stageAdvanceAfterWord = null;
+      _stageAdvanceWordsPerSecond = 0;
+    }
+
+    final clamped = (currentOffset + desiredAdvancePixels)
+        .clamp(
+          _scrollController.position.minScrollExtent,
+          stageTargetOffset == null
+              ? _scrollController.position.maxScrollExtent
+              : stageTargetOffset.clamp(
+                  _scrollController.position.minScrollExtent,
+                  _scrollController.position.maxScrollExtent,
+                ),
+        )
+        .toDouble();
+
+    if (clamped != currentOffset) {
+      _scrollController.jumpTo(clamped);
+      _velocityVisualWordPosition = _visualWordAtScrollOffset(clamped);
+    }
+
+    if (elapsedMs - _lastVelocitySampleMs >= 250) {
+      _lastVelocitySampleMs = elapsedMs;
       _logger.fine(
-        'TP_SCROLL'
+        'TP_VELOCITY'
         '|event=sample'
+        '|state=${output.state.name}'
         '|elapsed_ms=$elapsedMs'
-        '|offset_px=${clampedOffset.toStringAsFixed(1)}'
-        '|target_px=${targetScrollOffset.toStringAsFixed(1)}'
-        '|remaining_px=${(targetScrollOffset - clampedOffset).toStringAsFixed(1)}',
+        '|confirmed=${confirmedIndex ?? -1}'
+        '|match_age_ms=${output.matchAgeMs ?? -1}'
+        '|visual_word=${_velocityVisualWordPosition!.toStringAsFixed(2)}'
+        '|centre_error_px=${errorPixels?.toStringAsFixed(1) ?? "na"}'
+        '|correction_words=${output.appliedErrorWords.toStringAsFixed(2)}'
+        '|target_wps=${output.targetWordsPerSecond.toStringAsFixed(2)}'
+        '|current_wps=${output.wordsPerSecond.toStringAsFixed(2)}'
+        '|normal_px_per_word=${_velocityPixelsPerWord!.toStringAsFixed(2)}'
+        '|current_px_per_s=${((clamped - currentOffset) / dt).toStringAsFixed(1)}'
+        '|stage_advance=${stageTargetOffset != null}'
+        '|stage_target_px=${stageTargetOffset?.toStringAsFixed(1) ?? "na"}'
+        '|offset_px=${clamped.toStringAsFixed(1)}',
       );
     }
   }
@@ -668,9 +925,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
       _scrollTicker.stop();
     }
 
-    _targetScrollOffset = null;
-
     _previousTickElapsed = Duration.zero;
+    _stageAdvanceAfterWord = null;
+    _stageAdvanceWordsPerSecond = 0;
   }
 
   // ==========================================================================

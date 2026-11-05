@@ -39,14 +39,18 @@ Auto Teleprompter does not use a fixed scrolling speed. It compares recognized
 speech with the words in the loaded teleprompter script and advances its current
 position as matches are found.
 
-The visual display follows that logical word position smoothly. The speech
-matcher remains authoritative: the scroll animation does not determine where
-the application believes you are in the script.
+The display scrolls continuously at a velocity based on your speaking pace,
+adjusted by confirmed matches. The matcher remains authoritative for spoken
+position; the visual display never jumps straight to a newly recognised word.
+During sustained silence at the end of a spoken passage, it can scroll smoothly
+through a following non-spoken section, including blank lines, and stop at the
+next spoken passage near the centre of the screen.
 
 ## If you pause while speaking
 
-You can stop speaking for as long as necessary. There is no fixed scroll rate
-to run away from you. When you continue speaking, Auto Teleprompter continues
+You can stop speaking for as long as necessary. Scrolling normally stops
+when speech activity stops. At a stage-direction boundary, it may continue as
+far as the next spoken passage. When you resume, Auto Teleprompter continues
 matching your speech against the script.
 
 ## Repositioning while the teleprompter is running
