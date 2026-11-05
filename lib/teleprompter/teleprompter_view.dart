@@ -956,6 +956,11 @@ class _TeleprompterViewState extends State<TeleprompterView>
       // Initial layout has already centred the opening reading row. The
       // first ASR confirmation must not teleport the visible text to a
       // different row; it establishes feedback without moving the display.
+      // The inverse geometry lookup uses the previous visual word as its
+      // search seed. Initialise that seed before asking for the coordinate.
+      _velocityVisualWordPosition = widget.currentWordIndex
+          .clamp(0, widget.spokenWordCount - 1)
+          .toDouble();
       _velocityVisualWordPosition = _visualWordAtScrollOffset(
         _scrollController.offset,
       );
