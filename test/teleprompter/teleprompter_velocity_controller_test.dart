@@ -156,7 +156,8 @@ void main() {
       expect(recovery.state, TeleprompterVelocityState.recovering);
       expect(recovery.confirmedWordIndex, 35);
       expect(recovery.targetWordsPerSecond, closeTo(2.9, 0.0001));
-      expect(recovery.wordsPerSecond, lessThanOrEqualTo(2.300001));
+      // The previous tick was 200 ms earlier: 2.0 + (3.0 * 0.2) = 2.6.
+      expect(recovery.wordsPerSecond, closeTo(2.6, 0.0001));
       expect(recovery.appliedErrorWords, greaterThan(0));
     });
 
