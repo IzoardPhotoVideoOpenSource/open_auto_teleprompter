@@ -182,9 +182,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
     _createLineKeys();
 
     _scheduleScroll(mode: _ScrollMode.immediate);
-    if (_canRunVelocity) {
-      _startVelocityTicker();
-    }
   }
 
   bool get _velocityMode =>
@@ -483,8 +480,17 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // ==========================================================================
   void _scheduleScroll({required _ScrollMode mode}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _scrollToCurrentWord(mode: mode);
+      if (!mounted) {
+        return;
+      }
+
+      _scrollToCurrentWord(mode: mode);
+
+      // Explicit positioning stops the shared ticker. Start experimental
+      // velocity following only after the initial/layout/seek positioning,
+      // rather than starting a ticker which that callback immediately stops.
+      if (_canRunVelocity) {
+        _startVelocityTicker();
       }
     });
   }
