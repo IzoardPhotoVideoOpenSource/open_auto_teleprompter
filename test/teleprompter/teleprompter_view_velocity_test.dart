@@ -144,7 +144,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       final initial = offset(tester);
       controller.observeSpeechActivity(speechDetected: false, elapsedMs: 100);
-      for (var i = 0; i < 170; i++) {
+      // Long stage-direction blocks may require substantially more than
+      // 17 seconds at the deliberately bounded physical scroll rate.
+      // Allow the transition to finish before asserting that it stays put.
+      for (var i = 0; i < 240; i++) {
         elapsedMs += 100;
         await tester.pump(const Duration(milliseconds: 100));
       }
