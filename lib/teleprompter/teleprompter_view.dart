@@ -633,10 +633,14 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //
   // ==========================================================================
   void _scrollToCurrentWord({required _ScrollMode mode}) {
-    final targetOffset = _scrollOffsetForWord(
-      widget.currentWordIndex,
-      includeLineProgress: mode == _ScrollMode.smoothFollow,
-    );
+    // Before recognition starts, use the same camera-centred coordinate
+    // as the velocity follower. The legacy follower retains its own band.
+    final targetOffset = _velocityMode
+        ? _velocityCentreOffsetForWord(widget.currentWordIndex)
+        : _scrollOffsetForWord(
+            widget.currentWordIndex,
+            includeLineProgress: mode == _ScrollMode.smoothFollow,
+          );
 
     if (targetOffset == null) {
       return;
@@ -883,8 +887,11 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return null;
     }
     final line = widget.lines[currentLineIndex];
-    if (confirmedWordIndex !=
-        line.startWordIndex + line.words.length - 1) {
+    // Permit the last one or two words of a spoken line to be missed by
+    // ASR before a VAD-confirmed pause. Never use this tolerance in prose.
+    // Only the final three words of a line qualify.
+    final lastWordIndex = line.startWordIndex + line.words.length - 1;
+    if (lastWordIndex - confirmedWordIndex > 2) {
       return null;
     }
 
@@ -946,23 +953,20 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final baseWpm = widget.velocityBaseWordsPerMinute!();
 
     if (confirmedIndex != null && _velocityVisualWordPosition == null) {
-      // A new recognition session is anchored once; future matches alter
-      // velocity only, never directly jump the display to a new word.
-      _velocityVisualWordPosition = confirmedIndex.toDouble();
+      // Initial layout has already centred the opening reading row. The
+      // first ASR confirmation must not teleport the visible text to a
+      // different row; it establishes feedback without moving the display.
+      _velocityVisualWordPosition = _visualWordAtScrollOffset(
+        _scrollController.offset,
+      );
       _velocityPixelsPerWord = null;
       _velocityScaleReferenceWord = null;
-      final anchorOffset = _velocityCentreOffsetForWord(confirmedIndex);
-      if (anchorOffset != null) {
-        _scrollController.jumpTo(
-          anchorOffset.clamp(
-            _scrollController.position.minScrollExtent,
-            _scrollController.position.maxScrollExtent,
-          ).toDouble(),
-        );
-        _logger.fine(
-          'TP_VELOCITY|event=anchor|word=$confirmedIndex|elapsed_ms=$elapsedMs',
-        );
-      }
+      _logger.fine(
+        'TP_VELOCITY|event=anchor|word=$confirmedIndex'
+        '|elapsed_ms=$elapsedMs'
+        '|offset_px=${_scrollController.offset.toStringAsFixed(1)}'
+        '|mode=retain_visual_position',
+      );
     }
 
     final previousElapsed = _previousTickElapsed;
