@@ -26,7 +26,8 @@ void main() {
       final following = controller.update(
         elapsedMs: 1100,
         baseWordsPerMinute: 120,
-        displayErrorWords: 0,
+        displayErrorPixels: 0,
+        normalPixelsPerWord: 1,
       );
 
       expect(following.state, TeleprompterVelocityState.following);
@@ -43,14 +44,16 @@ void main() {
       final fresh = controller.update(
         elapsedMs: 1000,
         baseWordsPerMinute: 120,
-        displayErrorWords: 5,
+        displayErrorPixels: 5,
+        normalPixelsPerWord: 1,
       );
       expect(fresh.targetWordsPerSecond, greaterThan(2));
 
       final stale = controller.update(
         elapsedMs: 2000,
         baseWordsPerMinute: 120,
-        displayErrorWords: -20,
+        displayErrorPixels: -20,
+        normalPixelsPerWord: 1,
       );
       expect(stale.state, TeleprompterVelocityState.recognitionStale);
       expect(stale.appliedErrorWords, 0);
@@ -66,7 +69,8 @@ void main() {
       final deadband = controller.update(
         elapsedMs: 100,
         baseWordsPerMinute: 120,
-        displayErrorWords: 0.5,
+        displayErrorPixels: 0.5,
+        normalPixelsPerWord: 1,
       );
       expect(deadband.targetWordsPerSecond, 2);
       expect(deadband.appliedErrorWords, 0);
@@ -74,14 +78,16 @@ void main() {
       final ahead = controller.update(
         elapsedMs: 200,
         baseWordsPerMinute: 120,
-        displayErrorWords: 100,
+        displayErrorPixels: 100,
+        normalPixelsPerWord: 1,
       );
       expect(ahead.targetWordsPerSecond, closeTo(2.9, 0.0001));
 
       final behind = controller.update(
         elapsedMs: 300,
         baseWordsPerMinute: 120,
-        displayErrorWords: -100,
+        displayErrorPixels: -100,
+        normalPixelsPerWord: 1,
       );
       expect(behind.targetWordsPerSecond, closeTo(1.1, 0.0001));
       expect(
@@ -100,7 +106,8 @@ void main() {
       final braking = controller.update(
         elapsedMs: 1050,
         baseWordsPerMinute: 120,
-        displayErrorWords: -10,
+        displayErrorPixels: -10,
+        normalPixelsPerWord: 1,
       );
 
       expect(braking.state, TeleprompterVelocityState.pauseGrace);
@@ -170,7 +177,8 @@ void main() {
         final recovery = controller.update(
           elapsedMs: 2200,
           baseWordsPerMinute: 120,
-          displayErrorWords: 30,
+          displayErrorPixels: 30,
+        normalPixelsPerWord: 1,
         );
         expect(recovery.state, TeleprompterVelocityState.recovering);
         expect(recovery.confirmedWordIndex, 35);
@@ -255,7 +263,8 @@ void main() {
         () => controller.update(
           elapsedMs: 0,
           baseWordsPerMinute: 120,
-          displayErrorWords: double.nan,
+          displayErrorPixels: double.nan,
+          normalPixelsPerWord: 1,
         ),
         throwsArgumentError,
       );
@@ -264,6 +273,43 @@ void main() {
         () => controller.update(elapsedMs: 99, baseWordsPerMinute: 120),
         throwsArgumentError,
       );
+    });
+
+    test('physical centre error is scaled by normal pixel spacing', () {
+      final controller = TeleprompterVelocityController()..start();
+      controller.observeConfirmedWord(wordIndex: 9, elapsedMs: 0);
+      controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
+
+      final low = controller.update(
+        elapsedMs: 100,
+        baseWordsPerMinute: 120,
+        displayErrorPixels: -40,
+        normalPixelsPerWord: 20,
+      );
+      expect(low.targetWordsPerSecond, lessThan(2));
+
+      final high = controller.update(
+        elapsedMs: 200,
+        baseWordsPerMinute: 120,
+        displayErrorPixels: 40,
+        normalPixelsPerWord: 20,
+      );
+      expect(high.targetWordsPerSecond, greaterThan(2));
+
+      final centred = controller.update(
+        elapsedMs: 300,
+        baseWordsPerMinute: 120,
+        displayErrorPixels: 5,
+        normalPixelsPerWord: 20,
+      );
+      expect(centred.targetWordsPerSecond, closeTo(2, 0.0001));
+
+      expect(() => controller.update(
+        elapsedMs: 400,
+        baseWordsPerMinute: 120,
+        displayErrorPixels: 1,
+        normalPixelsPerWord: 0,
+      ), throwsArgumentError);
     });
 
     test('a learned pace changes speed without changing confirmed index', () {

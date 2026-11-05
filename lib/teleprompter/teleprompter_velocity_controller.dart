@@ -93,10 +93,10 @@ class TeleprompterVelocityOutput {
 ///    unknown activity rather than silence.
 /// 5. [stop] or [start] resets a transport/session boundary.
 ///
-/// The signed [displayErrorWords] supplied to [update] is positive when a
-/// fresh confirmed match is ahead of the visual reading position, and negative
-/// when the display is ahead. It is never treated as a new confirmed position.
-/// Outdated matches are ignored for positional correction.
+/// [displayErrorPixels] measures the confirmed word's vertical distance below
+/// the centre reading row. [normalPixelsPerWord] scales this physical error
+/// to the existing bounded words-per-second control law. Missing or stale
+/// measurements never cause positional correction.
 class TeleprompterVelocityController {
   TeleprompterVelocityController({
     this.configuration = const TeleprompterVelocityConfiguration(),
@@ -204,23 +204,31 @@ class TeleprompterVelocityController {
   /// Advance the velocity policy to the given monotonic time.
   ///
   /// [baseWordsPerMinute] is the user/default/learned pace, not an ASR
-  /// prediction. [displayErrorWords] must be null unless a rendered visual
-  /// position has been measured; a missing measurement disables correction.
+  /// prediction. Both physical measurements are needed for correction.
   TeleprompterVelocityOutput update({
     required int elapsedMs,
     required double baseWordsPerMinute,
-    double? displayErrorWords,
+    double? displayErrorPixels,
+    double? normalPixelsPerWord,
   }) {
     if (elapsedMs < 0 ||
         !baseWordsPerMinute.isFinite ||
         baseWordsPerMinute <= 0) {
       throw ArgumentError('Time must be non-negative and pace positive/finite');
     }
-    if (displayErrorWords != null && !displayErrorWords.isFinite) {
+    if (displayErrorPixels != null && !displayErrorPixels.isFinite) {
       throw ArgumentError.value(
-        displayErrorWords,
-        'displayErrorWords',
+        displayErrorPixels,
+        'displayErrorPixels',
         'Must be finite',
+      );
+    }
+    if (normalPixelsPerWord != null &&
+        (!normalPixelsPerWord.isFinite || normalPixelsPerWord <= 0)) {
+      throw ArgumentError.value(
+        normalPixelsPerWord,
+        'normalPixelsPerWord',
+        'Must be positive and finite',
       );
     }
     if (_lastUpdateMs != null && elapsedMs < _lastUpdateMs!) {
@@ -281,19 +289,22 @@ class TeleprompterVelocityController {
       // Never chase a stale confirmed position or correct during silence.
       if (freshMatch &&
           _speechDetected != false &&
-          displayErrorWords != null &&
-          displayErrorWords.abs() > configuration.positionDeadbandWords) {
-        appliedError =
-            displayErrorWords.sign *
-            (displayErrorWords.abs() - configuration.positionDeadbandWords);
+          displayErrorPixels != null &&
+          normalPixelsPerWord != null) {
+        final errorWords = displayErrorPixels / normalPixelsPerWord;
+        if (errorWords.abs() > configuration.positionDeadbandWords) {
+          appliedError =
+              errorWords.sign *
+              (errorWords.abs() - configuration.positionDeadbandWords);
 
-        final correction = (appliedError * configuration.correctionPerWord)
-            .clamp(
-              -configuration.maximumCorrectionFraction,
-              configuration.maximumCorrectionFraction,
-            )
-            .toDouble();
-        target = base * (1 + correction);
+          final correction = (appliedError * configuration.correctionPerWord)
+              .clamp(
+                -configuration.maximumCorrectionFraction,
+                configuration.maximumCorrectionFraction,
+              )
+              .toDouble();
+          target = base * (1 + correction);
+        }
       }
 
       if (_speechDetected != false) {

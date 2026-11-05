@@ -112,6 +112,45 @@ void main() {
     expect(controller.confirmedWordIndex, 11);
   });
 
+  testWidgets('velocity anchor uses viewport centre, not legacy reading band', (
+    tester,
+  ) async {
+    Future<double> anchoredOffset(double readingPosition) async {
+      final controller = TeleprompterVelocityController()..start();
+      var elapsedMs = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TeleprompterView(
+              lines: lines,
+              currentWordIndex: 30,
+              spokenWordCount: words.length,
+              followMode: TeleprompterFollowMode.velocityDriven,
+              velocityFollowingActive: true,
+              velocityController: controller,
+              velocityElapsedMilliseconds: () => elapsedMs,
+              velocityBaseWordsPerMinute: () => 120,
+              readingPosition: readingPosition,
+              fontSize: 30,
+            ),
+          ),
+        ),
+      );
+      controller.observeConfirmedWord(wordIndex: 30, elapsedMs: 0);
+      elapsedMs = 100;
+      await tester.pump(const Duration(milliseconds: 100));
+      return offset(tester);
+    }
+
+    final offsetAtLegacyBand = await anchoredOffset(0.30);
+    await tester.pumpWidget(const SizedBox.shrink());
+    final offsetAtOtherBand = await anchoredOffset(0.70);
+
+    // Changing the legacy follower's band must not move the velocity anchor:
+    // both runs position the confirmed word at the physical screen centre.
+    expect(offsetAtLegacyBand, closeTo(offsetAtOtherBand, 1));
+  });
+
   testWidgets('velocity mode advances visually while match stays stationary', (
     tester,
   ) async {
