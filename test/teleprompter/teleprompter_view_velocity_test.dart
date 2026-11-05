@@ -43,6 +43,75 @@ void main() {
     expect(offset(tester), closeTo(originalOffset, 0.001));
   });
 
+  testWidgets('stage directions traverse at normal physical speed', (
+    tester,
+  ) async {
+    final firstWords = List<String>.generate(12, (i) => 'start$i');
+    final secondWords = List<String>.generate(12, (i) => 'finish$i');
+    final stageLines = List<String>.generate(
+      8,
+      (i) => 'Stage direction $i: pause and adjust the camera framing.',
+    );
+    final documentLines = <ScriptLine>[
+      ScriptLine(
+        text: firstWords.join(' '),
+        words: firstWords,
+        startWordIndex: 0,
+        type: ScriptLineType.spoken,
+        isCoHost: false,
+      ),
+      for (final stageText in stageLines)
+        ScriptLine(
+          text: stageText,
+          words: const [],
+          startWordIndex: firstWords.length,
+          type: ScriptLineType.stageDirection,
+          isCoHost: false,
+        ),
+      ScriptLine(
+        text: secondWords.join(' '),
+        words: secondWords,
+        startWordIndex: firstWords.length,
+        type: ScriptLineType.spoken,
+        isCoHost: false,
+      ),
+    ];
+
+    final controller = TeleprompterVelocityController()..start();
+    var elapsedMs = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TeleprompterView(
+            lines: documentLines,
+            currentWordIndex: 11,
+            spokenWordCount: 24,
+            followMode: TeleprompterFollowMode.velocityDriven,
+            velocityFollowingActive: true,
+            velocityController: controller,
+            velocityElapsedMilliseconds: () => elapsedMs,
+            velocityBaseWordsPerMinute: () => 120,
+            fontSize: 30,
+          ),
+        ),
+      ),
+    );
+    controller.observeConfirmedWord(wordIndex: 11, elapsedMs: 0);
+    elapsedMs = 100;
+    await tester.pump(const Duration(milliseconds: 100));
+    final before = offset(tester);
+
+    elapsedMs = 1100;
+    await tester.pump(const Duration(seconds: 1));
+    final travelled = offset(tester) - before;
+
+    // Eight displayed stage directions should not be crossed in the time
+    // allocated to a single spoken-word interval.
+    expect(travelled, greaterThan(0));
+    expect(travelled, lessThan(100));
+    expect(controller.confirmedWordIndex, 11);
+  });
+
   testWidgets('velocity mode advances visually while match stays stationary', (
     tester,
   ) async {

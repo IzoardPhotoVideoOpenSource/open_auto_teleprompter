@@ -22,8 +22,8 @@ enum TeleprompterVelocityState {
 class TeleprompterVelocityConfiguration {
   const TeleprompterVelocityConfiguration({
     this.matchStaleAfterMs = 1500,
-    this.pauseGraceMs = 1000,
-    this.speechResumeMs = 350,
+    this.pauseGraceMs = 200,
+    this.speechResumeMs = 150,
     this.recoveryDurationMs = 2000,
     this.positionDeadbandWords = 0.75,
     this.correctionPerWord = 0.18,
@@ -31,7 +31,7 @@ class TeleprompterVelocityConfiguration {
     this.minimumSpeedFraction = 0.4,
     this.maximumSpeedFraction = 1.6,
     this.maximumAccelerationWordsPerSecondSquared = 3.0,
-    this.maximumDecelerationWordsPerSecondSquared = 3.0,
+    this.maximumDecelerationWordsPerSecondSquared = 18.0,
   }) : assert(matchStaleAfterMs > 0),
        assert(pauseGraceMs >= 0),
        assert(speechResumeMs >= 0),
@@ -273,10 +273,12 @@ class TeleprompterVelocityController {
       }
 
       final base = baseWordsPerMinute / 60.0;
-      target = base;
+      // VAD is authoritative on activity. Begin braking as soon as VAD
+      // reports silence; the grace interval only classifies its duration.
+      // Do not continue at reading pace while waiting for that interval.
+      target = _speechDetected == false ? 0 : base;
 
-      // Never chase a stale confirmed position. Short pauses also suppress
-      // positional correction, while maintaining the current base pace.
+      // Never chase a stale confirmed position or correct during silence.
       if (freshMatch &&
           _speechDetected != false &&
           displayErrorWords != null &&
@@ -294,12 +296,14 @@ class TeleprompterVelocityController {
         target = base * (1 + correction);
       }
 
-      target = target
-          .clamp(
-            base * configuration.minimumSpeedFraction,
-            base * configuration.maximumSpeedFraction,
-          )
-          .toDouble();
+      if (_speechDetected != false) {
+        target = target
+            .clamp(
+              base * configuration.minimumSpeedFraction,
+              base * configuration.maximumSpeedFraction,
+            )
+            .toDouble();
+      }
     }
 
     // First tick has no elapsed interval, so no motion is integrated.

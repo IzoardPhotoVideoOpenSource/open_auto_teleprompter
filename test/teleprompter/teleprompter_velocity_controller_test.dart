@@ -90,26 +90,33 @@ void main() {
       );
     });
 
-    test('a short VAD pause does not stop the base pace', () {
+    test('VAD silence starts braking immediately, even during grace', () {
       final controller = TeleprompterVelocityController()..start();
       controller.observeConfirmedWord(wordIndex: 2, elapsedMs: 0);
       controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
       controller.update(elapsedMs: 1000, baseWordsPerMinute: 120);
       controller.observeSpeechActivity(speechDetected: false, elapsedMs: 1000);
 
-      final grace = controller.update(
-        elapsedMs: 1500,
+      final braking = controller.update(
+        elapsedMs: 1050,
         baseWordsPerMinute: 120,
         displayErrorWords: -10,
       );
 
-      expect(grace.state, TeleprompterVelocityState.pauseGrace);
-      expect(grace.targetWordsPerSecond, closeTo(2, 0.0001));
-      expect(grace.appliedErrorWords, 0);
+      expect(braking.state, TeleprompterVelocityState.pauseGrace);
+      expect(braking.targetWordsPerSecond, 0);
+      expect(braking.wordsPerSecond, lessThan(2));
+      expect(braking.appliedErrorWords, 0);
+
+      final stopped = controller.update(
+        elapsedMs: 1150,
+        baseWordsPerMinute: 120,
+      );
+      expect(stopped.wordsPerSecond, 0);
     });
 
     test(
-      'sustained silence decelerates and requires sustained speech to resume',
+      'sustained silence stays stopped and requires speech to resume',
       () {
         final controller = TeleprompterVelocityController()..start();
         controller.observeConfirmedWord(wordIndex: 3, elapsedMs: 0);
@@ -142,7 +149,7 @@ void main() {
         expect(briefSound.wordsPerSecond, 0);
 
         final resumed = controller.update(
-          elapsedMs: 3500,
+          elapsedMs: 3300,
           baseWordsPerMinute: 120,
         );
         expect(resumed.state, TeleprompterVelocityState.recognitionStale);
@@ -173,6 +180,30 @@ void main() {
         expect(recovery.appliedErrorWords, greaterThan(0));
       },
     );
+
+    test('speech returns after a short quiet interval without re-anchoring', () {
+      final controller = TeleprompterVelocityController()..start();
+      controller.observeConfirmedWord(wordIndex: 7, elapsedMs: 0);
+      controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
+      controller.update(elapsedMs: 1000, baseWordsPerMinute: 120);
+
+      controller.observeSpeechActivity(speechDetected: false, elapsedMs: 1000);
+      final quiet = controller.update(
+        elapsedMs: 1150,
+        baseWordsPerMinute: 120,
+      );
+      expect(quiet.state, TeleprompterVelocityState.pauseGrace);
+      expect(quiet.wordsPerSecond, 0);
+
+      controller.observeSpeechActivity(speechDetected: true, elapsedMs: 1150);
+      final speaking = controller.update(
+        elapsedMs: 1350,
+        baseWordsPerMinute: 120,
+      );
+      expect(speaking.state, TeleprompterVelocityState.following);
+      expect(speaking.wordsPerSecond, greaterThan(0));
+      expect(controller.confirmedWordIndex, 7);
+    });
 
     test('ignores duplicate and regressive matcher positions', () {
       final controller = TeleprompterVelocityController()..start();

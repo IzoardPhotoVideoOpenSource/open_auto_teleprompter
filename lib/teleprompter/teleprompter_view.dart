@@ -156,6 +156,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   // Visual progress is independent of ScriptMatcher.currentWordIndex.
   double? _velocityVisualWordPosition;
+  double? _velocityPixelsPerWord;
+  int? _velocityScaleReferenceWord;
   int _lastVelocitySampleMs = -250;
 
   static const double _smoothFollowRate = 4.5;
@@ -236,12 +238,16 @@ class _TeleprompterViewState extends State<TeleprompterView>
     if (modeChanged || (wasVelocityRunning && !_canRunVelocity)) {
       _stopSmoothFollower();
       _velocityVisualWordPosition = null;
+      _velocityPixelsPerWord = null;
+      _velocityScaleReferenceWord = null;
     }
 
     if (_velocityMode) {
       if (transportPositionChanged || layoutChanged) {
         // Explicit transport/layout changes may reposition while stopped.
         _velocityVisualWordPosition = null;
+        _velocityPixelsPerWord = null;
+        _velocityScaleReferenceWord = null;
         _scheduleScroll(
           mode: transportPositionChanged
               ? _ScrollMode.quickReposition
@@ -327,6 +333,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
         _stopSmoothFollower();
         _velocityVisualWordPosition = null;
+        _velocityPixelsPerWord = null;
+        _velocityScaleReferenceWord = null;
 
         widget.onManualScrollStart?.call();
       }
@@ -817,6 +825,83 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return lowerOffset + (upperOffset - lowerOffset) * (bounded - lower);
   }
 
+  // Use only neighbouring words within the same spoken document line to
+  // calibrate normal physical scrolling speed. In particular, the distance
+  // across a heading or stage direction must never increase this scale.
+  double _measureNormalPixelsPerWord(int aroundWord) {
+    final first = (aroundWord - 12).clamp(0, widget.spokenWordCount - 1).toInt();
+    final last = (aroundWord + 24).clamp(0, widget.spokenWordCount - 1).toInt();
+    var totalDistance = 0.0;
+    var intervals = 0;
+
+    for (var index = first; index < last; index++) {
+      if (_findLineForWord(index) != _findLineForWord(index + 1)) {
+        continue;
+      }
+      final before = _scrollOffsetForWord(
+        index,
+        includeLineProgress: true,
+      );
+      final after = _scrollOffsetForWord(
+        index + 1,
+        includeLineProgress: true,
+      );
+      if (before == null || after == null) {
+        continue;
+      }
+      final distance = after - before;
+      if (distance > 0) {
+        totalDistance += distance;
+        intervals++;
+      }
+    }
+
+    // Short passages can lack two spoken words in one line.
+    return intervals > 0
+        ? totalDistance / intervals
+        : widget.fontSize * widget.lineHeight / 10.0;
+  }
+
+  // Derive the visual word coordinate from *actual physical movement*, not
+  // the other way around. During non-spoken material, this value progresses
+  // slowly between the two surrounding spoken words as pixels move at the
+  // ordinary reading rate.
+  double _visualWordAtScrollOffset(double scrollOffset) {
+    var index = _velocityVisualWordPosition!.floor().clamp(
+      0,
+      widget.spokenWordCount - 1,
+    ).toInt();
+    double? current = _scrollOffsetForWord(
+      index,
+      includeLineProgress: true,
+    );
+    if (current == null) {
+      return _velocityVisualWordPosition!;
+    }
+
+    while (index > 0 && scrollOffset < current) {
+      index--;
+      current = _scrollOffsetForWord(index, includeLineProgress: true);
+      if (current == null) return _velocityVisualWordPosition!;
+    }
+
+    while (index < widget.spokenWordCount - 1) {
+      final next = _scrollOffsetForWord(
+        index + 1,
+        includeLineProgress: true,
+      );
+      if (next == null || next > scrollOffset) {
+        if (next == null || next <= current) return index.toDouble();
+        final fraction = ((scrollOffset - current) / (next - current))
+            .clamp(0.0, 1.0);
+        return index + fraction.toDouble();
+      }
+      index++;
+      current = next;
+    }
+    return index.toDouble();
+  }
+
   void _handleVelocityTick(Duration elapsed) {
     if (!_canRunVelocity || !_scrollController.hasClients) {
       _stopSmoothFollower();
@@ -832,6 +917,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
       // A new recognition session is anchored once; future matches alter
       // velocity only, never directly jump the display to a new word.
       _velocityVisualWordPosition = confirmedIndex.toDouble();
+      _velocityPixelsPerWord = null;
+      _velocityScaleReferenceWord = null;
       final anchorOffset = _scrollOffsetForVisualPosition(
         _velocityVisualWordPosition!,
       );
@@ -867,24 +954,30 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return;
     }
 
-    final maxWord = (widget.spokenWordCount - 1).toDouble();
-    _velocityVisualWordPosition = (_velocityVisualWordPosition! +
-            output.wordsPerSecond * dt)
-        .clamp(0.0, maxWord)
-        .toDouble();
-
-    final nextOffset = _scrollOffsetForVisualPosition(
-      _velocityVisualWordPosition!,
-    );
-    if (nextOffset == null) {
-      return;
+    final currentVisualWord = _velocityVisualWordPosition!.floor();
+    if (_velocityPixelsPerWord == null ||
+        _velocityScaleReferenceWord == null ||
+        (currentVisualWord - _velocityScaleReferenceWord!).abs() >= 20) {
+      _velocityPixelsPerWord = _measureNormalPixelsPerWord(currentVisualWord);
+      _velocityScaleReferenceWord = currentVisualWord;
     }
 
-    final clamped = nextOffset.clamp(
-      _scrollController.position.minScrollExtent,
-      _scrollController.position.maxScrollExtent,
-    ).toDouble();
-    _scrollController.jumpTo(clamped);
+    // Integrate directly in physical space. A large word-to-word distance
+    // (including non-spoken text) therefore takes proportionally longer
+    // instead of producing a fast leap over that material.
+    final currentOffset = _scrollController.offset;
+    final clamped = (currentOffset +
+            output.wordsPerSecond * _velocityPixelsPerWord! * dt)
+        .clamp(
+          _scrollController.position.minScrollExtent,
+          _scrollController.position.maxScrollExtent,
+        )
+        .toDouble();
+
+    if (clamped != currentOffset) {
+      _scrollController.jumpTo(clamped);
+      _velocityVisualWordPosition = _visualWordAtScrollOffset(clamped);
+    }
 
     if (elapsedMs - _lastVelocitySampleMs >= 250) {
       _lastVelocitySampleMs = elapsedMs;
@@ -900,6 +993,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
         '|correction_words=${output.appliedErrorWords.toStringAsFixed(2)}'
         '|target_wps=${output.targetWordsPerSecond.toStringAsFixed(2)}'
         '|current_wps=${output.wordsPerSecond.toStringAsFixed(2)}'
+        '|normal_px_per_word=${_velocityPixelsPerWord!.toStringAsFixed(2)}'
+        '|current_px_per_s=${(output.wordsPerSecond * _velocityPixelsPerWord!).toStringAsFixed(1)}'
         '|offset_px=${clamped.toStringAsFixed(1)}',
       );
     }
