@@ -164,6 +164,20 @@ void main() {
     final stageTravel = await runPause(gapLines, 11);
     expect(stageTravel, greaterThan(30));
     await tester.pumpWidget(const SizedBox.shrink());
+
+    // The recogniser may fail to confirm the last one or two spoken words.
+    // Sustained silence still permits a transition, but not from farther
+    // back in the passage.
+    final oneMissed = await runPause(gapLines, 10);
+    expect(oneMissed, greaterThan(30));
+    await tester.pumpWidget(const SizedBox.shrink());
+    final twoMissed = await runPause(gapLines, 9);
+    expect(twoMissed, greaterThan(30));
+    await tester.pumpWidget(const SizedBox.shrink());
+    final threeMissed = await runPause(gapLines, 8);
+    expect(threeMissed, closeTo(0, 0.1));
+    await tester.pumpWidget(const SizedBox.shrink());
+
     final proseTravel = await runPause(lines, 10);
     expect(proseTravel, closeTo(0, 0.1));
   });
@@ -205,6 +219,39 @@ void main() {
     // Changing the legacy follower's band must not move the velocity anchor:
     // both runs position the confirmed word at the physical screen centre.
     expect(offsetAtLegacyBand, closeTo(offsetAtOtherBand, 1));
+  });
+
+  testWidgets('first recognition does not reposition the centred opening text', (
+    tester,
+  ) async {
+    final controller = TeleprompterVelocityController()..start();
+    var elapsedMs = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TeleprompterView(
+            lines: lines,
+            currentWordIndex: 0,
+            spokenWordCount: words.length,
+            followMode: TeleprompterFollowMode.velocityDriven,
+            velocityFollowingActive: true,
+            velocityController: controller,
+            velocityElapsedMilliseconds: () => elapsedMs,
+            velocityBaseWordsPerMinute: () => 120,
+            readingPosition: 0.30,
+            fontSize: 30,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final initialOffset = offset(tester);
+
+    // Simulate a first ASR match several words into the opening passage.
+    // With zero elapsed time, only the anchor may act; it must not jump.
+    controller.observeConfirmedWord(wordIndex: 2, elapsedMs: 0);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(offset(tester), closeTo(initialOffset, 0.1));
   });
 
   testWidgets('velocity mode advances visually while match stays stationary', (
