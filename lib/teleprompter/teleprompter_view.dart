@@ -159,6 +159,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   double? _velocityPixelsPerWord;
   int? _velocityScaleReferenceWord;
   int _lastVelocitySampleMs = -250;
+  double _stageAdvanceWordsPerSecond = 0;
+  int? _stageAdvanceAfterWord;
 
   static const double _smoothFollowRate = 4.5;
 
@@ -871,6 +873,37 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return index.toDouble();
   }
 
+  // If a reliably confirmed spoken passage ends before a block of non-spoken
+  // material, a VAD-confirmed pause can prepare the next spoken passage.
+  // Its real rendered position includes stage directions, headings and
+  // subsequent blank lines. Ordinary pauses never activate this behaviour.
+  int? _nextSpokenWordAfterNonSpokenBlock(int confirmedWordIndex) {
+    final currentLineIndex = _findLineForWord(confirmedWordIndex);
+    if (currentLineIndex < 0) {
+      return null;
+    }
+    final line = widget.lines[currentLineIndex];
+    if (confirmedWordIndex !=
+        line.startWordIndex + line.words.length - 1) {
+      return null;
+    }
+
+    var nextLineIndex = currentLineIndex + 1;
+    if (nextLineIndex >= widget.lines.length ||
+        widget.lines[nextLineIndex].isSpoken) {
+      return null;
+    }
+    while (nextLineIndex < widget.lines.length &&
+        !widget.lines[nextLineIndex].isSpoken) {
+      nextLineIndex++;
+    }
+    if (nextLineIndex >= widget.lines.length ||
+        widget.lines[nextLineIndex].words.isEmpty) {
+      return null;
+    }
+    return widget.lines[nextLineIndex].startWordIndex;
+  }
+
   // Experimental following targets the physical centre of the viewport.
   // The original follower retains its configured readingPosition.
   double? _velocityCentreOffsetForWord(int wordIndex) {
@@ -967,15 +1000,54 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return;
     }
 
-    // Integrate directly in physical space. A large word-to-word distance
-    // (including non-spoken text) therefore takes proportionally longer
-    // instead of producing a fast leap over that material.
+    // Integrate in physical space, including through any non-spoken lines.
+    // When VAD reports sustained silence *at a confirmed passage boundary*,
+    // prepare the next passage at a normal, smoothly accelerated scroll rate.
+    // The exact target comes from rendered geometry; it includes blank lines.
+    // There is no automatic movement in silence anywhere else.
     final currentOffset = _scrollController.offset;
-    final clamped = (currentOffset +
-            output.wordsPerSecond * _velocityPixelsPerWord! * dt)
+    double desiredAdvancePixels =
+        output.wordsPerSecond * _velocityPixelsPerWord! * dt;
+    double? stageTargetOffset;
+
+    final nextSpokenWord =
+        output.state == TeleprompterVelocityState.sustainedSilence &&
+                confirmedIndex != null
+            ? _nextSpokenWordAfterNonSpokenBlock(confirmedIndex)
+            : null;
+    if (nextSpokenWord != null) {
+      stageTargetOffset = _velocityCentreOffsetForWord(nextSpokenWord);
+      if (stageTargetOffset != null && stageTargetOffset > currentOffset) {
+        if (_stageAdvanceAfterWord != confirmedIndex) {
+          _stageAdvanceAfterWord = confirmedIndex;
+          _stageAdvanceWordsPerSecond = 0;
+        }
+        final baseWordsPerSecond = baseWpm / 60.0;
+        _stageAdvanceWordsPerSecond =
+            (_stageAdvanceWordsPerSecond + 3.0 * dt)
+                .clamp(0.0, baseWordsPerSecond)
+                .toDouble();
+        desiredAdvancePixels =
+            _stageAdvanceWordsPerSecond * _velocityPixelsPerWord! * dt;
+      } else {
+        desiredAdvancePixels = 0;
+        stageTargetOffset = null;
+        _stageAdvanceWordsPerSecond = 0;
+      }
+    } else {
+      _stageAdvanceAfterWord = null;
+      _stageAdvanceWordsPerSecond = 0;
+    }
+
+    final clamped = (currentOffset + desiredAdvancePixels)
         .clamp(
           _scrollController.position.minScrollExtent,
-          _scrollController.position.maxScrollExtent,
+          stageTargetOffset == null
+              ? _scrollController.position.maxScrollExtent
+              : stageTargetOffset.clamp(
+                  _scrollController.position.minScrollExtent,
+                  _scrollController.position.maxScrollExtent,
+                ),
         )
         .toDouble();
 
@@ -999,7 +1071,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
         '|target_wps=${output.targetWordsPerSecond.toStringAsFixed(2)}'
         '|current_wps=${output.wordsPerSecond.toStringAsFixed(2)}'
         '|normal_px_per_word=${_velocityPixelsPerWord!.toStringAsFixed(2)}'
-        '|current_px_per_s=${(output.wordsPerSecond * _velocityPixelsPerWord!).toStringAsFixed(1)}'
+        '|current_px_per_s=${((clamped - currentOffset) / dt).toStringAsFixed(1)}'
+        '|stage_advance=${stageTargetOffset != null}'
+        '|stage_target_px=${stageTargetOffset?.toStringAsFixed(1) ?? "na"}'
         '|offset_px=${clamped.toStringAsFixed(1)}',
       );
     }
@@ -1021,6 +1095,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
     _targetScrollOffset = null;
 
     _previousTickElapsed = Duration.zero;
+    _stageAdvanceAfterWord = null;
+    _stageAdvanceWordsPerSecond = 0;
   }
 
   // ==========================================================================

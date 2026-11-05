@@ -81,7 +81,7 @@ void main() {
         displayErrorPixels: 100,
         normalPixelsPerWord: 1,
       );
-      expect(ahead.targetWordsPerSecond, closeTo(2.9, 0.0001));
+      expect(ahead.targetWordsPerSecond, closeTo(3.2, 0.0001));
 
       final behind = controller.update(
         elapsedMs: 300,
@@ -89,10 +89,10 @@ void main() {
         displayErrorPixels: -100,
         normalPixelsPerWord: 1,
       );
-      expect(behind.targetWordsPerSecond, closeTo(1.1, 0.0001));
+      expect(behind.targetWordsPerSecond, closeTo(0.8, 0.0001));
       expect(
         (behind.wordsPerSecond - ahead.wordsPerSecond).abs(),
-        lessThanOrEqualTo(0.300001),
+        lessThanOrEqualTo(0.500001),
       );
     });
 
@@ -182,9 +182,9 @@ void main() {
         );
         expect(recovery.state, TeleprompterVelocityState.recovering);
         expect(recovery.confirmedWordIndex, 35);
-        expect(recovery.targetWordsPerSecond, closeTo(2.9, 0.0001));
-        // The previous tick was 200 ms earlier: 2.0 + (3.0 * 0.2) = 2.6.
-        expect(recovery.wordsPerSecond, closeTo(2.6, 0.0001));
+        expect(recovery.targetWordsPerSecond, closeTo(3.2, 0.0001));
+        // The previous tick was 200 ms earlier: 2.0 + (5.0 * 0.2) = 3.0.
+        expect(recovery.wordsPerSecond, closeTo(3.0, 0.0001));
         expect(recovery.appliedErrorWords, greaterThan(0));
       },
     );

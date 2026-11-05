@@ -112,6 +112,59 @@ void main() {
     expect(controller.confirmedWordIndex, 11);
   });
 
+  testWidgets('silence traverses stage direction but not normal prose', (tester) async {
+    final intro = List<String>.generate(12, (i) => 'intro$i');
+    final outro = List<String>.generate(12, (i) => 'outro$i');
+    final gapLines = <ScriptLine>[
+      ScriptLine(text: intro.join(' '), words: intro, startWordIndex: 0,
+          type: ScriptLineType.spoken, isCoHost: false),
+      for (var i = 0; i < 6; i++)
+        ScriptLine(text: 'Stage direction $i: adjust camera and lighting',
+            words: const [], startWordIndex: 12,
+            type: ScriptLineType.stageDirection, isCoHost: false),
+      ScriptLine(text: '', words: const [], startWordIndex: 12,
+          type: ScriptLineType.spacer, isCoHost: false),
+      ScriptLine(text: outro.join(' '), words: outro, startWordIndex: 12,
+          type: ScriptLineType.spoken, isCoHost: false),
+    ];
+    Future<double> runPause(List<ScriptLine> testLines, int confirmed) async {
+      final controller = TeleprompterVelocityController()..start();
+      var elapsedMs = 0;
+      await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: TeleprompterView(
+          lines: testLines, currentWordIndex: confirmed,
+          spokenWordCount: 24, followMode: TeleprompterFollowMode.velocityDriven,
+          velocityFollowingActive: true, velocityController: controller,
+          velocityElapsedMilliseconds: () => elapsedMs,
+          velocityBaseWordsPerMinute: () => 120, fontSize: 30,
+        ))),
+      );
+      controller.observeConfirmedWord(wordIndex: confirmed, elapsedMs: 0);
+      elapsedMs = 100;
+      await tester.pump(const Duration(milliseconds: 100));
+      final initial = offset(tester);
+      controller.observeSpeechActivity(speechDetected: false, elapsedMs: 100);
+      for (var i = 0; i < 170; i++) {
+        elapsedMs += 100;
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final travelled = offset(tester) - initial;
+      final atStop = offset(tester);
+      for (var i = 0; i < 30; i++) {
+        elapsedMs += 100;
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(offset(tester), closeTo(atStop, 0.1));
+      return travelled;
+    }
+
+    final stageTravel = await runPause(gapLines, 11);
+    expect(stageTravel, greaterThan(30));
+    await tester.pumpWidget(const SizedBox.shrink());
+    final proseTravel = await runPause(lines, 10);
+    expect(proseTravel, closeTo(0, 0.1));
+  });
+
   testWidgets('velocity anchor uses viewport centre, not legacy reading band', (
     tester,
   ) async {
