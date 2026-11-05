@@ -19,6 +19,7 @@ import '../speech/teleprompter_script_hotwords.dart';
 import '../settings/teleprompter_display_settings.dart';
 import 'teleprompter_transport_overlay.dart';
 import 'teleprompter_view.dart';
+import 'teleprompter_velocity_controller.dart';
 
 // ============================================================================
 // TeleprompterSessionView
@@ -127,6 +128,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   int _currentWordIndex = 0;
 
   int _teleprompterPositionRequestId = 0;
+
+  TeleprompterFollowMode _followMode = TeleprompterFollowMode.positionDriven;
+  final TeleprompterVelocityController _velocityController =
+      TeleprompterVelocityController();
 
   // Monotonic, per-recognition-session timing. A stationary position does not
   // prove that the presenter is speaking; correlate with other diagnostics.
@@ -701,6 +706,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       return;
     }
 
+    _velocityController.stop();
     setState(() {
       _controlsVisible = true;
     });
@@ -746,6 +752,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       return;
     }
 
+    _velocityController.stop();
     setState(() {
       _manualRepositioning = true;
 
@@ -906,6 +913,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     switch (event.type) {
       case SpeechEventType.started:
+        _velocityController.start();
         _followDiagnosticsClock
           ..reset()
           ..start();
@@ -946,6 +954,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         widget.onRunningChanged?.call(true);
 
       case SpeechEventType.stopped:
+        _velocityController.stop();
         _followDiagnosticsClock.stop();
 
         if (_manualRepositioning) {
@@ -984,6 +993,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
+        _velocityController.stop();
         _followDiagnosticsClock.stop();
 
         unawaited(WakelockPlus.disable());
@@ -1020,6 +1030,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     TeleprompterSpeechActivitySnapshot snapshot,
   ) {
     if (!_recognitionRunning || _manualRepositioning) return;
+
+    if (_followMode == TeleprompterFollowMode.velocityDriven) {
+      _velocityController.observeSpeechActivity(
+        speechDetected: snapshot.speechDetected,
+        elapsedMs: _followDiagnosticsClock.elapsedMilliseconds,
+      );
+    }
 
     _speechGapEstimator.observeActivity(
       sustainedSpeechMilliseconds: snapshot.sustainedSpeechMilliseconds,
@@ -1167,6 +1184,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       );
     }
 
+    final firstVelocityAnchor =
+        _followMode == TeleprompterFollowMode.velocityDriven &&
+        result.matched &&
+        _velocityController.confirmedWordIndex == null;
+    if (_followMode == TeleprompterFollowMode.velocityDriven &&
+        result.matched &&
+        (deltaWords > 0 || firstVelocityAnchor)) {
+      _velocityController.observeConfirmedWord(
+        wordIndex: currentWordIndex,
+        elapsedMs: elapsedMs,
+      );
+    }
+
     _logger.fine(
       'TP_MATCH'
       '|elapsed_ms=$elapsedMs'
@@ -1290,6 +1320,15 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               lines: _teleprompterScriptDocument.lines,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
+              followMode: _followMode,
+              velocityFollowingActive: _recognitionRunning &&
+                  !_manualRepositioning && !_controlsVisible,
+              velocityController: _velocityController,
+              velocityElapsedMilliseconds: () =>
+                  _followDiagnosticsClock.elapsedMilliseconds,
+              velocityBaseWordsPerMinute: () =>
+                  _readingRateEstimator.wordsPerMinute,
+              spokenWordCount: _teleprompterScriptDocument.wordCount,
               fontSize: _displayPreferences.fontSize,
               textWidthFraction: _displayPreferences.textWidthFraction,
               mirrorText: _displayPreferences.mirrorText,
@@ -1318,6 +1357,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             mirrorText: _displayPreferences.mirrorText,
             showCurrentWordIndicator:
                 _displayPreferences.showCurrentWordIndicator,
+            followMode: _followMode,
+            onFollowModeChanged: (nextMode) {
+              if (_recognitionRunning || _recognitionStarting) return;
+              _velocityController.stop();
+              setState(() => _followMode = nextMode);
+            },
             onFontSizeChanged: _updateFontSize,
             onFontSizeChangeEnd: (_) {
               unawaited(_saveDisplayPreferences());

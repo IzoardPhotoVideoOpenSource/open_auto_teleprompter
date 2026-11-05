@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../logging/logging_config.dart';
 
 import '../models/script_line.dart';
+import 'teleprompter_velocity_controller.dart';
 
 // ============================================================================
 // TeleprompterView
@@ -45,6 +46,18 @@ class TeleprompterView extends StatefulWidget {
 
   final int positionRequestId;
 
+  final TeleprompterFollowMode followMode;
+
+  final bool velocityFollowingActive;
+
+  final TeleprompterVelocityController? velocityController;
+
+  final int Function()? velocityElapsedMilliseconds;
+
+  final double Function()? velocityBaseWordsPerMinute;
+
+  final int spokenWordCount;
+
   final double fontSize;
 
   final double textWidthFraction;
@@ -76,6 +89,12 @@ class TeleprompterView extends StatefulWidget {
     required this.lines,
     required this.currentWordIndex,
     this.positionRequestId = 0,
+    this.followMode = TeleprompterFollowMode.positionDriven,
+    this.velocityFollowingActive = false,
+    this.velocityController,
+    this.velocityElapsedMilliseconds,
+    this.velocityBaseWordsPerMinute,
+    this.spokenWordCount = 0,
     this.fontSize = 32,
     this.textWidthFraction = 1.0,
     this.mirrorText = false,
@@ -135,6 +154,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   bool _manualScrollActive = false;
 
+  // Visual progress is independent of ScriptMatcher.currentWordIndex.
+  double? _velocityVisualWordPosition;
+  int _lastVelocitySampleMs = -250;
+
   static const double _smoothFollowRate = 4.5;
 
   // Shared scale for all visible, non-spoken text. May become a display setting.
@@ -159,7 +182,22 @@ class _TeleprompterViewState extends State<TeleprompterView>
     _createLineKeys();
 
     _scheduleScroll(mode: _ScrollMode.immediate);
+    if (_canRunVelocity) {
+      _startVelocityTicker();
+    }
   }
+
+  bool get _velocityMode =>
+      widget.followMode == TeleprompterFollowMode.velocityDriven;
+
+  bool get _canRunVelocity =>
+      _velocityMode &&
+      widget.velocityFollowingActive &&
+      !widget.manualRepositioning &&
+      widget.velocityController != null &&
+      widget.velocityElapsedMilliseconds != null &&
+      widget.velocityBaseWordsPerMinute != null &&
+      widget.spokenWordCount > 0;
 
   // ==========================================================================
   // didUpdateWidget
@@ -192,12 +230,42 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final currentWordChanged =
         oldWidget.currentWordIndex != widget.currentWordIndex;
 
-    if (transportPositionChanged) {
-      _scheduleScroll(mode: _ScrollMode.quickReposition);
-    } else if (layoutChanged) {
-      _scheduleScroll(mode: _ScrollMode.immediate);
-    } else if (currentWordChanged && !widget.manualRepositioning) {
-      _scheduleScroll(mode: _ScrollMode.smoothFollow);
+    final modeChanged = oldWidget.followMode != widget.followMode;
+    final wasVelocityRunning =
+        oldWidget.followMode == TeleprompterFollowMode.velocityDriven &&
+        oldWidget.velocityFollowingActive &&
+        !oldWidget.manualRepositioning;
+
+    if (modeChanged || (wasVelocityRunning && !_canRunVelocity)) {
+      _stopSmoothFollower();
+      _velocityVisualWordPosition = null;
+    }
+
+    if (_velocityMode) {
+      if (transportPositionChanged || layoutChanged) {
+        // Explicit transport/layout changes may reposition while stopped.
+        _velocityVisualWordPosition = null;
+        _scheduleScroll(
+          mode: transportPositionChanged
+              ? _ScrollMode.quickReposition
+              : _ScrollMode.immediate,
+        );
+      }
+      if (_canRunVelocity) {
+        _startVelocityTicker();
+      }
+    } else {
+      if (modeChanged) {
+        // Re-enter the position follower at its confirmed word when
+        // switching away from a speculative visual position.
+        _scheduleScroll(mode: _ScrollMode.immediate);
+      } else if (transportPositionChanged) {
+        _scheduleScroll(mode: _ScrollMode.quickReposition);
+      } else if (layoutChanged) {
+        _scheduleScroll(mode: _ScrollMode.immediate);
+      } else if (currentWordChanged && !widget.manualRepositioning) {
+        _scheduleScroll(mode: _ScrollMode.smoothFollow);
+      }
     }
   }
 
@@ -261,6 +329,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
         _manualScrollActive = true;
 
         _stopSmoothFollower();
+        _velocityVisualWordPosition = null;
 
         widget.onManualScrollStart?.call();
       }
@@ -626,6 +695,11 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //
   // ==========================================================================
   void _handleScrollTick(Duration elapsed) {
+    if (_velocityMode) {
+      _handleVelocityTick(elapsed);
+      return;
+    }
+
     if (!_scrollController.hasClients || _targetScrollOffset == null) {
       _stopSmoothFollower();
 
@@ -684,6 +758,143 @@ class _TeleprompterViewState extends State<TeleprompterView>
         '|offset_px=${clampedOffset.toStringAsFixed(1)}'
         '|target_px=${targetScrollOffset.toStringAsFixed(1)}'
         '|remaining_px=${(targetScrollOffset - clampedOffset).toStringAsFixed(1)}',
+      );
+    }
+  }
+
+  // ==========================================================================
+  // Experimental velocity following
+  // ==========================================================================
+  //
+  // The controller is owned by the session. This widget owns only visual word
+  // progress, rendered geometry and frame-by-frame physical movement.
+  //
+  void _startVelocityTicker() {
+    if (!_scrollTicker.isActive) {
+      _previousTickElapsed = Duration.zero;
+      _scrollTicker.start();
+    }
+  }
+
+  double? _scrollOffsetForVisualPosition(double visualWordPosition) {
+    if (widget.spokenWordCount <= 0) {
+      return null;
+    }
+
+    final bounded = visualWordPosition
+        .clamp(0.0, (widget.spokenWordCount - 1).toDouble())
+        .toDouble();
+    final lower = bounded.floor();
+    final upper = bounded.ceil();
+
+    final lowerOffset = _scrollOffsetForWord(
+      lower,
+      includeLineProgress: true,
+    );
+    if (lowerOffset == null) {
+      return null;
+    }
+    if (lower == upper) {
+      return lowerOffset;
+    }
+
+    final upperOffset = _scrollOffsetForWord(
+      upper,
+      includeLineProgress: true,
+    );
+    if (upperOffset == null) {
+      return null;
+    }
+
+    // Consecutive rendered-word coordinates include line wrapping and
+    // intervening headings, stage directions and spaces.
+    return lowerOffset + (upperOffset - lowerOffset) * (bounded - lower);
+  }
+
+  void _handleVelocityTick(Duration elapsed) {
+    if (!_canRunVelocity || !_scrollController.hasClients) {
+      _stopSmoothFollower();
+      return;
+    }
+
+    final controller = widget.velocityController!;
+    final confirmedIndex = controller.confirmedWordIndex;
+    final elapsedMs = widget.velocityElapsedMilliseconds!();
+    final baseWpm = widget.velocityBaseWordsPerMinute!();
+
+    if (confirmedIndex != null && _velocityVisualWordPosition == null) {
+      // A new recognition session is anchored once; future matches alter
+      // velocity only, never directly jump the display to a new word.
+      _velocityVisualWordPosition = confirmedIndex.toDouble();
+      final anchorOffset = _scrollOffsetForVisualPosition(
+        _velocityVisualWordPosition!,
+      );
+      if (anchorOffset != null) {
+        _scrollController.jumpTo(
+          anchorOffset.clamp(
+            _scrollController.position.minScrollExtent,
+            _scrollController.position.maxScrollExtent,
+          ).toDouble(),
+        );
+        _logger.fine(
+          'TP_VELOCITY|event=anchor|word=$confirmedIndex|elapsed_ms=$elapsedMs',
+        );
+      }
+    }
+
+    final previousElapsed = _previousTickElapsed;
+    _previousTickElapsed = elapsed;
+    final dt = (elapsed - previousElapsed).inMicroseconds /
+        Duration.microsecondsPerSecond;
+
+    final errorWords = confirmedIndex == null ||
+            _velocityVisualWordPosition == null
+        ? null
+        : confirmedIndex - _velocityVisualWordPosition!;
+    final output = controller.update(
+      elapsedMs: elapsedMs,
+      baseWordsPerMinute: baseWpm,
+      displayErrorWords: errorWords,
+    );
+
+    if (dt <= 0 || _velocityVisualWordPosition == null) {
+      return;
+    }
+
+    final maxWord = (widget.spokenWordCount - 1).toDouble();
+    _velocityVisualWordPosition = (_velocityVisualWordPosition! +
+            output.wordsPerSecond * dt)
+        .clamp(0.0, maxWord)
+        .toDouble();
+
+    final nextOffset = _scrollOffsetForVisualPosition(
+      _velocityVisualWordPosition!,
+    );
+    if (nextOffset == null) {
+      return;
+    }
+
+    final clamped = nextOffset.clamp(
+      _scrollController.position.minScrollExtent,
+      _scrollController.position.maxScrollExtent,
+    ).toDouble();
+    _scrollController.jumpTo(clamped);
+
+    if (elapsedMs - _lastVelocitySampleMs >= 250) {
+      _lastVelocitySampleMs = elapsedMs;
+      _logger.fine(
+        'TP_VELOCITY'
+        '|event=sample'
+        '|state=${output.state.name}'
+        '|elapsed_ms=$elapsedMs'
+        '|confirmed=${confirmedIndex ?? -1}'
+        '|match_age_ms=${output.matchAgeMs ?? -1}'
+        '|visual_word=${_velocityVisualWordPosition!.toStringAsFixed(2)}'
+        '|error_words=${errorWords?.toStringAsFixed(2) ?? "na"}'
+        '|correction_words=${output.appliedErrorWords.toStringAsFixed(2)}'
+        '|target_wps=${output.targetWordsPerSecond.toStringAsFixed(2)}'
+        '|current_wps=${output.wordsPerSecond.toStringAsFixed(2)}'
+        '|offset_px=${clamped.toStringAsFixed(1)}',
       );
     }
   }

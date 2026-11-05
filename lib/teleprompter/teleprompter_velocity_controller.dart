@@ -3,6 +3,9 @@
 /// This class never moves a Flutter scroll controller or changes the confirmed
 /// matcher position. The caller owns layout, transport, monotonic timestamps,
 /// and conversion between words/second and pixels/second.
+/// Selects the stable position follower or the experimental velocity follower.
+enum TeleprompterFollowMode { positionDriven, velocityDriven }
+
 enum TeleprompterVelocityState {
   inactive,
   waitingForAnchor,
