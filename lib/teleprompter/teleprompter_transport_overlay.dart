@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../settings/teleprompter_display_settings.dart';
-import 'teleprompter_velocity_controller.dart';
 
 // ============================================================================
 // TeleprompterTransportOverlay
@@ -33,9 +32,6 @@ class TeleprompterTransportOverlay extends StatefulWidget {
   final bool mirrorText;
   final bool showCurrentWordIndicator;
 
-  final TeleprompterFollowMode followMode;
-  final ValueChanged<TeleprompterFollowMode> onFollowModeChanged;
-
   final ValueChanged<int> onSeek;
   final VoidCallback onJumpToStart;
   final VoidCallback onJumpToEnd;
@@ -61,8 +57,6 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.textWidthFraction,
     required this.mirrorText,
     required this.showCurrentWordIndicator,
-    required this.followMode,
-    required this.onFollowModeChanged,
     required this.onSeek,
     required this.onJumpToStart,
     required this.onJumpToEnd,
@@ -170,19 +164,6 @@ class _TeleprompterTransportOverlayState
           subtitle: Text(localizations.mirrorTextExplanation),
           value: widget.mirrorText,
           onChanged: widget.onMirrorTextChanged,
-        ),
-        // Temporary experimental control; keep the selected mode local to
-        // this session until velocity following has been field validated.
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Experimental velocity following'),
-          subtitle: const Text('Off: confirmed-position following'),
-          value: widget.followMode == TeleprompterFollowMode.velocityDriven,
-          onChanged: (enabled) => widget.onFollowModeChanged(
-            enabled
-                ? TeleprompterFollowMode.velocityDriven
-                : TeleprompterFollowMode.positionDriven,
-          ),
         ),
       ],
     );

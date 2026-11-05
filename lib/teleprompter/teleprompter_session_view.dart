@@ -129,7 +129,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   int _teleprompterPositionRequestId = 0;
 
-  TeleprompterFollowMode _followMode = TeleprompterFollowMode.positionDriven;
   final TeleprompterVelocityController _velocityController =
       TeleprompterVelocityController();
 
@@ -1031,12 +1030,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   ) {
     if (!_recognitionRunning || _manualRepositioning) return;
 
-    if (_followMode == TeleprompterFollowMode.velocityDriven) {
-      _velocityController.observeSpeechActivity(
-        speechDetected: snapshot.speechDetected,
-        elapsedMs: _followDiagnosticsClock.elapsedMilliseconds,
-      );
-    }
+    _velocityController.observeSpeechActivity(
+      speechDetected: snapshot.speechDetected,
+      elapsedMs: _followDiagnosticsClock.elapsedMilliseconds,
+    );
 
     _speechGapEstimator.observeActivity(
       sustainedSpeechMilliseconds: snapshot.sustainedSpeechMilliseconds,
@@ -1185,12 +1182,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     final firstVelocityAnchor =
-        _followMode == TeleprompterFollowMode.velocityDriven &&
-        result.matched &&
-        _velocityController.confirmedWordIndex == null;
-    if (_followMode == TeleprompterFollowMode.velocityDriven &&
-        result.matched &&
-        (deltaWords > 0 || firstVelocityAnchor)) {
+        result.matched && _velocityController.confirmedWordIndex == null;
+    if (result.matched && (deltaWords > 0 || firstVelocityAnchor)) {
       _velocityController.observeConfirmedWord(
         wordIndex: currentWordIndex,
         elapsedMs: elapsedMs,
@@ -1320,7 +1313,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               lines: _teleprompterScriptDocument.lines,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
-              followMode: _followMode,
               velocityFollowingActive: _recognitionRunning &&
                   !_manualRepositioning && !_controlsVisible,
               velocityController: _velocityController,
@@ -1357,12 +1349,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             mirrorText: _displayPreferences.mirrorText,
             showCurrentWordIndicator:
                 _displayPreferences.showCurrentWordIndicator,
-            followMode: _followMode,
-            onFollowModeChanged: (nextMode) {
-              if (_recognitionRunning || _recognitionStarting) return;
-              _velocityController.stop();
-              setState(() => _followMode = nextMode);
-            },
             onFontSizeChanged: _updateFontSize,
             onFontSizeChangeEnd: (_) {
               unawaited(_saveDisplayPreferences());

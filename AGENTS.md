@@ -7,8 +7,8 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Flutter/Dart application for a speech-following teleprompter, currently developed and device-tested primarily on Android.
 - Speech recognition uses sherpa-onnx streaming Zipformer with teleprompter-script-derived hotwords. Audio capture uses the Flutter `record` package.
 - The app has separate concerns for audio capture and speech recognition (`lib/speech/`), teleprompter-script parsing and matching (`lib/models/`, `lib/matching/`, and related files), and presentation/scrolling (`lib/teleprompter/`).
-- Silero VAD supplies optional speech-activity measurements. Its current use is diagnostic-only; do not silently make it gate recognizer audio or drive display movement.
-- Existing scrolling is position-driven. Any velocity-controlled replacement or alternative is tracked in its GitHub issue; do not assume it is already implemented.
+- Silero VAD supplies optional speech-activity measurements. The velocity-controlled follower uses VAD to stop at pauses and to advance through stage directions at confirmed passage boundaries; it must not gate recognizer audio or directly modify the confirmed matcher position.
+- Speech following uses velocity-controlled scrolling, while transport seeks and manual repositioning remain separate. See GitHub Issue #7 for the design and field-validation history.
 
 ## Source of truth and scope
 

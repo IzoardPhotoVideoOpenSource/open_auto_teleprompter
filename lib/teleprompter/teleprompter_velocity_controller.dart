@@ -1,11 +1,8 @@
-/// Pure-Dart velocity policy for experimental teleprompter speech following.
+/// Pure-Dart velocity policy for teleprompter speech following.
 ///
 /// This class never moves a Flutter scroll controller or changes the confirmed
 /// matcher position. The caller owns layout, transport, monotonic timestamps,
 /// and conversion between words/second and pixels/second.
-/// Selects the stable position follower or the experimental velocity follower.
-enum TeleprompterFollowMode { positionDriven, velocityDriven }
-
 enum TeleprompterVelocityState {
   inactive,
   waitingForAnchor,
@@ -16,7 +13,7 @@ enum TeleprompterVelocityState {
   recovering,
 }
 
-/// Tunable bounds for the experimental velocity policy.
+/// Tunable bounds for the velocity policy.
 ///
 /// Time values are measured against a monotonic clock supplied by the caller.
 class TeleprompterVelocityConfiguration {

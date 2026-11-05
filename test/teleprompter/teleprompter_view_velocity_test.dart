@@ -20,7 +20,7 @@ void main() {
     return tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
   }
 
-  testWidgets('position-driven mode does not scroll without a word update', (
+  testWidgets('stopped teleprompter does not scroll without recognition', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -86,7 +86,6 @@ void main() {
             lines: documentLines,
             currentWordIndex: 11,
             spokenWordCount: 24,
-            followMode: TeleprompterFollowMode.velocityDriven,
             velocityFollowingActive: true,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,
@@ -133,7 +132,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: Scaffold(body: TeleprompterView(
           lines: testLines, currentWordIndex: confirmed,
-          spokenWordCount: 24, followMode: TeleprompterFollowMode.velocityDriven,
+          spokenWordCount: 24,
           velocityFollowingActive: true, velocityController: controller,
           velocityElapsedMilliseconds: () => elapsedMs,
           velocityBaseWordsPerMinute: () => 120, fontSize: 30,
@@ -182,10 +181,10 @@ void main() {
     expect(proseTravel, closeTo(0, 0.1));
   });
 
-  testWidgets('velocity anchor uses viewport centre, not legacy reading band', (
+  testWidgets('velocity anchor consistently uses viewport centre', (
     tester,
   ) async {
-    Future<double> anchoredOffset(double readingPosition) async {
+    Future<double> anchoredOffset() async {
       final controller = TeleprompterVelocityController()..start();
       var elapsedMs = 0;
       await tester.pumpWidget(
@@ -195,12 +194,10 @@ void main() {
               lines: lines,
               currentWordIndex: 30,
               spokenWordCount: words.length,
-              followMode: TeleprompterFollowMode.velocityDriven,
-              velocityFollowingActive: true,
+                velocityFollowingActive: true,
               velocityController: controller,
               velocityElapsedMilliseconds: () => elapsedMs,
               velocityBaseWordsPerMinute: () => 120,
-              readingPosition: readingPosition,
               fontSize: 30,
             ),
           ),
@@ -212,13 +209,12 @@ void main() {
       return offset(tester);
     }
 
-    final offsetAtLegacyBand = await anchoredOffset(0.30);
+    final firstOffset = await anchoredOffset();
     await tester.pumpWidget(const SizedBox.shrink());
-    final offsetAtOtherBand = await anchoredOffset(0.70);
+    final secondOffset = await anchoredOffset();
 
-    // Changing the legacy follower's band must not move the velocity anchor:
-    // both runs position the confirmed word at the physical screen centre.
-    expect(offsetAtLegacyBand, closeTo(offsetAtOtherBand, 1));
+    // Repeated setup places the same word at the same physical centre.
+    expect(firstOffset, closeTo(secondOffset, 1));
   });
 
   testWidgets('first recognition does not reposition the centred opening text', (
@@ -233,12 +229,10 @@ void main() {
             lines: lines,
             currentWordIndex: 0,
             spokenWordCount: words.length,
-            followMode: TeleprompterFollowMode.velocityDriven,
             velocityFollowingActive: true,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,
             velocityBaseWordsPerMinute: () => 120,
-            readingPosition: 0.30,
             fontSize: 30,
           ),
         ),
@@ -267,7 +261,6 @@ void main() {
             lines: lines,
             currentWordIndex: 3,
             spokenWordCount: words.length,
-            followMode: TeleprompterFollowMode.velocityDriven,
             velocityFollowingActive: true,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,
@@ -305,7 +298,6 @@ void main() {
             lines: lines,
             currentWordIndex: 40,
             spokenWordCount: words.length,
-            followMode: TeleprompterFollowMode.velocityDriven,
             velocityFollowingActive: false,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,

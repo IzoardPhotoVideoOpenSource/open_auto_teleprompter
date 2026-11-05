@@ -46,8 +46,6 @@ class TeleprompterView extends StatefulWidget {
 
   final int positionRequestId;
 
-  final TeleprompterFollowMode followMode;
-
   final bool velocityFollowingActive;
 
   final TeleprompterVelocityController? velocityController;
@@ -82,14 +80,11 @@ class TeleprompterView extends StatefulWidget {
 
   final Color nonSpokenTextColor;
 
-  final double readingPosition;
-
   const TeleprompterView({
     super.key,
     required this.lines,
     required this.currentWordIndex,
     this.positionRequestId = 0,
-    this.followMode = TeleprompterFollowMode.positionDriven,
     this.velocityFollowingActive = false,
     this.velocityController,
     this.velocityElapsedMilliseconds,
@@ -107,7 +102,6 @@ class TeleprompterView extends StatefulWidget {
     this.textColor = Colors.white,
     this.currentWordIndicatorColor = const Color(0xFFB8A45A),
     this.nonSpokenTextColor = Colors.white60,
-    this.readingPosition = 0.30,
   });
 
   @override
@@ -123,7 +117,7 @@ class TeleprompterView extends StatefulWidget {
 //   repositioning operations.
 //
 // ============================================================================
-enum _ScrollMode { smoothFollow, quickReposition, immediate }
+enum _ScrollMode { quickReposition, immediate }
 
 // ============================================================================
 // _TeleprompterViewState
@@ -138,7 +132,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
     with SingleTickerProviderStateMixin {
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
-  int _lastScrollSampleMs = -250;
 
   final ScrollController _scrollController = ScrollController();
 
@@ -147,8 +140,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
   late List<GlobalKey> _lineKeys;
 
   late final Ticker _scrollTicker;
-
-  double? _targetScrollOffset;
 
   Duration _previousTickElapsed = Duration.zero;
 
@@ -162,12 +153,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   double _stageAdvanceWordsPerSecond = 0;
   int? _stageAdvanceAfterWord;
 
-  static const double _smoothFollowRate = 4.5;
-
   // Shared scale for all visible, non-spoken text. May become a display setting.
   static const double _nonSpokenFontScale = 0.65;
-
-  static const double _settledDistance = 0.25;
 
   // ==========================================================================
   // initState
@@ -181,18 +168,14 @@ class _TeleprompterViewState extends State<TeleprompterView>
   void initState() {
     super.initState();
 
-    _scrollTicker = createTicker(_handleScrollTick);
+    _scrollTicker = createTicker(_handleVelocityTick);
 
     _createLineKeys();
 
     _scheduleScroll(mode: _ScrollMode.immediate);
   }
 
-  bool get _velocityMode =>
-      widget.followMode == TeleprompterFollowMode.velocityDriven;
-
   bool get _canRunVelocity =>
-      _velocityMode &&
       widget.velocityFollowingActive &&
       !widget.manualRepositioning &&
       widget.velocityController != null &&
@@ -228,49 +211,26 @@ class _TeleprompterViewState extends State<TeleprompterView>
         oldWidget.textWidthFraction != widget.textWidthFraction ||
         oldWidget.lines != widget.lines;
 
-    final currentWordChanged =
-        oldWidget.currentWordIndex != widget.currentWordIndex;
-
-    final modeChanged = oldWidget.followMode != widget.followMode;
     final wasVelocityRunning =
-        oldWidget.followMode == TeleprompterFollowMode.velocityDriven &&
-        oldWidget.velocityFollowingActive &&
-        !oldWidget.manualRepositioning;
-
-    if (modeChanged || (wasVelocityRunning && !_canRunVelocity)) {
+        oldWidget.velocityFollowingActive && !oldWidget.manualRepositioning;
+    if (wasVelocityRunning && !_canRunVelocity) {
       _stopSmoothFollower();
       _velocityVisualWordPosition = null;
       _velocityPixelsPerWord = null;
       _velocityScaleReferenceWord = null;
     }
-
-    if (_velocityMode) {
-      if (transportPositionChanged || layoutChanged) {
-        // Explicit transport/layout changes may reposition while stopped.
-        _velocityVisualWordPosition = null;
-        _velocityPixelsPerWord = null;
-        _velocityScaleReferenceWord = null;
-        _scheduleScroll(
-          mode: transportPositionChanged
-              ? _ScrollMode.quickReposition
-              : _ScrollMode.immediate,
-        );
-      }
-      if (_canRunVelocity) {
-        _startVelocityTicker();
-      }
-    } else {
-      if (modeChanged) {
-        // Re-enter the position follower at its confirmed word when
-        // switching away from a speculative visual position.
-        _scheduleScroll(mode: _ScrollMode.immediate);
-      } else if (transportPositionChanged) {
-        _scheduleScroll(mode: _ScrollMode.quickReposition);
-      } else if (layoutChanged) {
-        _scheduleScroll(mode: _ScrollMode.immediate);
-      } else if (currentWordChanged && !widget.manualRepositioning) {
-        _scheduleScroll(mode: _ScrollMode.smoothFollow);
-      }
+    if (transportPositionChanged || layoutChanged) {
+      _velocityVisualWordPosition = null;
+      _velocityPixelsPerWord = null;
+      _velocityScaleReferenceWord = null;
+      _scheduleScroll(
+        mode: transportPositionChanged
+            ? _ScrollMode.quickReposition
+            : _ScrollMode.immediate,
+      );
+    }
+    if (_canRunVelocity) {
+      _startVelocityTicker();
     }
   }
 
@@ -496,9 +456,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
       _scrollToCurrentWord(mode: mode);
 
-      // Explicit positioning stops the shared ticker. Start experimental
-      // velocity following only after the initial/layout/seek positioning,
-      // rather than starting a ticker which that callback immediately stops.
+      // Restart velocity following after explicit layout or seek positioning.
       if (_canRunVelocity) {
         _startVelocityTicker();
       }
@@ -592,7 +550,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
     final wordCenterY = wordTop.dy + wordRect.height / 2;
 
-    final desiredY = viewportRenderObject.size.height * widget.readingPosition;
+    final desiredY = viewportRenderObject.size.height * 0.5;
 
     var targetOffset = _scrollController.offset + wordCenterY - desiredY;
 
@@ -633,14 +591,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //
   // ==========================================================================
   void _scrollToCurrentWord({required _ScrollMode mode}) {
-    // Before recognition starts, use the same camera-centred coordinate
-    // as the velocity follower. The legacy follower retains its own band.
-    final targetOffset = _velocityMode
-        ? _velocityCentreOffsetForWord(widget.currentWordIndex)
-        : _scrollOffsetForWord(
-            widget.currentWordIndex,
-            includeLineProgress: mode == _ScrollMode.smoothFollow,
-          );
+    final targetOffset = _velocityCentreOffsetForWord(widget.currentWordIndex);
 
     if (targetOffset == null) {
       return;
@@ -663,9 +614,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
     );
 
     switch (mode) {
-      case _ScrollMode.smoothFollow:
-        _setSmoothScrollTarget(clampedOffset.toDouble());
-
       case _ScrollMode.quickReposition:
         _stopSmoothFollower();
 
@@ -683,107 +631,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   }
 
   // ==========================================================================
-  // _setSmoothScrollTarget
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Updates the continuous follower's destination without starting a new
-  //   discrete animation for every matched word.
-  //
-  // ==========================================================================
-  void _setSmoothScrollTarget(double targetScrollOffset) {
-    _targetScrollOffset = targetScrollOffset;
-
-    if (!_scrollTicker.isActive) {
-      _previousTickElapsed = Duration.zero;
-
-      _scrollTicker.start();
-    }
-  }
-
-  // ==========================================================================
-  // _handleScrollTick
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Moves the visual scroll offset a small distance towards the latest target
-  //   on every display frame.
-  //
-  //   New recognition results can replace the target while the follower is
-  //   already moving, producing one continuous motion rather than a sequence
-  //   of start/stop animations.
-  //
-  // ==========================================================================
-  void _handleScrollTick(Duration elapsed) {
-    if (_velocityMode) {
-      _handleVelocityTick(elapsed);
-      return;
-    }
-
-    if (!_scrollController.hasClients || _targetScrollOffset == null) {
-      _stopSmoothFollower();
-
-      return;
-    }
-
-    final targetScrollOffset = _targetScrollOffset!;
-
-    final currentScrollOffset = _scrollController.offset;
-
-    final distance = targetScrollOffset - currentScrollOffset;
-
-    if (distance.abs() <= _settledDistance) {
-      _logger.fine(
-        'TP_SCROLL'
-        '|event=settled'
-        '|elapsed_ms=${_scrollDiagnosticsClock.elapsedMilliseconds}'
-        '|offset_px=${targetScrollOffset.toStringAsFixed(1)}',
-      );
-      _scrollController.jumpTo(targetScrollOffset);
-
-      _stopSmoothFollower();
-
-      return;
-    }
-
-    final elapsedDelta = elapsed - _previousTickElapsed;
-
-    _previousTickElapsed = elapsed;
-
-    final deltaSeconds =
-        elapsedDelta.inMicroseconds / Duration.microsecondsPerSecond;
-
-    if (deltaSeconds <= 0) {
-      return;
-    }
-
-    final followFraction = (deltaSeconds * _smoothFollowRate).clamp(0.0, 1.0);
-
-    final nextScrollOffset = currentScrollOffset + distance * followFraction;
-
-    final clampedOffset = nextScrollOffset.clamp(
-      _scrollController.position.minScrollExtent,
-      _scrollController.position.maxScrollExtent,
-    );
-
-    _scrollController.jumpTo(clampedOffset.toDouble());
-
-    final elapsedMs = _scrollDiagnosticsClock.elapsedMilliseconds;
-    if (elapsedMs - _lastScrollSampleMs >= 250) {
-      _lastScrollSampleMs = elapsedMs;
-      _logger.fine(
-        'TP_SCROLL'
-        '|event=sample'
-        '|elapsed_ms=$elapsedMs'
-        '|offset_px=${clampedOffset.toStringAsFixed(1)}'
-        '|target_px=${targetScrollOffset.toStringAsFixed(1)}'
-        '|remaining_px=${(targetScrollOffset - clampedOffset).toStringAsFixed(1)}',
-      );
-    }
-  }
-
-  // ==========================================================================
-  // Experimental velocity following
+  // Velocity-controlled speech following
   // ==========================================================================
   //
   // The controller is owned by the session. This widget owns only visual word
@@ -911,19 +759,13 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return widget.lines[nextLineIndex].startWordIndex;
   }
 
-  // Experimental following targets the physical centre of the viewport.
-  // The original follower retains its configured readingPosition.
+  // Speech following targets the physical centre of the viewport.
   double? _velocityCentreOffsetForWord(int wordIndex) {
     final offset = _scrollOffsetForWord(
       wordIndex,
       includeLineProgress: false,
     );
-    final viewport = _viewportKey.currentContext?.findRenderObject();
-    if (offset == null || viewport is! RenderBox) {
-      return null;
-    }
-    return offset +
-        (widget.readingPosition - 0.5) * viewport.size.height;
+    return offset;
   }
 
   // Fractional progress logging uses the same centre reference as the
@@ -933,12 +775,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       wordIndex,
       includeLineProgress: true,
     );
-    final viewport = _viewportKey.currentContext?.findRenderObject();
-    if (offset == null || viewport is! RenderBox) {
-      return null;
-    }
-    return offset +
-        (widget.readingPosition - 0.5) * viewport.size.height;
+    return offset;
   }
 
   void _handleVelocityTick(Duration elapsed) {
@@ -1100,8 +937,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
     if (_scrollTicker.isActive) {
       _scrollTicker.stop();
     }
-
-    _targetScrollOffset = null;
 
     _previousTickElapsed = Duration.zero;
     _stageAdvanceAfterWord = null;
