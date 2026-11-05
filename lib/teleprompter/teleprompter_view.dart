@@ -421,6 +421,117 @@ class _TeleprompterViewState extends State<TeleprompterView>
   }
 
   // ==========================================================================
+  // _scrollOffsetForWord
+  // ==========================================================================
+  //
+  // Purpose:
+  //   Returns the absolute, unclamped scroll offset for a spoken word using
+  //   its rendered geometry. A smooth-follow coordinate includes horizontal
+  //   progress through the visual line; transport positioning does not.
+  //
+  //   This measurement is independent of scrolling, allowing a future
+  //   velocity follower to derive layout-aware pixels-per-word from adjacent
+  //   word coordinates, even across wraps and non-spoken elements.
+  //
+  //   Returns null if geometry is unavailable. Do not clamp here: clamping
+  //   would flatten measured spacing near the ends of the document.
+  //
+  // ==========================================================================
+  double? _scrollOffsetForWord(
+    int wordIndex, {
+    required bool includeLineProgress,
+  }) {
+    if (!_scrollController.hasClients) {
+      return null;
+    }
+
+    final lineIndex = _findLineForWord(wordIndex);
+
+    if (lineIndex < 0 || lineIndex >= _lineKeys.length) {
+      return null;
+    }
+
+    final line = widget.lines[lineIndex];
+
+    if (!line.isSpoken) {
+      return null;
+    }
+
+    final lineContext = _lineKeys[lineIndex].currentContext;
+
+    if (lineContext == null) {
+      return null;
+    }
+
+    final renderObject = lineContext.findRenderObject();
+
+    if (renderObject is! RenderParagraph) {
+      return null;
+    }
+
+    final viewportContext = _viewportKey.currentContext;
+
+    if (viewportContext == null) {
+      return null;
+    }
+
+    final viewportRenderObject = viewportContext.findRenderObject();
+
+    if (viewportRenderObject is! RenderBox) {
+      return null;
+    }
+
+    final characterRange = _wordCharacterRange(line, wordIndex);
+
+    if (characterRange == null) {
+      return null;
+    }
+
+    final boxes = renderObject.getBoxesForSelection(
+      TextSelection(
+        baseOffset: characterRange.$1,
+        extentOffset: characterRange.$2,
+      ),
+    );
+
+    if (boxes.isEmpty) {
+      return null;
+    }
+
+    final wordRect = boxes.first.toRect();
+
+    final wordTop = renderObject.localToGlobal(
+      Offset(wordRect.left, wordRect.top),
+      ancestor: viewportRenderObject,
+    );
+
+    final wordCenterY = wordTop.dy + wordRect.height / 2;
+
+    final desiredY = viewportRenderObject.size.height * widget.readingPosition;
+
+    var targetOffset = _scrollController.offset + wordCenterY - desiredY;
+
+    if (includeLineProgress && renderObject.size.width > 0) {
+      final wordCenterX = wordRect.left + wordRect.width / 2;
+
+      var lineProgress = (wordCenterX / renderObject.size.width).clamp(
+        0.0,
+        1.0,
+      );
+
+      if (Directionality.of(context) == TextDirection.rtl) {
+        lineProgress = 1.0 - lineProgress;
+      }
+
+      final visualLineHeight = widget.fontSize * widget.lineHeight;
+
+      targetOffset += (lineProgress - 0.5) * visualLineHeight;
+    }
+
+    return targetOffset;
+  }
+
+  // ==========================================================================
   // _scrollToCurrentWord
   // ==========================================================================
   //
@@ -437,91 +548,13 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //
   // ==========================================================================
   void _scrollToCurrentWord({required _ScrollMode mode}) {
-    if (!_scrollController.hasClients) {
-      return;
-    }
-
-    final lineIndex = _findLineForWord(widget.currentWordIndex);
-
-    if (lineIndex < 0 || lineIndex >= _lineKeys.length) {
-      return;
-    }
-
-    final line = widget.lines[lineIndex];
-
-    if (!line.isSpoken) {
-      return;
-    }
-
-    final lineContext = _lineKeys[lineIndex].currentContext;
-
-    if (lineContext == null) {
-      return;
-    }
-
-    final renderObject = lineContext.findRenderObject();
-
-    if (renderObject is! RenderParagraph) {
-      return;
-    }
-
-    final viewportContext = _viewportKey.currentContext;
-
-    if (viewportContext == null) {
-      return;
-    }
-
-    final viewportRenderObject = viewportContext.findRenderObject();
-
-    if (viewportRenderObject is! RenderBox) {
-      return;
-    }
-
-    final characterRange = _wordCharacterRange(line, widget.currentWordIndex);
-
-    if (characterRange == null) {
-      return;
-    }
-
-    final boxes = renderObject.getBoxesForSelection(
-      TextSelection(
-        baseOffset: characterRange.$1,
-        extentOffset: characterRange.$2,
-      ),
+    final targetOffset = _scrollOffsetForWord(
+      widget.currentWordIndex,
+      includeLineProgress: mode == _ScrollMode.smoothFollow,
     );
 
-    if (boxes.isEmpty) {
+    if (targetOffset == null) {
       return;
-    }
-
-    final wordRect = boxes.first.toRect();
-
-    final wordTop = renderObject.localToGlobal(
-      Offset(wordRect.left, wordRect.top),
-      ancestor: viewportRenderObject,
-    );
-
-    final wordCenterY = wordTop.dy + wordRect.height / 2;
-
-    final desiredY = viewportRenderObject.size.height * widget.readingPosition;
-
-    var targetOffset = _scrollController.offset + wordCenterY - desiredY;
-
-    if (mode == _ScrollMode.smoothFollow && renderObject.size.width > 0) {
-      final wordCenterX = wordRect.left + wordRect.width / 2;
-
-      var lineProgress = (wordCenterX / renderObject.size.width).clamp(
-        0.0,
-        1.0,
-      );
-
-      if (Directionality.of(context) == TextDirection.rtl) {
-        lineProgress = 1.0 - lineProgress;
-      }
-
-      final visualLineHeight = widget.fontSize * widget.lineHeight;
-
-      targetOffset += (lineProgress - 0.5) * visualLineHeight;
     }
 
     final clampedOffset = targetOffset.clamp(
