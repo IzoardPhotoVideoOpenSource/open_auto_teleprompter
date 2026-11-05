@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:logging/logging.dart';
+
+import '../logging/logging_config.dart';
 
 import '../models/script_line.dart';
 
@@ -114,6 +117,10 @@ enum _ScrollMode { smoothFollow, quickReposition, immediate }
 // ============================================================================
 class _TeleprompterViewState extends State<TeleprompterView>
     with SingleTickerProviderStateMixin {
+  static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
+  final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
+  int _lastScrollSampleMs = -250;
+
   final ScrollController _scrollController = ScrollController();
 
   final GlobalKey _viewportKey = GlobalKey();
@@ -129,6 +136,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
   bool _manualScrollActive = false;
 
   static const double _smoothFollowRate = 4.5;
+
+  // Shared scale for all visible, non-spoken text. May become a display setting.
+  static const double _nonSpokenFontScale = 0.65;
 
   static const double _settledDistance = 0.25;
 
@@ -519,6 +529,17 @@ class _TeleprompterViewState extends State<TeleprompterView>
       _scrollController.position.maxScrollExtent,
     );
 
+    _logger.fine(
+      'TP_SCROLL'
+      '|event=target'
+      '|mode=${mode.name}'
+      '|word=${widget.currentWordIndex}'
+      '|elapsed_ms=${_scrollDiagnosticsClock.elapsedMilliseconds}'
+      '|current_px=${_scrollController.offset.toStringAsFixed(1)}'
+      '|target_px=${clampedOffset.toStringAsFixed(1)}'
+      '|distance_px=${(clampedOffset - _scrollController.offset).toStringAsFixed(1)}',
+    );
+
     switch (mode) {
       case _ScrollMode.smoothFollow:
         _setSmoothScrollTarget(clampedOffset.toDouble());
@@ -585,6 +606,12 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final distance = targetScrollOffset - currentScrollOffset;
 
     if (distance.abs() <= _settledDistance) {
+      _logger.fine(
+        'TP_SCROLL'
+        '|event=settled'
+        '|elapsed_ms=${_scrollDiagnosticsClock.elapsedMilliseconds}'
+        '|offset_px=${targetScrollOffset.toStringAsFixed(1)}',
+      );
       _scrollController.jumpTo(targetScrollOffset);
 
       _stopSmoothFollower();
@@ -613,6 +640,19 @@ class _TeleprompterViewState extends State<TeleprompterView>
     );
 
     _scrollController.jumpTo(clampedOffset.toDouble());
+
+    final elapsedMs = _scrollDiagnosticsClock.elapsedMilliseconds;
+    if (elapsedMs - _lastScrollSampleMs >= 250) {
+      _lastScrollSampleMs = elapsedMs;
+      _logger.fine(
+        'TP_SCROLL'
+        '|event=sample'
+        '|elapsed_ms=$elapsedMs'
+        '|offset_px=${clampedOffset.toStringAsFixed(1)}'
+        '|target_px=${targetScrollOffset.toStringAsFixed(1)}'
+        '|remaining_px=${(targetScrollOffset - clampedOffset).toStringAsFixed(1)}',
+      );
+    }
   }
 
   // ==========================================================================
@@ -776,7 +816,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
           textAlign: TextAlign.center,
           style: TextStyle(
             color: widget.nonSpokenTextColor,
-            fontSize: widget.fontSize * 0.78,
+            fontSize: widget.fontSize * _nonSpokenFontScale,
             height: widget.lineHeight,
             fontStyle: FontStyle.italic,
           ),
@@ -792,9 +832,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // Purpose:
   //   Builds visible non-spoken Markdown heading text.
   //
-  //   Headings are larger and italic so document structure is immediately
-  //   apparent while prompting. Italic presentation is the teleprompter's
-  //   visual convention for visible text that should not be spoken.
+  //   Headings share the smaller non-spoken text scale and italic styling
+  //   with stage directions. Their padding retains a visual section break.
   //
   //   Headings do not participate in speech matching or current-word
   //   highlighting.
@@ -809,7 +848,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
         textAlign: TextAlign.center,
         style: TextStyle(
           color: widget.nonSpokenTextColor,
-          fontSize: widget.fontSize * 1.20,
+          fontSize: widget.fontSize * _nonSpokenFontScale,
           height: widget.lineHeight,
           fontStyle: FontStyle.italic,
           fontWeight: FontWeight.normal,

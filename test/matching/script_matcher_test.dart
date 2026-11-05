@@ -136,6 +136,79 @@ void main() {
       expect(matcher.currentWord, 'crème');
     });
 
+    test('British script matches American recognition spelling', () {
+      final document = _createDocument(
+        'The camera and display use different colour systems.',
+      );
+      final matcher = ScriptMatcher(document: document);
+      matcher.setCurrentWordIndex(document.words.indexOf('display'));
+
+      final result = matcher.processTranscript(
+        'DIFFERENT COLOR SYSTEMS',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.wordsUsed, 3);
+      expect(matcher.currentWordIndex, document.words.indexOf('systems.'));
+      expect(document.wordAt(6), 'colour');
+      expect(document.normalizedWordAt(6), 'color');
+    });
+
+    test('American script matches British recognition spelling', () {
+      final matcher = _createMatcher(
+        'We organize the color program in the center.',
+      );
+
+      final result = matcher.processTranscript(
+        'ORGANISE THE COLOUR PROGRAMME IN THE CENTRE',
+        isFinal: true,
+      );
+
+      expect(result.matched, isTrue);
+      expect(matcher.currentWord, 'center.');
+    });
+
+    test('French document does not apply English spelling equivalents', () {
+      final document = ScriptParser().parse('Le programme est au centre.');
+      // The document is constructed with an explicit regional tag to ensure
+      // future multilingual models don't inherit English transformations.
+      final frenchDocument = TeleprompterDocument(
+        sourceText: document.sourceText,
+        lines: document.lines,
+        declaredTeleprompterScriptLanguageTag: 'fr-CA',
+      );
+
+      expect(frenchDocument.normalizedWordAt(1), 'programme');
+      expect(frenchDocument.normalizedWordAt(4), 'centre');
+      expect(document.normalizedWordAt(1), 'program');
+    });
+
+    test('equivalence also supports a distant recovery phrase', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'The opening words establish the current reading position. '
+        'Some other sentences explain the camera and its operation. '
+        'More words make this a sufficiently long passage to recover. '
+        'The display uses different colour systems in its output.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('incorrect text', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript(
+        'DIFFERENT COLOR SYSTEMS IN',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.wordsUsed, 4);
+      expect(matcher.currentWordIndex, document.words.indexOf('in'));
+    });
+
     test('stage directions do not interfere with matching', () {
       final document = _createDocument(
         'Before the pause.\n'
@@ -280,6 +353,286 @@ void main() {
       expect(result.wordsUsed, 3);
 
       expect(matcher.currentWordIndex, greaterThan(0));
+    });
+
+    test(
+      'recovers on a distinctive three-word phrase before a fourth word',
+      () {
+        var elapsed = Duration.zero;
+        final document = _createDocument(
+          'A LUT can help but it is not necessarily the same thing as a '
+          'colour space transform. '
+          'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
+          'or use ST2084 for a PQ delivery.',
+        );
+        final matcher = ScriptMatcher(
+          document: document,
+          recoveryElapsedTime: () => elapsed,
+        );
+        matcher.setCurrentWordIndex(document.words.indexOf('transform.'));
+        matcher.processTranscript('indiving she', isFinal: false);
+        elapsed = const Duration(seconds: 2);
+
+        // Sherpa produced RESOLVE WE MIGHT before it recognised TRANSFORM.
+        final result = matcher.processTranscript(
+          'INDIVING SHE RESOLVE WE MIGHT',
+          isFinal: false,
+        );
+
+        expect(result.matched, isTrue);
+        expect(result.wordsUsed, 3);
+        expect(matcher.currentWordIndex, document.words.indexOf('might'));
+      },
+    );
+
+    test('three-word recovery rejects repeated distant evidence', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Starting passage has enough words to establish the position. '
+        'Several other words separate the first and second examples. '
+        'Resolve we might encounter an unusual expression here. '
+        'Many more words lead to the next example in the passage. '
+        'Resolve we might continue with another example today.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unrecognised', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript(
+        'RESOLVE WE MIGHT',
+        isFinal: false,
+      );
+
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
+    });
+
+    test('three common short words cannot trigger distant recovery', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'An opening sentence sets the place for the presenter. '
+        'Many other words intervene before the phrase at the end. '
+        'For a PQ delivery additional transforms are available.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unrecognised', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript('FOR A PQ', isFinal: false);
+
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
+    });
+
+    test(
+      'recovers past misrecognised EOTF terms using nearby ordinary words',
+      () {
+        var elapsed = Duration.zero;
+        final document = _createDocument(
+          'Opening words before the challenging technical passage. '
+          'Several ordinary sentences follow before the acronyms begin. '
+          'The camera and monitor can display images in different ways. '
+          'In DaVinci Resolve we might transform Rec.2020 into Rec.2100 HLG '
+          'or use ST2084 for a PQ delivery. '
+          'The EOTF OETF and OOTF describe different stages of the signal '
+          'and confusing these terms can lead to unexpected brightness.',
+        );
+        final matcher = ScriptMatcher(
+          document: document,
+          recoveryElapsedTime: () => elapsed,
+        );
+
+        // Simulate continued recognition without any usable local match.
+        expect(
+          matcher
+              .processTranscript(
+                'unrecognised technical speech',
+                isFinal: false,
+              )
+              .matched,
+          isFalse,
+        );
+        elapsed = const Duration(seconds: 2);
+
+        final result = matcher.processTranscript(
+          'PIQUA DELIVERY THE EOT F O E T F AND O O T F '
+          'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+          isFinal: false,
+        );
+
+        expect(result.matched, isTrue);
+        expect(result.wordsUsed, 4);
+        expect(matcher.currentWordIndex, document.words.indexOf('signal'));
+        expect(matcher.currentWordIndex, greaterThan(10));
+      },
+    );
+
+    test('does not widen search before the recovery delay', () {
+      var elapsed = Duration.zero;
+      final matcher = _createMatcher(
+        'Alpha beta gamma delta epsilon zeta eta theta iota kappa '
+        'lambda mu nu xi omicron pi rho sigma tau upsilon '
+        'distinctive passage appears here at last.',
+      );
+      // Using a separate matcher with injectable time keeps the test
+      // deterministic without waiting in real time.
+      final controlled = ScriptMatcher(
+        document: matcher.document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      controlled.processTranscript('unknown speech', isFinal: false);
+      elapsed = const Duration(milliseconds: 1400);
+      final result = controlled.processTranscript(
+        'distinctive passage appears here',
+        isFinal: false,
+      );
+      expect(result.matched, isFalse);
+      expect(controlled.currentWordIndex, 0);
+    });
+
+    test('rejects ambiguous repeated phrases in the wider window', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Beginning words provide a position anchor for the speaker. '
+        'Many other words appear here before the repeated text. '
+        'Describe different stages of the signal and then continue. '
+        'Several intervening phrases occupy the following lines of text. '
+        'Describe different stages of the signal and then continue.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unknown speech', isFinal: false);
+      elapsed = const Duration(seconds: 3);
+      final result = matcher.processTranscript(
+        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+        isFinal: false,
+      );
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
+    });
+
+    test('nearby duplicate also blocks an otherwise unique distant recovery', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Describe different stages of the signal in our opening words. '
+        'Many intervening words help the presenter move on with this passage. '
+        'The camera and the monitor should agree on output transforms. '
+        'Describe different stages of the signal once again at the end.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unknown', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+      final result = matcher.processTranscript(
+        'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+        isFinal: false,
+      );
+      // The same four-word sequences exist near the current position and
+      // farther ahead, so the wider recovery search must reject them.
+      expect(matcher.currentWordIndex, lessThanOrEqualTo(10));
+      expect(result.index, lessThanOrEqualTo(10));
+    });
+
+    test(
+      'recent final evidence takes precedence over stale earlier phrases',
+      () {
+        var elapsed = Duration.zero;
+        final document = _createDocument(
+          'Starting point with other words we might mention. '
+          'Some ordinary words occupy the space between these ideas. '
+          'Even more ordinary speech carries on for a while. '
+          'The EOTF and OETF describe different stages of the signal.',
+        );
+        final matcher = ScriptMatcher(
+          document: document,
+          recoveryElapsedTime: () => elapsed,
+        );
+        matcher.processTranscript('unrelated recognition', isFinal: false);
+        elapsed = const Duration(seconds: 2);
+        final result = matcher.processTranscript(
+          'WE MIGHT PEKIU DELIVERY E O T F '
+          'DESCRIBE DIFFERENT STAGES OF THE SIGNAL',
+          isFinal: true,
+        );
+        expect(result.matched, isTrue);
+        expect(matcher.currentWordIndex, document.words.indexOf('signal.'));
+      },
+    );
+
+    test(
+      'nearby plural wording prevents a jump to a repeated singular phrase',
+      () {
+        final document = _createDocument(
+          'The aim is to keep the presenters place even when one or two '
+          'unfamiliar expressions are missed. The words before and after '
+          'an unfamiliar expression often tell us enough to continue safely.',
+        );
+        final matcher = ScriptMatcher(document: document);
+        final firstUnfamiliar = document.words.indexOf('unfamiliar');
+        final firstExpressions = document.words.indexOf('expressions');
+        final secondExpression = document.words.indexOf('expression');
+
+        matcher.setCurrentWordIndex(firstUnfamiliar);
+        final result = matcher.processTranscript(
+          'UNFAMILIAR EXPRESSION',
+          isFinal: false,
+        );
+
+        expect(result.matched, isTrue);
+        expect(result.index, firstExpressions);
+        expect(result.index, isNot(secondExpression));
+        expect(matcher.currentWordIndex, firstExpressions);
+      },
+    );
+
+    test('a genuinely distant exact phrase still matches without nearby variant', () {
+      final document = _createDocument(
+        'An ordinary opening passage describes a familiar concept before '
+        'another unrelated thought. At last an unfamiliar expression appears.',
+      );
+      final matcher = ScriptMatcher(document: document);
+      matcher.setCurrentWordIndex(document.words.indexOf('another'));
+
+      final result = matcher.processTranscript(
+        'UNFAMILIAR EXPRESSION',
+        isFinal: false,
+      );
+
+      expect(result.matched, isTrue);
+      expect(result.index, document.words.indexOf('expression'));
+    });
+
+    test('manual seek clears accumulated recovery time', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'One two three four five six seven eight nine ten '
+        'eleven twelve thirteen fourteen fifteen sixteen '
+        'distinctive recovery phrase comes now.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+      matcher.processTranscript('unknown speech', isFinal: false);
+      elapsed = const Duration(seconds: 5);
+      matcher.setCurrentWordIndex(0);
+      // The first result after seeking establishes a new timing anchor.
+      final result = matcher.processTranscript(
+        'distinctive recovery phrase comes',
+        isFinal: false,
+      );
+      expect(result.matched, isFalse);
+      expect(matcher.currentWordIndex, 0);
     });
   });
 }

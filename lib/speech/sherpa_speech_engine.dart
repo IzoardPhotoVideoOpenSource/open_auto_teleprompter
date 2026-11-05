@@ -12,6 +12,9 @@ import 'speech_engine.dart';
 import 'speech_event.dart';
 import 'audio_input.dart';
 import 'record_audio_input.dart';
+import 'teleprompter_audio_activity_meter.dart';
+import 'teleprompter_voice_activity_detector.dart';
+import 'teleprompter_speech_activity_snapshot.dart';
 import '../logging/logging_config.dart';
 
 // ============================================================================
@@ -64,6 +67,14 @@ class SherpaSpeechEngine implements SpeechEngine {
   final StreamController<ModelDownloadEvent> _modelDownloadEventController =
       StreamController<ModelDownloadEvent>.broadcast();
 
+  final StreamController<TeleprompterSpeechActivitySnapshot>
+      _speechActivityController =
+      StreamController<TeleprompterSpeechActivitySnapshot>.broadcast();
+
+  @override
+  Stream<TeleprompterSpeechActivitySnapshot> get speechActivitySnapshots =>
+      _speechActivityController.stream;
+
   sherpa.OnlineRecognizer? _recognizer;
   sherpa.OnlineStream? _stream;
 
@@ -111,6 +122,15 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   bool _timingFirstResultLogged = false;
 
+  // Throttled capture-delivery telemetry (not voice activity detection).
+  int _lastAudioActivityLogMs = -1000;
+  int _audioFramesReceived = 0;
+  final TeleprompterAudioActivityMeter _audioActivityMeter =
+      TeleprompterAudioActivityMeter();
+  final TeleprompterVoiceActivityDetector _voiceActivityDetector =
+      TeleprompterVoiceActivityDetector();
+  bool _vadInputRateWarningLogged = false;
+
   // ============================================================================
   // _beginTimingSession
   // ============================================================================
@@ -130,6 +150,11 @@ class SherpaSpeechEngine implements SpeechEngine {
     _timingFirstAudioLogged = false;
     _timingFirstDecodeLogged = false;
     _timingFirstResultLogged = false;
+    _lastAudioActivityLogMs = -1000;
+    _audioFramesReceived = 0;
+    _audioActivityMeter.reset();
+    _voiceActivityDetector.reset();
+    _vadInputRateWarningLogged = false;
 
     _logTiming('start_requested');
   }
@@ -377,6 +402,10 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     try {
       await _ensureRecognizer();
+
+      // VAD is optional and diagnostic-only; recognition must work without it.
+      final vadAvailable = await _voiceActivityDetector.prepare();
+      _logger.fine('TP_VAD|event=prepared|available=$vadAvailable');
 
       logPreparationTiming('prepare_complete');
 
@@ -689,6 +718,83 @@ class SherpaSpeechEngine implements SpeechEngine {
             )
           : _pcm16ToFloat32(bytes);
 
+      // This is an RMS-based energy gate, not verified voice activity.
+      _audioActivityMeter.observe(samples, sampleRate: format.sampleRate);
+      if (_voiceActivityDetector.available) {
+        if (format.sampleRate == TeleprompterVoiceActivityDetector.sampleRate) {
+          try {
+            _voiceActivityDetector.observe(
+              samples,
+              captureSampleRate: format.sampleRate,
+              onTransition: (transition) {
+                _logger.fine(
+                  'TP_VAD'
+                  '|event=${transition.speechDetected ? "speech_start" : "speech_end"}'
+                  '|session=$_timingSessionId'
+                  '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+                  '|audio_ms=${transition.audioMilliseconds}'
+                  '${transition.speechDurationMilliseconds == null ? "" : "|speech_duration_ms=${transition.speechDurationMilliseconds}"}',
+                );
+              },
+            );
+          } catch (error) {
+            _logger.warning('TP_VAD|event=disabled_after_error|error=$error');
+            _voiceActivityDetector.dispose();
+          }
+        } else if (!_vadInputRateWarningLogged) {
+          _vadInputRateWarningLogged = true;
+          _logger.fine(
+            'TP_VAD|event=unsupported_input_rate|sample_rate=${format.sampleRate}',
+          );
+        }
+      }
+      _audioFramesReceived += samples.length;
+      final audioElapsedMs = _timingStopwatch?.elapsedMilliseconds ?? -1;
+      if (audioElapsedMs >= 0 &&
+          audioElapsedMs - _lastAudioActivityLogMs >= 1000) {
+        _lastAudioActivityLogMs = audioElapsedMs;
+        _logger.fine(
+          'TP_AUDIO_ACTIVITY'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=$audioElapsedMs'
+          '|frames=$_audioFramesReceived'
+          '|sample_rate=${format.sampleRate}'
+          '|channels=${format.channelCount}',
+        );
+        _logger.fine(
+          'TP_VAD'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=$audioElapsedMs'
+          '|available=${_voiceActivityDetector.available}'
+          '|speech_detected=${_voiceActivityDetector.speechDetected}'
+          '|speech_ms=${_voiceActivityDetector.speechMilliseconds}'
+          '|observed_ms=${_voiceActivityDetector.observedMilliseconds}',
+        );
+        if (_voiceActivityDetector.available && !_speechActivityController.isClosed) {
+          _speechActivityController.add(
+            TeleprompterSpeechActivitySnapshot(
+              observedMilliseconds: _voiceActivityDetector.observedMilliseconds,
+              speechMilliseconds: _voiceActivityDetector.speechMilliseconds,
+              sustainedSpeechMilliseconds:
+                  _voiceActivityDetector.sustainedSpeechMilliseconds,
+              speechDetected: _voiceActivityDetector.speechDetected,
+              speechRunId: _voiceActivityDetector.speechRunId,
+            ),
+          );
+        }
+        _logger.fine(
+          'TP_ENERGY_ACTIVITY'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=$audioElapsedMs'
+          '|rms=${_audioActivityMeter.lastRms.toStringAsFixed(4)}'
+          '|above_threshold=${_audioActivityMeter.isAboveThreshold}'
+          '|active_ms=${_audioActivityMeter.activeMilliseconds.toStringAsFixed(0)}'
+          '|captured_ms=${_audioActivityMeter.capturedMilliseconds.toStringAsFixed(0)}'
+          '|active_fraction=${_audioActivityMeter.activeFraction.toStringAsFixed(3)}'
+          '|threshold_rms=${_audioActivityMeter.thresholdRms}',
+        );
+      }
+
       _stream!.acceptWaveform(samples: samples, sampleRate: format.sampleRate);
 
       while (_recognizer!.isReady(_stream!)) {
@@ -714,6 +820,13 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       if (isEndpoint) {
         if (text.isNotEmpty) {
+          _logger.fine(
+            'TP_RECOGNITION'
+            '|session=$_timingSessionId'
+            '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+            '|final=true'
+            '|text=${_audioLogValue(text)}',
+          );
           _speechEventController.add(
             SpeechEvent.result(text: text, isFinal: true),
           );
@@ -728,6 +841,14 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       if (text.isNotEmpty && text != _lastPartial) {
         _lastPartial = text;
+
+        _logger.fine(
+          'TP_RECOGNITION'
+          '|session=$_timingSessionId'
+          '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+          '|final=false'
+          '|text=${_audioLogValue(text)}',
+        );
 
         _speechEventController.add(
           SpeechEvent.result(text: text, isFinal: false),
@@ -803,21 +924,23 @@ class SherpaSpeechEngine implements SpeechEngine {
   void _handleAudioError(Object error, StackTrace stackTrace) {
     if (!_listening || _audioFailurePending || _disposeRequested) return;
     _audioFailurePending = true;
-    unawaited(_enqueueLifecycle(() async {
-      try {
-        await _stopRecognitionInternal(emitStopped: false);
-        if (!_disposed && !_disposeRequested) {
-          _speechEventController.add(
-            SpeechEvent.failed(
-              resultCode: SpeechResultCode.audioInputError,
-              message: 'Microphone input stream failed: $error',
-            ),
-          );
+    unawaited(
+      _enqueueLifecycle(() async {
+        try {
+          await _stopRecognitionInternal(emitStopped: false);
+          if (!_disposed && !_disposeRequested) {
+            _speechEventController.add(
+              SpeechEvent.failed(
+                resultCode: SpeechResultCode.audioInputError,
+                message: 'Microphone input stream failed: $error',
+              ),
+            );
+          }
+        } finally {
+          _audioFailurePending = false;
         }
-      } finally {
-        _audioFailurePending = false;
-      }
-    }));
+      }),
+    );
   }
 
   // Preserve the original startup exception if cleanup also fails.
@@ -835,7 +958,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     _lifecycleQueue = completion.then<void>(
       (_) {},
       onError: (Object error, StackTrace trace) {
-        _logger.warning('TP_AUDIO|event=lifecycle_operation_failed|error=$error');
+        _logger.warning(
+          'TP_AUDIO|event=lifecycle_operation_failed|error=$error',
+        );
       },
     );
     return completion;
@@ -859,8 +984,10 @@ class SherpaSpeechEngine implements SpeechEngine {
           _stream = null;
           _recognizer?.free();
           _recognizer = null;
+          _voiceActivityDetector.dispose();
           _timingStopwatch?.stop();
           await _speechEventController.close();
+          await _speechActivityController.close();
           await _modelDownloadEventController.close();
         }
       }

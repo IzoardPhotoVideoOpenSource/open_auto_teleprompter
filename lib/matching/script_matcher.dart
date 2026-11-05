@@ -26,6 +26,17 @@ class ScriptMatcher {
 
   final bool skipCoHostLines;
 
+  // A wider search is permitted only after a sustained absence of progress.
+  // These defaults are deliberately conservative and are separately testable.
+  final Duration recoveryDelay;
+  final int recoveryLookaheadWindow;
+  final Duration Function()? _recoveryElapsedOverride;
+  final Stopwatch _recoveryClock = Stopwatch()..start();
+  Duration? _lastAdvanceAt;
+
+  Duration get _recoveryElapsed =>
+      _recoveryElapsedOverride?.call() ?? _recoveryClock.elapsed;
+
   late final List<_TeleprompterScriptRecognitionAlias>
   _teleprompterScriptRecognitionAliases;
 
@@ -43,7 +54,10 @@ class ScriptMatcher {
     required this.document,
     this.lookaheadWindow = 10,
     this.skipCoHostLines = true,
-  }) {
+    this.recoveryDelay = const Duration(milliseconds: 1500),
+    this.recoveryLookaheadWindow = 80,
+    Duration Function()? recoveryElapsedTime,
+  }) : _recoveryElapsedOverride = recoveryElapsedTime {
     _teleprompterScriptRecognitionAliases =
         _collectTeleprompterScriptRecognitionAliases();
 
@@ -80,6 +94,7 @@ class ScriptMatcher {
   // ==========================================================================
   void reset() {
     _currentWordIndex = _firstMatchableWordIndex();
+    _lastAdvanceAt = null;
   }
 
   // ==========================================================================
@@ -96,11 +111,13 @@ class ScriptMatcher {
   void setCurrentWordIndex(int wordIndex) {
     if (document.wordCount == 0) {
       _currentWordIndex = 0;
+      _lastAdvanceAt = null;
 
       return;
     }
 
     _currentWordIndex = wordIndex.clamp(0, document.wordCount - 1).toInt();
+    _lastAdvanceAt = null;
   }
 
   // ==========================================================================
@@ -133,11 +150,29 @@ class ScriptMatcher {
   //
   // ==========================================================================
   MatchResult processTranscript(String transcript, {required bool isFinal}) {
+    final previousWordIndex = _currentWordIndex;
+    final result = _processTranscriptInternal(transcript, isFinal: isFinal);
+
+    // Merely re-confirming the same position is not forward progress.
+    if (_currentWordIndex > previousWordIndex) {
+      _lastAdvanceAt = _recoveryElapsed;
+    }
+
+    return result;
+  }
+
+  MatchResult _processTranscriptInternal(
+    String transcript, {
+    required bool isFinal,
+  }) {
     if (document.wordCount == 0) {
       return MatchResult.noMatch;
     }
 
-    final normalizedTranscriptWords = normalizeTranscriptWords(transcript);
+    final normalizedTranscriptWords = normalizeTranscriptWords(
+      transcript,
+      languageTag: document.declaredTeleprompterScriptLanguageTag,
+    );
 
     final recognitionNormalization =
         _collapseTeleprompterScriptRecognitionAliases(
@@ -148,6 +183,18 @@ class ScriptMatcher {
 
     if (transcriptWords.isEmpty) {
       return MatchResult.noMatch;
+    }
+
+    // Anchor the timer at the first usable hypothesis, not at UI creation.
+    final now = _recoveryElapsed;
+    _lastAdvanceAt ??= now;
+    final isStalled = now - _lastAdvanceAt! >= recoveryDelay;
+
+    if (isStalled) {
+      final recovered = _matchExtendedRecovery(transcriptWords);
+      if (recovered.matched) {
+        return recovered;
+      }
     }
 
     if (!isFinal) {
@@ -168,7 +215,11 @@ class ScriptMatcher {
       return _matchSingleWord(transcriptWords.last);
     }
 
-    final sequenceResult = _matchAllSequences(transcriptWords);
+    // During a stall, do not let a stale phrase near the beginning of a
+    // long final hypothesis displace evidence from its most recent words.
+    final sequenceResult = isStalled
+        ? _matchLatestSequences(transcriptWords)
+        : _matchAllSequences(transcriptWords);
 
     if (sequenceResult.matched) {
       return sequenceResult;
@@ -183,6 +234,84 @@ class ScriptMatcher {
     }
 
     return _matchSingleWord(transcriptWords.last);
+  }
+
+  // ==========================================================================
+  // _matchExtendedRecovery
+  // ==========================================================================
+  //
+  // A stalled matcher may have fallen beyond normal lookahead. Look for an
+  // exact, contiguous four-word phrase in the recent tail of the transcript
+  // (not necessarily its final words), within a bounded forward region.
+  // When none matches, accept a unique recent three-word phrase only if it
+  // contains at least one substantial (five-character) word.
+  //
+  // This avoids trusting isolated misrecognised acronyms. Any recovery phrase
+  // must appear only once in the search region; repeated phrases are ambiguous
+  // and must not trigger a distant jump.
+  //
+  // Skipped co-host words remain unmatchable, as with normal matching.
+  // ==========================================================================
+  MatchResult _matchExtendedRecovery(List<String> transcriptWords) {
+    if (transcriptWords.length < 3 ||
+        recoveryLookaheadWindow <= lookaheadWindow) {
+      return MatchResult.noMatch;
+    }
+
+    final candidates = _candidateWordIndices(recoveryLookaheadWindow + 1);
+
+    // Try the stronger four-word evidence first. If it is unavailable, a
+    // unique three-word phrase containing a substantial word can also
+    // establish position. Restrict three-word evidence to the most recent
+    // transcript tail to avoid catching up using stale final hypotheses.
+    for (final phraseLength in const <int>[4, 3]) {
+      if (transcriptWords.length < phraseLength) {
+        continue;
+      }
+
+      final recentWordCount = phraseLength == 4 ? 12 : 6;
+      final earliestStart = (transcriptWords.length - recentWordCount).clamp(
+        0,
+        transcriptWords.length,
+      );
+
+      for (
+        var start = transcriptWords.length - phraseLength;
+        start >= earliestStart;
+        start--
+      ) {
+        final phrase = transcriptWords.sublist(start, start + phraseLength);
+
+        if (phraseLength == 3 && !phrase.any((word) => word.length >= 5)) {
+          continue;
+        }
+
+        int? uniqueStart;
+        var ambiguous = false;
+
+        for (final index in candidates) {
+          if (!_sequenceMatchesAt(index, phrase)) {
+            continue;
+          }
+
+          // Nearby occurrences also make a distant match ambiguous.
+          if (uniqueStart != null) {
+            ambiguous = true;
+            break;
+          }
+
+          uniqueStart = index;
+        }
+
+        if (uniqueStart != null &&
+            !ambiguous &&
+            uniqueStart > _currentWordIndex + lookaheadWindow) {
+          return _acceptSequenceMatch(uniqueStart, phraseLength);
+        }
+      }
+    }
+
+    return MatchResult.noMatch;
   }
 
   // ==========================================================================
@@ -249,7 +378,12 @@ class ScriptMatcher {
           continue;
         }
 
-        recognitionWords.addAll(normalizeTranscriptWords(component));
+        recognitionWords.addAll(
+          normalizeTranscriptWords(
+            component,
+            languageTag: document.declaredTeleprompterScriptLanguageTag,
+          ),
+        );
       }
 
       if (!containsInitialism || recognitionWords.length < 2) {
@@ -513,10 +647,72 @@ class ScriptMatcher {
     index = _findSequenceAhead(sequence);
 
     if (index >= 0) {
+      // A short exact phrase farther ahead can be a false match when the
+      // recognizer changes a nearby plural into a singular (or vice versa).
+      // Prefer the nearby near-match rather than skipping intervening speech.
+      if (sequence.length == 2 && index > _currentWordIndex + 3) {
+        final nearbyStart = _findNearbyInflectionVariant(sequence);
+        if (nearbyStart >= 0) {
+          return _acceptSequenceMatch(nearbyStart, sequence.length);
+        }
+      }
+
       return _acceptSequenceMatch(index, sequence.length);
     }
 
     return MatchResult.noMatch;
+  }
+
+  // ==========================================================================
+  // _findNearbyInflectionVariant
+  // ==========================================================================
+  //
+  // A two-word recognition phrase may differ from nearby script text only in
+  // singular/plural form. This is weaker evidence than an exact phrase, so
+  // use it ONLY to avoid a distant jump when an exact match was found later.
+  // Never use it as general fuzzy matching or extended recovery.
+  // ==========================================================================
+  int _findNearbyInflectionVariant(List<String> sequence) {
+    if (sequence.length != 2) return -1;
+
+    final firstStart = (_currentWordIndex - 1)
+        .clamp(0, document.wordCount)
+        .toInt();
+    final lastStart = (_currentWordIndex + 3)
+        .clamp(0, document.wordCount - sequence.length)
+        .toInt();
+
+    for (var start = firstStart; start <= lastStart; start++) {
+      var exactWords = 0;
+      var inflectedWords = 0;
+
+      for (var offset = 0; offset < sequence.length; offset++) {
+        final wordIndex = start + offset;
+        if (!_isMatchableWordIndex(wordIndex)) break;
+
+        final expected = document.normalizedWordAt(wordIndex);
+        final recognized = sequence[offset];
+        if (expected == recognized) {
+          exactWords++;
+        } else if (expected != null &&
+            _differsOnlyByPluralS(expected, recognized)) {
+          inflectedWords++;
+        } else {
+          break;
+        }
+      }
+
+      if (exactWords == 1 && inflectedWords == 1) {
+        return start;
+      }
+    }
+
+    return -1;
+  }
+
+  bool _differsOnlyByPluralS(String first, String second) {
+    if (first.length < 5 || second.length < 5) return false;
+    return first == '${second}s' || second == '${first}s';
   }
 
   // ==========================================================================

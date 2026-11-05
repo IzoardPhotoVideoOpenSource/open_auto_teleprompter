@@ -8,6 +8,9 @@ import '../logging/logging_config.dart';
 import '../l10n/app_localizations.dart';
 import '../matching/script_matcher.dart';
 import '../models/teleprompter_document.dart';
+import '../matching/teleprompter_reading_rate_estimator.dart';
+import '../matching/teleprompter_speech_gap_estimator.dart';
+import '../speech/teleprompter_speech_activity_snapshot.dart';
 import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_engine.dart';
@@ -90,6 +93,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       TeleprompterDisplaySettings();
 
   StreamSubscription<SpeechEvent>? _speechSubscription;
+  StreamSubscription<TeleprompterSpeechActivitySnapshot>?
+      _speechActivitySubscription;
 
   StreamSubscription<ModelDownloadEvent>? _modelDownloadSubscription;
 
@@ -122,6 +127,18 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   int _currentWordIndex = 0;
 
   int _teleprompterPositionRequestId = 0;
+
+  // Monotonic, per-recognition-session timing. A stationary position does not
+  // prove that the presenter is speaking; correlate with other diagnostics.
+  final Stopwatch _followDiagnosticsClock = Stopwatch();
+  final TeleprompterReadingRateEstimator _readingRateEstimator =
+      TeleprompterReadingRateEstimator();
+  final TeleprompterSpeechGapEstimator _speechGapEstimator =
+      TeleprompterSpeechGapEstimator();
+  int _lastGapLogMs = -1000;
+  int _lastPositionAdvanceMs = 0;
+  bool _positionStallReported = false;
+  static const int _positionStallThresholdMs = 1500;
 
   TeleprompterDisplayPreferences _displayPreferences =
       const TeleprompterDisplayPreferences();
@@ -175,6 +192,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     );
 
     _speechSubscription = _speechEngine.speechEvents.listen(_handleSpeechEvent);
+    _speechActivitySubscription = _speechEngine.speechActivitySnapshots.listen(
+      _handleSpeechActivitySnapshot,
+    );
 
     _modelDownloadSubscription = _speechEngine.modelDownloadEvents.listen(
       _handleModelDownloadEvent,
@@ -205,13 +225,14 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     WakelockPlus.disable();
 
-    unawaited(_speechEngine.dispose().catchError(
-      (Object error, StackTrace trace) {
+    unawaited(
+      _speechEngine.dispose().catchError((Object error, StackTrace trace) {
         _logger.warning('TP_AUDIO|event=dispose_failed|error=$error');
-      },
-    ));
+      }),
+    );
 
     unawaited(_speechSubscription?.cancel());
+    unawaited(_speechActivitySubscription?.cancel());
 
     unawaited(_modelDownloadSubscription?.cancel());
 
@@ -885,6 +906,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     switch (event.type) {
       case SpeechEventType.started:
+        _followDiagnosticsClock
+          ..reset()
+          ..start();
+        _lastPositionAdvanceMs = 0;
+        _positionStallReported = false;
+        _readingRateEstimator.reset();
+        _lastGapLogMs = -1000;
+        _speechGapEstimator.reset(
+          confirmedWordIndex: _matcher.currentWordIndex,
+        );
+        _logger.fine(
+          'TP_PACE|event=session_start'
+          '|fallback_wpm=${_readingRateEstimator.defaultWordsPerMinute}',
+        );
+
         if (_appVisible) {
           unawaited(WakelockPlus.enable());
         }
@@ -910,6 +946,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         widget.onRunningChanged?.call(true);
 
       case SpeechEventType.stopped:
+        _followDiagnosticsClock.stop();
+
         if (_manualRepositioning) {
           setState(() {
             _recognitionStarting = false;
@@ -946,6 +984,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
+        _followDiagnosticsClock.stop();
+
         unawaited(WakelockPlus.disable());
 
         setState(() {
@@ -966,6 +1006,67 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
         widget.onRunningChanged?.call(false);
     }
+  }
+
+  // ==========================================================================
+  // _handleSpeechActivitySnapshot
+  // ==========================================================================
+  //
+  // Diagnostic hypothesis only: count sustained VAD speech after an observed
+  // recognition gap begins. Silence and new speech runs suspend/rebase the
+  // active proposal. No scroll or matcher updates occur here.
+  // ==========================================================================
+  void _handleSpeechActivitySnapshot(
+    TeleprompterSpeechActivitySnapshot snapshot,
+  ) {
+    if (!_recognitionRunning || _manualRepositioning) return;
+
+    _speechGapEstimator.observeActivity(
+      sustainedSpeechMilliseconds: snapshot.sustainedSpeechMilliseconds,
+      speechDetected: snapshot.speechDetected,
+      speechRunId: snapshot.speechRunId,
+    );
+
+    final elapsedMs = _followDiagnosticsClock.elapsedMilliseconds;
+    final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
+    if (noAdvanceMs < _positionStallThresholdMs) return;
+
+    // Anchor at the point a gap is observed, not at the last match.
+    if (!_speechGapEstimator.gapActive) {
+      _speechGapEstimator.beginGap();
+      _logger.fine(
+        'TP_FALLBACK_ESTIMATE'
+        '|event=gap_begin'
+        '|elapsed_ms=$elapsedMs'
+        '|confirmed_word=${_matcher.currentWordIndex}'
+        '|no_advance_ms=$noAdvanceMs'
+        '|mode=diagnostic_only',
+      );
+    }
+
+    // Evaluate on each snapshot; only logging is throttled.
+    final estimate = _speechGapEstimator.estimate(
+      wordsPerMinute: _readingRateEstimator.wordsPerMinute,
+      wordCount: _teleprompterScriptDocument.wordCount,
+    );
+    if (elapsedMs - _lastGapLogMs < 1000) return;
+    _lastGapLogMs = elapsedMs;
+    _logger.fine(
+      'TP_FALLBACK_ESTIMATE'
+      '|event=snapshot'
+      '|elapsed_ms=$elapsedMs'
+      '|no_advance_ms=$noAdvanceMs'
+      '|confirmed_word=${_matcher.currentWordIndex}'
+      '|estimated_word=${estimate.estimatedWordIndex}'
+      '|estimated_words=${estimate.estimatedWords.toStringAsFixed(2)}'
+      '|speech_during_gap_ms=${estimate.speechDuringGapMs}'
+      '|vad_speech_detected=${snapshot.speechDetected}'
+      '|speech_run_id=${snapshot.speechRunId}'
+      '|would_authorize=${estimate.proposalAuthorized}'
+      '|reason=${estimate.reason}'
+      '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
+      '|mode=diagnostic_only',
+    );
   }
 
   // ==========================================================================
@@ -995,8 +1096,82 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     final currentWord = _teleprompterScriptDocument.wordAt(currentWordIndex);
 
+    final elapsedMs = _followDiagnosticsClock.elapsedMilliseconds;
+    final deltaWords = currentWordIndex - previousWordIndex;
+    final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
+
+    if (deltaWords > 0) {
+      if (_positionStallReported) {
+        final estimateBeforeRecovery = _speechGapEstimator.estimate(
+          wordsPerMinute: _readingRateEstimator.wordsPerMinute,
+          wordCount: _teleprompterScriptDocument.wordCount,
+        );
+        final peakAuthorized = _speechGapEstimator.highestAuthorizedWordIndex;
+        _logger.fine(
+          'TP_FALLBACK_ESTIMATE'
+          '|event=recovery'
+          '|elapsed_ms=$elapsedMs'
+          '|confirmed_before=$previousWordIndex'
+          '|active_estimated_word=${estimateBeforeRecovery.estimatedWordIndex}'
+          '|active_authorized=${estimateBeforeRecovery.proposalAuthorized}'
+          '|peak_authorized_word=${peakAuthorized ?? -1}'
+          '|actual_word=$currentWordIndex'
+          '|peak_error_words=${peakAuthorized == null ? "na" : peakAuthorized - currentWordIndex}'
+          '|mode=diagnostic_only',
+        );
+        _logger.fine(
+          'TP_FOLLOW'
+          '|event=position_stall_end'
+          '|elapsed_ms=$elapsedMs'
+          '|no_advance_ms=$noAdvanceMs'
+          '|jump_words=$deltaWords'
+          '|previous=$previousWordIndex'
+          '|current=$currentWordIndex',
+        );
+        _logger.fine(
+          'TP_PACE|event=stall_end'
+          '|duration_ms=$noAdvanceMs'
+          '|estimated_words=${_readingRateEstimator.estimatedWordsSinceMatch(noAdvanceMs).toStringAsFixed(1)}'
+          '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
+          '|learned=${_readingRateEstimator.hasLearnedRate}'
+          '|actual_jump_words=$deltaWords',
+        );
+        _positionStallReported = false;
+      }
+      _lastPositionAdvanceMs = elapsedMs;
+    } else if (!_positionStallReported &&
+        noAdvanceMs >= _positionStallThresholdMs) {
+      // Observed at a result event, not at the instant the threshold elapsed.
+      _positionStallReported = true;
+      _logger.fine(
+        'TP_FOLLOW'
+        '|event=position_stall_observed'
+        '|elapsed_ms=$elapsedMs'
+        '|no_advance_ms=$noAdvanceMs'
+        '|current=$currentWordIndex',
+      );
+      _logger.fine(
+        'TP_PACE|event=stall_start'
+        '|duration_ms=$noAdvanceMs'
+        '|estimated_words=${_readingRateEstimator.estimatedWordsSinceMatch(noAdvanceMs).toStringAsFixed(1)}'
+        '|rate_wpm=${_readingRateEstimator.wordsPerMinute.toStringAsFixed(1)}'
+        '|learned=${_readingRateEstimator.hasLearnedRate}',
+      );
+    }
+
+    if (deltaWords > 0) {
+      _speechGapEstimator.confirm(wordIndex: currentWordIndex);
+      _readingRateEstimator.observeConfirmedPosition(
+        wordIndex: currentWordIndex,
+        elapsedMs: elapsedMs,
+      );
+    }
+
     _logger.fine(
       'TP_MATCH'
+      '|elapsed_ms=$elapsedMs'
+      '|no_advance_ms=${elapsedMs - _lastPositionAdvanceMs}'
+      '|delta_words=$deltaWords'
       '|final=${event.isFinal}'
       '|previous=$previousWordIndex'
       '|matched=${result.matched}'

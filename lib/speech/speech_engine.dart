@@ -1,5 +1,6 @@
 import 'model_download_event.dart';
 import 'speech_event.dart';
+import 'teleprompter_speech_activity_snapshot.dart';
 
 // ============================================================================
 // SpeechEngine
@@ -26,6 +27,9 @@ import 'speech_event.dart';
 // ============================================================================
 abstract class SpeechEngine {
   Stream<SpeechEvent> get speechEvents;
+
+  // Optional diagnostics; never used to gate recognition.
+  Stream<TeleprompterSpeechActivitySnapshot> get speechActivitySnapshots;
 
   Stream<ModelDownloadEvent> get modelDownloadEvents;
 
