@@ -144,10 +144,7 @@ class TeleprompterVelocityController {
   ///
   /// Duplicate and backward positions are not new evidence of progress.
   /// Re-anchoring after an explicit seek must happen through [start].
-  void observeConfirmedWord({
-    required int wordIndex,
-    required int elapsedMs,
-  }) {
+  void observeConfirmedWord({required int wordIndex, required int elapsedMs}) {
     if (_state == TeleprompterVelocityState.inactive ||
         wordIndex < 0 ||
         elapsedMs < 0) {
@@ -165,7 +162,8 @@ class TeleprompterVelocityController {
       throw ArgumentError.value(elapsedMs, 'elapsedMs', 'Time moved backwards');
     }
 
-    final returningFromGap = _lastConfirmedMs != null &&
+    final returningFromGap =
+        _lastConfirmedMs != null &&
         elapsedMs - _lastConfirmedMs! > configuration.matchStaleAfterMs;
 
     _confirmedWordIndex = wordIndex;
@@ -210,7 +208,8 @@ class TeleprompterVelocityController {
     required double baseWordsPerMinute,
     double? displayErrorWords,
   }) {
-    if (elapsedMs < 0 || !baseWordsPerMinute.isFinite ||
+    if (elapsedMs < 0 ||
+        !baseWordsPerMinute.isFinite ||
         baseWordsPerMinute <= 0) {
       throw ArgumentError('Time must be non-negative and pace positive/finite');
     }
@@ -228,22 +227,22 @@ class TeleprompterVelocityController {
     final previousUpdateMs = _lastUpdateMs;
     _lastUpdateMs = elapsedMs;
 
-    final age = _lastConfirmedMs == null
-        ? null
-        : elapsedMs - _lastConfirmedMs!;
+    final age = _lastConfirmedMs == null ? null : elapsedMs - _lastConfirmedMs!;
     final hasAnchor = _confirmedWordIndex != null;
     final freshMatch = age != null && age <= configuration.matchStaleAfterMs;
-    final inRecovery = _recoveryUntilMs != null &&
-        elapsedMs < _recoveryUntilMs!;
+    final inRecovery =
+        _recoveryUntilMs != null && elapsedMs < _recoveryUntilMs!;
 
-    final sustainedSilence = _speechDetected == false &&
+    final sustainedSilence =
+        _speechDetected == false &&
         _nonSpeechSinceMs != null &&
         elapsedMs - _nonSpeechSinceMs! >= configuration.pauseGraceMs;
     if (sustainedSilence) {
       _requiresSpeechResume = true;
     }
 
-    final speechResumed = _speechDetected == true &&
+    final speechResumed =
+        _speechDetected == true &&
         _speechSinceMs != null &&
         elapsedMs - _speechSinceMs! >= configuration.speechResumeMs;
     if (speechResumed) {
@@ -275,10 +274,12 @@ class TeleprompterVelocityController {
 
       // Never chase a stale confirmed position. Short pauses also suppress
       // positional correction, while maintaining the current base pace.
-      if (freshMatch && _speechDetected != false &&
+      if (freshMatch &&
+          _speechDetected != false &&
           displayErrorWords != null &&
           displayErrorWords.abs() > configuration.positionDeadbandWords) {
-        appliedError = displayErrorWords.sign *
+        appliedError =
+            displayErrorWords.sign *
             (displayErrorWords.abs() - configuration.positionDeadbandWords);
 
         final correction = (appliedError * configuration.correctionPerWord)
@@ -303,7 +304,8 @@ class TeleprompterVelocityController {
         ? 0.0
         : (elapsedMs - previousUpdateMs) / 1000.0;
     final difference = target - _velocityWordsPerSecond;
-    final maximumChange = (difference >= 0
+    final maximumChange =
+        (difference >= 0
             ? configuration.maximumAccelerationWordsPerSecondSquared
             : configuration.maximumDecelerationWordsPerSecondSquared) *
         deltaSeconds;
