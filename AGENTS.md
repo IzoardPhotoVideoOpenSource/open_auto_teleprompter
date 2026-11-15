@@ -21,11 +21,12 @@ Guidance for AI coding assistants and human contributors working in this reposit
 ## Git and collaboration workflow
 
 - Work on a **dedicated feature branch** named for its GitHub issue. Do not commit or push directly to `main`.
-- The project maintainer owns local device testing, review, pull-request merges and the final decision to update `main`.
-- An authorised assistant may inspect the repository and commit/push coherent changes to the **agreed feature branch**. Check the branch before writing; do not switch branches, merge or rewrite published history without agreement.
-- Prefer small, descriptive commits that are easy to review. Report changed files, relevant commit SHA(s), limitations and what the maintainer should test.
-- Do not commit unrelated local changes or assume the remote copy includes changes not yet pushed from the maintainer's Mac. Respect existing worktree changes and the maintainer's control of commits.
-- Do not create a pull request until the implementation is ready for the maintainer's review, unless asked.
+- **Default workflow: assistant prepares complete replacement files; maintainer incorporates, formats, tests, commits and pushes them locally on the Mac.** The maintainer controls what enters the repository.
+- The assistant may inspect GitHub sources, issues, commits and pull requests, but **must not modify repository files, commit or push code directly** unless the maintainer explicitly requests that exception for the specific change.
+- Prefer complete replacement files (or a small, clearly identified patch when that is more practical) to instructions requiring many manual line edits. State the target paths, what changed, and any constraints or assumptions.
+- After incorporating changes, the maintainer runs `dart format`, `flutter analyze` and `flutter test`, then reports errors or field-test observations. The assistant prepares revised files as needed; only the maintainer commits and pushes the validated version by default.
+- The maintainer owns local device testing, review, pull-request merges and the final decision to update `main`. The assistant may help prepare or review pull requests, but must not create or merge one without an explicit request.
+- Prefer small, descriptive commits that are easy to review. Do not overwrite unrelated local changes, assume remote copies contain the maintainer's unpushed edits, or rewrite published history without agreement.
 
 ## Code and architecture conventions
 
@@ -39,7 +40,8 @@ Guidance for AI coding assistants and human contributors working in this reposit
 ## Tests and local validation
 
 - Add focused unit tests for new policies and regression tests for changed behaviour, especially pauses, recognition gaps, recovery, bounds and lifecycle transitions.
-- Use `dart format`, `flutter analyze` and `flutter test` as appropriate. Never claim these checks passed unless they were actually run; if working through GitHub only, explicitly say local Flutter checks remain for the maintainer.
+- **The assistant's execution environment may not have the Dart/Flutter toolchain.** Do not imply that source edits have been formatted, compiled or tested unless the corresponding commands were actually run. If a formatter is unavailable, identify the files as unverified and rely on the maintainer's local `dart format` run.
+- The maintainer runs `dart format`, `flutter analyze` and `flutter test` on the Mac before committing; inspect the resulting diff and include any formatter changes in that local commit. If formatting introduces unexpected changes, review them before proceeding.
 - Device validation is performed by the maintainer on their development Mac and Android phone; results and logs are shared for review. Log captures may be kept locally under `ErrorLogs/` (ignored by Git).
 - Representative testing must extend beyond a single diagnostic teleprompter script. Include ordinary prose, specialist terms/initialisms, different speaking rates, short and long pauses, and available microphone paths when relevant.
 - Prefer measurable behaviours (match freshness, confirmed word, VAD state, scrolling velocity/offset and recovery) alongside human assessment of whether the text remains comfortable to read.
@@ -55,5 +57,5 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 - Before substantial changes, briefly explain the intended approach and the existing components it affects.
 - Ask about a genuinely blocking architectural choice, but otherwise make bounded, reversible progress with clearly stated assumptions.
-- Prefer providing whole replacement files or making direct commits on the authorised feature branch over asking the maintainer to apply many small manual edits.
-- Keep explanations and test instructions specific enough to reproduce on the maintainer's Mac. The maintainer controls merging to `main`.
+- Supply complete replacement files for the maintainer to incorporate locally by default. Never silently bypass that workflow with a direct GitHub file update.
+- Keep explanations and test instructions specific enough to reproduce on the maintainer's Mac. The maintainer controls repository commits, pushes and merges by default.
