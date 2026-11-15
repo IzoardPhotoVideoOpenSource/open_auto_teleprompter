@@ -81,7 +81,7 @@ void main() {
         displayErrorPixels: 100,
         normalPixelsPerWord: 1,
       );
-      expect(ahead.targetWordsPerSecond, closeTo(3.2, 0.0001));
+      expect(ahead.targetWordsPerSecond, closeTo(3.5, 0.0001));
 
       final behind = controller.update(
         elapsedMs: 300,
@@ -182,7 +182,7 @@ void main() {
         );
         expect(recovery.state, TeleprompterVelocityState.recovering);
         expect(recovery.confirmedWordIndex, 35);
-        expect(recovery.targetWordsPerSecond, closeTo(3.2, 0.0001));
+        expect(recovery.targetWordsPerSecond, closeTo(3.5, 0.0001));
         // The previous tick was 200 ms earlier: 2.0 + (5.0 * 0.2) = 3.0.
         expect(recovery.wordsPerSecond, closeTo(3.0, 0.0001));
         expect(recovery.appliedErrorWords, greaterThan(0));
@@ -310,6 +310,46 @@ void main() {
         displayErrorPixels: 1,
         normalPixelsPerWord: 0,
       ), throwsArgumentError);
+    });
+
+    test('bounded feedback contains lag over a long faster-than-base reading', () {
+      final controller = TeleprompterVelocityController()..start();
+      controller.observeConfirmedWord(wordIndex: 0, elapsedMs: 0);
+      controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
+
+      // Simulate a presenter reading at 150 WPM while the estimated base
+      // remains at 120 WPM. ASR confirms the latest completed word every
+      // 300 ms. Visual scroll integrates only the controller's velocity.
+      var visualWords = 0.0;
+      var totalRecentLag = 0.0;
+      var recentSamples = 0;
+      for (var elapsedMs = 100; elapsedMs <= 120000; elapsedMs += 100) {
+        if (elapsedMs % 300 == 0) {
+          controller.observeConfirmedWord(
+            wordIndex: (elapsedMs * 2.5 / 1000).floor(),
+            elapsedMs: elapsedMs,
+          );
+        }
+        final confirmed = controller.confirmedWordIndex!;
+        final output = controller.update(
+          elapsedMs: elapsedMs,
+          baseWordsPerMinute: 120,
+          displayErrorPixels: (confirmed - visualWords) * 24,
+          normalPixelsPerWord: 24,
+        );
+        expect(output.targetWordsPerSecond, inInclusiveRange(0.8, 3.5));
+        visualWords += output.wordsPerSecond * 0.1;
+        if (elapsedMs >= 90000) {
+          totalRecentLag += (confirmed - visualWords).abs();
+          recentSamples++;
+        }
+      }
+
+      // The controller must neither fall progressively behind nor teleport
+      // to the confirmed position. Substantial lag should be corrected by
+      // bounded velocity alone, even when the pace estimate is 20% low.
+      expect(totalRecentLag / recentSamples, lessThan(2.0));
+      expect(visualWords, greaterThan(295));
     });
 
     test('a learned pace changes speed without changing confirmed index', () {
