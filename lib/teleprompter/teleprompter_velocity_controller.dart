@@ -15,6 +15,10 @@ enum TeleprompterVelocityState {
 
 /// Tunable bounds for the velocity policy.
 ///
+/// The proportional correction must be strong enough to compensate for a
+/// slightly underestimated learned pace without leaving the confirmed word
+/// consistently below the reading row. Speed and acceleration remain bounded.
+///
 /// Time values are measured against a monotonic clock supplied by the caller.
 class TeleprompterVelocityConfiguration {
   const TeleprompterVelocityConfiguration({
@@ -23,8 +27,8 @@ class TeleprompterVelocityConfiguration {
     this.speechResumeMs = 150,
     this.recoveryDurationMs = 2000,
     this.positionDeadbandWords = 0.75,
-    this.correctionPerWord = 0.18,
-    this.maximumCorrectionFraction = 0.60,
+    this.correctionPerWord = 0.30,
+    this.maximumCorrectionFraction = 0.75,
     this.minimumSpeedFraction = 0.4,
     this.maximumSpeedFraction = 1.7,
     this.maximumAccelerationWordsPerSecondSquared = 5.0,
