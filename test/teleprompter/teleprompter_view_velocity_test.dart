@@ -48,9 +48,10 @@ void main() {
   });
 
   testWidgets(
-    'manual scroll selects and underlines the resumed word without a jump',
+    'manual scroll highlights selected word at the reading row',
     (tester) async {
       var selectedWordIndex = 0;
+      var positionRequestId = 0;
       var scrollStarts = 0;
 
       await tester.pumpWidget(
@@ -60,13 +61,17 @@ void main() {
               builder: (context, setState) => TeleprompterView(
                 lines: lines,
                 currentWordIndex: selectedWordIndex,
+                positionRequestId: positionRequestId,
                 spokenWordCount: words.length,
                 fontSize: 30,
                 showCurrentWordIndicator: true,
                 manualScrollingEnabled: true,
                 onManualScrollStart: () => scrollStarts++,
                 onManualScrollEnd: (wordIndex) {
-                  setState(() => selectedWordIndex = wordIndex);
+                  setState(() {
+                    selectedWordIndex = wordIndex;
+                    positionRequestId++;
+                  });
                 },
               ),
             ),
@@ -83,20 +88,44 @@ void main() {
 
       expect(scrollStarts, 1);
       expect(selectedWordIndex, greaterThan(0));
-      final settledOffset = offset(tester);
+      expect(positionRequestId, 1);
 
-      // Updating the logical selected word should redraw its underline, not
-      // issue a second programmatic scroll after the finger has been released.
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(offset(tester), closeTo(settledOffset, 0.1));
-
-      final spokenLine = tester.widget<RichText>(find.byType(RichText).last);
+      final spokenLineFinder = find.byType(RichText).last;
+      final spokenLine = tester.widget<RichText>(spokenLineFinder);
       final wordSpans = (spokenLine.text as TextSpan).children!
           .cast<TextSpan>();
       expect(
         wordSpans[selectedWordIndex].style?.decoration,
         TextDecoration.underline,
       );
+
+      // The selected word must also be *visible* at the reading row. A
+      // correctly styled span elsewhere in the document is not sufficient.
+      final textStart = words
+          .take(selectedWordIndex)
+          .fold<int>(0, (length, word) => length + word.length + 1);
+      final paragraph = tester.renderObject<RenderParagraph>(
+        spokenLineFinder,
+      );
+      final selectionBoxes = paragraph.getBoxesForSelection(
+        TextSelection(
+          baseOffset: textStart,
+          extentOffset: textStart + words[selectedWordIndex].length,
+        ),
+      );
+      expect(selectionBoxes, isNotEmpty);
+      final selectedCentre = paragraph.localToGlobal(
+        selectionBoxes.first.toRect().center,
+      );
+      final viewportFinder = find.byType(SingleChildScrollView);
+      final viewportTop = tester.getTopLeft(viewportFinder).dy;
+      final viewportHeight = tester.getSize(viewportFinder).height;
+      final readingRowY = viewportTop + viewportHeight * 0.30;
+      expect(selectedCentre.dy, closeTo(readingRowY, 5));
+
+      // The programmed positioning must not be mistaken for a second drag.
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(scrollStarts, 1);
     },
   );
 
