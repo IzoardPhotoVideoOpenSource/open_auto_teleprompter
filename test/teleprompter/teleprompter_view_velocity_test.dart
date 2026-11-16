@@ -212,7 +212,54 @@ void main() {
     expect(proseTravel, closeTo(0, 0.1));
   });
 
-  testWidgets('velocity anchor consistently uses viewport centre', (
+  testWidgets('initial spoken word is placed at 30% of viewport height', (
+    tester,
+  ) async {
+    const wordIndex = 30;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TeleprompterView(
+            lines: lines,
+            currentWordIndex: wordIndex,
+            spokenWordCount: words.length,
+            fontSize: 30,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final spokenText = find.descendant(
+      of: find.byType(TeleprompterView),
+      matching: find.byType(RichText),
+    );
+    final renderParagraph = tester.renderObject<RenderParagraph>(spokenText);
+    final characterStart = words.take(wordIndex).fold<int>(
+      0,
+      (total, word) => total + word.length + 1,
+    );
+    final boxes = renderParagraph.getBoxesForSelection(
+      TextSelection(
+        baseOffset: characterStart,
+        extentOffset: characterStart + words[wordIndex].length,
+      ),
+    );
+    expect(boxes, isNotEmpty);
+    final wordCentre = renderParagraph.localToGlobal(
+      boxes.first.toRect().center,
+    );
+    final viewport = find.byType(SingleChildScrollView);
+    final viewportTop = tester.getTopLeft(viewport).dy;
+    final viewportHeight = tester.getSize(viewport).height;
+
+    expect(
+      (wordCentre.dy - viewportTop) / viewportHeight,
+      closeTo(0.30, 0.015),
+    );
+  });
+
+  testWidgets('velocity anchor consistently uses the 30% reading row', (
     tester,
   ) async {
     Future<double> anchoredOffset() async {
@@ -244,12 +291,12 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     final secondOffset = await anchoredOffset();
 
-    // Repeated setup places the same word at the same physical centre.
+    // Repeated setup places the same word at the same physical reading row.
     expect(firstOffset, closeTo(secondOffset, 1));
   });
 
   testWidgets(
-    'first recognition does not reposition the centred opening text',
+    'first recognition does not reposition opening text at the reading row',
     (tester) async {
       final controller = TeleprompterVelocityController()..start();
       var elapsedMs = 0;
