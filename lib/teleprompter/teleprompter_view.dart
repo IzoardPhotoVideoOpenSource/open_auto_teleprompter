@@ -132,6 +132,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     with SingleTickerProviderStateMixin {
   // Position the spoken reading row at 30% of the visible viewport.
   static const double _readingRowFraction = 0.30;
+  static const double _minimumVisibleConfirmedWordFraction = 0.05;
 
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
@@ -875,15 +876,36 @@ class _TeleprompterViewState extends State<TeleprompterView>
       _stageAdvanceWordsPerSecond = 0;
     }
 
+    // Do not let automatic speculative scrolling carry the last confirmed
+    // spoken word above 5% of the viewport. This also covers recognitionStale
+    // when VAD incorrectly reports speech during a real-world pause.
+    //
+    // Explicit stage-direction advance is exempt: its measured destination
+    // is the next spoken passage, and the preceding word is meant to leave
+    // the display while that non-spoken block is traversed.
+    final viewportHeight = _viewportKey.currentContext?.size?.height;
+    final confirmedTopLimit =
+        stageTargetOffset == null &&
+            confirmedTarget != null &&
+            viewportHeight != null
+        ? confirmedTarget +
+              (_readingRowFraction - _minimumVisibleConfirmedWordFraction) *
+                  viewportHeight
+        : null;
+    final maxOffset = stageTargetOffset ?? confirmedTopLimit;
+    final upperLimit = maxOffset == null
+        ? _scrollController.position.maxScrollExtent
+        : maxOffset.clamp(
+            _scrollController.position.minScrollExtent,
+            _scrollController.position.maxScrollExtent,
+          );
+
+    // The guard must never jump backwards if a manual position or a late
+    // confirmation already places the confirmed word above the limit.
     final clamped = (currentOffset + desiredAdvancePixels)
         .clamp(
           _scrollController.position.minScrollExtent,
-          stageTargetOffset == null
-              ? _scrollController.position.maxScrollExtent
-              : stageTargetOffset.clamp(
-                  _scrollController.position.minScrollExtent,
-                  _scrollController.position.maxScrollExtent,
-                ),
+          upperLimit < currentOffset ? currentOffset : upperLimit,
         )
         .toDouble();
 
@@ -908,6 +930,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
         '|current_wps=${output.wordsPerSecond.toStringAsFixed(2)}'
         '|normal_px_per_word=${_velocityPixelsPerWord!.toStringAsFixed(2)}'
         '|current_px_per_s=${((clamped - currentOffset) / dt).toStringAsFixed(1)}'
+        '|top_guard=${confirmedTopLimit != null && desiredAdvancePixels > 0 && clamped < currentOffset + desiredAdvancePixels}'
         '|stage_advance=${stageTargetOffset != null}'
         '|stage_target_px=${stageTargetOffset?.toStringAsFixed(1) ?? "na"}'
         '|offset_px=${clamped.toStringAsFixed(1)}',
