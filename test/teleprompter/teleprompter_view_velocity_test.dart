@@ -2,6 +2,7 @@ import 'package:auto_teleprompter/models/script_line.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_velocity_controller.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
