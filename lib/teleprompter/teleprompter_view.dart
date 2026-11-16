@@ -130,6 +130,9 @@ enum _ScrollMode { quickReposition, immediate }
 // ============================================================================
 class _TeleprompterViewState extends State<TeleprompterView>
     with SingleTickerProviderStateMixin {
+  // Position the spoken reading row at 30% of the visible viewport.
+  static const double _readingRowFraction = 0.30;
+
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
 
@@ -280,7 +283,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //
   //   A touch drag stops the automatic smooth follower immediately. When the
   //   drag and any resulting ballistic scroll have settled, the spoken word
-  //   nearest the centre of the viewport is reported to the session.
+  //   nearest the reading row is reported to the session.
   //
   // ==========================================================================
   bool _handleScrollNotification(ScrollNotification notification) {
@@ -312,7 +315,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
           return;
         }
 
-        final nearestWordIndex = _findWordNearestViewportCenter();
+        final nearestWordIndex = _findWordNearestReadingRow();
 
         if (nearestWordIndex != null) {
           widget.onManualScrollEnd?.call(nearestWordIndex);
@@ -324,18 +327,18 @@ class _TeleprompterViewState extends State<TeleprompterView>
   }
 
   // ==========================================================================
-  // _findWordNearestViewportCenter
+  // _findWordNearestReadingRow
   // ==========================================================================
   //
   // Purpose:
-  //   Finds the visible spoken word whose rendered centre is nearest the centre
-  //   of the teleprompter viewport.
+  //   Finds the visible spoken word whose rendered centre is nearest the reading
+  //   row of the teleprompter viewport.
   //
   //   Only visible spoken lines are inspected. Headings, stage directions and
   //   spacers contain no matchable words and are deliberately ignored.
   //
   // ==========================================================================
-  int? _findWordNearestViewportCenter() {
+  int? _findWordNearestReadingRow() {
     final viewportContext = _viewportKey.currentContext;
 
     if (viewportContext == null) {
@@ -348,9 +351,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return null;
     }
 
-    final viewportCenter = Offset(
+    final readingRowPosition = Offset(
       viewportRenderObject.size.width / 2,
-      viewportRenderObject.size.height / 2,
+      viewportRenderObject.size.height * _readingRowFraction,
     );
 
     int? nearestWordIndex;
@@ -419,8 +422,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
             ancestor: viewportRenderObject,
           );
 
-          final deltaX = wordCenter.dx - viewportCenter.dx;
-          final deltaY = wordCenter.dy - viewportCenter.dy;
+          final deltaX = wordCenter.dx - readingRowPosition.dx;
+          final deltaY = wordCenter.dy - readingRowPosition.dy;
 
           final distanceSquared = deltaX * deltaX + deltaY * deltaY;
 
@@ -550,7 +553,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
     final wordCenterY = wordTop.dy + wordRect.height / 2;
 
-    final desiredY = viewportRenderObject.size.height * 0.5;
+    final desiredY = viewportRenderObject.size.height * _readingRowFraction;
 
     var targetOffset = _scrollController.offset + wordCenterY - desiredY;
 
@@ -751,13 +754,13 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return widget.lines[nextLineIndex].startWordIndex;
   }
 
-  // Speech following targets the physical centre of the viewport.
+  // Speech following targets the reading row (30% down the viewport).
   double? _velocityCentreOffsetForWord(int wordIndex) {
     final offset = _scrollOffsetForWord(wordIndex, includeLineProgress: false);
     return offset;
   }
 
-  // Fractional progress logging uses the same centre reference as the
+  // Fractional progress logging uses the same reading-row reference as the
   // spoken-row controller, retaining the narrow intra-line smoothing.
   double? _velocityVisualOffsetForWord(int wordIndex) {
     final offset = _scrollOffsetForWord(wordIndex, includeLineProgress: true);
@@ -776,7 +779,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final baseWpm = widget.velocityBaseWordsPerMinute!();
 
     if (confirmedIndex != null && _velocityVisualWordPosition == null) {
-      // Initial layout has already centred the opening reading row. The
+      // Initial layout has already placed the opening word at the reading row. The
       // first ASR confirmation must not teleport the visible text to a
       // different row; it establishes feedback without moving the display.
       // The inverse geometry lookup uses the previous visual word as its
@@ -813,7 +816,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     // The difference between the desired and current scroll offsets is the
-    // confirmed word's vertical displacement from the centre reading row.
+    // confirmed word's vertical displacement from the 30% reading row.
     // Unlike an index error, this accounts for actual wrapping and layout.
     final confirmedTarget = confirmedIndex == null
         ? null
@@ -1165,7 +1168,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //
   //   User-driven vertical scrolling can be enabled by the session while the
   //   teleprompter is running. Manual scrolling is treated as transport: when
-  //   scrolling settles, the word nearest the centre of the viewport becomes
+  //   scrolling settles, the word nearest the reading row becomes
   //   the new logical speech-following position.
   //
   //   The teleprompter surface itself remains full-width. The text-width
@@ -1180,7 +1183,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final verticalPadding = constraints.maxHeight * 0.40;
+        // Preserve top padding at startup, and enough room at the end for
+        // the final spoken word to reach the 30% reading row.
+        final topPadding = constraints.maxHeight * 0.40;
+        final bottomPadding = constraints.maxHeight * (1 - _readingRowFraction);
 
         final teleprompterSurface = SizedBox(
           width: constraints.maxWidth,
@@ -1193,7 +1199,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
               physics: widget.manualScrollingEnabled
                   ? const ClampingScrollPhysics()
                   : const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.symmetric(vertical: verticalPadding),
+              padding: EdgeInsets.only(
+                top: topPadding,
+                bottom: bottomPadding,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: List<Widget>.generate(widget.lines.length, (
