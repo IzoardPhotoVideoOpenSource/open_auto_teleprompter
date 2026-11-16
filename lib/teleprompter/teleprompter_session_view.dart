@@ -789,7 +789,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     final previousWordIndex = _currentWordIndex;
     final selectedWordIndex = _applyTeleprompterPosition(
       wordIndex,
-      repositionView: false,
+      // Align the selected word with the reading row, as transport seeking
+      // does, so its underline is visible before speaking resumes.
+      repositionView: true,
     );
 
     setState(() {
@@ -801,7 +803,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       '|event=manual_scroll_end'
       '|previous=$previousWordIndex'
       '|current=$selectedWordIndex'
-      '|view_repositioned=false',
+      '|view_repositioned=true',
     );
 
     _resumeAfterManualRepositionIfReady();
@@ -837,8 +839,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   //
   // Keep speech matching and the displayed current-word underline in sync for
-  // both transport seeks and touch repositioning. Touch scrolling has already
-  // positioned the viewport, so requesting another scroll would be disruptive.
+  // both transport seeks and touch repositioning. Reposition the viewport at
+  // the reading row so the selected word is visible before recognition resumes.
   //
   // ==========================================================================
   int _applyTeleprompterPosition(
