@@ -132,7 +132,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     with SingleTickerProviderStateMixin {
   // Position the spoken reading row at 30% of the visible viewport.
   static const double _readingRowFraction = 0.30;
-  static const double _minimumVisibleConfirmedWordFraction = 0.05;
+  static const double _minimumVisibleConfirmedWordFraction = 0.10;
 
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
@@ -877,7 +877,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     // Do not let automatic speculative scrolling carry the last confirmed
-    // spoken word above 5% of the viewport. This also covers recognitionStale
+    // spoken word above 10% of the viewport. This also covers recognitionStale
     // when VAD incorrectly reports speech during a real-world pause.
     //
     // Explicit stage-direction advance is exempt: its measured destination
