@@ -8,7 +8,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Speech recognition uses sherpa-onnx streaming Zipformer with teleprompter-script-derived hotwords. Audio capture uses the Flutter `record` package.
 - The app has separate concerns for audio capture and speech recognition (`lib/speech/`), teleprompter-script parsing and matching (`lib/models/`, `lib/matching/`, and related files), and presentation/scrolling (`lib/teleprompter/`).
 - Silero VAD supplies optional speech-activity measurements. The velocity-controlled follower uses VAD to stop at pauses and to advance through stage directions at confirmed passage boundaries; it must not gate recognizer audio or directly modify the confirmed matcher position.
-- Speech following uses velocity-controlled scrolling, while transport seeks and manual repositioning remain separate. See GitHub Issue #7 for the design and field-validation history.
+- Speech following uses velocity-controlled scrolling. Transport seeks and manual finger-scrolling have distinct interactions but share a word-positioning mechanism that synchronises the matcher and current-word indicator, aligning the selected word with the reading row. See GitHub Issues #7 and #9 for design and field-validation history.
 
 ## Source of truth and scope
 
@@ -22,9 +22,9 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 - Work on a **dedicated feature branch** named for its GitHub issue. **Never commit or push directly to `main`.**
 - **Default workflow: the assistant edits and commits implementation and test changes to the shared issue branch through the GitHub connection.** The maintainer fetches/pulls those commits to the Mac, reviews the diffs in VS Code, and performs local validation. Complete-file ZIP transfers are a fallback, not the normal route.
-- The maintainer remains responsible for deciding what is accepted, running local and device tests, and **merging the finished branch into `main`**. Do not create or merge a pull request without an explicit request.
+- The maintainer remains responsible for deciding what is accepted, running local and device tests, and **merging the finished branch into `main`**. The preferred completion path is a local `git merge --ff-only` from an up-to-date `main`, followed by pushing `main`, deleting the merged feature branch locally and remotely, and closing the GitHub issue as completed. Do not create or merge a pull request without an explicit request.
 - The assistant may push focused fixes to the issue branch after agreeing the change with the maintainer; the maintainer may also make and push local corrections, documentation, test assets or formatting commits on that branch. **Coordinate before editing the same file concurrently**; inspect the latest branch before every remote update.
-- Make **small, descriptive, reviewable commits**, preferably separating implementation, regression tests, documentation and formatting-only changes. Never rewrite published branch history or force-push without explicit agreement.
+- Make **small, descriptive, reviewable commits**, preferably separating implementation, regression tests, documentation and formatting-only changes. Prefer chaining dependent terminal commands with `&&` so subsequent commands stop if an earlier step fails. Never rewrite published branch history or force-push without explicit agreement.
 - In VS Code, use **Source Control Graph** to inspect a single commit's changes or compare the branch against `main` (prefer the merge base for the sum of changes introduced by the branch). Review formatting-only commits separately to avoid obscuring functional edits.
 - Before pulling remote changes, run `git status`. If local edits exist, commit them if validated or **stash them before `git pull --ff-only`**. Restore a stash only after pulling and inspect for conflicts; do not discard potentially substantive local changes.
 - After local `dart format`, inspect `git diff` and put formatter-only changes in a **separate commit**, then push them to the issue branch. This keeps subsequent assistant updates based on the same clean, formatted source.
