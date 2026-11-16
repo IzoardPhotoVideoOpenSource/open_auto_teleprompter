@@ -786,25 +786,22 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       return;
     }
 
-    final maximumWordIndex = _teleprompterScriptDocument.wordCount - 1;
-
-    final clampedWordIndex = wordIndex.clamp(0, maximumWordIndex).toInt();
-
     final previousWordIndex = _currentWordIndex;
-
-    _matcher.setCurrentWordIndex(clampedWordIndex);
+    final selectedWordIndex = _applyTeleprompterPosition(
+      wordIndex,
+      repositionView: false,
+    );
 
     setState(() {
-      _currentWordIndex = clampedWordIndex;
-
-      _manualRepositionWordIndex = clampedWordIndex;
+      _manualRepositionWordIndex = selectedWordIndex;
     });
 
     _logger.fine(
       'TP_TRANSPORT'
       '|event=manual_scroll_end'
       '|previous=$previousWordIndex'
-      '|current=$clampedWordIndex',
+      '|current=$selectedWordIndex'
+      '|view_repositioned=false',
     );
 
     _resumeAfterManualRepositionIfReady();
@@ -836,6 +833,33 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   // ==========================================================================
+  // _applyTeleprompterPosition
+  // ==========================================================================
+  //
+  // Keep speech matching and the displayed current-word underline in sync for
+  // both transport seeks and touch repositioning. Touch scrolling has already
+  // positioned the viewport, so requesting another scroll would be disruptive.
+  //
+  // ==========================================================================
+  int _applyTeleprompterPosition(
+    int wordIndex, {
+    required bool repositionView,
+  }) {
+    final maximumWordIndex = _teleprompterScriptDocument.wordCount - 1;
+    final selectedWordIndex = wordIndex.clamp(0, maximumWordIndex).toInt();
+
+    _matcher.setCurrentWordIndex(selectedWordIndex);
+    setState(() {
+      _currentWordIndex = selectedWordIndex;
+      if (repositionView) {
+        _teleprompterPositionRequestId++;
+      }
+    });
+
+    return selectedWordIndex;
+  }
+
+  // ==========================================================================
   // _setTeleprompterPosition
   // ==========================================================================
   //
@@ -851,25 +875,17 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       return;
     }
 
-    final maximumWordIndex = _teleprompterScriptDocument.wordCount - 1;
-
-    final clampedWordIndex = wordIndex.clamp(0, maximumWordIndex).toInt();
-
     final previousWordIndex = _currentWordIndex;
-
-    _matcher.setCurrentWordIndex(clampedWordIndex);
-
-    setState(() {
-      _currentWordIndex = clampedWordIndex;
-
-      _teleprompterPositionRequestId++;
-    });
+    final selectedWordIndex = _applyTeleprompterPosition(
+      wordIndex,
+      repositionView: true,
+    );
 
     _logger.fine(
       'TP_TRANSPORT'
       '|event=seek'
       '|previous=$previousWordIndex'
-      '|current=$clampedWordIndex',
+      '|current=$selectedWordIndex',
     );
   }
 
