@@ -47,6 +47,52 @@ void main() {
     expect(offset(tester), closeTo(originalOffset, 0.001));
   });
 
+  testWidgets('stale recognition cannot scroll confirmed word off the top', (
+    tester,
+  ) async {
+    final controller = TeleprompterVelocityController()..start();
+    var elapsedMs = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TeleprompterView(
+            lines: lines,
+            currentWordIndex: 0,
+            spokenWordCount: words.length,
+            velocityFollowingActive: true,
+            velocityController: controller,
+            velocityElapsedMilliseconds: () => elapsedMs,
+            velocityBaseWordsPerMinute: () => 180,
+            fontSize: 30,
+          ),
+        ),
+      ),
+    );
+
+    controller.observeConfirmedWord(wordIndex: 0, elapsedMs: 0);
+    controller.observeSpeechActivity(speechDetected: true, elapsedMs: 0);
+    elapsedMs = 100;
+    await tester.pump(const Duration(milliseconds: 100));
+    final initialOffset = offset(tester);
+    final viewportHeight = tester.getSize(
+      find.byType(SingleChildScrollView),
+    ).height;
+
+    // Keep speech activity present but do not deliver any new word matches,
+    // reproducing the false-activity/stale-recognition sequence in test 2.
+    for (var i = 0; i < 120; i++) {
+      elapsedMs += 100;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(offset(tester), greaterThan(initialOffset));
+    expect(
+      offset(tester),
+      lessThanOrEqualTo(initialOffset + viewportHeight * 0.25 + 2),
+    );
+    expect(controller.confirmedWordIndex, 0);
+  });
+
   testWidgets('stage directions traverse at normal physical speed', (
     tester,
   ) async {
