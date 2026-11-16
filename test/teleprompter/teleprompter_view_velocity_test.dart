@@ -236,10 +236,9 @@ void main() {
       matching: find.byType(RichText),
     );
     final renderParagraph = tester.renderObject<RenderParagraph>(spokenText);
-    final characterStart = words.take(wordIndex).fold<int>(
-      0,
-      (total, word) => total + word.length + 1,
-    );
+    final characterStart = words
+        .take(wordIndex)
+        .fold<int>(0, (total, word) => total + word.length + 1);
     final boxes = renderParagraph.getBoxesForSelection(
       TextSelection(
         baseOffset: characterStart,

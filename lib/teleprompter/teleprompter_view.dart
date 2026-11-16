@@ -1199,10 +1199,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
               physics: widget.manualScrollingEnabled
                   ? const ClampingScrollPhysics()
                   : const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.only(
-                top: topPadding,
-                bottom: bottomPadding,
-              ),
+              padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: List<Widget>.generate(widget.lines.length, (

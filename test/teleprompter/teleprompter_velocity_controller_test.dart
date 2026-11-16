@@ -122,48 +122,42 @@ void main() {
       expect(stopped.wordsPerSecond, 0);
     });
 
-    test(
-      'sustained silence stays stopped and requires speech to resume',
-      () {
-        final controller = TeleprompterVelocityController()..start();
-        controller.observeConfirmedWord(wordIndex: 3, elapsedMs: 0);
-        controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
-        controller.update(elapsedMs: 1000, baseWordsPerMinute: 120);
+    test('sustained silence stays stopped and requires speech to resume', () {
+      final controller = TeleprompterVelocityController()..start();
+      controller.observeConfirmedWord(wordIndex: 3, elapsedMs: 0);
+      controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
+      controller.update(elapsedMs: 1000, baseWordsPerMinute: 120);
 
-        controller.observeSpeechActivity(
-          speechDetected: false,
-          elapsedMs: 1000,
-        );
-        final slowing = controller.update(
-          elapsedMs: 2100,
-          baseWordsPerMinute: 120,
-        );
-        expect(slowing.state, TeleprompterVelocityState.sustainedSilence);
-        expect(slowing.targetWordsPerSecond, 0);
+      controller.observeSpeechActivity(speechDetected: false, elapsedMs: 1000);
+      final slowing = controller.update(
+        elapsedMs: 2100,
+        baseWordsPerMinute: 120,
+      );
+      expect(slowing.state, TeleprompterVelocityState.sustainedSilence);
+      expect(slowing.targetWordsPerSecond, 0);
 
-        final stopped = controller.update(
-          elapsedMs: 3100,
-          baseWordsPerMinute: 120,
-        );
-        expect(stopped.wordsPerSecond, 0);
+      final stopped = controller.update(
+        elapsedMs: 3100,
+        baseWordsPerMinute: 120,
+      );
+      expect(stopped.wordsPerSecond, 0);
 
-        controller.observeSpeechActivity(speechDetected: true, elapsedMs: 3100);
-        final briefSound = controller.update(
-          elapsedMs: 3200,
-          baseWordsPerMinute: 120,
-        );
-        expect(briefSound.state, TeleprompterVelocityState.sustainedSilence);
-        expect(briefSound.wordsPerSecond, 0);
+      controller.observeSpeechActivity(speechDetected: true, elapsedMs: 3100);
+      final briefSound = controller.update(
+        elapsedMs: 3200,
+        baseWordsPerMinute: 120,
+      );
+      expect(briefSound.state, TeleprompterVelocityState.sustainedSilence);
+      expect(briefSound.wordsPerSecond, 0);
 
-        final resumed = controller.update(
-          elapsedMs: 3300,
-          baseWordsPerMinute: 120,
-        );
-        expect(resumed.state, TeleprompterVelocityState.recognitionStale);
-        expect(resumed.targetWordsPerSecond, closeTo(2, 0.0001));
-        expect(resumed.wordsPerSecond, greaterThan(0));
-      },
-    );
+      final resumed = controller.update(
+        elapsedMs: 3300,
+        baseWordsPerMinute: 120,
+      );
+      expect(resumed.state, TeleprompterVelocityState.recognitionStale);
+      expect(resumed.targetWordsPerSecond, closeTo(2, 0.0001));
+      expect(resumed.wordsPerSecond, greaterThan(0));
+    });
 
     test(
       'recovering recognition limits speed rather than jumping position',
@@ -178,7 +172,7 @@ void main() {
           elapsedMs: 2200,
           baseWordsPerMinute: 120,
           displayErrorPixels: 30,
-        normalPixelsPerWord: 1,
+          normalPixelsPerWord: 1,
         );
         expect(recovery.state, TeleprompterVelocityState.recovering);
         expect(recovery.confirmedWordIndex, 35);
@@ -189,29 +183,35 @@ void main() {
       },
     );
 
-    test('speech returns after a short quiet interval without re-anchoring', () {
-      final controller = TeleprompterVelocityController()..start();
-      controller.observeConfirmedWord(wordIndex: 7, elapsedMs: 0);
-      controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
-      controller.update(elapsedMs: 1000, baseWordsPerMinute: 120);
+    test(
+      'speech returns after a short quiet interval without re-anchoring',
+      () {
+        final controller = TeleprompterVelocityController()..start();
+        controller.observeConfirmedWord(wordIndex: 7, elapsedMs: 0);
+        controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
+        controller.update(elapsedMs: 1000, baseWordsPerMinute: 120);
 
-      controller.observeSpeechActivity(speechDetected: false, elapsedMs: 1000);
-      final quiet = controller.update(
-        elapsedMs: 1150,
-        baseWordsPerMinute: 120,
-      );
-      expect(quiet.state, TeleprompterVelocityState.pauseGrace);
-      expect(quiet.wordsPerSecond, 0);
+        controller.observeSpeechActivity(
+          speechDetected: false,
+          elapsedMs: 1000,
+        );
+        final quiet = controller.update(
+          elapsedMs: 1150,
+          baseWordsPerMinute: 120,
+        );
+        expect(quiet.state, TeleprompterVelocityState.pauseGrace);
+        expect(quiet.wordsPerSecond, 0);
 
-      controller.observeSpeechActivity(speechDetected: true, elapsedMs: 1150);
-      final speaking = controller.update(
-        elapsedMs: 1350,
-        baseWordsPerMinute: 120,
-      );
-      expect(speaking.state, TeleprompterVelocityState.following);
-      expect(speaking.wordsPerSecond, greaterThan(0));
-      expect(controller.confirmedWordIndex, 7);
-    });
+        controller.observeSpeechActivity(speechDetected: true, elapsedMs: 1150);
+        final speaking = controller.update(
+          elapsedMs: 1350,
+          baseWordsPerMinute: 120,
+        );
+        expect(speaking.state, TeleprompterVelocityState.following);
+        expect(speaking.wordsPerSecond, greaterThan(0));
+        expect(controller.confirmedWordIndex, 7);
+      },
+    );
 
     test('ignores duplicate and regressive matcher positions', () {
       final controller = TeleprompterVelocityController()..start();
@@ -304,53 +304,59 @@ void main() {
       );
       expect(centred.targetWordsPerSecond, closeTo(2, 0.0001));
 
-      expect(() => controller.update(
-        elapsedMs: 400,
-        baseWordsPerMinute: 120,
-        displayErrorPixels: 1,
-        normalPixelsPerWord: 0,
-      ), throwsArgumentError);
-    });
-
-    test('bounded feedback contains lag over a long faster-than-base reading', () {
-      final controller = TeleprompterVelocityController()..start();
-      controller.observeConfirmedWord(wordIndex: 0, elapsedMs: 0);
-      controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
-
-      // Simulate a presenter reading at 150 WPM while the estimated base
-      // remains at 120 WPM. ASR confirms the latest completed word every
-      // 300 ms. Visual scroll integrates only the controller's velocity.
-      var visualWords = 0.0;
-      var totalRecentLag = 0.0;
-      var recentSamples = 0;
-      for (var elapsedMs = 100; elapsedMs <= 120000; elapsedMs += 100) {
-        if (elapsedMs % 300 == 0) {
-          controller.observeConfirmedWord(
-            wordIndex: (elapsedMs * 2.5 / 1000).floor(),
-            elapsedMs: elapsedMs,
-          );
-        }
-        final confirmed = controller.confirmedWordIndex!;
-        final output = controller.update(
-          elapsedMs: elapsedMs,
+      expect(
+        () => controller.update(
+          elapsedMs: 400,
           baseWordsPerMinute: 120,
-          displayErrorPixels: (confirmed - visualWords) * 24,
-          normalPixelsPerWord: 24,
-        );
-        expect(output.targetWordsPerSecond, inInclusiveRange(0.8, 4.4));
-        visualWords += output.wordsPerSecond * 0.1;
-        if (elapsedMs >= 90000) {
-          totalRecentLag += (confirmed - visualWords).abs();
-          recentSamples++;
-        }
-      }
-
-      // The controller must neither fall progressively behind nor teleport
-      // to the confirmed position. Substantial lag should be corrected by
-      // bounded velocity alone, even when the pace estimate is 20% low.
-      expect(totalRecentLag / recentSamples, lessThan(2.0));
-      expect(visualWords, greaterThan(295));
+          displayErrorPixels: 1,
+          normalPixelsPerWord: 0,
+        ),
+        throwsArgumentError,
+      );
     });
+
+    test(
+      'bounded feedback contains lag over a long faster-than-base reading',
+      () {
+        final controller = TeleprompterVelocityController()..start();
+        controller.observeConfirmedWord(wordIndex: 0, elapsedMs: 0);
+        controller.update(elapsedMs: 0, baseWordsPerMinute: 120);
+
+        // Simulate a presenter reading at 150 WPM while the estimated base
+        // remains at 120 WPM. ASR confirms the latest completed word every
+        // 300 ms. Visual scroll integrates only the controller's velocity.
+        var visualWords = 0.0;
+        var totalRecentLag = 0.0;
+        var recentSamples = 0;
+        for (var elapsedMs = 100; elapsedMs <= 120000; elapsedMs += 100) {
+          if (elapsedMs % 300 == 0) {
+            controller.observeConfirmedWord(
+              wordIndex: (elapsedMs * 2.5 / 1000).floor(),
+              elapsedMs: elapsedMs,
+            );
+          }
+          final confirmed = controller.confirmedWordIndex!;
+          final output = controller.update(
+            elapsedMs: elapsedMs,
+            baseWordsPerMinute: 120,
+            displayErrorPixels: (confirmed - visualWords) * 24,
+            normalPixelsPerWord: 24,
+          );
+          expect(output.targetWordsPerSecond, inInclusiveRange(0.8, 4.4));
+          visualWords += output.wordsPerSecond * 0.1;
+          if (elapsedMs >= 90000) {
+            totalRecentLag += (confirmed - visualWords).abs();
+            recentSamples++;
+          }
+        }
+
+        // The controller must neither fall progressively behind nor teleport
+        // to the confirmed position. Substantial lag should be corrected by
+        // bounded velocity alone, even when the pace estimate is 20% low.
+        expect(totalRecentLag / recentSamples, lessThan(2.0));
+        expect(visualWords, greaterThan(295));
+      },
+    );
 
     test('a learned pace changes speed without changing confirmed index', () {
       final controller = TeleprompterVelocityController()..start();
