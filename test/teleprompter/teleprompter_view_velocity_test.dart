@@ -74,9 +74,9 @@ void main() {
     elapsedMs = 100;
     await tester.pump(const Duration(milliseconds: 100));
     final initialOffset = offset(tester);
-    final viewportHeight = tester.getSize(
-      find.byType(SingleChildScrollView),
-    ).height;
+    final viewportHeight = tester
+        .getSize(find.byType(SingleChildScrollView))
+        .height;
 
     // Keep speech activity present but do not deliver any new word matches,
     // reproducing the false-activity/stale-recognition sequence in test 2.
