@@ -47,7 +47,7 @@ void main() {
     expect(offset(tester), closeTo(originalOffset, 0.001));
   });
 
-  testWidgets('stale recognition cannot scroll confirmed word off the top', (
+  testWidgets('stale recognition keeps confirmed word in the top ten percent', (
     tester,
   ) async {
     final controller = TeleprompterVelocityController()..start();
@@ -88,7 +88,7 @@ void main() {
     expect(offset(tester), greaterThan(initialOffset));
     expect(
       offset(tester),
-      lessThanOrEqualTo(initialOffset + viewportHeight * 0.25 + 2),
+      lessThanOrEqualTo(initialOffset + viewportHeight * 0.20 + 2),
     );
     expect(controller.confirmedWordIndex, 0);
   });
