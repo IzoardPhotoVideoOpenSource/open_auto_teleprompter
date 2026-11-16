@@ -47,56 +47,58 @@ void main() {
     expect(offset(tester), closeTo(originalOffset, 0.001));
   });
 
-  testWidgets('manual scroll selects and underlines the resumed word without a jump', (
-    tester,
-  ) async {
-    var selectedWordIndex = 0;
-    var scrollStarts = 0;
+  testWidgets(
+    'manual scroll selects and underlines the resumed word without a jump',
+    (tester) async {
+      var selectedWordIndex = 0;
+      var scrollStarts = 0;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) => TeleprompterView(
-              lines: lines,
-              currentWordIndex: selectedWordIndex,
-              spokenWordCount: words.length,
-              fontSize: 30,
-              showCurrentWordIndicator: true,
-              manualScrollingEnabled: true,
-              onManualScrollStart: () => scrollStarts++,
-              onManualScrollEnd: (wordIndex) {
-                setState(() => selectedWordIndex = wordIndex);
-              },
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => TeleprompterView(
+                lines: lines,
+                currentWordIndex: selectedWordIndex,
+                spokenWordCount: words.length,
+                fontSize: 30,
+                showCurrentWordIndicator: true,
+                manualScrollingEnabled: true,
+                onManualScrollStart: () => scrollStarts++,
+                onManualScrollEnd: (wordIndex) {
+                  setState(() => selectedWordIndex = wordIndex);
+                },
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -550),
-    );
-    await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -550),
+      );
+      await tester.pumpAndSettle();
 
-    expect(scrollStarts, 1);
-    expect(selectedWordIndex, greaterThan(0));
-    final settledOffset = offset(tester);
+      expect(scrollStarts, 1);
+      expect(selectedWordIndex, greaterThan(0));
+      final settledOffset = offset(tester);
 
-    // Updating the logical selected word should redraw its underline, not
-    // issue a second programmatic scroll after the finger has been released.
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(offset(tester), closeTo(settledOffset, 0.1));
+      // Updating the logical selected word should redraw its underline, not
+      // issue a second programmatic scroll after the finger has been released.
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(offset(tester), closeTo(settledOffset, 0.1));
 
-    final spokenLine = tester.widget<RichText>(find.byType(RichText).last);
-    final wordSpans = (spokenLine.text as TextSpan).children!.cast<TextSpan>();
-    expect(
-      wordSpans[selectedWordIndex].style?.decoration,
-      TextDecoration.underline,
-    );
-  });
+      final spokenLine = tester.widget<RichText>(find.byType(RichText).last);
+      final wordSpans = (spokenLine.text as TextSpan).children!
+          .cast<TextSpan>();
+      expect(
+        wordSpans[selectedWordIndex].style?.decoration,
+        TextDecoration.underline,
+      );
+    },
+  );
 
   testWidgets('stale recognition keeps confirmed word in the top ten percent', (
     tester,
