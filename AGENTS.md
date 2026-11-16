@@ -20,13 +20,16 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 ## Git and collaboration workflow
 
-- Work on a **dedicated feature branch** named for its GitHub issue. Do not commit or push directly to `main`.
-- **Default workflow: assistant prepares complete replacement files; maintainer incorporates, formats, tests, commits and pushes them locally on the Mac.** The maintainer controls what enters the repository.
-- The assistant may inspect GitHub sources, issues, commits and pull requests, but **must not modify repository files, commit or push code directly** unless the maintainer explicitly requests that exception for the specific change.
-- Prefer complete replacement files (or a small, clearly identified patch when that is more practical) to instructions requiring many manual line edits. State the target paths, what changed, and any constraints or assumptions.
-- After incorporating changes, the maintainer runs `dart format`, `flutter analyze` and `flutter test`, then reports errors or field-test observations. The assistant prepares revised files as needed; only the maintainer commits and pushes the validated version by default.
-- The maintainer owns local device testing, review, pull-request merges and the final decision to update `main`. The assistant may help prepare or review pull requests, but must not create or merge one without an explicit request.
-- Prefer small, descriptive commits that are easy to review. Do not overwrite unrelated local changes, assume remote copies contain the maintainer's unpushed edits, or rewrite published history without agreement.
+- Work on a **dedicated feature branch** named for its GitHub issue. **Never commit or push directly to `main`.**
+- **Default workflow: the assistant edits and commits implementation and test changes to the shared issue branch through the GitHub connection.** The maintainer fetches/pulls those commits to the Mac, reviews the diffs in VS Code, and performs local validation. Complete-file ZIP transfers are a fallback, not the normal route.
+- The maintainer remains responsible for deciding what is accepted, running local and device tests, and **merging the finished branch into `main`**. Do not create or merge a pull request without an explicit request.
+- The assistant may push focused fixes to the issue branch after agreeing the change with the maintainer; the maintainer may also make and push local corrections, documentation, test assets or formatting commits on that branch. **Coordinate before editing the same file concurrently**; inspect the latest branch before every remote update.
+- Make **small, descriptive, reviewable commits**, preferably separating implementation, regression tests, documentation and formatting-only changes. Never rewrite published branch history or force-push without explicit agreement.
+- In VS Code, use **Source Control Graph** to inspect a single commit's changes or compare the branch against `main` (prefer the merge base for the sum of changes introduced by the branch). Review formatting-only commits separately to avoid obscuring functional edits.
+- Before pulling remote changes, run `git status`. If local edits exist, commit them if validated or **stash them before `git pull --ff-only`**. Restore a stash only after pulling and inspect for conflicts; do not discard potentially substantive local changes.
+- After local `dart format`, inspect `git diff` and put formatter-only changes in a **separate commit**, then push them to the issue branch. This keeps subsequent assistant updates based on the same clean, formatted source.
+- The assistant's remote GitHub editing environment may lack Dart and Flutter. **Do not claim formatting, static checks or tests succeeded unless they actually ran.** The maintainer reports the results; the assistant corrects errors on the feature branch, or the maintainer may make simple fixes locally.
+- Do not overwrite unrelated changes, mistake a clean remote branch for the maintainer's unpushed edits, or commit ignored locally prepared models and logs.
 
 ## Code and architecture conventions
 
@@ -41,7 +44,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 - Add focused unit tests for new policies and regression tests for changed behaviour, especially pauses, recognition gaps, recovery, bounds and lifecycle transitions.
 - **The assistant's execution environment may not have the Dart/Flutter toolchain.** Do not imply that source edits have been formatted, compiled or tested unless the corresponding commands were actually run. If a formatter is unavailable, identify the files as unverified and rely on the maintainer's local `dart format` run.
-- The maintainer runs `dart format`, `flutter analyze` and `flutter test` on the Mac before committing; inspect the resulting diff and include any formatter changes in that local commit. If formatting introduces unexpected changes, review them before proceeding.
+- After pulling assistant commits, the maintainer runs `dart format`, `flutter analyze` and `flutter test` on the Mac. Inspect the formatter diff and commit formatting-only changes separately on the issue branch. Fix and re-run failing checks before device testing or merging.
 - Device validation is performed by the maintainer on their development Mac and Android phone; results and logs are shared for review. Log captures may be kept locally under `ErrorLogs/` (ignored by Git).
 - Representative testing must extend beyond a single diagnostic teleprompter script. Include ordinary prose, specialist terms/initialisms, different speaking rates, short and long pauses, and available microphone paths when relevant.
 - Prefer measurable behaviours (match freshness, confirmed word, VAD state, scrolling velocity/offset and recovery) alongside human assessment of whether the text remains comfortable to read.
@@ -57,5 +60,6 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 - Before substantial changes, briefly explain the intended approach and the existing components it affects.
 - Ask about a genuinely blocking architectural choice, but otherwise make bounded, reversible progress with clearly stated assumptions.
-- Supply complete replacement files for the maintainer to incorporate locally by default. Never silently bypass that workflow with a direct GitHub file update.
-- Keep explanations and test instructions specific enough to reproduce on the maintainer's Mac. The maintainer controls repository commits, pushes and merges by default.
+- For repository changes, identify the **issue branch, commit hashes, changed paths and validation status**. When a direct GitHub commit is made, tell the maintainer before asking them to pull.
+- Give the maintainer reproducible Mac commands and call out any uncommitted formatting changes that could block subsequent pulls. Do not assume tests have run until results are reported.
+- If the maintainer explicitly requests complete replacement files instead of remote edits, provide the requested files with project-relative paths and leave the repository untouched.
