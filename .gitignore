@@ -52,3 +52,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# The ONNX speech model
+/assets/vad/silero_vad.onnx
