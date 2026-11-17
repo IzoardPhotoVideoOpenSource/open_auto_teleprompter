@@ -1,5 +1,6 @@
 import '../models/script_line.dart';
 import '../models/teleprompter_document.dart';
+import '../models/teleprompter_document_content.dart';
 
 // ============================================================================
 // ScriptParser
@@ -77,6 +78,12 @@ class ScriptParser {
   //
   // ==========================================================================
   TeleprompterDocument parse(String source) {
+    return TeleprompterDocument.fromContent(parseContent(source));
+  }
+
+  // Produces one fully built immutable snapshot. The loader installs it only
+  // after parsing succeeds, so partially parsed content is never published.
+  TeleprompterDocumentContent parseContent(String source) {
     final normalizedSource = _normalizeSource(source);
 
     final context = _ParseContext();
@@ -161,7 +168,7 @@ class ScriptParser {
       _parseTextLine(sourceLine, context);
     }
 
-    return TeleprompterDocument(
+    return TeleprompterDocumentContent(
       sourceText: normalizedSource,
       lines: context.lines,
       declaredTeleprompterScriptLanguageTag:
