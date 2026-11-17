@@ -200,8 +200,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   void didUpdateWidget(TeleprompterView oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.teleprompterScriptDocument.lines != widget.teleprompterScriptDocument.lines ||
-        oldWidget.teleprompterScriptDocument.lines.length != widget.teleprompterScriptDocument.lines.length) {
+    if (oldWidget.teleprompterScriptDocument !=
+        widget.teleprompterScriptDocument) {
       _createLineKeys();
     }
 
@@ -211,7 +211,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final layoutChanged =
         oldWidget.fontSize != widget.fontSize ||
         oldWidget.textWidthFraction != widget.textWidthFraction ||
-        oldWidget.teleprompterScriptDocument.lines != widget.teleprompterScriptDocument.lines;
+        oldWidget.teleprompterScriptDocument !=
+        widget.teleprompterScriptDocument;
 
     final wasVelocityRunning =
         oldWidget.velocityFollowingActive && !oldWidget.manualRepositioning;
