@@ -87,7 +87,19 @@ class FileScriptLoader implements ScriptLoader {
       sourceText = sourceText.substring(1);
     }
 
-    return _parser.parse(sourceText);
+    // The new candidate has its own identity; the previously selected
+    // document remains untouched until this one is fully ready.
+    final teleprompterScriptDocument = TeleprompterDocument.empty();
+    teleprompterScriptDocument.beginLoading();
+
+    try {
+      final content = _parser.parseContent(sourceText);
+      teleprompterScriptDocument.completeLoading(content);
+      return teleprompterScriptDocument;
+    } catch (_) {
+      teleprompterScriptDocument.failLoading();
+      rethrow;
+    }
   }
 
   // ==========================================================================
