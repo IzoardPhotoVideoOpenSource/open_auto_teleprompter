@@ -4,6 +4,7 @@ import '../language/teleprompter_script_language_localizations.dart';
 import '../l10n/app_localizations.dart';
 import '../language/teleprompter_script_language_resolver.dart';
 import '../models/teleprompter_document.dart';
+import '../models/teleprompter_script_selection.dart';
 import '../settings/teleprompter_settings.dart';
 import 'file_script_loader.dart';
 import 'script_loader.dart';
@@ -38,16 +39,13 @@ typedef TeleprompterScriptSelectedCallback = void Function(
 //
 // ============================================================================
 class TeleprompterScriptTab extends StatefulWidget {
-  final TeleprompterDocument? selectedTeleprompterScriptDocument;
-
-  final String? selectedTeleprompterScriptLanguageTag;
+  final TeleprompterScriptSelection teleprompterScriptSelection;
 
   final TeleprompterScriptSelectedCallback onTeleprompterScriptSelected;
 
   const TeleprompterScriptTab({
     super.key,
-    required this.selectedTeleprompterScriptDocument,
-    required this.selectedTeleprompterScriptLanguageTag,
+    required this.teleprompterScriptSelection,
     required this.onTeleprompterScriptSelected,
   });
 
@@ -164,28 +162,8 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
-    final selectedTeleprompterScriptDocument =
-        widget.selectedTeleprompterScriptDocument;
-
-    final selectedTeleprompterScriptLanguageTag =
-        widget.selectedTeleprompterScriptLanguageTag;
-
-    final hasSelectedTeleprompterScript =
-        selectedTeleprompterScriptDocument != null;
-
-    final teleprompterScriptLanguageDisplayName =
-        selectedTeleprompterScriptLanguageTag == null
-        ? null
-        : TeleprompterScriptLanguageLocalizations.displayNameForLanguageTag(
-            context,
-            selectedTeleprompterScriptLanguageTag,
-          );
-
-    final teleprompterScriptUsesDefaultLanguage =
-        selectedTeleprompterScriptDocument != null &&
-        selectedTeleprompterScriptDocument
-                .declaredTeleprompterScriptLanguageTag ==
-            null;
+    final selection = widget.teleprompterScriptSelection;
+    final hasSelectedTeleprompterScript = selection is SelectedTeleprompterScript;
 
     return Center(
       child: SingleChildScrollView(
@@ -207,25 +185,35 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            if (hasSelectedTeleprompterScript) ...[
+            if (selection case SelectedTeleprompterScript(
+              :final teleprompterScriptDocument,
+              :final teleprompterScriptLanguageTag,
+            )) ...[
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(
-                  context,
-                ).spokenWordCount(selectedTeleprompterScriptDocument.wordCount),
-              ),
-              if (teleprompterScriptLanguageDisplayName != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  teleprompterScriptUsesDefaultLanguage
-                      ? AppLocalizations.of(context).scriptLanguageDefault(
-                          teleprompterScriptLanguageDisplayName,
-                        )
-                      : AppLocalizations.of(
-                          context,
-                        ).scriptLanguage(teleprompterScriptLanguageDisplayName),
+                AppLocalizations.of(context).spokenWordCount(
+                  teleprompterScriptDocument.wordCount,
                 ),
-              ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                teleprompterScriptDocument.declaredTeleprompterScriptLanguageTag ==
+                        null
+                    ? AppLocalizations.of(context).scriptLanguageDefault(
+                        TeleprompterScriptLanguageLocalizations
+                            .displayNameForLanguageTag(
+                              context,
+                              teleprompterScriptLanguageTag,
+                            ),
+                      )
+                    : AppLocalizations.of(context).scriptLanguage(
+                        TeleprompterScriptLanguageLocalizations
+                            .displayNameForLanguageTag(
+                              context,
+                              teleprompterScriptLanguageTag,
+                            ),
+                      ),
+              ),
             ],
             const SizedBox(height: 24),
             FilledButton.icon(
