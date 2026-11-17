@@ -200,6 +200,23 @@ void main() {
     expect(() => document.words.add('three'), throwsUnsupportedError);
   });
 
+  test('parser produces the same content for ready and staged documents', () {
+    const source = 'One two\\n\\n:::stage\\nPause here.\\n:::';
+    final readyDocument = parser.parse(source);
+    final stagedDocument = TeleprompterDocument.empty();
+
+    stagedDocument.beginLoading();
+    stagedDocument.completeLoading(parser.parseContent(source));
+
+    expect(readyDocument.state, TeleprompterDocumentState.ready);
+    expect(stagedDocument.state, TeleprompterDocumentState.ready);
+    expect(stagedDocument.sourceText, readyDocument.sourceText);
+    expect(stagedDocument.words, readyDocument.words);
+    expect(stagedDocument.normalizedWords, readyDocument.normalizedWords);
+    expect(stagedDocument.lines.length, readyDocument.lines.length);
+    expect(stagedDocument.lineIndexForWord(1), readyDocument.lineIndexForWord(1));
+  });
+
   test('parser can be reused without retaining previous document state', () {
     final firstDocument = parser.parse('One two three.');
 
