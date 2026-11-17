@@ -1,4 +1,5 @@
 import 'package:auto_teleprompter/models/script_line.dart';
+import 'package:auto_teleprompter/models/teleprompter_document.dart';
 import 'package:auto_teleprompter/parsing/script_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -166,6 +167,34 @@ void main() {
     expect(document.wordCount, 2);
 
     expect(document.lines[4].startWordIndex, 1);
+  });
+
+  test('document freezes nested line words and derived content', () {
+    final mutableWords = <String>['One', 'two'];
+    final mutableLines = <ScriptLine>[
+      ScriptLine(
+        text: 'One two',
+        words: mutableWords,
+        startWordIndex: 0,
+        type: ScriptLineType.spoken,
+        isCoHost: false,
+      ),
+    ];
+    final document = TeleprompterDocument(
+      sourceText: 'One two',
+      lines: mutableLines,
+    );
+
+    mutableWords[0] = 'Changed';
+    mutableLines.clear();
+
+    expect(document.words, ['One', 'two']);
+    expect(document.lines.single.words, ['One', 'two']);
+    expect(document.normalizedWords, ['one', 'two']);
+    expect(document.lineIndexForWord(1), 0);
+    expect(document.lineForWord(1), same(document.lines.single));
+    expect(() => document.lines.single.words.add('three'), throwsUnsupportedError);
+    expect(() => document.words.add('three'), throwsUnsupportedError);
   });
 
   test('parser can be reused without retaining previous document state', () {
