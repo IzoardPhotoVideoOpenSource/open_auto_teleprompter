@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../language/teleprompter_script_language_resolver.dart';
 import '../l10n/app_localizations.dart';
 import '../models/teleprompter_document.dart';
+import '../models/teleprompter_script_selection.dart';
 import '../scripts/teleprompter_script_tab.dart';
 import '../settings/application_settings.dart';
 import '../settings/settings_screen.dart';
@@ -58,9 +59,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _selectedTabIndex = _teleprompterScriptTabIndex;
 
-  TeleprompterDocument? _selectedTeleprompterScriptDocument;
-
-  String? _selectedTeleprompterScriptLanguageTag;
+  TeleprompterScriptSelection _teleprompterScriptSelection =
+      const NoTeleprompterScriptSelected();
 
   bool _teleprompterRunning = false;
 
@@ -81,9 +81,10 @@ class _HomeScreenState extends State<HomeScreen> {
     String teleprompterScriptLanguageTag,
   ) {
     setState(() {
-      _selectedTeleprompterScriptDocument = teleprompterScriptDocument;
-
-      _selectedTeleprompterScriptLanguageTag = teleprompterScriptLanguageTag;
+      _teleprompterScriptSelection = SelectedTeleprompterScript(
+        teleprompterScriptDocument: teleprompterScriptDocument,
+        teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
+      );
     });
   }
 
@@ -172,9 +173,9 @@ class _HomeScreenState extends State<HomeScreen> {
   //
   // ==========================================================================
   Future<void> _refreshSelectedTeleprompterScriptLanguage() async {
-    final teleprompterScriptDocument = _selectedTeleprompterScriptDocument;
+    final selection = _teleprompterScriptSelection;
 
-    if (teleprompterScriptDocument == null) {
+    if (selection is! SelectedTeleprompterScript) {
       return;
     }
 
@@ -183,19 +184,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final teleprompterScriptLanguageTag =
         TeleprompterScriptLanguageResolver.resolveLanguageTag(
-          teleprompterScriptDocument: teleprompterScriptDocument,
+          teleprompterScriptDocument: selection.teleprompterScriptDocument,
           defaultTeleprompterScriptLanguageTag:
               defaultTeleprompterScriptLanguageTag,
         );
 
     if (!mounted ||
-        teleprompterScriptLanguageTag ==
-            _selectedTeleprompterScriptLanguageTag) {
+        !identical(_teleprompterScriptSelection, selection) ||
+        teleprompterScriptLanguageTag == selection.teleprompterScriptLanguageTag) {
       return;
     }
 
     setState(() {
-      _selectedTeleprompterScriptLanguageTag = teleprompterScriptLanguageTag;
+      _teleprompterScriptSelection = selection.withLanguageTag(
+        teleprompterScriptLanguageTag,
+      );
     });
   }
 
@@ -209,14 +212,24 @@ class _HomeScreenState extends State<HomeScreen> {
   //
   // ==========================================================================
   Widget _buildTeleprompterTab() {
-    final teleprompterScriptDocument = _selectedTeleprompterScriptDocument;
+    final selection = _teleprompterScriptSelection;
 
-    final teleprompterScriptLanguageTag =
-        _selectedTeleprompterScriptLanguageTag;
+    if (selection case SelectedTeleprompterScript(
+      :final teleprompterScriptDocument,
+      :final teleprompterScriptLanguageTag,
+    )) {
+      return TeleprompterSessionView(
+        key: ValueKey<(TeleprompterDocument, String)>((
+          teleprompterScriptDocument,
+          teleprompterScriptLanguageTag,
+        )),
+        teleprompterScriptDocument: teleprompterScriptDocument,
+        teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
+        onRunningChanged: _handleTeleprompterRunningChanged,
+      );
+    }
 
-    if (teleprompterScriptDocument == null ||
-        teleprompterScriptLanguageTag == null) {
-      return Center(
+    return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -247,17 +260,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       );
-    }
-
-    return TeleprompterSessionView(
-      key: ValueKey<(TeleprompterDocument, String)>((
-        teleprompterScriptDocument,
-        teleprompterScriptLanguageTag,
-      )),
-      teleprompterScriptDocument: teleprompterScriptDocument,
-      teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
-      onRunningChanged: _handleTeleprompterRunningChanged,
-    );
   }
 
   // ==========================================================================
@@ -288,10 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _selectedTabIndex,
         children: [
           TeleprompterScriptTab(
-            selectedTeleprompterScriptDocument:
-                _selectedTeleprompterScriptDocument,
-            selectedTeleprompterScriptLanguageTag:
-                _selectedTeleprompterScriptLanguageTag,
+            teleprompterScriptSelection: _teleprompterScriptSelection,
             onTeleprompterScriptSelected: _handleTeleprompterScriptSelected,
           ),
           _buildTeleprompterTab(),
