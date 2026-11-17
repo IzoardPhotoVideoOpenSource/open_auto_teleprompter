@@ -70,29 +70,29 @@ class FileScriptLoader implements ScriptLoader {
       return null;
     }
 
-    if (_usesDesktopFilePicker) {
-      final selectedFilePath = file.path;
-
-      await _teleprompterScriptSelectionSettings
-          .setLastTeleprompterScriptDirectory(
-            File(selectedFilePath).parent.path,
-          );
-    }
-
-    final bytes = await file.readAsBytes();
-
-    var sourceText = utf8.decode(bytes);
-
-    if (sourceText.startsWith('\uFEFF')) {
-      sourceText = sourceText.substring(1);
-    }
-
-    // The new candidate has its own identity; the previously selected
-    // document remains untouched until this one is fully ready.
+    // A cancelled file picker never changes the current selection.
+    // Once a file is chosen, this candidate owns the loading lifecycle.
     final teleprompterScriptDocument = TeleprompterDocument.empty();
     teleprompterScriptDocument.beginLoading();
 
     try {
+      if (_usesDesktopFilePicker) {
+        final selectedFilePath = file.path;
+
+        await _teleprompterScriptSelectionSettings
+            .setLastTeleprompterScriptDirectory(
+              File(selectedFilePath).parent.path,
+            );
+      }
+
+      final bytes = await file.readAsBytes();
+
+      var sourceText = utf8.decode(bytes);
+
+      if (sourceText.startsWith('\\uFEFF')) {
+        sourceText = sourceText.substring(1);
+      }
+
       final content = _parser.parseContent(sourceText);
       teleprompterScriptDocument.completeLoading(content);
       return teleprompterScriptDocument;
