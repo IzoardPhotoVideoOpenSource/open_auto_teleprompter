@@ -75,6 +75,10 @@ class TeleprompterSessionView extends StatefulWidget {
 //     - provide explicit start/end/seek transport positioning.
 //
 // ============================================================================
+// Manual repositioning waits for both scroll selection and recognition stop.
+// An explicit phase replaces a nullable word index used only as a flag.
+enum _ManualRepositionPhase { inactive, scrolling, awaitingRecognitionStop }
+
 class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   static final Logger _logger = LoggingConfig.createLogger(
     'TeleprompterSessionView',
@@ -111,9 +115,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _recognitionStarting = false;
 
-  bool _manualRepositioning = false;
+  _ManualRepositionPhase _manualRepositionPhase =
+      _ManualRepositionPhase.inactive;
 
-  int? _manualRepositionWordIndex;
+  bool get _manualRepositioning =>
+      _manualRepositionPhase != _ManualRepositionPhase.inactive;
 
   bool _appVisible = true;
 
@@ -749,9 +755,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     _velocityController.stop();
     setState(() {
-      _manualRepositioning = true;
-
-      _manualRepositionWordIndex = null;
+      _manualRepositionPhase = _ManualRepositionPhase.scrolling;
 
       _controlsVisible = false;
     });
@@ -791,7 +795,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     );
 
     setState(() {
-      _manualRepositionWordIndex = selectedWordIndex;
+      _manualRepositionPhase = _ManualRepositionPhase.awaitingRecognitionStop;
     });
 
     _logger.fine(
@@ -821,7 +825,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   void _resumeAfterManualRepositionIfReady() {
     if (!_manualRepositioning ||
-        _manualRepositionWordIndex == null ||
+        _manualRepositionPhase !=
+            _ManualRepositionPhase.awaitingRecognitionStop ||
         _recognitionRunning ||
         _recognitionStarting) {
       return;
@@ -951,9 +956,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _recognitionRunning = true;
 
-          _manualRepositioning = false;
-
-          _manualRepositionWordIndex = null;
+          _manualRepositionPhase = _ManualRepositionPhase.inactive;
 
           _hasStartedOnce = true;
 
@@ -1016,9 +1019,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _recognitionRunning = false;
 
-          _manualRepositioning = false;
-
-          _manualRepositionWordIndex = null;
+          _manualRepositionPhase = _ManualRepositionPhase.inactive;
 
           _controlsVisible = true;
 
