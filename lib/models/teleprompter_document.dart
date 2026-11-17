@@ -46,8 +46,7 @@ class TeleprompterDocument {
   String? normalizedWordAt(int wordIndex) =>
       _content.normalizedWordAt(wordIndex);
 
-  int lineIndexForWord(int wordIndex) =>
-      _content.lineIndexForWord(wordIndex);
+  int lineIndexForWord(int wordIndex) => _content.lineIndexForWord(wordIndex);
 
   ScriptLine? lineForWord(int wordIndex) => _content.lineForWord(wordIndex);
 }

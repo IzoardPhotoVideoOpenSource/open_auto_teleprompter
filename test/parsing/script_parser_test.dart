@@ -193,7 +193,10 @@ void main() {
     expect(document.normalizedWords, ['one', 'two']);
     expect(document.lineIndexForWord(1), 0);
     expect(document.lineForWord(1), same(document.lines.single));
-    expect(() => document.lines.single.words.add('three'), throwsUnsupportedError);
+    expect(
+      () => document.lines.single.words.add('three'),
+      throwsUnsupportedError,
+    );
     expect(() => document.words.add('three'), throwsUnsupportedError);
   });
 
