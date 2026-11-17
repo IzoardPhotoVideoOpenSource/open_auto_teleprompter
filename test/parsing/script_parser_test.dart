@@ -201,7 +201,7 @@ void main() {
   });
 
   test('parser produces the same content for ready and staged documents', () {
-    const source = 'One two\\n\\n:::stage\\nPause here.\\n:::';
+    const source = 'One two\n\n:::stage\nPause here.\n:::';
     final readyDocument = parser.parse(source);
     final stagedDocument = TeleprompterDocument.empty();
 
