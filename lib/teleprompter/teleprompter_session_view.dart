@@ -1328,7 +1328,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             behavior: HitTestBehavior.opaque,
             onTap: _handleTeleprompterTap,
             child: TeleprompterView(
-              lines: _teleprompterScriptDocument.lines,
+              teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
               velocityFollowingActive:
@@ -1340,7 +1340,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                   _followDiagnosticsClock.elapsedMilliseconds,
               velocityBaseWordsPerMinute: () =>
                   _readingRateEstimator.wordsPerMinute,
-              spokenWordCount: _teleprompterScriptDocument.wordCount,
               fontSize: _displayPreferences.fontSize,
               textWidthFraction: _displayPreferences.textWidthFraction,
               mirrorText: _displayPreferences.mirrorText,
