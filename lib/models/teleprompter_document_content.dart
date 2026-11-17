@@ -19,8 +19,8 @@ class TeleprompterDocumentContent {
     required this.lines,
     required this.words,
     required this.normalizedWords,
-    required List<int> wordLineIndices,
-  }) : _wordLineIndices = wordLineIndices;
+    required this._wordLineIndices,
+  });
 
   factory TeleprompterDocumentContent({
     required String sourceText,
@@ -74,7 +74,7 @@ class TeleprompterDocumentContent {
       lines: storedLines,
       words: List<String>.unmodifiable(words),
       normalizedWords: List<String>.unmodifiable(normalizedWords),
-      wordLineIndices: List<int>.unmodifiable(wordLineIndices),
+      _wordLineIndices: List<int>.unmodifiable(wordLineIndices),
     );
   }
 
