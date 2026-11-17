@@ -89,7 +89,7 @@ class FileScriptLoader implements ScriptLoader {
 
       var sourceText = utf8.decode(bytes);
 
-      if (sourceText.startsWith('\\uFEFF')) {
+      if (sourceText.startsWith('\uFEFF')) {
         sourceText = sourceText.substring(1);
       }
 
