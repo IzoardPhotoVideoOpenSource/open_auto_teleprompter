@@ -78,6 +78,14 @@ class TeleprompterDocumentContent {
     );
   }
 
+  // A valid, immutable placeholder while a document is not ready.
+  factory TeleprompterDocumentContent.empty() {
+    return TeleprompterDocumentContent(
+      sourceText: '',
+      lines: const [],
+    );
+  }
+
   int get wordCount => words.length;
 
   bool get hasContent => lines.isNotEmpty;
