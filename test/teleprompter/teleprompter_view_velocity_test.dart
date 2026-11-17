@@ -1,4 +1,5 @@
 import 'package:auto_teleprompter/models/script_line.dart';
+import 'package:auto_teleprompter/models/teleprompter_document.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_velocity_controller.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_view.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,11 @@ void main() {
     ),
   ];
 
+  final document = TeleprompterDocument(
+    sourceText: words.join(' '),
+    lines: lines,
+  );
+
   double offset(WidgetTester tester) {
     return tester
         .state<ScrollableState>(find.byType(Scrollable))
@@ -31,9 +37,8 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: TeleprompterView(
-            lines: lines,
+            teleprompterScriptDocument: document,
             currentWordIndex: 3,
-            spokenWordCount: words.length,
             fontSize: 30,
           ),
         ),
@@ -59,10 +64,9 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => TeleprompterView(
-              lines: lines,
+              teleprompterScriptDocument: document,
               currentWordIndex: selectedWordIndex,
               positionRequestId: positionRequestId,
-              spokenWordCount: words.length,
               fontSize: 30,
               showCurrentWordIndicator: true,
               manualScrollingEnabled: true,
@@ -134,9 +138,8 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: TeleprompterView(
-            lines: lines,
+            teleprompterScriptDocument: document,
             currentWordIndex: 0,
-            spokenWordCount: words.length,
             velocityFollowingActive: true,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,
@@ -211,9 +214,11 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: TeleprompterView(
-            lines: documentLines,
+            teleprompterScriptDocument: TeleprompterDocument(
+              sourceText: '',
+              lines: documentLines,
+            ),
             currentWordIndex: 11,
-            spokenWordCount: 24,
             velocityFollowingActive: true,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,
@@ -282,9 +287,11 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: TeleprompterView(
-              lines: testLines,
+              teleprompterScriptDocument: TeleprompterDocument(
+                sourceText: '',
+                lines: testLines,
+              ),
               currentWordIndex: confirmed,
-              spokenWordCount: 24,
               velocityFollowingActive: true,
               velocityController: controller,
               velocityElapsedMilliseconds: () => elapsedMs,
@@ -345,9 +352,8 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: TeleprompterView(
-            lines: lines,
+            teleprompterScriptDocument: document,
             currentWordIndex: wordIndex,
-            spokenWordCount: words.length,
             fontSize: 30,
           ),
         ),
@@ -393,9 +399,8 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: TeleprompterView(
-              lines: lines,
+              teleprompterScriptDocument: document,
               currentWordIndex: 30,
-              spokenWordCount: words.length,
               velocityFollowingActive: true,
               velocityController: controller,
               velocityElapsedMilliseconds: () => elapsedMs,
@@ -428,9 +433,8 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: TeleprompterView(
-              lines: lines,
+              teleprompterScriptDocument: document,
               currentWordIndex: 0,
-              spokenWordCount: words.length,
               velocityFollowingActive: true,
               velocityController: controller,
               velocityElapsedMilliseconds: () => elapsedMs,
@@ -461,9 +465,8 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: TeleprompterView(
-            lines: lines,
+            teleprompterScriptDocument: document,
             currentWordIndex: 3,
-            spokenWordCount: words.length,
             velocityFollowingActive: true,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,
@@ -498,9 +501,8 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: TeleprompterView(
-            lines: lines,
+            teleprompterScriptDocument: document,
             currentWordIndex: 40,
-            spokenWordCount: words.length,
             velocityFollowingActive: false,
             velocityController: controller,
             velocityElapsedMilliseconds: () => elapsedMs,
