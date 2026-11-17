@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../logging/logging_config.dart';
 
 import '../models/script_line.dart';
+import '../models/teleprompter_document.dart';
 import 'teleprompter_velocity_controller.dart';
 
 // ============================================================================
@@ -40,7 +41,7 @@ import 'teleprompter_velocity_controller.dart';
 //
 // ============================================================================
 class TeleprompterView extends StatefulWidget {
-  final List<ScriptLine> lines;
+  final TeleprompterDocument teleprompterScriptDocument;
 
   final int currentWordIndex;
 
@@ -53,8 +54,6 @@ class TeleprompterView extends StatefulWidget {
   final int Function()? velocityElapsedMilliseconds;
 
   final double Function()? velocityBaseWordsPerMinute;
-
-  final int spokenWordCount;
 
   final double fontSize;
 
@@ -82,14 +81,13 @@ class TeleprompterView extends StatefulWidget {
 
   const TeleprompterView({
     super.key,
-    required this.lines,
+    required this.teleprompterScriptDocument,
     required this.currentWordIndex,
     this.positionRequestId = 0,
     this.velocityFollowingActive = false,
     this.velocityController,
     this.velocityElapsedMilliseconds,
     this.velocityBaseWordsPerMinute,
-    this.spokenWordCount = 0,
     this.fontSize = 32,
     this.textWidthFraction = 1.0,
     this.mirrorText = false,
@@ -185,7 +183,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       widget.velocityController != null &&
       widget.velocityElapsedMilliseconds != null &&
       widget.velocityBaseWordsPerMinute != null &&
-      widget.spokenWordCount > 0;
+      widget.teleprompterScriptDocument.wordCount > 0;
 
   // ==========================================================================
   // didUpdateWidget
@@ -202,8 +200,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   void didUpdateWidget(TeleprompterView oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.lines != widget.lines ||
-        oldWidget.lines.length != widget.lines.length) {
+    if (oldWidget.teleprompterScriptDocument.lines != widget.teleprompterScriptDocument.lines ||
+        oldWidget.teleprompterScriptDocument.lines.length != widget.teleprompterScriptDocument.lines.length) {
       _createLineKeys();
     }
 
@@ -213,7 +211,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final layoutChanged =
         oldWidget.fontSize != widget.fontSize ||
         oldWidget.textWidthFraction != widget.textWidthFraction ||
-        oldWidget.lines != widget.lines;
+        oldWidget.teleprompterScriptDocument.lines != widget.teleprompterScriptDocument.lines;
 
     final wasVelocityRunning =
         oldWidget.velocityFollowingActive && !oldWidget.manualRepositioning;
@@ -269,7 +267,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // ==========================================================================
   void _createLineKeys() {
     _lineKeys = List<GlobalKey>.generate(
-      widget.lines.length,
+      widget.teleprompterScriptDocument.lines.length,
       (_) => GlobalKey(),
     );
   }
@@ -361,8 +359,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
     var nearestDistanceSquared = double.infinity;
 
-    for (var lineIndex = 0; lineIndex < widget.lines.length; lineIndex++) {
-      final line = widget.lines[lineIndex];
+    for (var lineIndex = 0; lineIndex < widget.teleprompterScriptDocument.lines.length; lineIndex++) {
+      final line = widget.teleprompterScriptDocument.lines[lineIndex];
 
       if (!line.isSpoken || line.words.isEmpty) {
         continue;
@@ -498,7 +496,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return null;
     }
 
-    final line = widget.lines[lineIndex];
+    final line = widget.teleprompterScriptDocument.lines[lineIndex];
 
     if (!line.isSpoken) {
       return null;
@@ -653,9 +651,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // across a heading or stage direction must never increase this scale.
   double _measureNormalPixelsPerWord(int aroundWord) {
     final first = (aroundWord - 12)
-        .clamp(0, widget.spokenWordCount - 1)
+        .clamp(0, widget.teleprompterScriptDocument.wordCount - 1)
         .toInt();
-    final last = (aroundWord + 24).clamp(0, widget.spokenWordCount - 1).toInt();
+    final last = (aroundWord + 24).clamp(0, widget.teleprompterScriptDocument.wordCount - 1).toInt();
     var totalDistance = 0.0;
     var intervals = 0;
 
@@ -688,7 +686,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   double _visualWordAtScrollOffset(double scrollOffset) {
     var index = _velocityVisualWordPosition!
         .floor()
-        .clamp(0, widget.spokenWordCount - 1)
+        .clamp(0, widget.teleprompterScriptDocument.wordCount - 1)
         .toInt();
     final initialOffset = _velocityVisualOffsetForWord(index);
     if (initialOffset == null) {
@@ -705,7 +703,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       current = previousOffset;
     }
 
-    while (index < widget.spokenWordCount - 1) {
+    while (index < widget.teleprompterScriptDocument.wordCount - 1) {
       final next = _velocityVisualOffsetForWord(index + 1);
       if (next == null || next > scrollOffset) {
         if (next == null || next <= current) return index.toDouble();
@@ -730,7 +728,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     if (currentLineIndex < 0) {
       return null;
     }
-    final line = widget.lines[currentLineIndex];
+    final line = widget.teleprompterScriptDocument.lines[currentLineIndex];
     // Permit the last one or two words of a spoken line to be missed by
     // ASR before a VAD-confirmed pause. Never use this tolerance in prose.
     // Only the final three words of a line qualify.
@@ -740,19 +738,19 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     var nextLineIndex = currentLineIndex + 1;
-    if (nextLineIndex >= widget.lines.length ||
-        widget.lines[nextLineIndex].isSpoken) {
+    if (nextLineIndex >= widget.teleprompterScriptDocument.lines.length ||
+        widget.teleprompterScriptDocument.lines[nextLineIndex].isSpoken) {
       return null;
     }
-    while (nextLineIndex < widget.lines.length &&
-        !widget.lines[nextLineIndex].isSpoken) {
+    while (nextLineIndex < widget.teleprompterScriptDocument.lines.length &&
+        !widget.teleprompterScriptDocument.lines[nextLineIndex].isSpoken) {
       nextLineIndex++;
     }
-    if (nextLineIndex >= widget.lines.length ||
-        widget.lines[nextLineIndex].words.isEmpty) {
+    if (nextLineIndex >= widget.teleprompterScriptDocument.lines.length ||
+        widget.teleprompterScriptDocument.lines[nextLineIndex].words.isEmpty) {
       return null;
     }
-    return widget.lines[nextLineIndex].startWordIndex;
+    return widget.teleprompterScriptDocument.lines[nextLineIndex].startWordIndex;
   }
 
   // Speech following targets the reading row (30% down the viewport).
@@ -786,7 +784,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       // The inverse geometry lookup uses the previous visual word as its
       // search seed. Initialise that seed before asking for the coordinate.
       _velocityVisualWordPosition = widget.currentWordIndex
-          .clamp(0, widget.spokenWordCount - 1)
+          .clamp(0, widget.teleprompterScriptDocument.wordCount - 1)
           .toDouble();
       _velocityVisualWordPosition = _visualWordAtScrollOffset(
         _scrollController.offset,
@@ -971,8 +969,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return -1;
     }
 
-    for (var lineIndex = 0; lineIndex < widget.lines.length; lineIndex++) {
-      final line = widget.lines[lineIndex];
+    for (var lineIndex = 0; lineIndex < widget.teleprompterScriptDocument.lines.length; lineIndex++) {
+      final line = widget.teleprompterScriptDocument.lines[lineIndex];
 
       if (!line.isSpoken || line.words.isEmpty) {
         continue;
@@ -1225,10 +1223,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
               padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: List<Widget>.generate(widget.lines.length, (
+                children: List<Widget>.generate(widget.teleprompterScriptDocument.lines.length, (
                   lineIndex,
                 ) {
-                  final line = widget.lines[lineIndex];
+                  final line = widget.teleprompterScriptDocument.lines[lineIndex];
 
                   return _buildLine(line, lineIndex);
                 }),
