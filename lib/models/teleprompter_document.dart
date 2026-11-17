@@ -39,6 +39,10 @@ class TeleprompterDocument {
     : _content = TeleprompterDocumentContent.empty(),
       _state = TeleprompterDocumentState.uninitialized;
 
+  // Creates an already prepared document, preserving the parser's public API.
+  TeleprompterDocument.fromContent(TeleprompterDocumentContent content)
+    : this._(content, TeleprompterDocumentState.ready);
+
   TeleprompterDocument._(this._content, this._state);
 
   TeleprompterDocumentState get state => _state;
