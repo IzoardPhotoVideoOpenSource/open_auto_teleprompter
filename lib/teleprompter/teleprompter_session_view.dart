@@ -93,11 +93,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   final TeleprompterDisplaySettings _teleprompterDisplaySettings =
       TeleprompterDisplaySettings();
 
-  StreamSubscription<SpeechEvent>? _speechSubscription;
-  StreamSubscription<TeleprompterSpeechActivitySnapshot>?
-  _speechActivitySubscription;
-
-  StreamSubscription<ModelDownloadEvent>? _modelDownloadSubscription;
+  // These subscriptions are created during initState and all cancelled
+  // during dispose. An initially empty collection avoids nullable fields.
+  final List<StreamSubscription<Object>> _speechEventSubscriptions = [];
 
   bool _modelCheckComplete = false;
 
@@ -195,14 +193,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       teleprompterScriptHotwords: teleprompterScriptHotwords,
     );
 
-    _speechSubscription = _speechEngine.speechEvents.listen(_handleSpeechEvent);
-    _speechActivitySubscription = _speechEngine.speechActivitySnapshots.listen(
-      _handleSpeechActivitySnapshot,
-    );
-
-    _modelDownloadSubscription = _speechEngine.modelDownloadEvents.listen(
-      _handleModelDownloadEvent,
-    );
+    _speechEventSubscriptions.addAll([
+      _speechEngine.speechEvents.listen(_handleSpeechEvent),
+      _speechEngine.speechActivitySnapshots.listen(
+        _handleSpeechActivitySnapshot,
+      ),
+      _speechEngine.modelDownloadEvents.listen(_handleModelDownloadEvent),
+    ]);
 
     _logger.fine(
       'TP_LANGUAGE'
@@ -235,10 +232,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       }),
     );
 
-    unawaited(_speechSubscription?.cancel());
-    unawaited(_speechActivitySubscription?.cancel());
-
-    unawaited(_modelDownloadSubscription?.cancel());
+    for (final subscription in _speechEventSubscriptions) {
+      unawaited(subscription.cancel());
+    }
 
     super.dispose();
   }
