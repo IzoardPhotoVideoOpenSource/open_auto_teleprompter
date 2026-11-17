@@ -212,7 +212,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
         oldWidget.fontSize != widget.fontSize ||
         oldWidget.textWidthFraction != widget.textWidthFraction ||
         oldWidget.teleprompterScriptDocument !=
-        widget.teleprompterScriptDocument;
+            widget.teleprompterScriptDocument;
 
     final wasVelocityRunning =
         oldWidget.velocityFollowingActive && !oldWidget.manualRepositioning;
@@ -360,7 +360,11 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
     var nearestDistanceSquared = double.infinity;
 
-    for (var lineIndex = 0; lineIndex < widget.teleprompterScriptDocument.lines.length; lineIndex++) {
+    for (
+      var lineIndex = 0;
+      lineIndex < widget.teleprompterScriptDocument.lines.length;
+      lineIndex++
+    ) {
       final line = widget.teleprompterScriptDocument.lines[lineIndex];
 
       if (!line.isSpoken || line.words.isEmpty) {
@@ -654,7 +658,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final first = (aroundWord - 12)
         .clamp(0, widget.teleprompterScriptDocument.wordCount - 1)
         .toInt();
-    final last = (aroundWord + 24).clamp(0, widget.teleprompterScriptDocument.wordCount - 1).toInt();
+    final last = (aroundWord + 24)
+        .clamp(0, widget.teleprompterScriptDocument.wordCount - 1)
+        .toInt();
     var totalDistance = 0.0;
     var intervals = 0;
 
@@ -751,7 +757,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
         widget.teleprompterScriptDocument.lines[nextLineIndex].words.isEmpty) {
       return null;
     }
-    return widget.teleprompterScriptDocument.lines[nextLineIndex].startWordIndex;
+    return widget
+        .teleprompterScriptDocument
+        .lines[nextLineIndex]
+        .startWordIndex;
   }
 
   // Speech following targets the reading row (30% down the viewport).
@@ -970,7 +979,11 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return -1;
     }
 
-    for (var lineIndex = 0; lineIndex < widget.teleprompterScriptDocument.lines.length; lineIndex++) {
+    for (
+      var lineIndex = 0;
+      lineIndex < widget.teleprompterScriptDocument.lines.length;
+      lineIndex++
+    ) {
       final line = widget.teleprompterScriptDocument.lines[lineIndex];
 
       if (!line.isSpoken || line.words.isEmpty) {
@@ -1224,13 +1237,15 @@ class _TeleprompterViewState extends State<TeleprompterView>
               padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: List<Widget>.generate(widget.teleprompterScriptDocument.lines.length, (
-                  lineIndex,
-                ) {
-                  final line = widget.teleprompterScriptDocument.lines[lineIndex];
+                children: List<Widget>.generate(
+                  widget.teleprompterScriptDocument.lines.length,
+                  (lineIndex) {
+                    final line =
+                        widget.teleprompterScriptDocument.lines[lineIndex];
 
-                  return _buildLine(line, lineIndex);
-                }),
+                    return _buildLine(line, lineIndex);
+                  },
+                ),
               ),
             ),
           ),
