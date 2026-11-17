@@ -74,7 +74,7 @@ class TeleprompterDocumentContent {
       lines: storedLines,
       words: List<String>.unmodifiable(words),
       normalizedWords: List<String>.unmodifiable(normalizedWords),
-      _wordLineIndices: List<int>.unmodifiable(wordLineIndices),
+      wordLineIndices: List<int>.unmodifiable(wordLineIndices),
     );
   }
 
