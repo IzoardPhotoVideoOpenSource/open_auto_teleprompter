@@ -57,7 +57,6 @@ class SherpaSpeechEngine implements SpeechEngine {
   bool _disposeRequested = false;
   bool _disposed = false;
   bool _audioFailurePending = false;
-  Future<void>? _preparationTask;
 
   final SherpaModelManager _modelManager = SherpaModelManager();
 
@@ -114,7 +113,7 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ============================================================================
   int _timingSessionId = 0;
 
-  Stopwatch? _timingStopwatch;
+  final Stopwatch _timingStopwatch = Stopwatch();
 
   bool _timingFirstAudioLogged = false;
 
@@ -145,7 +144,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   void _beginTimingSession() {
     _timingSessionId++;
 
-    _timingStopwatch = Stopwatch()..start();
+    _timingStopwatch
+      ..reset()
+      ..start();
 
     _timingFirstAudioLogged = false;
     _timingFirstDecodeLogged = false;
@@ -171,7 +172,11 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ============================================================================
   void _logTiming(String event, {String detail = ''}) {
-    final elapsedMilliseconds = _timingStopwatch?.elapsedMilliseconds ?? -1;
+    // Session zero precedes the first timing start; preserve the existing
+    // diagnostic marker without needing an absent Stopwatch instance.
+    final elapsedMilliseconds = _timingSessionId == 0
+        ? -1
+        : _timingStopwatch.elapsedMilliseconds;
 
     final detailText = detail.isEmpty ? '' : '|$detail';
 
@@ -358,9 +363,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     if (_disposeRequested) {
       return Future<SpeechResultCode>.value(SpeechResultCode.internalError);
     }
-    final task = _prepareInternal(language);
-    _preparationTask = task.then<void>((_) {});
-    return task;
+    // Preparation uses the same serialized resource lifecycle as start,
+    // stop and dispose; disposal cannot overtake an in-flight prepare.
+    return _enqueueLifecycle(() => _prepareInternal(language));
   }
 
   Future<SpeechResultCode> _prepareInternal(String language) async {
@@ -731,7 +736,7 @@ class SherpaSpeechEngine implements SpeechEngine {
                   'TP_VAD'
                   '|event=${transition.speechDetected ? "speech_start" : "speech_end"}'
                   '|session=$_timingSessionId'
-                  '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+                  '|elapsed_ms=${(_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds)}'
                   '|audio_ms=${transition.audioMilliseconds}'
                   '${transition.speechDurationMilliseconds == null ? "" : "|speech_duration_ms=${transition.speechDurationMilliseconds}"}',
                 );
@@ -749,7 +754,7 @@ class SherpaSpeechEngine implements SpeechEngine {
         }
       }
       _audioFramesReceived += samples.length;
-      final audioElapsedMs = _timingStopwatch?.elapsedMilliseconds ?? -1;
+      final audioElapsedMs = (_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds);
       if (audioElapsedMs >= 0 &&
           audioElapsedMs - _lastAudioActivityLogMs >= 1000) {
         _lastAudioActivityLogMs = audioElapsedMs;
@@ -823,7 +828,7 @@ class SherpaSpeechEngine implements SpeechEngine {
           _logger.fine(
             'TP_RECOGNITION'
             '|session=$_timingSessionId'
-            '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+            '|elapsed_ms=${(_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds)}'
             '|final=true'
             '|text=${_audioLogValue(text)}',
           );
@@ -845,7 +850,7 @@ class SherpaSpeechEngine implements SpeechEngine {
         _logger.fine(
           'TP_RECOGNITION'
           '|session=$_timingSessionId'
-          '|elapsed_ms=${_timingStopwatch?.elapsedMilliseconds ?? -1}'
+          '|elapsed_ms=${(_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds)}'
           '|final=false'
           '|text=${_audioLogValue(text)}',
         );
@@ -909,7 +914,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     // Timing diagnostic
     _logTiming('stop_completed');
 
-    _timingStopwatch?.stop();
+    _timingStopwatch.stop();
   }
 
   // ==========================================================================
@@ -952,7 +957,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
   }
 
-  Future<void> _enqueueLifecycle(Future<void> Function() action) {
+  Future<T> _enqueueLifecycle<T>(Future<T> Function() action) {
     final completion = _lifecycleQueue.then((_) => action());
     // A failed operation must not prevent subsequent cleanup.
     _lifecycleQueue = completion.then<void>(
@@ -974,7 +979,6 @@ class SherpaSpeechEngine implements SpeechEngine {
       if (_disposed) return;
       _disposed = true;
       try {
-        await _preparationTask;
         await _stopRecognitionInternal(emitStopped: false);
       } finally {
         try {
@@ -985,7 +989,7 @@ class SherpaSpeechEngine implements SpeechEngine {
           _recognizer?.free();
           _recognizer = null;
           _voiceActivityDetector.dispose();
-          _timingStopwatch?.stop();
+          _timingStopwatch.stop();
           await _speechEventController.close();
           await _speechActivityController.close();
           await _modelDownloadEventController.close();
