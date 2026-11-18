@@ -485,6 +485,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         _statusMessage = AppLocalizations.of(context).ready;
       } else {
         _errorMessage = _speechErrorMessage(resultCode);
+        _controlsVisible = true;
       }
     });
 
@@ -683,8 +684,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //   Starts speech recognition from the matcher's current teleprompter
   //   position.
   //
-  //   The overlay remains visible until the speech engine confirms that
-  //   recognition has started. At that point the take becomes immersive.
+  //   A new script starts without showing the overlay. If the engine fails,
+  //   the menu is shown so the error and available actions are accessible.
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
