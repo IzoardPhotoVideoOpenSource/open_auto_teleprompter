@@ -476,8 +476,10 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
 
-    // Stop if we don't have a recognizer ready
-    if (!isPrepared) {
+    // Hold the prepared recognizer locally to avoid assertions on a
+    // nullable engine-owned field when creating this session's stream.
+    final recognizer = _recognizer;
+    if (recognizer == null || !_voiceActivityDetector.available) {
       _logTiming('start_rejected_not_prepared');
 
       _speechEventController.add(
@@ -493,10 +495,10 @@ class SherpaSpeechEngine implements SpeechEngine {
 
     // Create a new Sherpa stream for every recognition session.
     try {
-      _stream?.free();
+      _releaseCurrentStream();
       _stream = _teleprompterScriptHotwords.isEmpty
-          ? _recognizer!.createStream()
-          : _recognizer!.createStream(hotwords: _teleprompterScriptHotwords);
+          ? recognizer.createStream()
+          : recognizer.createStream(hotwords: _teleprompterScriptHotwords);
 
       _logger.fine(
         'TP_HOTWORDS'
@@ -525,8 +527,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('start_failed');
       _listening = false;
       await _cleanupFailedStart();
-      _stream?.free();
-      _stream = null;
+      _releaseCurrentStream();
       if (_disposeRequested) return;
       _speechEventController.add(
         SpeechEvent.failed(
@@ -540,8 +541,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('start_failed');
       _listening = false;
       await _cleanupFailedStart();
-      _stream?.free();
-      _stream = null;
+      _releaseCurrentStream();
       if (_disposeRequested) return;
       _speechEventController.add(
         SpeechEvent.failed(
@@ -715,7 +715,12 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('first_audio', detail: 'bytes=${bytes.length}');
     }
 
-    if (!_listening || _audioFailurePending || _recognizer == null || _stream == null) {
+    final recognizer = _recognizer;
+    final stream = _stream;
+    if (!_listening ||
+        _audioFailurePending ||
+        recognizer == null ||
+        stream == null) {
       return;
     }
 
@@ -803,19 +808,19 @@ class SherpaSpeechEngine implements SpeechEngine {
         );
       }
 
-      _stream!.acceptWaveform(samples: samples, sampleRate: format.sampleRate);
+      stream.acceptWaveform(samples: samples, sampleRate: format.sampleRate);
 
-      while (_recognizer!.isReady(_stream!)) {
+      while (recognizer.isReady(stream)) {
         if (!_timingFirstDecodeLogged) {
           _timingFirstDecodeLogged = true;
 
           // Timing diagnostic
           _logTiming('first_decode');
         }
-        _recognizer!.decode(_stream!);
+        recognizer.decode(stream);
       }
 
-      final text = _recognizer!.getResult(_stream!).text.trim();
+      final text = recognizer.getResult(stream).text.trim();
 
       if (text.isNotEmpty && !_timingFirstResultLogged) {
         _timingFirstResultLogged = true;
@@ -824,7 +829,7 @@ class SherpaSpeechEngine implements SpeechEngine {
         _logTiming('first_non_empty_result');
       }
 
-      final isEndpoint = _recognizer!.isEndpoint(_stream!);
+      final isEndpoint = recognizer.isEndpoint(stream);
 
       if (isEndpoint) {
         if (text.isNotEmpty) {
@@ -840,7 +845,7 @@ class SherpaSpeechEngine implements SpeechEngine {
           );
         }
 
-        _recognizer!.reset(_stream!);
+        recognizer.reset(stream);
 
         _lastPartial = '';
 
@@ -885,14 +890,12 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   void _finalizeCurrentStream() {
     final recognizer = _recognizer;
-
     final stream = _stream;
-
-    if (recognizer == null || stream == null) {
-      return;
-    }
+    if (stream == null) return;
 
     try {
+      // A stream must always be released, even if the recognizer is absent.
+      if (recognizer == null) return;
       stream.inputFinished();
 
       while (recognizer.isReady(stream)) {
@@ -907,17 +910,29 @@ class SherpaSpeechEngine implements SpeechEngine {
         );
       }
     } finally {
-      stream.free();
-
-      _stream = null;
-
-      _lastPartial = '';
+      _releaseCurrentStream();
     }
 
     // Timing diagnostic
     _logTiming('stop_completed');
 
     _timingStopwatch.stop();
+  }
+
+  // ==========================================================================
+  // _releaseCurrentStream
+  // ==========================================================================
+  //
+  // Releases this engine's current native stream at most once. Clear the
+  // owned reference before calling native free() so a failed release cannot
+  // cause disposal or a subsequent session to free the same stream again.
+  //
+  // ==========================================================================
+  void _releaseCurrentStream() {
+    final stream = _stream;
+    _stream = null;
+    _lastPartial = '';
+    stream?.free();
   }
 
   // ==========================================================================
@@ -1012,8 +1027,7 @@ class SherpaSpeechEngine implements SpeechEngine {
         try {
           await _audioInput.dispose();
         } finally {
-          _stream?.free();
-          _stream = null;
+          _releaseCurrentStream();
           _recognizer?.free();
           _recognizer = null;
           _voiceActivityDetector.dispose();
