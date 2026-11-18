@@ -94,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Changes the currently visible primary application tab.
+  //   Opens the script chooser or returns to the presentation.
   //
   // ==========================================================================
   void _selectTab(int tabIndex) {
@@ -228,6 +228,8 @@ class _HomeScreenState extends State<HomeScreen> {
         teleprompterScriptDocument: teleprompterScriptDocument,
         teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
         onRunningChanged: _handleTeleprompterRunningChanged,
+        onChangeTeleprompterScript: () => _selectTab(_teleprompterScriptTabIndex),
+        onOpenSettings: _openSettings,
       );
     }
 
@@ -275,11 +277,25 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
+    final hasSelectedTeleprompterScript =
+        _teleprompterScriptSelection is SelectedTeleprompterScript;
+    final choosingTeleprompterScript =
+        _selectedTabIndex == _teleprompterScriptTabIndex;
+
     return Scaffold(
-      appBar: _teleprompterRunning
-          ? null
-          : AppBar(
+      // With a script selected, the paused overlay is the operational UI.
+      // Only the temporary script chooser uses the application app bar.
+      appBar: choosingTeleprompterScript
+          ? AppBar(
               title: Text(AppLocalizations.of(context).appTitle),
+              leading: hasSelectedTeleprompterScript
+                  ? IconButton(
+                      onPressed: () => _selectTab(_teleprompterTabIndex),
+                      tooltip:
+                          AppLocalizations.of(context).teleprompterTabLabel,
+                      icon: const Icon(Icons.arrow_back),
+                    )
+                  : null,
               actions: [
                 IconButton(
                   onPressed: _openSettings,
@@ -287,7 +303,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: const Icon(Icons.settings),
                 ),
               ],
-            ),
+            )
+          : null,
       body: IndexedStack(
         index: _selectedTabIndex,
         children: [
@@ -298,24 +315,6 @@ class _HomeScreenState extends State<HomeScreen> {
           _buildTeleprompterTab(),
         ],
       ),
-      bottomNavigationBar: _teleprompterRunning
-          ? null
-          : NavigationBar(
-              selectedIndex: _selectedTabIndex,
-              onDestinationSelected: _selectTab,
-              destinations: [
-                NavigationDestination(
-                  icon: Icon(Icons.description_outlined),
-                  selectedIcon: Icon(Icons.description),
-                  label: AppLocalizations.of(context).scriptTabLabel,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.slideshow_outlined),
-                  selectedIcon: Icon(Icons.slideshow),
-                  label: AppLocalizations.of(context).teleprompterTabLabel,
-                ),
-              ],
-            ),
     );
   }
 }
