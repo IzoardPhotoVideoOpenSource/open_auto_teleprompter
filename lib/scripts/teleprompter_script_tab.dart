@@ -6,6 +6,7 @@ import '../language/teleprompter_script_language_resolver.dart';
 import '../models/teleprompter_document.dart';
 import '../models/teleprompter_script_selection.dart';
 import '../settings/teleprompter_settings.dart';
+import '../widgets/teleprompter_section_heading.dart';
 import 'file_script_loader.dart';
 import 'script_loader.dart';
 
@@ -172,19 +173,13 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              hasSelectedTeleprompterScript
+            TeleprompterSectionHeading(
+              icon: hasSelectedTeleprompterScript
                   ? Icons.description
                   : Icons.article_outlined,
-              size: 72,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              hasSelectedTeleprompterScript
+              title: hasSelectedTeleprompterScript
                   ? AppLocalizations.of(context).teleprompterScriptReady
                   : AppLocalizations.of(context).chooseTeleprompterScript,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
             ),
             if (selection case SelectedTeleprompterScript(
               :final teleprompterScriptDocument,
