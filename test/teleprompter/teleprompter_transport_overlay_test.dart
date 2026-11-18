@@ -16,10 +16,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: Stack(
-            children: [
-              const ColoredBox(color: Colors.black),
-              TeleprompterTransportOverlay(
+          body: TeleprompterTransportOverlay(
                 canResume: true,
                 statusMessage: '',
                 errorMessage: '',
@@ -36,8 +33,6 @@ void main() {
                 onTextWidthFractionChangeEnd: (_) {},
                 onMirrorTextChanged: (_) {},
                 onShowCurrentWordIndicatorChanged: (_) {},
-              ),
-            ],
           ),
         ),
       ),
@@ -51,12 +46,12 @@ void main() {
     expect(scriptRequests, 1);
     await tester.tap(find.byIcon(Icons.settings));
     expect(settingsRequests, 1);
+    await tester.tap(find.byIcon(Icons.play_arrow));
+    expect(resumeRequests, 1);
+
     await tester.tap(find.byIcon(Icons.text_fields));
     await tester.pump();
     expect(find.byType(Slider), findsNWidgets(2));
-
-    await tester.tap(find.byIcon(Icons.play_arrow));
-    expect(resumeRequests, 1);
   });
 
   testWidgets('Resume is unavailable until speech preparation succeeds', (
