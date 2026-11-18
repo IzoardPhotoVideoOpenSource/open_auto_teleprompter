@@ -8,7 +8,8 @@ class TeleprompterReadingRateEstimator {
     this.defaultWordsPerMinute = 130,
     this.minimumWordsPerMinute = 75,
     this.maximumWordsPerMinute = 210,
-  }) : assert(defaultWordsPerMinute > 0),
+  }) : _wordsPerMinute = defaultWordsPerMinute,
+       assert(defaultWordsPerMinute > 0),
        assert(minimumWordsPerMinute > 0),
        assert(maximumWordsPerMinute >= minimumWordsPerMinute);
 
@@ -16,16 +17,21 @@ class TeleprompterReadingRateEstimator {
   final double minimumWordsPerMinute;
   final double maximumWordsPerMinute;
 
-  double? _learnedWordsPerMinute;
+  // Always has an effective rate; only the first valid measurement replaces
+  // the configured default outright. Later measurements are smoothed.
+  double _wordsPerMinute;
+  bool _hasLearnedRate = false;
+
   // Both parts of an observation are available together or not at all.
   ({int wordIndex, int elapsedMs})? _lastConfirmedObservation;
 
-  double get wordsPerMinute => _learnedWordsPerMinute ?? defaultWordsPerMinute;
+  double get wordsPerMinute => _wordsPerMinute;
 
-  bool get hasLearnedRate => _learnedWordsPerMinute != null;
+  bool get hasLearnedRate => _hasLearnedRate;
 
   void reset() {
-    _learnedWordsPerMinute = null;
+    _wordsPerMinute = defaultWordsPerMinute;
+    _hasLearnedRate = false;
     _lastConfirmedObservation = null;
   }
 
@@ -47,10 +53,10 @@ class TeleprompterReadingRateEstimator {
         final bounded = measured
             .clamp(minimumWordsPerMinute, maximumWordsPerMinute)
             .toDouble();
-        final learnedRate = _learnedWordsPerMinute;
-        _learnedWordsPerMinute = learnedRate == null
-            ? bounded
-            : (learnedRate * 0.8 + bounded * 0.2);
+        _wordsPerMinute = _hasLearnedRate
+            ? (_wordsPerMinute * 0.8 + bounded * 0.2)
+            : bounded;
+        _hasLearnedRate = true;
       }
     }
     _lastConfirmedObservation = (
