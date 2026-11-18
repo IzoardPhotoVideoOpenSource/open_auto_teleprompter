@@ -63,6 +63,7 @@ class _TeleprompterTransportOverlayState
     _slideController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 240),
+      upperBound: 2,
     )..animateTo(1, curve: Curves.easeOutCubic);
   }
 
