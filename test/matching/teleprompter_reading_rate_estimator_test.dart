@@ -52,6 +52,31 @@ void main() {
       expect(estimator.wordsPerMinute, 210);
     });
 
+    test('smooths subsequent valid observations without changing the rate contract', () {
+      final estimator = TeleprompterReadingRateEstimator();
+
+      estimator.observeConfirmedPosition(wordIndex: 0, elapsedMs: 0);
+      estimator.observeConfirmedPosition(wordIndex: 2, elapsedMs: 1000);
+      estimator.observeConfirmedPosition(wordIndex: 5, elapsedMs: 2000);
+
+      // First interval: 120 WPM. Second: 180 WPM.
+      // Existing weighted average: 80% previous, 20% new.
+      expect(estimator.wordsPerMinute, closeTo(132, 0.001));
+    });
+
+    test('reset removes the previous observation as well as learned pace', () {
+      final estimator = TeleprompterReadingRateEstimator();
+
+      estimator.observeConfirmedPosition(wordIndex: 4, elapsedMs: 1000);
+      estimator.reset();
+      estimator.observeConfirmedPosition(wordIndex: 5, elapsedMs: 2000);
+
+      // The first observation after reset must not form an interval with
+      // the final observation from the previous session.
+      expect(estimator.hasLearnedRate, isFalse);
+      expect(estimator.wordsPerMinute, 130);
+    });
+
     test('reset clears learned pace for a fresh recognition session', () {
       final estimator = TeleprompterReadingRateEstimator();
 
