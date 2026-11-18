@@ -45,20 +45,20 @@ void main() {
   test('unprepared engine cannot start microphone capture without VAD', () async {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);
-    final failures = <SpeechEvent>[];
-    final subscription = engine.speechEvents.listen((event) {
-      if (event.type == SpeechEventType.failed) failures.add(event);
-    });
+    // Capture the failure before starting recognition and await stream
+    // delivery; broadcast events are delivered asynchronously.
+    final failure = engine.speechEvents.firstWhere(
+      (event) => event.type == SpeechEventType.failed,
+    );
 
     expect(engine.isPrepared, isFalse);
     await engine.startRecognition('en-GB');
+    final event = await failure;
 
     expect(input.startCount, 0);
-    expect(failures, hasLength(1));
-    expect(failures.single.resultCode, SpeechResultCode.internalError);
-    expect(failures.single.message, contains('voice activity detector'));
+    expect(event.resultCode, SpeechResultCode.internalError);
+    expect(event.message, contains('voice activity detector'));
 
-    await subscription.cancel();
     await engine.dispose();
   });
 
