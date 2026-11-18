@@ -83,6 +83,33 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tapAt(const Offset(780, 400));
+    await tester.pumpAndSettle();
+    expect(dismissRequests, 1);
+  });
+
+  testWidgets('dismissal slides the menu right before completing', (
+    tester,
+  ) async {
+    var dismissRequests = 0;
+    await tester.pumpWidget(
+      buildMenu(
+        onDismiss: () => dismissRequests++,
+        onChangeTeleprompterScript: () {},
+        onOpenSettings: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final menu = find.byKey(const Key('teleprompter-menu-surface'));
+    final originalX = tester.getTopLeft(menu).dx;
+    await tester.tapAt(const Offset(780, 400));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+
+    expect(tester.getTopLeft(menu).dx, greaterThan(originalX));
+    expect(dismissRequests, 0);
+
+    await tester.pumpAndSettle();
     expect(dismissRequests, 1);
   });
 
@@ -119,6 +146,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tapAt(const Offset(780, 400));
+    await tester.pumpAndSettle();
     expect(dismissRequests, 0);
   });
 }
