@@ -1314,13 +1314,13 @@ class _TeleprompterViewState extends State<TeleprompterView>
                     (lineIndex) {
                       final line =
                           widget.teleprompterScriptDocument.lines[lineIndex];
-  
+
                       return _buildLine(line, lineIndex);
                     },
                   ),
                 ),
               ),
-          ),
+            ),
           ),
         );
 
