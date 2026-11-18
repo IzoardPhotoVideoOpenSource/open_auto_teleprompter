@@ -132,6 +132,21 @@ void main() {
   testWidgets('fling keeps inertia and selects a word after settling', (
     tester,
   ) async {
+    // A short script can reach maxScrollExtent during the drag itself,
+    // making it impossible to observe subsequent ballistic movement.
+    final longWords = List<String>.generate(1000, (index) => 'word$index');
+    final longDocument = TeleprompterDocument(
+      sourceText: longWords.join(' '),
+      lines: [
+        ScriptLine(
+          text: longWords.join(' '),
+          words: longWords,
+          startWordIndex: 0,
+          type: ScriptLineType.spoken,
+          isCoHost: false,
+        ),
+      ],
+    );
     var selectionCount = 0;
     var selectedWordIndex = 0;
 
@@ -140,7 +155,7 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => TeleprompterView(
-              teleprompterScriptDocument: document,
+              teleprompterScriptDocument: longDocument,
               currentWordIndex: selectedWordIndex,
               fontSize: 30,
               showCurrentWordIndicator: true,
