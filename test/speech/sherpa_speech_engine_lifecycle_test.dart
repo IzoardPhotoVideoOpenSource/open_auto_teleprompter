@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:auto_teleprompter/speech/audio_input.dart';
 import 'package:auto_teleprompter/speech/sherpa_speech_engine.dart';
+import 'package:auto_teleprompter/speech/speech_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeAudioInput implements AudioInput {
@@ -50,6 +51,45 @@ void main() {
     await disposing;
 
     expect(input.startCount, 0);
+    expect(input.disposeCount, 1);
+  });
+
+  test('preparation result is preserved by lifecycle queue', () async {
+    final input = _FakeAudioInput();
+    final engine = SherpaSpeechEngine(audioInput: input);
+
+    // An unsupported language fails before native Sherpa initialization.
+    // Preparation still goes through the same lifecycle queue.
+    final result = await engine.prepare('unsupported');
+
+    expect(result, SpeechResultCode.unsupportedLanguage);
+    expect(engine.isPrepared, isFalse);
+    await engine.dispose();
+    expect(input.disposeCount, 1);
+  });
+
+  test('disposal follows an already requested preparation', () async {
+    final input = _FakeAudioInput();
+    final engine = SherpaSpeechEngine(audioInput: input);
+
+    final preparing = engine.prepare('unsupported');
+    final disposing = engine.dispose();
+
+    expect(await preparing, SpeechResultCode.unsupportedLanguage);
+    await disposing;
+    expect(input.disposeCount, 1);
+    expect(engine.isPrepared, isFalse);
+  });
+
+  test('preparation is rejected when disposal has been requested', () async {
+    final input = _FakeAudioInput();
+    final engine = SherpaSpeechEngine(audioInput: input);
+
+    final disposing = engine.dispose();
+    final result = await engine.prepare('en-GB');
+
+    expect(result, SpeechResultCode.internalError);
+    await disposing;
     expect(input.disposeCount, 1);
   });
 
