@@ -133,7 +133,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _appVisible = true;
 
-  bool _controlsVisible = true;
+  // A newly selected script opens directly in presentation mode. Controls
+  // are shown only after an explicit tap or an actionable startup failure.
+  bool _controlsVisible = false;
 
   double _modelDownloadProgress = 0;
 
