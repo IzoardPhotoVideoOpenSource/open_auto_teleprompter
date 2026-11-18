@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../settings/teleprompter_display_settings.dart';
+import '../widgets/teleprompter_section_heading.dart';
 
 // Full-height presentation menu: the teleprompter stays in place behind a
 // dimmed barrier. The controls slide in from the left; outside taps dismiss.
-class TeleprompterTransportOverlay extends StatelessWidget {
+class TeleprompterTransportOverlay extends StatefulWidget {
   final bool canDismiss;
   final String statusMessage;
   final String errorMessage;
@@ -47,14 +48,48 @@ class TeleprompterTransportOverlay extends StatelessWidget {
   });
 
   @override
+  State<TeleprompterTransportOverlay> createState() =>
+      _TeleprompterTransportOverlayState();
+}
+
+class _TeleprompterTransportOverlayState
+    extends State<TeleprompterTransportOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _slideController;
+
+  @override
+  void initState() {
+    super.initState();
+    _slideController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+    )..animateTo(1, curve: Curves.easeOutCubic);
+  }
+
+  @override
+  void dispose() {
+    _slideController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _requestDismiss() async {
+    if (!widget.canDismiss || _slideController.value > 1) {
+      return;
+    }
+    // Entry moves right from the left edge; exit continues right.
+    await _slideController.animateTo(2, curve: Curves.easeInCubic);
+    if (mounted) {
+      widget.onDismiss();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final roundedFontSize = fontSize.round();
-    final textWidthPercent = (textWidthFraction * 100).round();
+    final roundedFontSize = widget.fontSize.round();
+    final textWidthPercent = (widget.textWidthFraction * 100).round();
 
-    return Theme(
-      data: ThemeData.dark(),
-      child: LayoutBuilder(
+    return LayoutBuilder(
         builder: (context, constraints) {
           final menuWidth = math.min(constraints.maxWidth * 0.88, 520.0);
 
@@ -66,43 +101,38 @@ class TeleprompterTransportOverlay extends StatelessWidget {
               GestureDetector(
                 key: const Key('teleprompter-menu-backdrop'),
                 behavior: HitTestBehavior.opaque,
-                onTap: canDismiss ? onDismiss : null,
+                onTap: widget.canDismiss ? _requestDismiss : null,
                 child: ColoredBox(
-                  color: Colors.black.withValues(alpha: 0.72),
+                  color: Colors.black.withValues(alpha: 0.52),
                 ),
               ),
               Align(
                 alignment: Alignment.centerLeft,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: -1, end: 0),
-                  duration: const Duration(milliseconds: 240),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, slideFraction, child) =>
-                      FractionalTranslation(
-                        translation: Offset(slideFraction, 0),
-                        child: child,
-                      ),
+                child: AnimatedBuilder(
+                  animation: _slideController,
+                  builder: (context, child) => FractionalTranslation(
+                    translation: Offset(_slideController.value - 1, 0),
+                    child: child,
+                  ),
                   child: SizedBox(
                     width: menuWidth,
                     height: constraints.maxHeight,
                     child: Material(
-                      color: const Color(0xFF202020),
+                      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.88),
                       elevation: 14,
                       child: SafeArea(
                         child: GestureDetector(
                           key: const Key('teleprompter-menu-surface'),
                           behavior: HitTestBehavior.opaque,
-                          onTap: canDismiss ? onDismiss : null,
+                          onTap: widget.canDismiss ? onDismiss : null,
                           child: SingleChildScrollView(
                             padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(
-                                  localizations.displayControlsTooltip,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleLarge,
+                                TeleprompterSectionHeading(
+                                  icon: Icons.tune,
+                                  title: localizations.displayControlsTooltip,
                                 ),
                                 const SizedBox(height: 24),
                                 Text(
@@ -117,9 +147,9 @@ class TeleprompterTransportOverlay extends StatelessWidget {
                                     TeleprompterDisplayPreferences.maximumFontSize -
                                     TeleprompterDisplayPreferences.minimumFontSize
                                   ).round(),
-                                  value: fontSize,
-                                  onChanged: onFontSizeChanged,
-                                  onChangeEnd: onFontSizeChangeEnd,
+                                  value: widget.fontSize,
+                                  onChanged: widget.onFontSizeChanged,
+                                  onChangeEnd: widget.onFontSizeChangeEnd,
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
@@ -133,9 +163,9 @@ class TeleprompterTransportOverlay extends StatelessWidget {
                                   max: TeleprompterDisplayPreferences
                                       .maximumTextWidthFraction,
                                   divisions: 60,
-                                  value: textWidthFraction,
-                                  onChanged: onTextWidthFractionChanged,
-                                  onChangeEnd: onTextWidthFractionChangeEnd,
+                                  value: widget.textWidthFraction,
+                                  onChanged: widget.onTextWidthFractionChanged,
+                                  onChangeEnd: widget.onTextWidthFractionChangeEnd,
                                 ),
                                 SwitchListTile(
                                   contentPadding: EdgeInsets.zero,
@@ -145,8 +175,8 @@ class TeleprompterTransportOverlay extends StatelessWidget {
                                   subtitle: Text(
                                     localizations.currentWordIndicatorExplanation,
                                   ),
-                                  value: showCurrentWordIndicator,
-                                  onChanged: onShowCurrentWordIndicatorChanged,
+                                  value: widget.showCurrentWordIndicator,
+                                  onChanged: widget.onShowCurrentWordIndicatorChanged,
                                 ),
                                 SwitchListTile(
                                   contentPadding: EdgeInsets.zero,
@@ -154,12 +184,12 @@ class TeleprompterTransportOverlay extends StatelessWidget {
                                   subtitle: Text(
                                     localizations.mirrorTextExplanation,
                                   ),
-                                  value: mirrorText,
-                                  onChanged: onMirrorTextChanged,
+                                  value: widget.mirrorText,
+                                  onChanged: widget.onMirrorTextChanged,
                                 ),
                                 const Divider(height: 36),
                                 OutlinedButton.icon(
-                                  onPressed: onChangeTeleprompterScript,
+                                  onPressed: widget.onChangeTeleprompterScript,
                                   icon: const Icon(Icons.folder_open),
                                   label: Text(
                                     localizations.chooseAnotherScriptButton,
@@ -167,21 +197,21 @@ class TeleprompterTransportOverlay extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 12),
                                 OutlinedButton.icon(
-                                  onPressed: onOpenSettings,
+                                  onPressed: widget.onOpenSettings,
                                   icon: const Icon(Icons.settings),
                                   label: Text(localizations.settingsTooltip),
                                 ),
-                                if (statusMessage.isNotEmpty) ...[
+                                if (widget.statusMessage.isNotEmpty) ...[
                                   const SizedBox(height: 20),
                                   Text(
-                                    statusMessage,
+                                    widget.statusMessage,
                                     textAlign: TextAlign.center,
                                   ),
                                 ],
-                                if (errorMessage.isNotEmpty) ...[
+                                if (widget.errorMessage.isNotEmpty) ...[
                                   const SizedBox(height: 12),
                                   Text(
-                                    errorMessage,
+                                    widget.errorMessage,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       color: Theme.of(context).colorScheme.error,
@@ -200,7 +230,6 @@ class TeleprompterTransportOverlay extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
+      );
   }
 }
