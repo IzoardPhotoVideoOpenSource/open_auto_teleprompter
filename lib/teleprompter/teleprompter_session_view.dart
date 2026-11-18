@@ -115,6 +115,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _recognitionStarting = false;
 
+  // A newly selected script starts once the required speech model is ready.
+  // Explicit pauses and later resumes never trigger another automatic start.
+  bool _initialStartPending = true;
+
   _ManualRepositionPhase _manualRepositionPhase =
       _ManualRepositionPhase.inactive;
 
@@ -477,6 +481,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         _errorMessage = _speechErrorMessage(resultCode);
       }
     });
+
+    if (_speechEngineReady && _initialStartPending) {
+      _initialStartPending = false;
+      unawaited(_startRecognition());
+    }
   }
 
   // ==========================================================================
