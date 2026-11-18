@@ -1254,25 +1254,25 @@ class _TeleprompterViewState extends State<TeleprompterView>
             child: NotificationListener<ScrollNotification>(
               onNotification: _handleScrollNotification,
               child: SingleChildScrollView(
-              key: _viewportKey,
-              controller: _scrollController,
-              physics: widget.manualScrollingEnabled
-                  ? const ClampingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: List<Widget>.generate(
-                  widget.teleprompterScriptDocument.lines.length,
-                  (lineIndex) {
-                    final line =
-                        widget.teleprompterScriptDocument.lines[lineIndex];
-
-                    return _buildLine(line, lineIndex);
-                  },
+                key: _viewportKey,
+                controller: _scrollController,
+                physics: widget.manualScrollingEnabled
+                    ? const ClampingScrollPhysics()
+                    : const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: List<Widget>.generate(
+                    widget.teleprompterScriptDocument.lines.length,
+                    (lineIndex) {
+                      final line =
+                          widget.teleprompterScriptDocument.lines[lineIndex];
+  
+                      return _buildLine(line, lineIndex);
+                    },
+                  ),
                 ),
               ),
-            ),
             ),
           ),
         );
