@@ -118,7 +118,9 @@ class _TeleprompterTransportOverlayState
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
 
-    return SafeArea(
+    return Theme(
+      data: ThemeData.dark(),
+      child: SafeArea(
       minimum: const EdgeInsets.all(16),
       child: Align(
         alignment: Alignment.bottomCenter,
@@ -182,6 +184,7 @@ class _TeleprompterTransportOverlayState
             ),
           ),
         ),
+      ),
       ),
     );
   }
