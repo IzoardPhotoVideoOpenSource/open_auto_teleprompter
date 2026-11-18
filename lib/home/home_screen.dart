@@ -85,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
         teleprompterScriptDocument: teleprompterScriptDocument,
         teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
       );
+      _selectedTabIndex = _teleprompterTabIndex;
     });
   }
 
