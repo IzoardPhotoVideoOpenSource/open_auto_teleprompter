@@ -42,6 +42,26 @@ void main() {
     expect(engine.isPrepared, isFalse);
   });
 
+  test('unprepared engine cannot start microphone capture without VAD', () async {
+    final input = _FakeAudioInput();
+    final engine = SherpaSpeechEngine(audioInput: input);
+    final failures = <SpeechEvent>[];
+    final subscription = engine.speechEvents.listen((event) {
+      if (event.type == SpeechEventType.failed) failures.add(event);
+    });
+
+    expect(engine.isPrepared, isFalse);
+    await engine.startRecognition('en-GB');
+
+    expect(input.startCount, 0);
+    expect(failures, hasLength(1));
+    expect(failures.single.resultCode, SpeechResultCode.internalError);
+    expect(failures.single.message, contains('voice activity detector'));
+
+    await subscription.cancel();
+    await engine.dispose();
+  });
+
   test('recognition cannot start after disposal is requested', () async {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);
