@@ -56,6 +56,7 @@ class _TeleprompterTransportOverlayState
     extends State<TeleprompterTransportOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _slideController;
+  bool _dismissing = false;
 
   @override
   void initState() {
@@ -74,9 +75,10 @@ class _TeleprompterTransportOverlayState
   }
 
   Future<void> _requestDismiss() async {
-    if (!widget.canDismiss || _slideController.value > 1) {
+    if (!widget.canDismiss || _dismissing) {
       return;
     }
+    _dismissing = true;
     // Entry moves right from the left edge; exit continues right.
     await _slideController.animateTo(2, curve: Curves.easeInCubic);
     if (mounted) {
@@ -125,7 +127,7 @@ class _TeleprompterTransportOverlayState
                         child: GestureDetector(
                           key: const Key('teleprompter-menu-surface'),
                           behavior: HitTestBehavior.opaque,
-                          onTap: widget.canDismiss ? onDismiss : null,
+                          onTap: widget.canDismiss ? _requestDismiss : null,
                           child: SingleChildScrollView(
                             padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
                             child: Column(
