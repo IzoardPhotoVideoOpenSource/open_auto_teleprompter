@@ -790,7 +790,16 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   void _handleManualScrollEnd(int wordIndex) {
-    if (!_manualRepositioning || _teleprompterScriptDocument.wordCount == 0) {
+    if (_teleprompterScriptDocument.wordCount == 0) {
+      return;
+    }
+
+    // The paused operational panel has no seek slider. A drag in the script
+    // itself must reposition the matcher without restarting recognition.
+    if (!_manualRepositioning) {
+      if (!_recognitionRunning && !_recognitionStarting) {
+        _applyTeleprompterPosition(wordIndex, repositionView: true);
+      }
       return;
     }
 
@@ -1290,7 +1299,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               showCurrentWordIndicator:
                   _displayPreferences.showCurrentWordIndicator,
               manualScrollingEnabled:
-                  _recognitionRunning || _manualRepositioning,
+                  _recognitionRunning ||
+                  _manualRepositioning ||
+                  (_controlsVisible && _speechEngineReady && !_recognitionStarting),
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,
