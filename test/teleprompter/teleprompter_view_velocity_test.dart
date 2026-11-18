@@ -177,6 +177,9 @@ void main() {
       1800,
     );
     final offsetAtRelease = offset(tester);
+    // Start the first post-gesture frame before advancing simulated time.
+    // Without it the animation's initial timestamp may not be established.
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
 
     // Releasing a fling must not stop its movement or select prematurely.
