@@ -121,6 +121,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // Explicit pauses and later resumes never trigger another automatic start.
   bool _initialStartPending = true;
 
+  // A dismissal during asynchronous microphone shutdown resumes only after
+  // the speech engine confirms that the previous session has stopped.
+  bool _resumeWhenStopped = false;
+
   _ManualRepositionPhase _manualRepositionPhase =
       _ManualRepositionPhase.inactive;
 
@@ -743,6 +747,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
   }
 
+  // Dismissing the menu resumes the current take without requiring a
+  // transport button. Never race the speech engine's stop/start lifecycle.
+  void _dismissPresentationMenu() {
+    if (!_modelInstalled || !_speechEngineReady || _manualRepositioning) {
+      return;
+    }
+
+    if (_recognitionRunning || _recognitionStarting) {
+      _resumeWhenStopped = true;
+      return;
+    }
+
+    unawaited(_startRecognition());
+  }
+
   // ==========================================================================
   // _handleManualScrollStart
   // ==========================================================================
@@ -961,6 +980,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _statusMessage = AppLocalizations.of(context).ready;
         });
 
+        if (_resumeWhenStopped) {
+          _resumeWhenStopped = false;
+          unawaited(_startRecognition());
+        }
 
       case SpeechEventType.result:
         if (!_manualRepositioning) {
@@ -968,6 +991,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
+        _resumeWhenStopped = false;
         _velocityController.stop();
         _followDiagnosticsClock.stop();
 
@@ -1266,12 +1290,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
-    final canResume =
-        _modelInstalled &&
-        _speechEngineReady &&
-        !_recognitionRunning &&
-        !_recognitionStarting;
-
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -1313,7 +1331,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           TeleprompterTransportOverlay(
             onChangeTeleprompterScript: widget.onChangeTeleprompterScript,
             onOpenSettings: widget.onOpenSettings,
-            canResume: canResume,
+            canDismiss: _speechEngineReady && !_recognitionStarting,
             statusMessage: _statusMessage,
             errorMessage: _errorMessage,
             fontSize: _displayPreferences.fontSize,
@@ -1331,9 +1349,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             },
             onMirrorTextChanged: _updateMirrorText,
             onShowCurrentWordIndicatorChanged: _updateShowCurrentWordIndicator,
-            onResume: () {
-              unawaited(_startRecognition());
-            },
+            onDismiss: _dismissPresentationMenu,
           ),
       ],
     );
