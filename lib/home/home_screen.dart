@@ -191,7 +191,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!mounted ||
         !identical(_teleprompterScriptSelection, selection) ||
-        teleprompterScriptLanguageTag == selection.teleprompterScriptLanguageTag) {
+        teleprompterScriptLanguageTag ==
+            selection.teleprompterScriptLanguageTag) {
       return;
     }
 
@@ -230,36 +231,36 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.slideshow_outlined, size: 72),
-              const SizedBox(height: 24),
-              Text(
-                AppLocalizations.of(context).noTeleprompterScriptSelected,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                AppLocalizations.of(context)
-                    .chooseTeleprompterScriptBeforeStarting,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: () {
-                  _selectTab(_teleprompterScriptTabIndex);
-                },
-                icon: const Icon(Icons.folder_open),
-                label: Text(AppLocalizations.of(context).chooseScriptButton),
-              ),
-            ],
-          ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.slideshow_outlined, size: 72),
+            const SizedBox(height: 24),
+            Text(
+              AppLocalizations.of(context).noTeleprompterScriptSelected,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              AppLocalizations.of(context)
+                  .chooseTeleprompterScriptBeforeStarting,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: () {
+                _selectTab(_teleprompterScriptTabIndex);
+              },
+              icon: const Icon(Icons.folder_open),
+              label: Text(AppLocalizations.of(context).chooseScriptButton),
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 
   // ==========================================================================

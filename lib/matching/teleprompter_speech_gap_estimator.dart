@@ -88,27 +88,25 @@ class TeleprompterSpeechGapEstimator {
         : 0;
     final words = _gapActive && _speechDetected && wordsPerMinute > 0
         ? (activeMs * wordsPerMinute / 60000.0)
-            .clamp(0.0, maximumEstimatedWords.toDouble())
-            .toDouble()
+              .clamp(0.0, maximumEstimatedWords.toDouble())
+              .toDouble()
         : 0.0;
     final potentialIndex = wordCount <= 0
         ? 0
-        : (_confirmedWordIndex + words.floor())
-            .clamp(0, wordCount - 1)
-            .toInt();
+        : (_confirmedWordIndex + words.floor()).clamp(0, wordCount - 1).toInt();
     final reason = !_gapActive
         ? 'no_gap'
         : !_speechDetected
-            ? 'not_speaking'
-            : activeMs < minimumGapSpeechMs
-                ? 'insufficient_gap_speech'
-                : words.floor() < 1
-                    ? 'insufficient_progress'
-                    : wordCount <= 0
-                        ? 'empty_document'
-                        : potentialIndex <= _confirmedWordIndex
-                            ? 'document_end'
-                            : 'authorized';
+        ? 'not_speaking'
+        : activeMs < minimumGapSpeechMs
+        ? 'insufficient_gap_speech'
+        : words.floor() < 1
+        ? 'insufficient_progress'
+        : wordCount <= 0
+        ? 'empty_document'
+        : potentialIndex <= _confirmedWordIndex
+        ? 'document_end'
+        : 'authorized';
     final authorized = reason == 'authorized';
     if (authorized &&
         (_highestAuthorizedWordIndex == null ||

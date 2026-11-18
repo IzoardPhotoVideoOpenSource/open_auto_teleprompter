@@ -169,10 +169,7 @@ void main() {
     final forwardWordIndex = selectedWordIndex;
     expect(forwardWordIndex, greaterThan(0));
 
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, 350),
-    );
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 350));
     await tester.pumpAndSettle();
     expect(scrollEnds, 2);
     expect(selectedWordIndex, lessThan(forwardWordIndex));
@@ -198,7 +195,8 @@ void main() {
     expect(boxes, isNotEmpty);
     final selectedY = paragraph.localToGlobal(boxes.first.toRect().center).dy;
     final viewportFinder = find.byType(SingleChildScrollView);
-    final rowY = tester.getTopLeft(viewportFinder).dy +
+    final rowY =
+        tester.getTopLeft(viewportFinder).dy +
         tester.getSize(viewportFinder).height * 0.30;
     expect(selectedY, closeTo(rowY, 5));
   });

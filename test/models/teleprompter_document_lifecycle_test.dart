@@ -30,49 +30,55 @@ void main() {
     expect(document.hasContent, isFalse);
   });
 
-  test('existing constructed documents are ready without changing behaviour', () {
-    final document = TeleprompterDocument(
-      sourceText: 'Original words',
-      lines: [
-        ScriptLine(
-          text: 'Original words',
-          words: const ['Original', 'words'],
-          startWordIndex: 0,
-          type: ScriptLineType.spoken,
-          isCoHost: false,
-        ),
-      ],
-    );
+  test(
+    'existing constructed documents are ready without changing behaviour',
+    () {
+      final document = TeleprompterDocument(
+        sourceText: 'Original words',
+        lines: [
+          ScriptLine(
+            text: 'Original words',
+            words: const ['Original', 'words'],
+            startWordIndex: 0,
+            type: ScriptLineType.spoken,
+            isCoHost: false,
+          ),
+        ],
+      );
 
-    expect(document.state, TeleprompterDocumentState.ready);
-    expect(document.words, ['Original', 'words']);
-  });
+      expect(document.state, TeleprompterDocumentState.ready);
+      expect(document.words, ['Original', 'words']);
+    },
+  );
 
-  test('successful load preserves document identity and swaps whole content', () {
-    final document = TeleprompterDocument.empty();
-    final initialLines = document.lines;
+  test(
+    'successful load preserves document identity and swaps whole content',
+    () {
+      final document = TeleprompterDocument.empty();
+      final initialLines = document.lines;
 
-    document.beginLoading();
-    expect(document.state, TeleprompterDocumentState.initializing);
-    expect(document.lines, same(initialLines));
+      document.beginLoading();
+      expect(document.state, TeleprompterDocumentState.initializing);
+      expect(document.lines, same(initialLines));
 
-    document.completeLoading(content('One two'));
-    expect(document.state, TeleprompterDocumentState.ready);
-    expect(document.sourceText, 'One two');
-    expect(document.words, ['One', 'two']);
-    expect(document.normalizedWords, ['one', 'two']);
-    expect(document.lineIndexForWord(1), 0);
-    expect(document.lines, isNot(same(initialLines)));
+      document.completeLoading(content('One two'));
+      expect(document.state, TeleprompterDocumentState.ready);
+      expect(document.sourceText, 'One two');
+      expect(document.words, ['One', 'two']);
+      expect(document.normalizedWords, ['one', 'two']);
+      expect(document.lineIndexForWord(1), 0);
+      expect(document.lines, isNot(same(initialLines)));
 
-    final previousWords = document.words;
-    document.beginLoading();
-    expect(document.words, same(previousWords));
+      final previousWords = document.words;
+      document.beginLoading();
+      expect(document.words, same(previousWords));
 
-    document.completeLoading(content('Three four'));
-    expect(document.state, TeleprompterDocumentState.ready);
-    expect(document.words, ['Three', 'four']);
-    expect(previousWords, ['One', 'two']);
-  });
+      document.completeLoading(content('Three four'));
+      expect(document.state, TeleprompterDocumentState.ready);
+      expect(document.words, ['Three', 'four']);
+      expect(previousWords, ['One', 'two']);
+    },
+  );
 
   test('failed load retains old snapshot and allows retry', () {
     final document = TeleprompterDocument.empty();
@@ -94,7 +100,10 @@ void main() {
   test('invalid transitions are rejected without modifying state', () {
     final document = TeleprompterDocument.empty();
 
-    expect(() => document.completeLoading(content('Invalid')), throwsStateError);
+    expect(
+      () => document.completeLoading(content('Invalid')),
+      throwsStateError,
+    );
     expect(() => document.failLoading(), throwsStateError);
     expect(document.state, TeleprompterDocumentState.uninitialized);
 
@@ -105,7 +114,10 @@ void main() {
     document.dispose();
     expect(document.state, TeleprompterDocumentState.disposed);
     expect(() => document.beginLoading(), throwsStateError);
-    expect(() => document.completeLoading(content('Invalid')), throwsStateError);
+    expect(
+      () => document.completeLoading(content('Invalid')),
+      throwsStateError,
+    );
     expect(() => document.dispose(), throwsStateError);
     expect(document.words, ['Usable']);
   });

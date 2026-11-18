@@ -163,7 +163,8 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
   @override
   Widget build(BuildContext context) {
     final selection = widget.teleprompterScriptSelection;
-    final hasSelectedTeleprompterScript = selection is SelectedTeleprompterScript;
+    final hasSelectedTeleprompterScript =
+        selection is SelectedTeleprompterScript;
 
     return Center(
       child: SingleChildScrollView(
@@ -191,27 +192,25 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
             )) ...[
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context).spokenWordCount(
-                  teleprompterScriptDocument.wordCount,
-                ),
+                AppLocalizations.of(context)
+                    .spokenWordCount(teleprompterScriptDocument.wordCount),
               ),
               const SizedBox(height: 8),
               Text(
-                teleprompterScriptDocument.declaredTeleprompterScriptLanguageTag ==
+                teleprompterScriptDocument
+                            .declaredTeleprompterScriptLanguageTag ==
                         null
                     ? AppLocalizations.of(context).scriptLanguageDefault(
-                        TeleprompterScriptLanguageLocalizations
-                            .displayNameForLanguageTag(
-                              context,
-                              teleprompterScriptLanguageTag,
-                            ),
+                        TeleprompterScriptLanguageLocalizations.displayNameForLanguageTag(
+                          context,
+                          teleprompterScriptLanguageTag,
+                        ),
                       )
                     : AppLocalizations.of(context).scriptLanguage(
-                        TeleprompterScriptLanguageLocalizations
-                            .displayNameForLanguageTag(
-                              context,
-                              teleprompterScriptLanguageTag,
-                            ),
+                        TeleprompterScriptLanguageLocalizations.displayNameForLanguageTag(
+                          context,
+                          teleprompterScriptLanguageTag,
+                        ),
                       ),
               ),
             ],

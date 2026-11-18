@@ -67,7 +67,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       StreamController<ModelDownloadEvent>.broadcast();
 
   final StreamController<TeleprompterSpeechActivitySnapshot>
-      _speechActivityController =
+  _speechActivityController =
       StreamController<TeleprompterSpeechActivitySnapshot>.broadcast();
 
   @override
@@ -412,7 +412,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       // Speech following requires VAD as well as the recognizer.
       // A failed VAD setup must never report the engine as prepared.
       if (!await _voiceActivityDetector.prepare()) {
-        throw StateError('Required voice activity detector could not be initialized');
+        throw StateError(
+          'Required voice activity detector could not be initialized',
+        );
       }
       _logger.fine('TP_VAD|event=prepared|available=true');
 
@@ -485,8 +487,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: SpeechResultCode.internalError,
-          message:
-              'Speech recognition requires a prepared recognizer and voice activity detector.',
+          message: 'Speech recognition requires a prepared recognizer and voice activity detector.',
         ),
       );
 
@@ -762,7 +763,9 @@ class SherpaSpeechEngine implements SpeechEngine {
         return;
       }
       _audioFramesReceived += samples.length;
-      final audioElapsedMs = (_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds);
+      final audioElapsedMs = (_timingSessionId == 0
+          ? -1
+          : _timingStopwatch.elapsedMilliseconds);
       if (audioElapsedMs >= 0 &&
           audioElapsedMs - _lastAudioActivityLogMs >= 1000) {
         _lastAudioActivityLogMs = audioElapsedMs;
@@ -783,7 +786,8 @@ class SherpaSpeechEngine implements SpeechEngine {
           '|speech_ms=${_voiceActivityDetector.speechMilliseconds}'
           '|observed_ms=${_voiceActivityDetector.observedMilliseconds}',
         );
-        if (_voiceActivityDetector.available && !_speechActivityController.isClosed) {
+        if (_voiceActivityDetector.available &&
+            !_speechActivityController.isClosed) {
           _speechActivityController.add(
             TeleprompterSpeechActivitySnapshot(
               observedMilliseconds: _voiceActivityDetector.observedMilliseconds,

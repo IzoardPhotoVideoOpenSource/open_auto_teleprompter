@@ -560,10 +560,12 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return;
     }
 
-    final wordRect = paragraph.localToGlobal(
-      boxes.first.toRect().topLeft,
-      ancestor: viewport,
-    ) & boxes.first.toRect().size;
+    final wordRect =
+        paragraph.localToGlobal(
+          boxes.first.toRect().topLeft,
+          ancestor: viewport,
+        ) &
+        boxes.first.toRect().size;
     final viewSize = viewport.size;
     final readingRow = viewSize.height * _readingRowFraction;
     final visible = wordRect.overlaps(Offset.zero & viewSize);
@@ -1386,7 +1388,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
                 physics: widget.manualScrollingEnabled
                     ? const ClampingScrollPhysics()
                     : const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
+                padding: EdgeInsets.only(
+                  top: topPadding,
+                  bottom: bottomPadding,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: List<Widget>.generate(

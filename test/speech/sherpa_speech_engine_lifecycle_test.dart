@@ -42,25 +42,28 @@ void main() {
     expect(engine.isPrepared, isFalse);
   });
 
-  test('unprepared engine cannot start microphone capture without VAD', () async {
-    final input = _FakeAudioInput();
-    final engine = SherpaSpeechEngine(audioInput: input);
-    // Capture the failure before starting recognition and await stream
-    // delivery; broadcast events are delivered asynchronously.
-    final failure = engine.speechEvents.firstWhere(
-      (event) => event.type == SpeechEventType.failed,
-    );
+  test(
+    'unprepared engine cannot start microphone capture without VAD',
+    () async {
+      final input = _FakeAudioInput();
+      final engine = SherpaSpeechEngine(audioInput: input);
+      // Capture the failure before starting recognition and await stream
+      // delivery; broadcast events are delivered asynchronously.
+      final failure = engine.speechEvents.firstWhere(
+        (event) => event.type == SpeechEventType.failed,
+      );
 
-    expect(engine.isPrepared, isFalse);
-    await engine.startRecognition('en-GB');
-    final event = await failure;
+      expect(engine.isPrepared, isFalse);
+      await engine.startRecognition('en-GB');
+      final event = await failure;
 
-    expect(input.startCount, 0);
-    expect(event.resultCode, SpeechResultCode.internalError);
-    expect(event.message, contains('voice activity detector'));
+      expect(input.startCount, 0);
+      expect(event.resultCode, SpeechResultCode.internalError);
+      expect(event.message, contains('voice activity detector'));
 
-    await engine.dispose();
-  });
+      await engine.dispose();
+    },
+  );
 
   test('recognition cannot start after disposal is requested', () async {
     final input = _FakeAudioInput();
@@ -117,10 +120,7 @@ void main() {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);
 
-    await Future.wait([
-      engine.stopRecognition(),
-      engine.dispose(),
-    ]);
+    await Future.wait([engine.stopRecognition(), engine.dispose()]);
 
     expect(input.disposeCount, 1);
     expect(input.startCount, 0);

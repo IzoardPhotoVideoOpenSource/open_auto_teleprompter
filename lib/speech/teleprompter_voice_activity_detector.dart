@@ -36,7 +36,9 @@ class TeleprompterVadTransitionTracker {
       _speechStartSamples = observedSamples;
       return TeleprompterVadTransition(
         speechDetected: true,
-        audioMilliseconds: observedSamples * 1000 ~/
+        audioMilliseconds:
+            observedSamples *
+            1000 ~/
             TeleprompterVoiceActivityDetector.sampleRate,
       );
     }
@@ -44,12 +46,15 @@ class TeleprompterVadTransitionTracker {
     _speechStartSamples = null;
     return TeleprompterVadTransition(
       speechDetected: false,
-      audioMilliseconds: observedSamples * 1000 ~/
+      audioMilliseconds:
+          observedSamples *
+          1000 ~/
           TeleprompterVoiceActivityDetector.sampleRate,
       speechDurationMilliseconds: start == null
           ? null
-          : (observedSamples - start) * 1000 ~/
-              TeleprompterVoiceActivityDetector.sampleRate,
+          : (observedSamples - start) *
+                1000 ~/
+                TeleprompterVoiceActivityDetector.sampleRate,
     );
   }
 

@@ -59,10 +59,7 @@ class TeleprompterReadingRateEstimator {
         _hasLearnedRate = true;
       }
     }
-    _lastConfirmedObservation = (
-      wordIndex: wordIndex,
-      elapsedMs: elapsedMs,
-    );
+    _lastConfirmedObservation = (wordIndex: wordIndex, elapsedMs: elapsedMs);
   }
 
   // Expected progress since the last confirmed match, before applying any

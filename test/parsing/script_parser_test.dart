@@ -214,7 +214,10 @@ void main() {
     expect(stagedDocument.words, readyDocument.words);
     expect(stagedDocument.normalizedWords, readyDocument.normalizedWords);
     expect(stagedDocument.lines.length, readyDocument.lines.length);
-    expect(stagedDocument.lineIndexForWord(1), readyDocument.lineIndexForWord(1));
+    expect(
+      stagedDocument.lineIndexForWord(1),
+      readyDocument.lineIndexForWord(1),
+    );
   });
 
   test('parser can be reused without retaining previous document state', () {
