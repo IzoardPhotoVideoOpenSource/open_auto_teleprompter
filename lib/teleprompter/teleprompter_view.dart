@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -137,7 +135,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
 
-  final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController = ScrollController(
+    onAttach: _handleScrollPositionAttach,
+    onDetach: _handleScrollPositionDetach,
+  );
 
   final GlobalKey _viewportKey = GlobalKey();
 
@@ -148,9 +149,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   Duration _previousTickElapsed = Duration.zero;
 
   bool _manualScrollActive = false;
-  Timer? _manualScrollSettleTimer;
-  double _manualScrollLastOffset = 0;
-  int _manualScrollStableSamples = 0;
+  bool _manualPointerReleased = false;
 
   // Visual progress is independent of ScriptMatcher.currentWordIndex.
   double? _velocityVisualWordPosition;
@@ -252,7 +251,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // ==========================================================================
   @override
   void dispose() {
-    _manualScrollSettleTimer?.cancel();
     _scrollTicker.dispose();
 
     _scrollController.dispose();
@@ -292,37 +290,42 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //   nearest the reading row is reported to the session.
   //
   // ==========================================================================
-  // Preserve ballistic motion after a fast swipe, but do not wait forever
-  // for ScrollEndNotification following a slow finger-driven reposition.
+  void _handleScrollPositionAttach(ScrollPosition position) {
+    position.isScrollingNotifier.addListener(_handleScrollingStateChange);
+  }
+
+  void _handleScrollPositionDetach(ScrollPosition position) {
+    position.isScrollingNotifier.removeListener(_handleScrollingStateChange);
+  }
+
+  void _handleScrollingStateChange() {
+    if (!_manualScrollActive || !_scrollController.hasClients) return;
+
+    final scrolling = _scrollController.position.isScrollingNotifier.value;
+    _logger.fine(
+      'TP_TRANSPORT|event=scroll_activity_changed|scrolling=$scrolling'
+      '|finger_released=$_manualPointerReleased'
+      '|offset_px=${_scrollController.offset.toStringAsFixed(1)}',
+    );
+
+    if (!scrolling && _manualPointerReleased) {
+      _completeManualScroll();
+    }
+  }
+
   void _handleManualPointerRelease() {
     if (!_manualScrollActive || !_scrollController.hasClients) return;
 
-    _manualScrollSettleTimer?.cancel();
-    _manualScrollLastOffset = _scrollController.offset;
-    _manualScrollStableSamples = 0;
-
-    _manualScrollSettleTimer = Timer.periodic(
-      const Duration(milliseconds: 100),
-      (_) {
-        if (!mounted || !_manualScrollActive || !_scrollController.hasClients) {
-          _manualScrollSettleTimer?.cancel();
-          return;
-        }
-        final currentOffset = _scrollController.offset;
-        if ((currentOffset - _manualScrollLastOffset).abs() < 0.5) {
-          _manualScrollStableSamples++;
-        } else {
-          _manualScrollStableSamples = 0;
-        }
-        _manualScrollLastOffset = currentOffset;
-        if (_manualScrollStableSamples >= 2) {
-          _logger.fine(
-            'TP_TRANSPORT|event=manual_scroll_settled_after_release',
-          );
-          _completeManualScroll();
-        }
-      },
+    _manualPointerReleased = true;
+    final scrolling = _scrollController.position.isScrollingNotifier.value;
+    _logger.fine(
+      'TP_TRANSPORT|event=manual_pointer_release|scrolling=$scrolling'
+      '|offset_px=${_scrollController.offset.toStringAsFixed(1)}',
     );
+
+    // An idle drag can finish immediately. A ballistic fling must continue
+    // until Flutter reports that its scroll activity has become idle.
+    if (!scrolling) _completeManualScroll();
   }
 
   bool _handleScrollNotification(ScrollNotification notification) {
@@ -334,6 +337,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
         notification.dragDetails != null) {
       if (!_manualScrollActive) {
         _manualScrollActive = true;
+        _manualPointerReleased = false;
 
         _stopSmoothFollower();
         _velocityVisualWordPosition = null;
@@ -346,8 +350,11 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return false;
     }
 
-    if (notification is ScrollEndNotification) {
-      _completeManualScroll();
+    if (notification is ScrollEndNotification && _manualScrollActive) {
+      _logger.fine(
+        'TP_TRANSPORT|event=scroll_end_notification'
+        '|finger_released=$_manualPointerReleased',
+      );
     }
 
     return false;
@@ -359,8 +366,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     _manualScrollActive = false;
-    _manualScrollSettleTimer?.cancel();
-    _manualScrollSettleTimer = null;
+    _manualPointerReleased = false;
+    _logger.fine('TP_TRANSPORT|event=manual_scroll_idle');
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
