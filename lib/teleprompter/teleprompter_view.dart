@@ -314,20 +314,6 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return false;
   }
 
-  // A fling may continue long after touch release. Finalize transport on
-  // release so recognition cannot stay suspended waiting for ScrollEnd.
-  void _handleManualPointerRelease() {
-    if (!_manualScrollActive) {
-      return;
-    }
-
-    _completeManualScroll();
-
-    if (_scrollController.hasClients) {
-      _scrollController.jumpTo(_scrollController.offset);
-    }
-  }
-
   void _completeManualScroll() {
     if (!_manualScrollActive) {
       return;
@@ -344,6 +330,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
       if (nearestWordIndex != null) {
         widget.onManualScrollEnd?.call(nearestWordIndex);
+      } else {
+        _logger.warning(
+          'TP_TRANSPORT|event=manual_scroll_selection_unavailable',
+        );
       }
     });
   }
@@ -353,11 +343,12 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // ==========================================================================
   //
   // Purpose:
-  //   Finds the visible spoken word whose rendered centre is nearest the reading
-  //   row of the teleprompter viewport.
+  //   Finds the spoken word nearest the reading row. Visible spoken lines
+  //   are preferred; if none is visible (for example, the viewport ends on a
+  //   long stage direction), use the nearest spoken line outside the viewport.
   //
-  //   Only visible spoken lines are inspected. Headings, stage directions and
-  //   spacers contain no matchable words and are deliberately ignored.
+  //   Without this fallback an ended scroll could leave speech recognition
+  //   suspended indefinitely because no selection is returned.
   //
   // ==========================================================================
   int? _findWordNearestReadingRow() {
@@ -379,8 +370,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
     );
 
     int? nearestWordIndex;
+    int? nearestOffscreenSpokenWordIndex;
 
     var nearestDistanceSquared = double.infinity;
+    var nearestOffscreenLineDistance = double.infinity;
 
     for (
       var lineIndex = 0;
@@ -413,6 +406,19 @@ class _TeleprompterViewState extends State<TeleprompterView>
       final lineBottom = lineTopLeft.dy + renderObject.size.height;
 
       if (lineBottom < 0 || lineTopLeft.dy > viewportRenderObject.size.height) {
+        // The full document is laid out eagerly, so offscreen spoken
+        // paragraphs can provide a fallback when no spoken text is visible.
+        // For a line above the viewport its last word is nearest; for one
+        // below, its first word is nearest.
+        final lineDistance = lineBottom < 0
+            ? -lineBottom
+            : lineTopLeft.dy - viewportRenderObject.size.height;
+        if (lineDistance < nearestOffscreenLineDistance) {
+          nearestOffscreenLineDistance = lineDistance;
+          nearestOffscreenSpokenWordIndex = lineBottom < 0
+              ? line.globalWordIndex(line.words.length - 1)
+              : line.globalWordIndex(0);
+        }
         continue;
       }
 
@@ -461,7 +467,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       }
     }
 
-    return nearestWordIndex;
+    return nearestWordIndex ?? nearestOffscreenSpokenWordIndex;
   }
 
   // ==========================================================================
@@ -1248,29 +1254,25 @@ class _TeleprompterViewState extends State<TeleprompterView>
         final teleprompterSurface = SizedBox(
           width: constraints.maxWidth,
           height: constraints.maxHeight,
-          child: Listener(
-            onPointerUp: (_) => _handleManualPointerRelease(),
-            onPointerCancel: (_) => _handleManualPointerRelease(),
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _handleScrollNotification,
-              child: SingleChildScrollView(
-                key: _viewportKey,
-                controller: _scrollController,
-                physics: widget.manualScrollingEnabled
-                    ? const ClampingScrollPhysics()
-                    : const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: List<Widget>.generate(
-                    widget.teleprompterScriptDocument.lines.length,
-                    (lineIndex) {
-                      final line =
-                          widget.teleprompterScriptDocument.lines[lineIndex];
-  
-                      return _buildLine(line, lineIndex);
-                    },
-                  ),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _handleScrollNotification,
+            child: SingleChildScrollView(
+              key: _viewportKey,
+              controller: _scrollController,
+              physics: widget.manualScrollingEnabled
+                  ? const ClampingScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: List<Widget>.generate(
+                  widget.teleprompterScriptDocument.lines.length,
+                  (lineIndex) {
+                    final line =
+                        widget.teleprompterScriptDocument.lines[lineIndex];
+
+                    return _buildLine(line, lineIndex);
+                  },
                 ),
               ),
             ),
