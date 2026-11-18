@@ -377,6 +377,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       final nearestWordIndex = _findWordNearestReadingRow();
 
       if (nearestWordIndex != null) {
+        _logManualSelectionGeometry(nearestWordIndex, 'selected');
         widget.onManualScrollEnd?.call(nearestWordIndex);
       } else {
         _logger.warning(
@@ -520,6 +521,67 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     return nearestWordIndex ?? nearestOffscreenSpokenWordIndex;
+  }
+
+  // Diagnostics only: record the selected spoken word's actual rendered
+  // geometry before and after the transport reposition animation.
+  void _logManualSelectionGeometry(int wordIndex, String phase) {
+    final viewport = _viewportKey.currentContext?.findRenderObject();
+    final lineIndex = _findLineForWord(wordIndex);
+    if (viewport is! RenderBox ||
+        lineIndex < 0 ||
+        lineIndex >= _lineKeys.length) {
+      _logger.fine(
+        'TP_SELECTION_GEOMETRY|phase=$phase|word=$wordIndex'
+        '|available=false|reason=viewport_or_line',
+      );
+      return;
+    }
+
+    final paragraph = _lineKeys[lineIndex].currentContext?.findRenderObject();
+    final line = widget.teleprompterScriptDocument.lines[lineIndex];
+    final range = _wordCharacterRange(line, wordIndex);
+    if (paragraph is! RenderParagraph || range == null) {
+      _logger.fine(
+        'TP_SELECTION_GEOMETRY|phase=$phase|word=$wordIndex'
+        '|line=$lineIndex|available=false|reason=paragraph_or_range',
+      );
+      return;
+    }
+
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: range.$1, extentOffset: range.$2),
+    );
+    if (boxes.isEmpty) {
+      _logger.fine(
+        'TP_SELECTION_GEOMETRY|phase=$phase|word=$wordIndex'
+        '|line=$lineIndex|available=false|reason=no_selection_boxes',
+      );
+      return;
+    }
+
+    final wordRect = paragraph.localToGlobal(
+      boxes.first.toRect().topLeft,
+      ancestor: viewport,
+    ) & boxes.first.toRect().size;
+    final viewSize = viewport.size;
+    final readingRow = viewSize.height * _readingRowFraction;
+    final visible = wordRect.overlaps(Offset.zero & viewSize);
+    final localIndex = wordIndex - line.startWordIndex;
+    final word = line.words[localIndex];
+    final offset = _scrollController.hasClients
+        ? _scrollController.offset.toStringAsFixed(1)
+        : 'unattached';
+    _logger.fine(
+      'TP_SELECTION_GEOMETRY|phase=$phase|word=$wordIndex'
+      '|text=$word|line=$lineIndex|local_word=$localIndex'
+      '|visible=$visible|x_px=${wordRect.center.dx.toStringAsFixed(1)}'
+      '|y_px=${wordRect.center.dy.toStringAsFixed(1)}'
+      '|reading_row_px=${readingRow.toStringAsFixed(1)}'
+      '|delta_y_px=${(wordRect.center.dy - readingRow).toStringAsFixed(1)}'
+      '|viewport_height_px=${viewSize.height.toStringAsFixed(1)}'
+      '|offset_px=$offset',
+    );
   }
 
   // ==========================================================================
@@ -704,11 +766,18 @@ class _TeleprompterViewState extends State<TeleprompterView>
       case _ScrollMode.quickReposition:
         _stopSmoothFollower();
 
-        _scrollController.animateTo(
+        final reposition = _scrollController.animateTo(
           clampedOffset.toDouble(),
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
         );
+        // Log the actual geometry when Flutter finishes the transport motion.
+        // The animation may be interrupted by a subsequent user gesture.
+        reposition.then((_) {
+          if (mounted && _scrollController.hasClients) {
+            _logManualSelectionGeometry(widget.currentWordIndex, 'after_seek');
+          }
+        });
 
       case _ScrollMode.immediate:
         _stopSmoothFollower();
