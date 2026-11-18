@@ -44,14 +44,17 @@ class TeleprompterScriptTab extends StatefulWidget {
 
   final TeleprompterScriptSelectedCallback onTeleprompterScriptSelected;
 
+  final ValueChanged<String> onTeleprompterScriptLoadError;
+
   const TeleprompterScriptTab({
     super.key,
     required this.teleprompterScriptSelection,
     required this.onTeleprompterScriptSelected,
+    required this.onTeleprompterScriptLoadError,
   });
 
   @override
-  State<TeleprompterScriptTab> createState() => _TeleprompterScriptTabState();
+  State<TeleprompterScriptTab> createState() => TeleprompterScriptTabState();
 }
 
 // ============================================================================
@@ -62,7 +65,7 @@ class TeleprompterScriptTab extends StatefulWidget {
 //   Manages teleprompter-script acquisition and language resolution.
 //
 // ============================================================================
-class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
+class TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
   final ScriptLoader _teleprompterScriptLoader = FileScriptLoader();
 
   final TeleprompterSettings _teleprompterSettings = TeleprompterSettings();
@@ -83,7 +86,7 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
   //   If the user cancels selection, the existing selection is unchanged.
   //
   // ==========================================================================
-  Future<void> _loadTeleprompterScript() async {
+  Future<void> chooseTeleprompterScript() async {
     if (_loading) {
       return;
     }
@@ -110,12 +113,13 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
       }
 
       if (teleprompterScriptDocument.wordCount == 0) {
+        final errorMessage = AppLocalizations.of(context)
+            .selectedScriptContainsNoSpokenText;
         setState(() {
           _loading = false;
-          _errorMessage = AppLocalizations.of(context)
-              .selectedScriptContainsNoSpokenText;
+          _errorMessage = errorMessage;
         });
-
+        widget.onTeleprompterScriptLoadError(errorMessage);
         return;
       }
 
@@ -146,10 +150,12 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
         return;
       }
 
+      final errorMessage = AppLocalizations.of(context).unableToLoadSelectedScript;
       setState(() {
         _loading = false;
-        _errorMessage = AppLocalizations.of(context).unableToLoadSelectedScript;
+        _errorMessage = errorMessage;
       });
+      widget.onTeleprompterScriptLoadError(errorMessage);
     }
   }
 
@@ -211,7 +217,7 @@ class _TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
             ],
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: _loading ? null : _loadTeleprompterScript,
+              onPressed: _loading ? null : chooseTeleprompterScript,
               icon: const Icon(Icons.folder_open),
               label: Text(
                 _loading
