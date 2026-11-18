@@ -180,7 +180,7 @@ void main() {
     const spokenWordsAfter = ['Next', 'passage'];
     final longStageDirection = List.filled(600, 'direction').join(' ');
     final mixedDocument = TeleprompterDocument(
-      sourceText: 'First passage\\n$longStageDirection\\nNext passage',
+      sourceText: 'First passage\n$longStageDirection\nNext passage',
       lines: [
         const ScriptLine(
           text: 'First passage',
