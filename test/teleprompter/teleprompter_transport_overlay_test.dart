@@ -58,10 +58,12 @@ void main() {
     expect(find.byIcon(Icons.first_page), findsNothing);
     expect(find.byIcon(Icons.last_page), findsNothing);
 
+    await tester.ensureVisible(find.byIcon(Icons.folder_open));
     await tester.tap(find.byIcon(Icons.folder_open));
     expect(scriptRequests, 1);
     expect(dismissRequests, 0);
 
+    await tester.ensureVisible(find.byIcon(Icons.settings));
     await tester.tap(find.byIcon(Icons.settings));
     expect(settingsRequests, 1);
     expect(dismissRequests, 0);
