@@ -44,13 +44,13 @@ class TeleprompterScriptTab extends StatefulWidget {
 
   final TeleprompterScriptSelectedCallback onTeleprompterScriptSelected;
 
-  final ValueChanged<String> onTeleprompterScriptLoadError;
+  final ValueChanged<String>? onTeleprompterScriptLoadError;
 
   const TeleprompterScriptTab({
     super.key,
     required this.teleprompterScriptSelection,
     required this.onTeleprompterScriptSelected,
-    required this.onTeleprompterScriptLoadError,
+    this.onTeleprompterScriptLoadError,
   });
 
   @override
@@ -119,7 +119,7 @@ class TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
           _loading = false;
           _errorMessage = errorMessage;
         });
-        widget.onTeleprompterScriptLoadError(errorMessage);
+        widget.onTeleprompterScriptLoadError?.call(errorMessage);
         return;
       }
 
@@ -155,7 +155,7 @@ class TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
         _loading = false;
         _errorMessage = errorMessage;
       });
-      widget.onTeleprompterScriptLoadError(errorMessage);
+      widget.onTeleprompterScriptLoadError?.call(errorMessage);
     }
   }
 
