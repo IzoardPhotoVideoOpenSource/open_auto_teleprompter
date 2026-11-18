@@ -307,23 +307,45 @@ class _TeleprompterViewState extends State<TeleprompterView>
       return false;
     }
 
-    if (notification is ScrollEndNotification && _manualScrollActive) {
-      _manualScrollActive = false;
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-
-        final nearestWordIndex = _findWordNearestReadingRow();
-
-        if (nearestWordIndex != null) {
-          widget.onManualScrollEnd?.call(nearestWordIndex);
-        }
-      });
+    if (notification is ScrollEndNotification) {
+      _completeManualScroll();
     }
 
     return false;
+  }
+
+  // A fling may continue long after touch release. Finalize transport on
+  // release so recognition cannot stay suspended waiting for ScrollEnd.
+  void _handleManualPointerRelease() {
+    if (!_manualScrollActive) {
+      return;
+    }
+
+    _completeManualScroll();
+
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(_scrollController.offset);
+    }
+  }
+
+  void _completeManualScroll() {
+    if (!_manualScrollActive) {
+      return;
+    }
+
+    _manualScrollActive = false;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+
+      final nearestWordIndex = _findWordNearestReadingRow();
+
+      if (nearestWordIndex != null) {
+        widget.onManualScrollEnd?.call(nearestWordIndex);
+      }
+    });
   }
 
   // ==========================================================================
@@ -1226,9 +1248,12 @@ class _TeleprompterViewState extends State<TeleprompterView>
         final teleprompterSurface = SizedBox(
           width: constraints.maxWidth,
           height: constraints.maxHeight,
-          child: NotificationListener<ScrollNotification>(
-            onNotification: _handleScrollNotification,
-            child: SingleChildScrollView(
+          child: Listener(
+            onPointerUp: (_) => _handleManualPointerRelease(),
+            onPointerCancel: (_) => _handleManualPointerRelease(),
+            child: NotificationListener<ScrollNotification>(
+              onNotification: _handleScrollNotification,
+              child: SingleChildScrollView(
               key: _viewportKey,
               controller: _scrollController,
               physics: widget.manualScrollingEnabled
@@ -1247,6 +1272,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
                   },
                 ),
               ),
+            ),
             ),
           ),
         );
