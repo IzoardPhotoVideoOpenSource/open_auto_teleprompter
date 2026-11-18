@@ -63,8 +63,7 @@ class _TeleprompterTransportOverlayState
     super.initState();
     _slideController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 480),
-      upperBound: 2,
+      duration: const Duration(milliseconds: 240),
     )..animateTo(1, curve: Curves.easeOutCubic);
   }
 
@@ -79,8 +78,8 @@ class _TeleprompterTransportOverlayState
       return;
     }
     _dismissing = true;
-    // Entry moves right from the left edge; exit continues right.
-    await _slideController.animateTo(2, curve: Curves.easeInCubic);
+    // Close by returning to the left edge, reversing the opening motion.
+    await _slideController.animateBack(0, curve: Curves.easeInCubic);
     if (mounted) {
       widget.onDismiss();
     }
