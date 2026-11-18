@@ -33,7 +33,6 @@ migrate_working_dir/
 /build/
 /coverage/
 /DevelopmentResources/
-/ErrorLogs/
 
 # Documentation related
 .venv-docs/
@@ -55,3 +54,7 @@ app.*.map.json
 
 # The ONNX speech model
 /assets/vad/silero_vad.onnx
+
+# Generated build, test and runtime logs
+/ErrorLogs/
+/BuildLogs/
