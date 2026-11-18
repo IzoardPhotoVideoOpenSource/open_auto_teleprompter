@@ -62,8 +62,6 @@ class _HomeScreenState extends State<HomeScreen> {
   TeleprompterScriptSelection _teleprompterScriptSelection =
       const NoTeleprompterScriptSelected();
 
-  bool _teleprompterRunning = false;
-
   // ==========================================================================
   // _handleTeleprompterScriptSelected
   // ==========================================================================
@@ -105,28 +103,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() {
       _selectedTabIndex = tabIndex;
-    });
-  }
-
-  // ==========================================================================
-  // _handleTeleprompterRunningChanged
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Enters or leaves the immersive teleprompter presentation state.
-  //
-  //   While recognition is running, the app bar and bottom navigation are
-  //   removed so the teleprompter can use the full display. Pausing restores
-  //   the normal application shell.
-  //
-  // ==========================================================================
-  void _handleTeleprompterRunningChanged(bool running) {
-    if (_teleprompterRunning == running) {
-      return;
-    }
-
-    setState(() {
-      _teleprompterRunning = running;
     });
   }
 
@@ -227,7 +203,6 @@ class _HomeScreenState extends State<HomeScreen> {
         )),
         teleprompterScriptDocument: teleprompterScriptDocument,
         teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
-        onRunningChanged: _handleTeleprompterRunningChanged,
         onChangeTeleprompterScript: () => _selectTab(_teleprompterScriptTabIndex),
         onOpenSettings: _openSettings,
       );
@@ -271,8 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the main application shell with Script and Teleprompter tabs plus
-  //   access to application settings.
+  //   Builds the presenting surface and a temporary script chooser.
   //
   // ==========================================================================
   @override
