@@ -129,6 +129,49 @@ void main() {
     expect(scrollStarts, 1);
   });
 
+  testWidgets('manual reposition completes promptly on finger release', (
+    tester,
+  ) async {
+    var selectionCount = 0;
+    var selectedWordIndex = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => TeleprompterView(
+              teleprompterScriptDocument: document,
+              currentWordIndex: selectedWordIndex,
+              fontSize: 30,
+              showCurrentWordIndicator: true,
+              manualScrollingEnabled: true,
+              onManualScrollEnd: (wordIndex) {
+                selectionCount++;
+                setState(() => selectedWordIndex = wordIndex);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // A fast release may start a ballistic fling. The session must not wait
+    // for that activity to settle before receiving the selected word.
+    await tester.fling(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -550),
+      2000,
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(selectionCount, 1);
+    expect(selectedWordIndex, greaterThan(0));
+    await tester.pump(const Duration(seconds: 1));
+    expect(selectionCount, 1);
+  });
+
   testWidgets('stale recognition keeps confirmed word in the top ten percent', (
     tester,
   ) async {
