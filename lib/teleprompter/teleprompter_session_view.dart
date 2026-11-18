@@ -39,7 +39,6 @@ class TeleprompterSessionView extends StatefulWidget {
 
   final String teleprompterScriptLanguageTag;
 
-
   final VoidCallback onChangeTeleprompterScript;
 
   final VoidCallback onOpenSettings;
@@ -728,7 +727,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _controlsVisible = true;
     });
 
-
     await _speechEngine.stopRecognition();
   }
 
@@ -950,7 +948,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _statusMessage = AppLocalizations.of(context).listening;
         });
 
-
       case SpeechEventType.stopped:
         _velocityController.stop();
         _followDiagnosticsClock.stop();
@@ -1013,7 +1010,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _errorMessage = _speechErrorMessage(event.resultCode);
         });
-
     }
   }
 
@@ -1322,7 +1318,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               manualScrollingEnabled:
                   _recognitionRunning ||
                   _manualRepositioning ||
-                  (_controlsVisible && _speechEngineReady && !_recognitionStarting),
+                  (_controlsVisible &&
+                      _speechEngineReady &&
+                      !_recognitionStarting),
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,

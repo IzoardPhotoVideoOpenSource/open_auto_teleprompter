@@ -69,9 +69,7 @@ void main() {
     expect(dismissRequests, 0);
   });
 
-  testWidgets('tapping the dimmed backdrop requests dismissal', (
-    tester,
-  ) async {
+  testWidgets('tapping the dimmed backdrop requests dismissal', (tester) async {
     var dismissRequests = 0;
     await tester.pumpWidget(
       buildMenu(

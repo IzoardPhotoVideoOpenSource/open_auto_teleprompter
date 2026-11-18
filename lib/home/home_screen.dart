@@ -284,8 +284,8 @@ class _HomeScreenState extends State<HomeScreen> {
               leading: hasSelectedTeleprompterScript
                   ? IconButton(
                       onPressed: () => _selectTab(_teleprompterTabIndex),
-                      tooltip:
-                          AppLocalizations.of(context).teleprompterTabLabel,
+                      tooltip: AppLocalizations.of(context)
+                          .teleprompterTabLabel,
                       icon: const Icon(Icons.arrow_back),
                     )
                   : null,

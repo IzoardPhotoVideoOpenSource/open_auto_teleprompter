@@ -150,7 +150,8 @@ class TeleprompterScriptTabState extends State<TeleprompterScriptTab> {
         return;
       }
 
-      final errorMessage = AppLocalizations.of(context).unableToLoadSelectedScript;
+      final errorMessage = AppLocalizations.of(context)
+          .unableToLoadSelectedScript;
       setState(() {
         _loading = false;
         _errorMessage = errorMessage;
