@@ -129,7 +129,7 @@ void main() {
     expect(scrollStarts, 1);
   });
 
-  testWidgets('manual reposition completes promptly on finger release', (
+  testWidgets('fling keeps inertia and selects a word after settling', (
     tester,
   ) async {
     var selectionCount = 0;
@@ -156,20 +156,86 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // A fast release may start a ballistic fling. The session must not wait
-    // for that activity to settle before receiving the selected word.
     await tester.fling(
       find.byType(SingleChildScrollView),
-      const Offset(0, -550),
-      2000,
+      const Offset(0, -400),
+      1800,
     );
-    await tester.pump();
-    await tester.pump();
+    final offsetAtRelease = offset(tester);
+    await tester.pump(const Duration(milliseconds: 60));
 
+    // Releasing a fling must not stop its movement or select prematurely.
+    expect(offset(tester), greaterThan(offsetAtRelease));
+    expect(selectionCount, 0);
+
+    await tester.pumpAndSettle();
     expect(selectionCount, 1);
     expect(selectedWordIndex, greaterThan(0));
-    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('scroll ending on non-spoken text still selects a word', (
+    tester,
+  ) async {
+    const spokenWordsBefore = ['First', 'passage'];
+    const spokenWordsAfter = ['Next', 'passage'];
+    final longStageDirection = List.filled(600, 'direction').join(' ');
+    final mixedDocument = TeleprompterDocument(
+      sourceText: 'First passage\\n$longStageDirection\\nNext passage',
+      lines: [
+        const ScriptLine(
+          text: 'First passage',
+          words: spokenWordsBefore,
+          startWordIndex: 0,
+          type: ScriptLineType.spoken,
+          isCoHost: false,
+        ),
+        ScriptLine(
+          text: longStageDirection,
+          words: const [],
+          startWordIndex: 2,
+          type: ScriptLineType.stageDirection,
+          isCoHost: false,
+        ),
+        const ScriptLine(
+          text: 'Next passage',
+          words: spokenWordsAfter,
+          startWordIndex: 2,
+          type: ScriptLineType.spoken,
+          isCoHost: false,
+        ),
+      ],
+    );
+    var selectionCount = 0;
+    var selection = -1;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TeleprompterView(
+            teleprompterScriptDocument: mixedDocument,
+            currentWordIndex: 0,
+            fontSize: 30,
+            manualScrollingEnabled: true,
+            onManualScrollEnd: (wordIndex) {
+              selectionCount++;
+              selection = wordIndex;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The opening spoken line is above the viewport and the next spoken
+    // line is below it. Only the stage direction is visible when we settle.
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -650),
+    );
+    await tester.pumpAndSettle();
+
     expect(selectionCount, 1);
+    expect(selection, inInclusiveRange(0, 3));
   });
 
   testWidgets('stale recognition keeps confirmed word in the top ten percent', (
