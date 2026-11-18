@@ -57,6 +57,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final TeleprompterSettings _teleprompterSettings = TeleprompterSettings();
 
+  final GlobalKey<TeleprompterScriptTabState> _teleprompterScriptPickerKey =
+      GlobalKey<TeleprompterScriptTabState>();
+
   int _selectedTabIndex = _teleprompterScriptTabIndex;
 
   TeleprompterScriptSelection _teleprompterScriptSelection =
@@ -104,6 +107,22 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _selectedTabIndex = tabIndex;
     });
+  }
+
+  // Direct native picker access for the presentation menu. Cancelling leaves
+  // the current script and paused controls untouched.
+  void _chooseAnotherTeleprompterScript() {
+    _teleprompterScriptPickerKey.currentState?.chooseTeleprompterScript();
+  }
+
+  void _showTeleprompterScriptLoadError(String message) {
+    if (!mounted || _selectedTabIndex != _teleprompterTabIndex) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   // ==========================================================================
@@ -203,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
         )),
         teleprompterScriptDocument: teleprompterScriptDocument,
         teleprompterScriptLanguageTag: teleprompterScriptLanguageTag,
-        onChangeTeleprompterScript: () => _selectTab(_teleprompterScriptTabIndex),
+        onChangeTeleprompterScript: _chooseAnotherTeleprompterScript,
         onOpenSettings: _openSettings,
       );
     }
@@ -283,8 +302,10 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _selectedTabIndex,
         children: [
           TeleprompterScriptTab(
+            key: _teleprompterScriptPickerKey,
             teleprompterScriptSelection: _teleprompterScriptSelection,
             onTeleprompterScriptSelected: _handleTeleprompterScriptSelected,
+            onTeleprompterScriptLoadError: _showTeleprompterScriptLoadError,
           ),
           _buildTeleprompterTab(),
         ],
