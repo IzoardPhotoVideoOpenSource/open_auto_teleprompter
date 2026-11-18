@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -146,6 +148,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
   Duration _previousTickElapsed = Duration.zero;
 
   bool _manualScrollActive = false;
+  Timer? _manualScrollSettleTimer;
+  double _manualScrollLastOffset = 0;
+  int _manualScrollStableSamples = 0;
 
   // Visual progress is independent of ScriptMatcher.currentWordIndex.
   double? _velocityVisualWordPosition;
@@ -247,6 +252,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // ==========================================================================
   @override
   void dispose() {
+    _manualScrollSettleTimer?.cancel();
     _scrollTicker.dispose();
 
     _scrollController.dispose();
@@ -286,6 +292,39 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //   nearest the reading row is reported to the session.
   //
   // ==========================================================================
+  // Preserve ballistic motion after a fast swipe, but do not wait forever
+  // for ScrollEndNotification following a slow finger-driven reposition.
+  void _handleManualPointerRelease() {
+    if (!_manualScrollActive || !_scrollController.hasClients) return;
+
+    _manualScrollSettleTimer?.cancel();
+    _manualScrollLastOffset = _scrollController.offset;
+    _manualScrollStableSamples = 0;
+
+    _manualScrollSettleTimer = Timer.periodic(
+      const Duration(milliseconds: 100),
+      (_) {
+        if (!mounted || !_manualScrollActive || !_scrollController.hasClients) {
+          _manualScrollSettleTimer?.cancel();
+          return;
+        }
+        final currentOffset = _scrollController.offset;
+        if ((currentOffset - _manualScrollLastOffset).abs() < 0.5) {
+          _manualScrollStableSamples++;
+        } else {
+          _manualScrollStableSamples = 0;
+        }
+        _manualScrollLastOffset = currentOffset;
+        if (_manualScrollStableSamples >= 2) {
+          _logger.fine(
+            'TP_TRANSPORT|event=manual_scroll_settled_after_release',
+          );
+          _completeManualScroll();
+        }
+      },
+    );
+  }
+
   bool _handleScrollNotification(ScrollNotification notification) {
     if (!widget.manualScrollingEnabled) {
       return false;
@@ -320,6 +359,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     _manualScrollActive = false;
+    _manualScrollSettleTimer?.cancel();
+    _manualScrollSettleTimer = null;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -1254,9 +1295,12 @@ class _TeleprompterViewState extends State<TeleprompterView>
         final teleprompterSurface = SizedBox(
           width: constraints.maxWidth,
           height: constraints.maxHeight,
-          child: NotificationListener<ScrollNotification>(
-            onNotification: _handleScrollNotification,
-            child: SingleChildScrollView(
+          child: Listener(
+            onPointerUp: (_) => _handleManualPointerRelease(),
+            onPointerCancel: (_) => _handleManualPointerRelease(),
+            child: NotificationListener<ScrollNotification>(
+              onNotification: _handleScrollNotification,
+              child: SingleChildScrollView(
               key: _viewportKey,
               controller: _scrollController,
               physics: widget.manualScrollingEnabled
@@ -1276,6 +1320,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
                 ),
               ),
             ),
+          ),
           ),
         );
 
