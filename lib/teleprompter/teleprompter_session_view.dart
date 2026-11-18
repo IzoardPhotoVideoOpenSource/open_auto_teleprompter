@@ -32,8 +32,6 @@ import 'teleprompter_velocity_controller.dart';
 //   resolved, non-null teleprompter-script language. It knows nothing about
 //   how the document was obtained or how its language was resolved.
 //
-//   The optional onRunningChanged callback lets the application shell enter an
-//   immersive presentation state while recognition is running.
 //
 // ============================================================================
 class TeleprompterSessionView extends StatefulWidget {
@@ -41,7 +39,6 @@ class TeleprompterSessionView extends StatefulWidget {
 
   final String teleprompterScriptLanguageTag;
 
-  final ValueChanged<bool>? onRunningChanged;
 
   final VoidCallback onChangeTeleprompterScript;
 
@@ -51,7 +48,6 @@ class TeleprompterSessionView extends StatefulWidget {
     super.key,
     required this.teleprompterScriptDocument,
     required this.teleprompterScriptLanguageTag,
-    this.onRunningChanged,
     required this.onChangeTeleprompterScript,
     required this.onOpenSettings,
   });
@@ -725,7 +721,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _controlsVisible = true;
     });
 
-    widget.onRunningChanged?.call(false);
 
     await _speechEngine.stopRecognition();
   }
@@ -924,7 +919,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _statusMessage = AppLocalizations.of(context).listening;
         });
 
-        widget.onRunningChanged?.call(true);
 
       case SpeechEventType.stopped:
         _velocityController.stop();
@@ -958,7 +952,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _statusMessage = AppLocalizations.of(context).ready;
         });
 
-        widget.onRunningChanged?.call(false);
 
       case SpeechEventType.result:
         if (!_manualRepositioning) {
@@ -985,7 +978,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _errorMessage = _speechErrorMessage(event.resultCode);
         });
 
-        widget.onRunningChanged?.call(false);
     }
   }
 
