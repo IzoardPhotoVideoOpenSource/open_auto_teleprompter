@@ -711,8 +711,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // Purpose:
   //   Pauses recognition while preserving matcher and teleprompter position.
   //
-  //   Controls are revealed before the asynchronous microphone shutdown
-  //   completes so the user's tap gets an immediate visual response.
+  //   The sliding menu is revealed before asynchronous microphone shutdown
+  //   completes so a tap gives immediate feedback.
   //
   // ==========================================================================
   Future<void> _pauseRecognition() async {
@@ -736,9 +736,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // Purpose:
   //   Implements the teleprompter-specific interaction rule:
   //
-  //     Any tap on a running teleprompter pauses the take and reveals controls.
+  //     Any tap on a running teleprompter pauses the take and opens the menu.
   //
-  //   Tapping while already paused has no transport effect.
+  //   Tapping outside that menu dismisses it and resumes the take.
   //
   // ==========================================================================
   void _handleTeleprompterTap() {
