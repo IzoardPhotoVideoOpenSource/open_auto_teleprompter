@@ -715,7 +715,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('first_audio', detail: 'bytes=${bytes.length}');
     }
 
-    if (!_listening || _recognizer == null || _stream == null) {
+    if (!_listening || _audioFailurePending || _recognizer == null || _stream == null) {
       return;
     }
 
