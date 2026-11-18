@@ -43,11 +43,17 @@ class TeleprompterSessionView extends StatefulWidget {
 
   final ValueChanged<bool>? onRunningChanged;
 
+  final VoidCallback onChangeTeleprompterScript;
+
+  final VoidCallback onOpenSettings;
+
   const TeleprompterSessionView({
     super.key,
     required this.teleprompterScriptDocument,
     required this.teleprompterScriptLanguageTag,
     this.onRunningChanged,
+    required this.onChangeTeleprompterScript,
+    required this.onOpenSettings,
   });
 
   @override
@@ -128,8 +134,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _appVisible = true;
 
   bool _controlsVisible = true;
-
-  bool _hasStartedOnce = false;
 
   double _modelDownloadProgress = 0;
 
@@ -872,60 +876,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   // ==========================================================================
-  // _setTeleprompterPosition
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Moves both ScriptMatcher and TeleprompterView to an explicit spoken-word
-  //   position while the session is paused.
-  //
-  // ==========================================================================
-  void _setTeleprompterPosition(int wordIndex) {
-    if (_recognitionRunning ||
-        _recognitionStarting ||
-        _teleprompterScriptDocument.wordCount == 0) {
-      return;
-    }
-
-    final previousWordIndex = _currentWordIndex;
-    final selectedWordIndex = _applyTeleprompterPosition(
-      wordIndex,
-      repositionView: true,
-    );
-
-    _logger.fine(
-      'TP_TRANSPORT'
-      '|event=seek'
-      '|previous=$previousWordIndex'
-      '|current=$selectedWordIndex',
-    );
-  }
-
-  // ==========================================================================
-  // _jumpToStart
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Moves the paused teleprompter to its first spoken word.
-  //
-  // ==========================================================================
-  void _jumpToStart() {
-    _setTeleprompterPosition(0);
-  }
-
-  // ==========================================================================
-  // _jumpToEnd
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Moves the paused teleprompter to its final spoken word.
-  //
-  // ==========================================================================
-  void _jumpToEnd() {
-    _setTeleprompterPosition(_teleprompterScriptDocument.wordCount - 1);
-  }
-
-  // ==========================================================================
   // _handleSpeechEvent
   // ==========================================================================
   //
@@ -966,8 +916,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _recognitionRunning = true;
 
           _manualRepositionPhase = _ManualRepositionPhase.inactive;
-
-          _hasStartedOnce = true;
 
           _controlsVisible = false;
 
@@ -1317,8 +1265,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
-    final canSeek = !_recognitionRunning && !_recognitionStarting;
-
     final canResume =
         _modelInstalled &&
         _speechEngineReady &&
@@ -1362,10 +1308,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         if (!_modelInstalled) _buildModelControls(),
         if (_modelInstalled && _controlsVisible)
           TeleprompterTransportOverlay(
-            currentWordIndex: _currentWordIndex,
-            wordCount: _teleprompterScriptDocument.wordCount,
-            hasStartedOnce: _hasStartedOnce,
-            canSeek: canSeek,
+            onChangeTeleprompterScript: widget.onChangeTeleprompterScript,
+            onOpenSettings: widget.onOpenSettings,
             canResume: canResume,
             statusMessage: _statusMessage,
             errorMessage: _errorMessage,
@@ -1384,9 +1328,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             },
             onMirrorTextChanged: _updateMirrorText,
             onShowCurrentWordIndicatorChanged: _updateShowCurrentWordIndicator,
-            onSeek: _setTeleprompterPosition,
-            onJumpToStart: _jumpToStart,
-            onJumpToEnd: _jumpToEnd,
             onResume: () {
               unawaited(_startRecognition());
             },
