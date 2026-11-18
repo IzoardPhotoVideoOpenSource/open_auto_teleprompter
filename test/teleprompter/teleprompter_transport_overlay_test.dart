@@ -87,7 +87,7 @@ void main() {
     expect(dismissRequests, 1);
   });
 
-  testWidgets('dismissal slides the menu right before completing', (
+  testWidgets('dismissal slides the menu left before completing', (
     tester,
   ) async {
     var dismissRequests = 0;
@@ -106,7 +106,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
 
-    expect(tester.getTopLeft(menu).dx, greaterThan(originalX));
+    expect(tester.getTopLeft(menu).dx, lessThan(originalX));
     expect(dismissRequests, 0);
 
     await tester.pumpAndSettle();
