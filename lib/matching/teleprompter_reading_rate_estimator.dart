@@ -17,8 +17,8 @@ class TeleprompterReadingRateEstimator {
   final double maximumWordsPerMinute;
 
   double? _learnedWordsPerMinute;
-  int? _lastConfirmedTimeMs;
-  int? _lastConfirmedWordIndex;
+  // Both parts of an observation are available together or not at all.
+  ({int wordIndex, int elapsedMs})? _lastConfirmedObservation;
 
   double get wordsPerMinute => _learnedWordsPerMinute ?? defaultWordsPerMinute;
 
@@ -26,8 +26,7 @@ class TeleprompterReadingRateEstimator {
 
   void reset() {
     _learnedWordsPerMinute = null;
-    _lastConfirmedTimeMs = null;
-    _lastConfirmedWordIndex = null;
+    _lastConfirmedObservation = null;
   }
 
   // Large catch-up jumps aren't representative of the presenter's pace.
@@ -36,11 +35,10 @@ class TeleprompterReadingRateEstimator {
     required int wordIndex,
     required int elapsedMs,
   }) {
-    final previousIndex = _lastConfirmedWordIndex;
-    final previousMs = _lastConfirmedTimeMs;
-    if (previousIndex != null && previousMs != null) {
-      final deltaWords = wordIndex - previousIndex;
-      final deltaMs = elapsedMs - previousMs;
+    final previous = _lastConfirmedObservation;
+    if (previous != null) {
+      final deltaWords = wordIndex - previous.wordIndex;
+      final deltaMs = elapsedMs - previous.elapsedMs;
       if (deltaWords >= 1 &&
           deltaWords <= 5 &&
           deltaMs >= 250 &&
@@ -49,13 +47,16 @@ class TeleprompterReadingRateEstimator {
         final bounded = measured
             .clamp(minimumWordsPerMinute, maximumWordsPerMinute)
             .toDouble();
-        _learnedWordsPerMinute = _learnedWordsPerMinute == null
+        final learnedRate = _learnedWordsPerMinute;
+        _learnedWordsPerMinute = learnedRate == null
             ? bounded
-            : (_learnedWordsPerMinute! * 0.8 + bounded * 0.2);
+            : (learnedRate * 0.8 + bounded * 0.2);
       }
     }
-    _lastConfirmedWordIndex = wordIndex;
-    _lastConfirmedTimeMs = elapsedMs;
+    _lastConfirmedObservation = (
+      wordIndex: wordIndex,
+      elapsedMs: elapsedMs,
+    );
   }
 
   // Expected progress since the last confirmed match, before applying any
