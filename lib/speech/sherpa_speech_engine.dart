@@ -128,7 +128,6 @@ class SherpaSpeechEngine implements SpeechEngine {
       TeleprompterAudioActivityMeter();
   final TeleprompterVoiceActivityDetector _voiceActivityDetector =
       TeleprompterVoiceActivityDetector();
-  bool _vadInputRateWarningLogged = false;
 
   // ============================================================================
   // _beginTimingSession
@@ -155,7 +154,6 @@ class SherpaSpeechEngine implements SpeechEngine {
     _audioFramesReceived = 0;
     _audioActivityMeter.reset();
     _voiceActivityDetector.reset();
-    _vadInputRateWarningLogged = false;
 
     _logTiming('start_requested');
   }
@@ -199,7 +197,10 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ============================================================================
   @override
-  bool get isPrepared => !_disposeRequested && _recognizer != null;
+  bool get isPrepared =>
+      !_disposeRequested &&
+      _recognizer != null &&
+      _voiceActivityDetector.available;
 
   // ==========================================================================
   // speechEvents
@@ -382,7 +383,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       return resultCode;
     }
 
-    if (_recognizer != null) {
+    if (isPrepared) {
       _logger.fine(
         'TP_TIMING'
         '|phase=prepare'
@@ -408,9 +409,12 @@ class SherpaSpeechEngine implements SpeechEngine {
     try {
       await _ensureRecognizer();
 
-      // VAD is optional and diagnostic-only; recognition must work without it.
-      final vadAvailable = await _voiceActivityDetector.prepare();
-      _logger.fine('TP_VAD|event=prepared|available=$vadAvailable');
+      // Speech following requires VAD as well as the recognizer.
+      // A failed VAD setup must never report the engine as prepared.
+      if (!await _voiceActivityDetector.prepare()) {
+        throw StateError('Required voice activity detector could not be initialized');
+      }
+      _logger.fine('TP_VAD|event=prepared|available=true');
 
       logPreparationTiming('prepare_complete');
 
@@ -473,14 +477,14 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     // Stop if we don't have a recognizer ready
-    if (_recognizer == null) {
+    if (!isPrepared) {
       _logTiming('start_rejected_not_prepared');
 
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: SpeechResultCode.internalError,
           message:
-              'Speech recognition was started before the engine was prepared.',
+              'Speech recognition requires a prepared recognizer and voice activity detector.',
         ),
       );
 
@@ -725,33 +729,32 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       // This is an RMS-based energy gate, not verified voice activity.
       _audioActivityMeter.observe(samples, sampleRate: format.sampleRate);
-      if (_voiceActivityDetector.available) {
-        if (format.sampleRate == TeleprompterVoiceActivityDetector.sampleRate) {
-          try {
-            _voiceActivityDetector.observe(
-              samples,
-              captureSampleRate: format.sampleRate,
-              onTransition: (transition) {
-                _logger.fine(
-                  'TP_VAD'
-                  '|event=${transition.speechDetected ? "speech_start" : "speech_end"}'
-                  '|session=$_timingSessionId'
-                  '|elapsed_ms=${(_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds)}'
-                  '|audio_ms=${transition.audioMilliseconds}'
-                  '${transition.speechDurationMilliseconds == null ? "" : "|speech_duration_ms=${transition.speechDurationMilliseconds}"}',
-                );
-              },
+      if (!_voiceActivityDetector.available ||
+          format.sampleRate != TeleprompterVoiceActivityDetector.sampleRate) {
+        _handleVadFailure(
+          'Voice activity detection requires an available model and 16 kHz audio '
+          '(capture rate: ${format.sampleRate} Hz).',
+        );
+        return;
+      }
+      try {
+        _voiceActivityDetector.observe(
+          samples,
+          captureSampleRate: format.sampleRate,
+          onTransition: (transition) {
+            _logger.fine(
+              'TP_VAD'
+              '|event=${transition.speechDetected ? "speech_start" : "speech_end"}'
+              '|session=$_timingSessionId'
+              '|elapsed_ms=${(_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds)}'
+              '|audio_ms=${transition.audioMilliseconds}'
+              '${transition.speechDurationMilliseconds == null ? "" : "|speech_duration_ms=${transition.speechDurationMilliseconds}"}',
             );
-          } catch (error) {
-            _logger.warning('TP_VAD|event=disabled_after_error|error=$error');
-            _voiceActivityDetector.dispose();
-          }
-        } else if (!_vadInputRateWarningLogged) {
-          _vadInputRateWarningLogged = true;
-          _logger.fine(
-            'TP_VAD|event=unsupported_input_rate|sample_rate=${format.sampleRate}',
-          );
-        }
+          },
+        );
+      } catch (error) {
+        _handleVadFailure('Voice activity detection failed: $error');
+        return;
       }
       _audioFramesReceived += samples.length;
       final audioElapsedMs = (_timingSessionId == 0 ? -1 : _timingStopwatch.elapsedMilliseconds);
@@ -938,6 +941,31 @@ class SherpaSpeechEngine implements SpeechEngine {
               SpeechEvent.failed(
                 resultCode: SpeechResultCode.audioInputError,
                 message: 'Microphone input stream failed: $error',
+              ),
+            );
+          }
+        } finally {
+          _audioFailurePending = false;
+        }
+      }),
+    );
+  }
+
+  // VAD is required for speech following. Stop capture on any VAD failure
+  // rather than silently continuing with unknown speech activity.
+  void _handleVadFailure(String message) {
+    if (!_listening || _audioFailurePending || _disposeRequested) return;
+    _audioFailurePending = true;
+    _logger.warning('TP_VAD|event=required_vad_failed|message=$message');
+    unawaited(
+      _enqueueLifecycle(() async {
+        try {
+          await _stopRecognitionInternal(emitStopped: false);
+          if (!_disposed && !_disposeRequested) {
+            _speechEventController.add(
+              SpeechEvent.failed(
+                resultCode: SpeechResultCode.recognizerError,
+                message: message,
               ),
             );
           }
