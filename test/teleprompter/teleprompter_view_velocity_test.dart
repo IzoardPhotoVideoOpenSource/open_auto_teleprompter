@@ -225,6 +225,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await gesture.moveBy(const Offset(0, -100));
     await tester.pump(const Duration(milliseconds: 400));
+    // No handoff while the presenter is still holding the scroll.
+    expect(selectionCount, 0);
     await gesture.up();
 
     await tester.pump();
