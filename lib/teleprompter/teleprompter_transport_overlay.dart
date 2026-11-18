@@ -1,12 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../settings/teleprompter_display_settings.dart';
 
-// Paused presentation controls. The teleprompter remains visible underneath.
-// Repositioning is performed directly by dragging the teleprompter text.
-class TeleprompterTransportOverlay extends StatefulWidget {
-  final bool canResume;
+// Full-height presentation menu: the teleprompter stays in place behind a
+// dimmed barrier. The controls slide in from the left; outside taps dismiss.
+class TeleprompterTransportOverlay extends StatelessWidget {
+  final bool canDismiss;
   final String statusMessage;
   final String errorMessage;
   final double fontSize;
@@ -16,7 +18,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
 
   final VoidCallback onChangeTeleprompterScript;
   final VoidCallback onOpenSettings;
-  final VoidCallback onResume;
+  final VoidCallback onDismiss;
   final ValueChanged<double> onFontSizeChanged;
   final ValueChanged<double> onFontSizeChangeEnd;
   final ValueChanged<double> onTextWidthFractionChanged;
@@ -26,7 +28,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
 
   const TeleprompterTransportOverlay({
     super.key,
-    required this.canResume,
+    required this.canDismiss,
     required this.statusMessage,
     required this.errorMessage,
     required this.fontSize,
@@ -35,7 +37,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.showCurrentWordIndicator,
     required this.onChangeTeleprompterScript,
     required this.onOpenSettings,
-    required this.onResume,
+    required this.onDismiss,
     required this.onFontSizeChanged,
     required this.onFontSizeChangeEnd,
     required this.onTextWidthFractionChanged,
@@ -45,146 +47,159 @@ class TeleprompterTransportOverlay extends StatefulWidget {
   });
 
   @override
-  State<TeleprompterTransportOverlay> createState() =>
-      _TeleprompterTransportOverlayState();
-}
-
-class _TeleprompterTransportOverlayState
-    extends State<TeleprompterTransportOverlay> {
-  bool _displayControlsVisible = false;
-
-  void _toggleDisplayControls() {
-    setState(() {
-      _displayControlsVisible = !_displayControlsVisible;
-    });
-  }
-
-  Widget _buildDisplayControls(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    final roundedFontSize = widget.fontSize.round();
-    final textWidthPercent = (widget.textWidthFraction * 100).round();
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Divider(height: 24),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(localizations.fontSizeControlLabel(roundedFontSize)),
-        ),
-        Slider(
-          min: TeleprompterDisplayPreferences.minimumFontSize,
-          max: TeleprompterDisplayPreferences.maximumFontSize,
-          divisions:
-              (TeleprompterDisplayPreferences.maximumFontSize -
-                      TeleprompterDisplayPreferences.minimumFontSize)
-                  .round(),
-          value: widget.fontSize,
-          onChanged: widget.onFontSizeChanged,
-          onChangeEnd: widget.onFontSizeChangeEnd,
-        ),
-        const SizedBox(height: 4),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(localizations.textWidthControlLabel(textWidthPercent)),
-        ),
-        Slider(
-          min: TeleprompterDisplayPreferences.minimumTextWidthFraction,
-          max: TeleprompterDisplayPreferences.maximumTextWidthFraction,
-          divisions: 60,
-          value: widget.textWidthFraction,
-          onChanged: widget.onTextWidthFractionChanged,
-          onChangeEnd: widget.onTextWidthFractionChangeEnd,
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(localizations.currentWordIndicatorLabel),
-          subtitle: Text(localizations.currentWordIndicatorExplanation),
-          value: widget.showCurrentWordIndicator,
-          onChanged: widget.onShowCurrentWordIndicatorChanged,
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(localizations.mirrorTextLabel),
-          subtitle: Text(localizations.mirrorTextExplanation),
-          value: widget.mirrorText,
-          onChanged: widget.onMirrorTextChanged,
-        ),
-      ],
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
+    final roundedFontSize = fontSize.round();
+    final textWidthPercent = (textWidthFraction * 100).round();
 
     return Theme(
       data: ThemeData.dark(),
-      child: SafeArea(
-      minimum: const EdgeInsets.all(16),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Material(
-          color: Colors.black.withValues(alpha: 0.84),
-          borderRadius: BorderRadius.circular(20),
-          elevation: 8,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 12,
-                    runSpacing: 10,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: widget.onChangeTeleprompterScript,
-                        icon: const Icon(Icons.folder_open),
-                        label: Text(localizations.chooseAnotherScriptButton),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final menuWidth = math.min(constraints.maxWidth * 0.88, 520.0);
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // A separate barrier consumes taps outside the menu; none reach
+              // the underlying teleprompter's tap/scroll recognizers.
+              GestureDetector(
+                key: const Key('teleprompter-menu-backdrop'),
+                behavior: HitTestBehavior.opaque,
+                onTap: canDismiss ? onDismiss : null,
+                child: ColoredBox(
+                  color: Colors.black.withValues(alpha: 0.72),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: -1, end: 0),
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, slideFraction, child) =>
+                      FractionalTranslation(
+                        translation: Offset(slideFraction, 0),
+                        child: child,
                       ),
-                      OutlinedButton.icon(
-                        onPressed: _toggleDisplayControls,
-                        icon: const Icon(Icons.text_fields),
-                        label: Text(localizations.displayControlsTooltip),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: widget.onOpenSettings,
-                        icon: const Icon(Icons.settings),
-                        label: Text(localizations.settingsTooltip),
-                      ),
-                    ],
-                  ),
-                  if (_displayControlsVisible) _buildDisplayControls(context),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: widget.canResume ? widget.onResume : null,
-                    icon: const Icon(Icons.play_arrow),
-                    label: Text(localizations.resumeButton),
-                  ),
-                  if (widget.statusMessage.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Text(widget.statusMessage, textAlign: TextAlign.center),
-                  ],
-                  if (widget.errorMessage.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      widget.errorMessage,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                  child: SizedBox(
+                    width: menuWidth,
+                    height: constraints.maxHeight,
+                    child: Material(
+                      color: const Color(0xFF202020),
+                      elevation: 14,
+                      child: SafeArea(
+                        child: GestureDetector(
+                          key: const Key('teleprompter-menu-surface'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: canDismiss ? onDismiss : null,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  localizations.displayControlsTooltip,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge,
+                                ),
+                                const SizedBox(height: 24),
+                                Text(
+                                  localizations.fontSizeControlLabel(
+                                    roundedFontSize,
+                                  ),
+                                ),
+                                Slider(
+                                  min: TeleprompterDisplayPreferences.minimumFontSize,
+                                  max: TeleprompterDisplayPreferences.maximumFontSize,
+                                  divisions: (
+                                    TeleprompterDisplayPreferences.maximumFontSize -
+                                    TeleprompterDisplayPreferences.minimumFontSize
+                                  ).round(),
+                                  value: fontSize,
+                                  onChanged: onFontSizeChanged,
+                                  onChangeEnd: onFontSizeChangeEnd,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  localizations.textWidthControlLabel(
+                                    textWidthPercent,
+                                  ),
+                                ),
+                                Slider(
+                                  min: TeleprompterDisplayPreferences
+                                      .minimumTextWidthFraction,
+                                  max: TeleprompterDisplayPreferences
+                                      .maximumTextWidthFraction,
+                                  divisions: 60,
+                                  value: textWidthFraction,
+                                  onChanged: onTextWidthFractionChanged,
+                                  onChangeEnd: onTextWidthFractionChangeEnd,
+                                ),
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    localizations.currentWordIndicatorLabel,
+                                  ),
+                                  subtitle: Text(
+                                    localizations.currentWordIndicatorExplanation,
+                                  ),
+                                  value: showCurrentWordIndicator,
+                                  onChanged: onShowCurrentWordIndicatorChanged,
+                                ),
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(localizations.mirrorTextLabel),
+                                  subtitle: Text(
+                                    localizations.mirrorTextExplanation,
+                                  ),
+                                  value: mirrorText,
+                                  onChanged: onMirrorTextChanged,
+                                ),
+                                const Divider(height: 36),
+                                OutlinedButton.icon(
+                                  onPressed: onChangeTeleprompterScript,
+                                  icon: const Icon(Icons.folder_open),
+                                  label: Text(
+                                    localizations.chooseAnotherScriptButton,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                OutlinedButton.icon(
+                                  onPressed: onOpenSettings,
+                                  icon: const Icon(Icons.settings),
+                                  label: Text(localizations.settingsTooltip),
+                                ),
+                                if (statusMessage.isNotEmpty) ...[
+                                  const SizedBox(height: 20),
+                                  Text(
+                                    statusMessage,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                                if (errorMessage.isNotEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    errorMessage,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Theme.of(context).colorScheme.error,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ],
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-      ),
+            ],
+          );
+        },
       ),
     );
   }
