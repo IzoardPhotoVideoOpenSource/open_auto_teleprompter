@@ -18,6 +18,8 @@ void main() {
         defaultWordsPerMinute: 150,
       );
 
+      expect(estimator.hasLearnedRate, isFalse);
+      expect(estimator.wordsPerMinute, 150);
       expect(estimator.estimatedWordsSinceMatch(4000), closeTo(10, 0.001));
     });
 
@@ -31,6 +33,24 @@ void main() {
       expect(estimator.hasLearnedRate, isTrue);
       expect(estimator.wordsPerMinute, closeTo(120, 0.001));
       expect(estimator.estimatedWordsSinceMatch(3000), closeTo(6, 0.001));
+    });
+
+    test('first measurement replaces custom default instead of blending', () {
+      final estimator = TeleprompterReadingRateEstimator(
+        defaultWordsPerMinute: 150,
+      );
+
+      estimator.observeConfirmedPosition(wordIndex: 0, elapsedMs: 0);
+      expect(estimator.wordsPerMinute, 150);
+      expect(estimator.hasLearnedRate, isFalse);
+
+      estimator.observeConfirmedPosition(wordIndex: 2, elapsedMs: 1000);
+      expect(estimator.wordsPerMinute, closeTo(120, 0.001));
+      expect(estimator.hasLearnedRate, isTrue);
+
+      estimator.reset();
+      expect(estimator.wordsPerMinute, 150);
+      expect(estimator.hasLearnedRate, isFalse);
     });
 
     test('does not learn from a large recovery jump', () {
