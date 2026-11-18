@@ -129,6 +129,80 @@ void main() {
     expect(scrollStarts, 1);
   });
 
+  testWidgets('backward reposition highlights its selected word', (
+    tester,
+  ) async {
+    var selectedWordIndex = 0;
+    var positionRequestId = 0;
+    var scrollEnds = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => TeleprompterView(
+              teleprompterScriptDocument: document,
+              currentWordIndex: selectedWordIndex,
+              positionRequestId: positionRequestId,
+              fontSize: 30,
+              showCurrentWordIndicator: true,
+              manualScrollingEnabled: true,
+              onManualScrollEnd: (wordIndex) {
+                scrollEnds++;
+                setState(() {
+                  selectedWordIndex = wordIndex;
+                  positionRequestId++;
+                });
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -650),
+    );
+    await tester.pumpAndSettle();
+    final forwardWordIndex = selectedWordIndex;
+    expect(forwardWordIndex, greaterThan(0));
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 350),
+    );
+    await tester.pumpAndSettle();
+    expect(scrollEnds, 2);
+    expect(selectedWordIndex, lessThan(forwardWordIndex));
+
+    final paragraphFinder = find.byType(RichText).last;
+    final richText = tester.widget<RichText>(paragraphFinder);
+    final spans = (richText.text as TextSpan).children!.cast<TextSpan>();
+    expect(
+      spans[selectedWordIndex].style?.decoration,
+      TextDecoration.underline,
+    );
+
+    final textStart = words
+        .take(selectedWordIndex)
+        .fold<int>(0, (length, word) => length + word.length + 1);
+    final paragraph = tester.renderObject<RenderParagraph>(paragraphFinder);
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(
+        baseOffset: textStart,
+        extentOffset: textStart + words[selectedWordIndex].length,
+      ),
+    );
+    expect(boxes, isNotEmpty);
+    final selectedY = paragraph.localToGlobal(boxes.first.toRect().center).dy;
+    final viewportFinder = find.byType(SingleChildScrollView);
+    final rowY = tester.getTopLeft(viewportFinder).dy +
+        tester.getSize(viewportFinder).height * 0.30;
+    expect(selectedY, closeTo(rowY, 5));
+  });
+
   testWidgets('fling keeps inertia and selects a word after settling', (
     tester,
   ) async {
