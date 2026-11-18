@@ -7,7 +7,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Flutter/Dart application for a speech-following teleprompter, currently developed and device-tested primarily on Android.
 - Speech recognition uses sherpa-onnx streaming Zipformer with teleprompter-script-derived hotwords. Audio capture uses the Flutter `record` package.
 - The app has separate concerns for audio capture and speech recognition (`lib/speech/`), teleprompter-script parsing and matching (`lib/models/`, `lib/matching/`, and related files), and presentation/scrolling (`lib/teleprompter/`).
-- Silero VAD supplies optional speech-activity measurements. The velocity-controlled follower uses VAD to stop at pauses and to advance through stage directions at confirmed passage boundaries; it must not gate recognizer audio or directly modify the confirmed matcher position.
+- Silero VAD is required for speech following and speech-engine preparation. The velocity-controlled follower uses VAD to stop at pauses and to advance through stage directions at confirmed passage boundaries; it must not gate recognizer audio or directly modify the confirmed matcher position.
 - Speech following uses velocity-controlled scrolling. Transport seeks and manual finger-scrolling have distinct interactions but share a word-positioning mechanism that synchronises the matcher and current-word indicator, aligning the selected word with the reading row. See GitHub Issues #7 and #9 for design and field-validation history.
 
 ## Source of truth and scope
@@ -54,7 +54,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 ## Files, dependencies and distribution
 
-- Respect `.gitignore`, existing model preparation scripts and model licensing. In particular, `assets/vad/silero_vad.onnx` is a locally prepared optional model; **do not commit or redistribute it** without checking its licence and obtaining the maintainer's approval. See `assets/vad/README.md`.
+- Respect `.gitignore`, existing model preparation scripts and model licensing. In particular, `assets/vad/silero_vad.onnx` is a locally prepared required model; **do not commit or redistribute it** without checking its licence and obtaining the maintainer's approval. See `assets/vad/README.md`.
 - Do not replace speech models, change hotword configuration or introduce new platform-specific audio handling without issue scope and evidence.
 - Avoid committing test logs, generated build outputs, secrets, machine-specific paths or unnecessary large binaries.
 - Documentation should distinguish the current implemented behaviour from proposed features. The main README may be incomplete; verify against code and tests.
