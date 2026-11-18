@@ -3,40 +3,20 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../settings/teleprompter_display_settings.dart';
 
-// ============================================================================
-// TeleprompterTransportOverlay
-// ============================================================================
-//
-// Purpose:
-//   Presents paused teleprompter controls as an overlay on top of the text.
-//
-//   The primary row provides transport controls. A compact secondary display
-//   panel can be opened with the typography button to adjust font size, text
-//   width, horizontal mirroring, and the optional current-word indicator.
-//
-//   Display controls affect only the teleprompter text. The overlay itself is
-//   never mirrored.
-//
-// ============================================================================
+// Paused presentation controls. The teleprompter remains visible underneath.
+// Repositioning is performed directly by dragging the teleprompter text.
 class TeleprompterTransportOverlay extends StatefulWidget {
-  final int currentWordIndex;
-  final int wordCount;
-  final bool hasStartedOnce;
-  final bool canSeek;
   final bool canResume;
   final String statusMessage;
   final String errorMessage;
-
   final double fontSize;
   final double textWidthFraction;
   final bool mirrorText;
   final bool showCurrentWordIndicator;
 
-  final ValueChanged<int> onSeek;
-  final VoidCallback onJumpToStart;
-  final VoidCallback onJumpToEnd;
+  final VoidCallback onChangeTeleprompterScript;
+  final VoidCallback onOpenSettings;
   final VoidCallback onResume;
-
   final ValueChanged<double> onFontSizeChanged;
   final ValueChanged<double> onFontSizeChangeEnd;
   final ValueChanged<double> onTextWidthFractionChanged;
@@ -46,10 +26,6 @@ class TeleprompterTransportOverlay extends StatefulWidget {
 
   const TeleprompterTransportOverlay({
     super.key,
-    required this.currentWordIndex,
-    required this.wordCount,
-    required this.hasStartedOnce,
-    required this.canSeek,
     required this.canResume,
     required this.statusMessage,
     required this.errorMessage,
@@ -57,9 +33,8 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.textWidthFraction,
     required this.mirrorText,
     required this.showCurrentWordIndicator,
-    required this.onSeek,
-    required this.onJumpToStart,
-    required this.onJumpToEnd,
+    required this.onChangeTeleprompterScript,
+    required this.onOpenSettings,
     required this.onResume,
     required this.onFontSizeChanged,
     required this.onFontSizeChangeEnd,
@@ -74,46 +49,16 @@ class TeleprompterTransportOverlay extends StatefulWidget {
       _TeleprompterTransportOverlayState();
 }
 
-// ============================================================================
-// _TeleprompterTransportOverlayState
-// ============================================================================
-//
-// Purpose:
-//   Owns only the temporary expanded/collapsed state of the display-control
-//   panel.
-//
-// ============================================================================
 class _TeleprompterTransportOverlayState
     extends State<TeleprompterTransportOverlay> {
   bool _displayControlsVisible = false;
 
-  int get _maximumWordIndex => widget.wordCount <= 1 ? 0 : widget.wordCount - 1;
-
-  double get _sliderMaximum =>
-      _maximumWordIndex == 0 ? 1 : _maximumWordIndex.toDouble();
-
-  // ========================================================================
-  // _toggleDisplayControls
-  // ========================================================================
-  //
-  // Purpose:
-  //   Shows or hides the secondary presentation controls.
-  //
-  // ========================================================================
   void _toggleDisplayControls() {
     setState(() {
       _displayControlsVisible = !_displayControlsVisible;
     });
   }
 
-  // ========================================================================
-  // _buildDisplayControls
-  // ========================================================================
-  //
-  // Purpose:
-  //   Builds the live teleprompter presentation controls.
-  //
-  // ========================================================================
   Widget _buildDisplayControls(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final roundedFontSize = widget.fontSize.round();
@@ -172,70 +117,52 @@ class _TeleprompterTransportOverlayState
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final sliderValue = widget.currentWordIndex
-        .clamp(0, _maximumWordIndex)
-        .toDouble();
 
     return SafeArea(
       minimum: const EdgeInsets.all(16),
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Material(
-          color: Colors.black.withValues(alpha: 0.78),
+          color: Colors.black.withValues(alpha: 0.84),
           borderRadius: BorderRadius.circular(20),
           elevation: 8,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Semantics(
-                    label: localizations.teleprompterProgressLabel,
-                    child: Slider(
-                      min: 0,
-                      max: _sliderMaximum,
-                      value: sliderValue,
-                      onChanged: widget.canSeek && _maximumWordIndex > 0
-                          ? (value) => widget.onSeek(value.round())
-                          : null,
-                    ),
-                  ),
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 14,
+                    spacing: 12,
                     runSpacing: 10,
                     children: [
-                      IconButton.filledTonal(
-                        onPressed: widget.canSeek ? widget.onJumpToStart : null,
-                        tooltip: localizations.jumpToStartTooltip,
-                        icon: const Icon(Icons.first_page),
+                      OutlinedButton.icon(
+                        onPressed: widget.onChangeTeleprompterScript,
+                        icon: const Icon(Icons.folder_open),
+                        label: Text(localizations.chooseAnotherScriptButton),
                       ),
-                      FilledButton.icon(
-                        onPressed: widget.canResume ? widget.onResume : null,
-                        icon: const Icon(Icons.play_arrow),
-                        label: Text(
-                          widget.hasStartedOnce
-                              ? localizations.resumeButton
-                              : localizations.startButton,
-                        ),
-                      ),
-                      IconButton.filledTonal(
-                        onPressed: widget.canSeek ? widget.onJumpToEnd : null,
-                        tooltip: localizations.jumpToEndTooltip,
-                        icon: const Icon(Icons.last_page),
-                      ),
-                      IconButton.filledTonal(
+                      OutlinedButton.icon(
                         onPressed: _toggleDisplayControls,
-                        tooltip: localizations.displayControlsTooltip,
-                        isSelected: _displayControlsVisible,
                         icon: const Icon(Icons.text_fields),
+                        label: Text(localizations.displayControlsTooltip),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: widget.onOpenSettings,
+                        icon: const Icon(Icons.settings),
+                        label: Text(localizations.settingsTooltip),
                       ),
                     ],
                   ),
                   if (_displayControlsVisible) _buildDisplayControls(context),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: widget.canResume ? widget.onResume : null,
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(localizations.resumeButton),
+                  ),
                   if (widget.statusMessage.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(widget.statusMessage, textAlign: TextAlign.center),
