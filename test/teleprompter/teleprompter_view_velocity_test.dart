@@ -191,6 +191,48 @@ void main() {
     expect(selectedWordIndex, greaterThan(0));
   });
 
+  testWidgets('slow drag completes promptly after finger release', (
+    tester,
+  ) async {
+    var selectionCount = 0;
+    var selectedWordIndex = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => TeleprompterView(
+              teleprompterScriptDocument: document,
+              currentWordIndex: selectedWordIndex,
+              fontSize: 30,
+              showCurrentWordIndicator: true,
+              manualScrollingEnabled: true,
+              onManualScrollEnd: (wordIndex) {
+                selectionCount++;
+                setState(() => selectedWordIndex = wordIndex);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(SingleChildScrollView)),
+    );
+    await gesture.moveBy(const Offset(0, -100));
+    await tester.pump(const Duration(milliseconds: 400));
+    await gesture.moveBy(const Offset(0, -100));
+    await tester.pump(const Duration(milliseconds: 400));
+    await gesture.up();
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(selectionCount, 1);
+    expect(selectedWordIndex, greaterThan(0));
+  });
+
   testWidgets('scroll ending on non-spoken text still selects a word', (
     tester,
   ) async {
