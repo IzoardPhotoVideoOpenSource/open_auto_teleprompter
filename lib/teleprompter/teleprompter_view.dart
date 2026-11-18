@@ -384,6 +384,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
         );
       }
     });
+    // addPostFrameCallback does not itself schedule a frame. A slow drag
+    // can stop the velocity ticker and leave the app with no future frame,
+    // indefinitely deferring recognition restart until another touch.
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   // ==========================================================================
