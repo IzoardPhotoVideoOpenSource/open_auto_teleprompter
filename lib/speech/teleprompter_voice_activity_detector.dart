@@ -90,7 +90,8 @@ class TeleprompterVoiceActivityDetector {
   int get sustainedSpeechMilliseconds =>
       _sustainedSpeechSamples * 1000 ~/ sampleRate;
 
-  // An absent optional asset disables diagnostics without affecting ASR.
+  // The Silero model is required for speech following. Failed initialization
+  // leaves VAD unavailable so the owning engine cannot become prepared.
   Future<bool> prepare() async {
     if (_vad != null) return true;
     try {
