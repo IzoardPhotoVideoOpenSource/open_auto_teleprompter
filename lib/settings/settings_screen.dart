@@ -5,6 +5,7 @@ import '../language/teleprompter_script_language_localizations.dart';
 import '../l10n/app_localizations.dart';
 import 'application_settings.dart';
 import 'teleprompter_settings.dart';
+import '../widgets/teleprompter_section_heading.dart';
 
 // ============================================================================
 // SettingsScreen
@@ -277,9 +278,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           : ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                Text(
-                  localizations.applicationSettingsSection,
-                  style: Theme.of(context).textTheme.titleLarge,
+                TeleprompterSectionHeading(
+                  icon: Icons.settings_outlined,
+                  title: localizations.applicationSettingsSection,
                 ),
                 const SizedBox(height: 8),
                 Text(localizations.applicationLanguageExplanation),
@@ -313,9 +314,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         },
                 ),
                 const SizedBox(height: 36),
-                Text(
-                  localizations.teleprompterScriptsSettingsSection,
-                  style: Theme.of(context).textTheme.titleLarge,
+                TeleprompterSectionHeading(
+                  icon: Icons.description_outlined,
+                  title: localizations.teleprompterScriptsSettingsSection,
                 ),
                 const SizedBox(height: 8),
                 Text(localizations.defaultScriptLanguageExplanation),
