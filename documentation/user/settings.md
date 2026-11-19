@@ -47,3 +47,25 @@ every script.
 
 **Show current word** adds a subtle underline beneath the application's current
 spoken-word position. It is off by default.
+
+
+## Advanced — model download sources
+
+The **Advanced** section lets you change the download location of the speech
+recognition model directory and the Silero VAD model file. The defaults are
+provided automatically. You normally do not need to change them.
+
+If a model download location becomes unavailable, enter a trusted HTTPS mirror
+with the same files and choose **Save model sources**. The speech-model
+directory URL must end in `/`; the Silero URL must end in
+`/silero_vad.onnx`. **Restore defaults** discards both overrides.
+
+These settings affect **future downloads only**. An already installed verified
+model remains usable offline. Changing the location does not let you select a
+different model: the application verifies ONNX files against fixed SHA-256
+checksums and rejects changed or corrupted weights.
+
+Both speech recognition and VAD models are downloaded on first setup (with an
+Internet connection). After they are installed, speech following operates
+offline. The model sources are not destinations for recording or transmitting
+microphone audio.
