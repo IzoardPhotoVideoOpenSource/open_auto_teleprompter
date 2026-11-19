@@ -1,6 +1,7 @@
 # Auto Teleprompter — Public Release 1.0 Plan
 
-**Status:** Planning. This document is a working launch plan, not an announcement that a release has been approved.  
+**Status:** Planning. This document is a working launch plan  
+**Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
 **Last reviewed:** 2026-11-19
@@ -12,18 +13,28 @@ Make Auto Teleprompter available as a credible, usable, discoverable open-source
 1. **Presenters, videographers and other users:** understand the benefit, install the software, set it up, use it confidently, and report problems.
 2. **Flutter/Dart and speech-technology developers:** understand the architecture, reproduce a build, assess dependencies, contribute and learn from the project's engineering decisions.
 
-Success does not require a broad marketing campaign. It requires: a suitable open-source licence and verified redistribution rights; a clearly scoped, installable, tested release; accurate feature/support claims; a helpful README and guide; a means to report issues; and launch material that shows the software working.
+Success requires: 
+- a suitable open-source licence
+- verified redistribution rights
+- a clearly scoped, installable, tested release
+- accurate feature/support claims
+- a helpful README and guide
+- a means to report issues
+- launch material that shows the software working.
 
 ## 2. Product positioning
 
-**Working one-sentence description:** “An open-source teleprompter that follows your spoken words rather than making you keep pace with a fixed scroll speed.”
+**Working one-sentence description:** “An open-source, multi-lingual, automatic teleprompter that follows your spoken words rather than making you keep pace with a fixed scroll speed.”
 
-**User problem:** A traditional fixed-speed teleprompter can leave a presenter trying to keep up with text, or waiting for text to catch up. Speech following should accommodate a more natural pace and pauses.
+**User problem:** A traditional teleprompter makes the presenter control the speed manually. This teleprompter follows what's being said, giving presenters the freedom to start, stop and change pace at will.
 
-**Proof:** Use real-device demonstrations showing normal speaking, slowing down, pausing, resuming and recovering/repositioning. Do not promise perfect transcription or 100% tracking accuracy.
+**Proof:** Use real-device demonstrations showing normal speaking, slowing down, pausing, resuming and recovering/repositioning. 
 
 **Working feature inventory — to verify against release code and devices before publication:**
 - Speech-following teleprompter with smooth velocity-controlled scrolling.
+- Multi-lingual support
+- Cross platform support; state specific, tested platforms for initial launch, likely to be Android and iOS
+- External microphone support via USB and Bluetooth; state specific tested models and likely support
 - Local speech recognition using sherpa-onnx, with Silero VAD as part of the following system.
 - Handling of technical terms/initialisms through contextual script-derived hotwords.
 - Resilience when recognition is temporarily uncertain, including reading-rate-based fallback behaviour.
@@ -32,7 +43,7 @@ Success does not require a broad marketing campaign. It requires: a suitable ope
 - Manual repositioning, pause/resume and simplified distraction-free running UI.
 - UI language and script-recognition language options; state exact tested language support.
 
-These are **candidate claims**, not a final verified release feature list. Device/platform, microphone, language and packaging support require explicit verification. Source folders for iOS/desktop/web do **not** by themselves establish supported shipping platforms.
+These are **candidate claims**, not a final verified release feature list. 
 
 ## 3. Release blockers
 
