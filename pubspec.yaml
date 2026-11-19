@@ -33,5 +33,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab
-    - assets/vad/
     
