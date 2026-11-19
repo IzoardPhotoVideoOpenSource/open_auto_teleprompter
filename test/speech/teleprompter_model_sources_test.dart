@@ -1,8 +1,15 @@
 import 'package:auto_teleprompter/speech/teleprompter_model_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   group('TeleprompterModelSources', () {
     test('default model URIs identify the expected resources', () {
       const sources = TeleprompterModelSources();
@@ -36,9 +43,7 @@ void main() {
     });
   });
 
-  TestWidgetsFlutterBinding.ensureInitialized();
   group('TeleprompterModelSourceSettings', () {
-    setUp(() => SharedPreferences.setMockInitialValues({}));
 
     test('persists model mirrors and restores defaults', () async {
       final settings = TeleprompterModelSourceSettings();
