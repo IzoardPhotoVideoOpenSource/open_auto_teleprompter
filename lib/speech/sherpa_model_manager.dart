@@ -87,8 +87,8 @@ class SherpaModelException implements Exception {
 //   Downloads, verifies, installs and removes the Sherpa speech-recognition
 //   model used by Auto Teleprompter.
 //
-//   Model integrity information is obtained from Hugging Face at download
-//   time rather than being compiled into the application.
+//   Expected ONNX model digests are pinned in the application. A replacement
+//   download server cannot alter trusted checksums.
 //
 //   Installation is transactional:
 //
@@ -219,7 +219,7 @@ class SherpaModelManager {
   //   Downloads and transactionally installs a complete fresh copy of the
   //   current Sherpa model.
   //
-  //   Hugging Face metadata is retrieved before each file is downloaded.
+  //   Expected ONNX digests come from the reviewed model revision.
   //
   //   Encoder, decoder and joiner must have a published SHA-256 value.
   //   tokens.txt is always size-checked and is also hash-checked if Hugging
@@ -253,8 +253,7 @@ class SherpaModelManager {
 
     try {
       // ---------------------------------------------------------------------
-      // Retrieve current published metadata for all required files before
-      // downloading the model.
+      // Use a fixed integrity manifest, independent of download mirrors.
       // ---------------------------------------------------------------------
 
       final metadata = <String, _RemoteFileMetadata>{};
@@ -386,11 +385,9 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Retrieves Hugging Face's currently published metadata for one required
-  //   model file.
+  //   Returns the fixed integrity manifest for one required model file.
   //
-  //   For Git-LFS-backed model files, lfs.oid contains the published SHA-256
-  //   content identifier.
+  //   Alternate download hosts never supply trusted checksums.
   //
   // ==========================================================================
   // Immutable expected digests come from a reviewed upstream model revision;
@@ -508,10 +505,8 @@ class SherpaModelManager {
   // Purpose:
   //   Validates one newly downloaded staging file before installation.
   //
-  //   Every file is checked against the size published by Hugging Face.
-  //
-  //   If Hugging Face publishes a SHA-256 for the file, the locally computed
-  //   SHA-256 must also match.
+  //   ONNX weights are checked against fixed SHA-256 values. A tokens.txt
+  //   checksum still needs independent confirmation before public release.
   //
   // ==========================================================================
   Future<void> _validateDownloadedFile({
@@ -532,10 +527,8 @@ class SherpaModelManager {
     }
 
     if (metadata.sha256.isEmpty) {
-      // No SHA-256 was published for this file.
-      //
-      // This is permitted only for files such as tokens.txt for which
-      // requirePublishedSha256 is false.
+      // tokens.txt is not yet SHA-pinned; it must not serve as a
+      // checksum authority for ONNX weights.
       return;
     }
 
@@ -715,19 +708,6 @@ class SherpaModelManager {
     final digest = await sha256.bind(file.openRead()).first;
 
     return digest.toString().toLowerCase();
-  }
-
-  // ==========================================================================
-  // _looksLikeSha256
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Performs basic validation of a SHA-256 identifier received from the
-  //   remote model metadata service.
-  //
-  // ==========================================================================
-  bool _looksLikeSha256(String value) {
-    return RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(value);
   }
 
   // ==========================================================================
