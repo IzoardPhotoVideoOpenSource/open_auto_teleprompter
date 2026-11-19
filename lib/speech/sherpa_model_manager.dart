@@ -481,6 +481,13 @@ class SherpaModelManager {
         sink.add(chunk);
 
         fileBytes += chunk.length;
+        if (fileBytes > specification.expectedSize) {
+          throw SherpaModelException(
+            failure: SherpaModelFailure.integrity,
+            message: '${specification.name} exceeded its expected size.',
+            fileName: specification.name,
+          );
+        }
 
         onProgress?.call(completedBytes + fileBytes, totalBytes);
       }
