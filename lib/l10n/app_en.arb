@@ -108,5 +108,14 @@
   "mirrorTextLabel": "Mirror text",
   "mirrorTextExplanation": "Flip the teleprompter text horizontally for a reflective teleprompter.",
   "currentWordIndicatorLabel": "Show current word",
-  "currentWordIndicatorExplanation": "Underline the recognizer’s current word with a subtle marker."
+  "currentWordIndicatorExplanation": "Underline the recognizer’s current word with a subtle marker.",
+  "advancedSettingsTitle": "Advanced",
+  "modelSourcesWarning": "Change download locations only if the defaults are unavailable. Use trusted HTTPS mirrors containing the identical model files; downloaded files are checked against fixed SHA-256 hashes.",
+  "asrModelSourceLabel": "Speech recognition model directory (HTTPS)",
+  "vadModelSourceLabel": "Silero VAD model file (HTTPS)",
+  "saveModelSources": "Save model sources",
+  "restoreModelSourceDefaults": "Restore defaults",
+  "modelSourceSaved": "Model sources saved. Future downloads will use these locations.",
+  "modelSourceDefaultsRestored": "Default model sources restored.",
+  "modelSourceSaveFailed": "Unable to save model download sources."
 }
