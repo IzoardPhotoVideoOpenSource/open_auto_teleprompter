@@ -46,7 +46,7 @@ choices are remembered so that you do not need to configure them again for
 every script.
 
 **Show current word** adds a subtle underline beneath the application's current
-spoken-word position. It is off by default.
+spoken-word position. It is on by default, and can be switched off.
 
 
 ## Advanced — model download sources
