@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -526,9 +527,8 @@ class SherpaModelManager {
       );
     }
 
-    if (metadata.sha256.isEmpty) {
-      // tokens.txt is not yet SHA-pinned; it must not serve as a
-      // checksum authority for ONNX weights.
+    if (metadata.sha256.isEmpty && specification.name == 'tokens.txt') {
+      await _verifyTokensAgainstBundledVocabulary(file);
       return;
     }
 
@@ -557,6 +557,41 @@ class SherpaModelManager {
   //   directory has been successfully moved into place.
   //
   // ==========================================================================
+  // Validate all tokens and indices against the vocabulary embedded in
+  // the signed application. A mirror cannot change token meanings.
+  Future<void> _verifyTokensAgainstBundledVocabulary(File file) async {
+    const assetPath =
+        'assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab';
+    final vocabulary = await rootBundle.loadString(assetPath);
+    final units = vocabulary
+        .split('\n')
+        .where((line) => line.isNotEmpty)
+        .map((line) => line.split('\t').first)
+        .toList();
+    final tokenLines = await file.readAsLines();
+    var valid = tokenLines.length == units.length + 2;
+    if (valid) {
+      for (var index = 0; index < units.length; index++) {
+        if (tokenLines[index] != '${units[index]} $index') {
+          valid = false;
+          break;
+        }
+      }
+    }
+    if (valid) {
+      valid = tokenLines[units.length] == '#0 ${units.length}' &&
+          tokenLines[units.length + 1] == '#1 ${units.length + 1}';
+    }
+    if (!valid) {
+      await file.delete();
+      throw const SherpaModelException(
+        failure: SherpaModelFailure.integrity,
+        message: 'Speech model tokens.txt does not match the bundled vocabulary.',
+        fileName: 'tokens.txt',
+      );
+    }
+  }
+
   Future<void> _installStagedModel({
     required Directory currentDirectory,
     required Directory stagingDirectory,
