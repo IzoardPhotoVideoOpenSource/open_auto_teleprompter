@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import 'model_download_event.dart';
 import 'sherpa_bpe_vocab.dart';
 import 'sherpa_model_manager.dart';
+import 'teleprompter_vad_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
 import 'audio_input.dart';
@@ -59,6 +60,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   bool _audioFailurePending = false;
 
   final SherpaModelManager _modelManager = SherpaModelManager();
+
+  final TeleprompterVadModelManager _vadModelManager =
+      TeleprompterVadModelManager();
 
   final StreamController<SpeechEvent> _speechEventController =
       StreamController<SpeechEvent>.broadcast();
@@ -240,7 +244,8 @@ class SherpaSpeechEngine implements SpeechEngine {
       return false;
     }
 
-    return _modelManager.isInstalled();
+    return await _modelManager.isInstalled() &&
+        await _vadModelManager.isInstalled();
   }
 
   // ==========================================================================
@@ -279,8 +284,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     var startedEmitted = false;
 
     try {
-      await _modelManager.download(
-        onProgress: (downloaded, total) {
+      void onResourceProgress(int downloaded, int total) {
           lastDownloaded = downloaded;
           lastTotal = total;
 
@@ -295,8 +299,14 @@ class SherpaSpeechEngine implements SpeechEngine {
           _modelDownloadEventController.add(
             ModelDownloadEvent.progress(downloaded: downloaded, total: total),
           );
-        },
-      );
+      }
+
+      if (!await _modelManager.isInstalled()) {
+        await _modelManager.download(onProgress: onResourceProgress);
+      }
+      if (!await _vadModelManager.isInstalled()) {
+        await _vadModelManager.download(onProgress: onResourceProgress);
+      }
 
       // A normally functioning download always reports progress. This is
       // retained as a defensive fallback should the model-manager contract
