@@ -62,5 +62,14 @@
   "mirrorTextLabel": "Texte en miroir",
   "mirrorTextExplanation": "Retourner horizontalement le texte pour un téléprompteur à réflexion.",
   "currentWordIndicatorLabel": "Afficher le mot actuel",
-  "currentWordIndicatorExplanation": "Souligner discrètement le mot actuellement suivi par la reconnaissance vocale."
+  "currentWordIndicatorExplanation": "Souligner discrètement le mot actuellement suivi par la reconnaissance vocale.",
+  "advancedSettingsTitle": "Avancé",
+  "modelSourcesWarning": "Ne modifiez les adresses de téléchargement que si les sources par défaut sont indisponibles. Utilisez des miroirs HTTPS fiables contenant les mêmes fichiers ; les empreintes SHA-256 sont vérifiées.",
+  "asrModelSourceLabel": "Dossier du modèle de reconnaissance vocale (HTTPS)",
+  "vadModelSourceLabel": "Fichier du modèle Silero VAD (HTTPS)",
+  "saveModelSources": "Enregistrer les sources des modèles",
+  "restoreModelSourceDefaults": "Rétablir les valeurs par défaut",
+  "modelSourceSaved": "Sources enregistrées. Les futurs téléchargements utiliseront ces adresses.",
+  "modelSourceDefaultsRestored": "Sources des modèles rétablies par défaut.",
+  "modelSourceSaveFailed": "Impossible d’enregistrer les sources de téléchargement des modèles."
 }
