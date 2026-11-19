@@ -37,9 +37,10 @@ void main() {
       supportDirectory: () async => temp,
       clientFactory: () => MockClient((request) async {
         expect(request.url.scheme, 'https');
-        return http.Response.bytes(List<int>.filled(
-          TeleprompterVadModelManager.expectedSize, 0,
-        ), 200);
+        return http.Response.bytes(
+          List<int>.filled(TeleprompterVadModelManager.expectedSize, 0),
+          200,
+        );
       }),
     );
     try {
@@ -49,7 +50,10 @@ void main() {
       expect(error.failure, SherpaModelFailure.integrity);
     }
     expect(await manager.isInstalled(), isFalse);
-    expect(await File('${temp.path}/silero_vad.onnx.download').exists(), isFalse);
+    expect(
+      await File('${temp.path}/silero_vad.onnx.download').exists(),
+      isFalse,
+    );
   });
 
   test('server errors leave existing local resources untouched', () async {
@@ -57,7 +61,8 @@ void main() {
     await local.writeAsBytes([1, 2, 3]);
     final manager = TeleprompterVadModelManager(
       supportDirectory: () async => temp,
-      clientFactory: () => MockClient((_) async => http.Response('missing', 404)),
+      clientFactory: () =>
+          MockClient((_) async => http.Response('missing', 404)),
     );
     await expectLater(manager.download(), throwsA(isA<SherpaModelException>()));
     expect(await local.readAsBytes(), [1, 2, 3]);

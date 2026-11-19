@@ -25,14 +25,12 @@ class TeleprompterVadModelManager {
     Future<Directory> Function()? supportDirectory,
     http.Client Function()? clientFactory,
     TeleprompterModelSourceSettings? sourceSettings,
-  }) : _supportDirectory =
-           supportDirectory ?? getApplicationSupportDirectory,
+  }) : _supportDirectory = supportDirectory ?? getApplicationSupportDirectory,
        _clientFactory = clientFactory ?? http.Client.new,
        _sourceSettings = sourceSettings ?? TeleprompterModelSourceSettings();
 
-  Future<File> _file() async => File(
-    path.join((await _supportDirectory()).path, 'silero_vad.onnx'),
-  );
+  Future<File> _file() async =>
+      File(path.join((await _supportDirectory()).path, 'silero_vad.onnx'));
 
   Future<bool> _verified(File file) async {
     if (!await file.exists() || await file.length() != expectedSize) {
@@ -85,8 +83,7 @@ class TeleprompterVadModelManager {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw SherpaModelException(
           failure: SherpaModelFailure.server,
-          message:
-              'Silero VAD download returned HTTP ${response.statusCode}.',
+          message: 'Silero VAD download returned HTTP ${response.statusCode}.',
           fileName: 'silero_vad.onnx',
           statusCode: response.statusCode,
         );

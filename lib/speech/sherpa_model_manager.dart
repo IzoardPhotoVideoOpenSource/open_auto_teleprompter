@@ -135,20 +135,27 @@ class SherpaModelManager {
   static const List<_SherpaDownloadFile> _files = [
     _SherpaDownloadFile(
       name: 'encoder-epoch-99-avg-1.int8.onnx',
-      expectedSha256: '3810755ce7c3ab26b42a8bcf39d191308fa27fb0f53358823ba46141d03b7eb3',
+      expectedSha256:
+          '3810755ce7c3ab26b42a8bcf39d191308fa27fb0f53358823ba46141d03b7eb3',
       expectedSize: 42845182,
     ),
     _SherpaDownloadFile(
       name: 'decoder-epoch-99-avg-1.int8.onnx',
-      expectedSha256: '21e2a2acd961b3ac72f55be2f10f1a285e1b0b0ba010d7c0b6eab141411b163c',
+      expectedSha256:
+          '21e2a2acd961b3ac72f55be2f10f1a285e1b0b0ba010d7c0b6eab141411b163c',
       expectedSize: 539499,
     ),
     _SherpaDownloadFile(
       name: 'joiner-epoch-99-avg-1.int8.onnx',
-      expectedSha256: 'e085d73b593cf9b0707f370dbd656d58327d3fe36d80d849202ef81df02cb01e',
+      expectedSha256:
+          'e085d73b593cf9b0707f370dbd656d58327d3fe36d80d849202ef81df02cb01e',
       expectedSize: 259572,
     ),
-    _SherpaDownloadFile(name: 'tokens.txt', expectedSha256: '', expectedSize: 5048),
+    _SherpaDownloadFile(
+      name: 'tokens.txt',
+      expectedSha256: '',
+      expectedSize: 5048,
+    ),
   ];
 
   // ==========================================================================
@@ -592,14 +599,16 @@ class SherpaModelManager {
       }
     }
     if (valid) {
-      valid = tokenLines[units.length] == '#0 ${units.length}' &&
+      valid =
+          tokenLines[units.length] == '#0 ${units.length}' &&
           tokenLines[units.length + 1] == '#1 ${units.length + 1}';
     }
     if (!valid) {
       await file.delete();
       throw const SherpaModelException(
         failure: SherpaModelFailure.integrity,
-        message: 'Speech model tokens.txt does not match the bundled vocabulary.',
+        message:
+            'Speech model tokens.txt does not match the bundled vocabulary.',
         fileName: 'tokens.txt',
       );
     }

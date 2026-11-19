@@ -53,9 +53,9 @@ class TeleprompterModelSources {
   }
 
   TeleprompterModelSources validated() => TeleprompterModelSources(
-        asrBaseUrl: validatedAsrBaseUrl(asrBaseUrl),
-        vadUrl: validatedVadUrl(vadUrl),
-      );
+    asrBaseUrl: validatedAsrBaseUrl(asrBaseUrl),
+    vadUrl: validatedVadUrl(vadUrl),
+  );
 
   Uri asrFileUri(String fileName) {
     if (!RegExp(r'^[a-zA-Z0-9._-]+$').hasMatch(fileName)) {
@@ -74,7 +74,7 @@ class TeleprompterModelSourceSettings {
   final SharedPreferencesAsync _preferences;
 
   TeleprompterModelSourceSettings({SharedPreferencesAsync? preferences})
-      : _preferences = preferences ?? SharedPreferencesAsync();
+    : _preferences = preferences ?? SharedPreferencesAsync();
 
   Future<TeleprompterModelSources> load() async {
     final asr = await _preferences.getString(_asrKey);

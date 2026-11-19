@@ -133,8 +133,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speechModelRequired => 'Modèle de reconnaissance vocale requis.';
 
   @override
-  String get downloadingSpeechModel =>
-      'Téléchargement des ressources vocales…';
+  String get downloadingSpeechModel => 'Téléchargement des ressources vocales…';
 
   @override
   String get ready => 'Prêt.';
@@ -239,14 +238,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get currentWordIndicatorExplanation =>
       'Souligner discrètement le mot actuellement suivi par la reconnaissance vocale.';
+
   @override
   String get advancedSettingsTitle => 'Avancé';
 
   @override
-  String get modelSourcesWarning => 'Ne modifiez les adresses de téléchargement que si les sources par défaut sont indisponibles. Utilisez des miroirs HTTPS fiables contenant les mêmes fichiers ; les empreintes SHA-256 sont vérifiées.';
+  String get modelSourcesWarning =>
+      'Ne modifiez les adresses de téléchargement que si les sources par défaut sont indisponibles. Utilisez des miroirs HTTPS fiables contenant les mêmes fichiers ; les empreintes SHA-256 sont vérifiées.';
 
   @override
-  String get asrModelSourceLabel => 'Dossier du modèle de reconnaissance vocale (HTTPS)';
+  String get asrModelSourceLabel =>
+      'Dossier du modèle de reconnaissance vocale (HTTPS)';
 
   @override
   String get vadModelSourceLabel => 'Fichier du modèle Silero VAD (HTTPS)';
@@ -258,11 +260,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get restoreModelSourceDefaults => 'Rétablir les valeurs par défaut';
 
   @override
-  String get modelSourceSaved => 'Sources enregistrées. Les futurs téléchargements utiliseront ces adresses.';
+  String get modelSourceSaved =>
+      'Sources enregistrées. Les futurs téléchargements utiliseront ces adresses.';
 
   @override
-  String get modelSourceDefaultsRestored => 'Sources des modèles rétablies par défaut.';
+  String get modelSourceDefaultsRestored =>
+      'Sources des modèles rétablies par défaut.';
 
   @override
-  String get modelSourceSaveFailed => 'Impossible d’enregistrer les sources de téléchargement des modèles.';
+  String get modelSourceSaveFailed =>
+      'Impossible d’enregistrer les sources de téléchargement des modèles.';
 }

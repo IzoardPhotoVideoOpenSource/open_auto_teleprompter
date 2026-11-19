@@ -286,11 +286,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     try {
       final needsAsr = !await _modelManager.isInstalled();
       final needsVad = !await _vadModelManager.isInstalled();
-      final asrBytes =
-          needsAsr ? SherpaModelManager.expectedDownloadBytes : 0;
+      final asrBytes = needsAsr ? SherpaModelManager.expectedDownloadBytes : 0;
       final totalBytes =
-          asrBytes +
-          (needsVad ? TeleprompterVadModelManager.expectedSize : 0);
+          asrBytes + (needsVad ? TeleprompterVadModelManager.expectedSize : 0);
 
       void onResourceProgress(int downloaded) {
         lastDownloaded = downloaded;

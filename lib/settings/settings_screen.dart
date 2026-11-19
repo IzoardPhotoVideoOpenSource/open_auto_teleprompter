@@ -106,20 +106,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _saveModelSources() async {
     if (_saving) return;
     final localizations = AppLocalizations.of(context);
-    setState(() { _saving = true; _errorMessage = ''; });
+    setState(() {
+      _saving = true;
+      _errorMessage = '';
+    });
     try {
-      await _modelSourceSettings.save(TeleprompterModelSources(
-        asrBaseUrl: _asrSourceController.text,
-        vadUrl: _vadSourceController.text,
-      ));
-      if (!mounted) return;
-      setState(() { _saving = false; });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(localizations.modelSourceSaved)),
+      await _modelSourceSettings.save(
+        TeleprompterModelSources(
+          asrBaseUrl: _asrSourceController.text,
+          vadUrl: _vadSourceController.text,
+        ),
       );
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(localizations.modelSourceSaved)));
     } on FormatException catch (error) {
       if (!mounted) return;
-      setState(() { _saving = false; _errorMessage = error.message; });
+      setState(() {
+        _saving = false;
+        _errorMessage = error.message;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -132,13 +142,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _restoreModelSources() async {
     if (_saving) return;
     final localizations = AppLocalizations.of(context);
-    setState(() { _saving = true; _errorMessage = ''; });
+    setState(() {
+      _saving = true;
+      _errorMessage = '';
+    });
     try {
       await _modelSourceSettings.restoreDefaults();
       if (!mounted) return;
       _asrSourceController.text = TeleprompterModelSources.defaultAsrBaseUrl;
       _vadSourceController.text = TeleprompterModelSources.defaultVadUrl;
-      setState(() { _saving = false; });
+      setState(() {
+        _saving = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(localizations.modelSourceDefaultsRestored)),
       );

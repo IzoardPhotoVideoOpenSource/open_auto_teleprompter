@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadingSpeechModel.
   ///
   /// In en, this message translates to:
-  /// **'Downloading speech model...'**
+  /// **'Downloading speech resources…'**
   String get downloadingSpeechModel;
 
   /// No description provided for @ready.
@@ -389,13 +389,13 @@ abstract class AppLocalizations {
   /// No description provided for @speechModelDownloadExplanation.
   ///
   /// In en, this message translates to:
-  /// **'The speech recognition model must be downloaded before voice-controlled prompting can be used.'**
+  /// **'Speech recognition and voice activity detection models must be downloaded before voice-controlled prompting can be used. Once installed, they work offline.'**
   String get speechModelDownloadExplanation;
 
   /// No description provided for @downloadSpeechModelButton.
   ///
   /// In en, this message translates to:
-  /// **'Download Speech Model'**
+  /// **'Download Speech Models'**
   String get downloadSpeechModelButton;
 
   /// No description provided for @startButton.
@@ -475,31 +475,59 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Underline the recognizer’s current word with a subtle marker.'**
   String get currentWordIndicatorExplanation;
-  /// Advanced
+
+  /// No description provided for @advancedSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
   String get advancedSettingsTitle;
 
-  /// Change download locations only if the defaults are unavailable. Use trusted HTTPS mirrors containing the identical model files; downloaded files are checked against fixed SHA-256 hashes.
+  /// No description provided for @modelSourcesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Change download locations only if the defaults are unavailable. Use trusted HTTPS mirrors containing the identical model files; downloaded files are checked against fixed SHA-256 hashes.'**
   String get modelSourcesWarning;
 
-  /// Speech recognition model directory (HTTPS)
+  /// No description provided for @asrModelSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition model directory (HTTPS)'**
   String get asrModelSourceLabel;
 
-  /// Silero VAD model file (HTTPS)
+  /// No description provided for @vadModelSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Silero VAD model file (HTTPS)'**
   String get vadModelSourceLabel;
 
-  /// Save model sources
+  /// No description provided for @saveModelSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Save model sources'**
   String get saveModelSources;
 
-  /// Restore defaults
+  /// No description provided for @restoreModelSourceDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore defaults'**
   String get restoreModelSourceDefaults;
 
-  /// Model sources saved. Future downloads will use these locations.
+  /// No description provided for @modelSourceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Model sources saved. Future downloads will use these locations.'**
   String get modelSourceSaved;
 
-  /// Default model sources restored.
+  /// No description provided for @modelSourceDefaultsRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Default model sources restored.'**
   String get modelSourceDefaultsRestored;
 
-  /// Unable to save model download sources.
+  /// No description provided for @modelSourceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save model download sources.'**
   String get modelSourceSaveFailed;
 }
 
