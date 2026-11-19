@@ -475,6 +475,32 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Underline the recognizer’s current word with a subtle marker.'**
   String get currentWordIndicatorExplanation;
+  /// Advanced
+  String get advancedSettingsTitle;
+
+  /// Change download locations only if the defaults are unavailable. Use trusted HTTPS mirrors containing the identical model files; downloaded files are checked against fixed SHA-256 hashes.
+  String get modelSourcesWarning;
+
+  /// Speech recognition model directory (HTTPS)
+  String get asrModelSourceLabel;
+
+  /// Silero VAD model file (HTTPS)
+  String get vadModelSourceLabel;
+
+  /// Save model sources
+  String get saveModelSources;
+
+  /// Restore defaults
+  String get restoreModelSourceDefaults;
+
+  /// Model sources saved. Future downloads will use these locations.
+  String get modelSourceSaved;
+
+  /// Default model sources restored.
+  String get modelSourceDefaultsRestored;
+
+  /// Unable to save model download sources.
+  String get modelSourceSaveFailed;
 }
 
 class _AppLocalizationsDelegate
