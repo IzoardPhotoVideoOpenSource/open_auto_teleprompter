@@ -49,7 +49,7 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
-Choose and publish a project licence. Audit first- and third-party assets, code and transitive dependencies, particularly sherpa-onnx, Silero VAD, the specific streaming Zipformer model and vocabulary, downloadable weights and any fonts/media. Document attribution, source links, copyright notices and whether models may be bundled or downloaded. **Do not make the repository public or redistribute models on assumptions.**
+The selected project licence is **GPL-3.0-or-later**, pending final compliance review and publication. Audit first- and third-party assets, code and transitive dependencies, particularly sherpa-onnx, Silero VAD, the specific streaming Zipformer model and vocabulary, downloadable weights and any fonts/media. See [licensing audit](LICENSING_AUDIT.md). Document attribution, source links, copyright notices and whether models may be bundled or downloaded. **Do not make the repository public or redistribute models on assumptions.**
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
@@ -125,8 +125,10 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-19 | Manage the launch with master issue #13, linked issues #14–#22 and this plan | Agreed |
 | 2026-11-19 | Treat licensing, usable distribution and honest support/documentation as release gates; videos as enhancements | Working plan |
 | 2026-11-19 | Use the existing MkDocs user guide as a starting point rather than rewriting it from scratch | Working plan |
-| 2026-11-19 | Licence, platform coverage, model redistribution, package signing and public launch date | Open |
-| 2026-11-19 | Consider a GitHub milestone named “Public Release 1.0”; connector cannot create milestones | Optional manual setup |
+| 2026-11-19 | Selected GPL-3.0-or-later for original application code; release-specific attribution and compatibility audit #14 still in progress | Agreed, audit open |
+| 2026-11-19 | Plan to download both ASR and Silero VAD models at runtime, with verified configurable URLs (issue #23) | Planned, not implemented |
+| 2026-11-19 | Platform coverage, package signing and public launch date | Open |
+| 2026-11-19 | Created the Public Release 1.0 milestone and assigned release issues | Completed |
 
 ## 9. Working practices
 
