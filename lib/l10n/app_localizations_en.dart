@@ -235,4 +235,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get currentWordIndicatorExplanation =>
       'Underline the recognizer’s current word with a subtle marker.';
+  @override
+  String get advancedSettingsTitle => 'Advanced';
+
+  @override
+  String get modelSourcesWarning => 'Change download locations only if the defaults are unavailable. Use trusted HTTPS mirrors containing the identical model files; downloaded files are checked against fixed SHA-256 hashes.';
+
+  @override
+  String get asrModelSourceLabel => 'Speech recognition model directory (HTTPS)';
+
+  @override
+  String get vadModelSourceLabel => 'Silero VAD model file (HTTPS)';
+
+  @override
+  String get saveModelSources => 'Save model sources';
+
+  @override
+  String get restoreModelSourceDefaults => 'Restore defaults';
+
+  @override
+  String get modelSourceSaved => 'Model sources saved. Future downloads will use these locations.';
+
+  @override
+  String get modelSourceDefaultsRestored => 'Default model sources restored.';
+
+  @override
+  String get modelSourceSaveFailed => 'Unable to save model download sources.';
 }
