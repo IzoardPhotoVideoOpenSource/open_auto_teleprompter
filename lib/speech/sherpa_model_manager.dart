@@ -164,6 +164,9 @@ class SherpaModelManager {
   //   Normal startup therefore requires no network access and does not need
   //   to recalculate hashes for the large model files.
   //
+  static int get expectedDownloadBytes =>
+      _files.fold<int>(0, (total, file) => total + file.expectedSize);
+
   // ==========================================================================
   Future<bool> isInstalled() async {
     await _recoverInterruptedSwap();
