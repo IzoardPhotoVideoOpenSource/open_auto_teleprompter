@@ -130,7 +130,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speechModelRequired => 'Speech model required.';
 
   @override
-  String get downloadingSpeechModel => 'Downloading speech model...';
+  String get downloadingSpeechModel => 'Downloading speech resources…';
 
   @override
   String get ready => 'Ready.';
@@ -186,10 +186,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speechModelDownloadExplanation =>
-      'The speech recognition model must be downloaded before voice-controlled prompting can be used.';
+      'Speech recognition and voice activity detection models must be downloaded before voice-controlled prompting can be used. Once installed, they work offline.';
 
   @override
-  String get downloadSpeechModelButton => 'Download Speech Model';
+  String get downloadSpeechModelButton => 'Download Speech Models';
 
   @override
   String get startButton => 'Start';
