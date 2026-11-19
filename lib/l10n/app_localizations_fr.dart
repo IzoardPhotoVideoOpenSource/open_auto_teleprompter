@@ -134,7 +134,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get downloadingSpeechModel =>
-      'Téléchargement du modèle de reconnaissance vocale…';
+      'Téléchargement des ressources vocales…';
 
   @override
   String get ready => 'Prêt.';
@@ -190,10 +190,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get speechModelDownloadExplanation =>
-      'Le modèle de reconnaissance vocale doit être téléchargé avant de pouvoir utiliser le défilement commandé par la voix.';
+      'Les modèles de reconnaissance vocale et de détection d’activité vocale doivent être téléchargés avant l’utilisation du défilement vocal. Ensuite, ils fonctionnent hors ligne.';
 
   @override
-  String get downloadSpeechModelButton => 'Télécharger le modèle vocal';
+  String get downloadSpeechModelButton => 'Télécharger les modèles vocaux';
 
   @override
   String get startButton => 'Démarrer';
