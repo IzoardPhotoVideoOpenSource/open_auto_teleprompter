@@ -121,7 +121,7 @@ class SherpaModelException implements Exception {
 // ============================================================================
 class SherpaModelManager {
   // Keep the original English model identity and directory layout unchanged.
-  static const String modelId = TeleprompterSpeechModelRegistry.english.id;
+  static String get modelId => _model.id;
   static const TeleprompterSpeechModel _model =
       TeleprompterSpeechModelRegistry.english;
 
@@ -129,7 +129,7 @@ class SherpaModelManager {
   static const String _stagingSuffix = '.staging';
   static const String _backupSuffix = '.backup';
 
-  static const List<TeleprompterSpeechModelFile> _files = _model.files;
+  static final List<TeleprompterSpeechModelFile> _files = _model.files;
 
   // ==========================================================================
   // isInstalled
