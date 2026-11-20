@@ -1153,19 +1153,6 @@ class SherpaSpeechEngine implements SpeechEngine {
   }
 
   // ==========================================================================
-  // _supportsLanguage
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Reports whether the currently selected Sherpa model supports the
-  //   requested application language.
-  //
-  // ==========================================================================
-  bool _supportsLanguage(String language) {
-    return TeleprompterSpeechModelRegistry.forLanguageTag(language) != null;
-  }
-
-  // ==========================================================================
   // _modelDownloadResultCode
   // ==========================================================================
   //
