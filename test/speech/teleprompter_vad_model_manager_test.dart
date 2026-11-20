@@ -32,7 +32,7 @@ void main() {
     expect(await manager.isInstalled(), isFalse);
   });
 
-  test('rejects mirror content with incorrect checksum', () async {
+  test('rejects downloaded content with incorrect checksum', () async {
     final manager = TeleprompterVadModelManager(
       supportDirectory: () async => temp,
       clientFactory: () => MockClient((request) async {
@@ -45,7 +45,7 @@ void main() {
     );
     try {
       await manager.download();
-      fail('Corrupt mirror content must be rejected.');
+      fail('Corrupt model content must be rejected.');
     } on SherpaModelException catch (error) {
       expect(error.failure, SherpaModelFailure.integrity);
     }
