@@ -28,8 +28,14 @@ abstract final class TeleprompterScriptLanguages {
   static const TeleprompterScriptLanguage englishUnitedKingdom =
       TeleprompterScriptLanguage(languageTag: 'en-GB');
 
+  static const TeleprompterScriptLanguage frenchFrance =
+      TeleprompterScriptLanguage(languageTag: 'fr-FR');
+
   static const List<TeleprompterScriptLanguage>
-  supportedTeleprompterScriptLanguages = [englishUnitedKingdom];
+  supportedTeleprompterScriptLanguages = [
+    englishUnitedKingdom,
+    frenchFrance,
+  ];
 
   // ==========================================================================
   // findByLanguageTag
