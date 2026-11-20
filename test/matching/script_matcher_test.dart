@@ -410,6 +410,41 @@ void main() {
       expect(matcher.currentWordIndex, 0);
     });
 
+    test('French repeated phrase overlapping current position blocks distant recovery', () {
+      var elapsed = Duration.zero;
+      final document = _createDocument(
+        'Bonjour et bienvenue dans cette courte démonstration. '
+        'Nous allons vérifier que le téléprompteur suit correctement ma voix '
+        'en français. Les images sont lumineuses, les couleurs sont '
+        'naturelles et le résultat est agréable à regarder. '
+        'Je peux parler lentement, puis accélérer légèrement sans perdre '
+        'le fil de mon texte. Maintenant, je fais une courte pause. '
+        'Après cette pause, je reprends la lecture pour vérifier que le '
+        'défilement continue normalement. Enfin, je termine ce petit essai.',
+      );
+      final matcher = ScriptMatcher(
+        document: document,
+        recoveryElapsedTime: () => elapsed,
+      );
+
+      // The recognizer has reached "que" near the beginning. Its growing
+      // transcript contains "vérifier que le", but the same three words
+      // occur again much later. The first occurrence starts one word behind
+      // the current position and must not be ignored as an ambiguity.
+      matcher.setCurrentWordIndex(10);
+      matcher.processTranscript('unrecognised', isFinal: false);
+      elapsed = const Duration(seconds: 2);
+
+      final result = matcher.processTranscript(
+        'BONJOUR EST BIENVENU DANS CETTE COURTE DÉMONSTRATION '
+        'NOUS AVONS VÉRIFIER QUE LE TÉLÉPOMPTEUR SOIT CORRE',
+        isFinal: false,
+      );
+
+      expect(matcher.currentWordIndex, lessThanOrEqualTo(13));
+      expect(result.index, lessThanOrEqualTo(13));
+    });
+
     test('three common short words cannot trigger distant recovery', () {
       var elapsed = Duration.zero;
       final document = _createDocument(
