@@ -19,15 +19,12 @@ class TeleprompterVadModelManager {
 
   final Future<Directory> Function() _supportDirectory;
   final http.Client Function() _clientFactory;
-  final TeleprompterModelSourceSettings _sourceSettings;
 
   TeleprompterVadModelManager({
     Future<Directory> Function()? supportDirectory,
     http.Client Function()? clientFactory,
-    TeleprompterModelSourceSettings? sourceSettings,
   }) : _supportDirectory = supportDirectory ?? getApplicationSupportDirectory,
-       _clientFactory = clientFactory ?? http.Client.new,
-       _sourceSettings = sourceSettings ?? TeleprompterModelSourceSettings();
+       _clientFactory = clientFactory ?? http.Client.new;
 
   Future<File> _file() async =>
       File(path.join((await _supportDirectory()).path, 'silero_vad.onnx'));
@@ -70,7 +67,6 @@ class TeleprompterVadModelManager {
     void Function(int downloaded, int total)? onProgress,
   }) async {
     await _recover();
-    final sources = await _sourceSettings.load();
     final current = await _file();
     final staging = File('${current.path}.download');
     final backup = File('${current.path}.backup');
@@ -78,7 +74,7 @@ class TeleprompterVadModelManager {
 
     final client = _clientFactory();
     try {
-      final request = http.Request('GET', sources.vadUri);
+      final request = http.Request('GET', TeleprompterModelSources.vadUri);
       final response = await client.send(request);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw SherpaModelException(
