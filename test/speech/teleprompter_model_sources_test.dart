@@ -13,8 +13,11 @@ void main() {
       expect(TeleprompterSpeechModelRegistry.forLanguageTag('de-DE'), isNull);
     });
 
-    test('French stays unavailable until approved and verified', () {
-      expect(TeleprompterSpeechModelRegistry.forLanguageTag('fr-FR'), isNull);
+    test('French tag selects the pinned French model', () {
+      expect(
+        TeleprompterSpeechModelRegistry.forLanguageTag('fr-FR'),
+        same(TeleprompterSpeechModelRegistry.french),
+      );
     });
 
     test('English model manifest contains precisely the approved files', () {
