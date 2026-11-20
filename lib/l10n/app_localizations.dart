@@ -290,6 +290,12 @@ abstract class AppLocalizations {
   /// **'English (UK)'**
   String get teleprompterScriptLanguageEnglishUnitedKingdom;
 
+  /// No description provided for @teleprompterScriptLanguageFrenchFrance.
+  ///
+  /// In en, this message translates to:
+  /// **'French (France)'**
+  String get teleprompterScriptLanguageFrenchFrance;
+
   /// No description provided for @speechModelRequired.
   ///
   /// In en, this message translates to:
