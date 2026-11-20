@@ -73,6 +73,28 @@ The model manager and bundled-vocabulary installer now accept model
 definitions, but **full language-dependent recogniser switching has not yet
 been implemented**. English is the active runtime baseline.
 
+## Upstream procedure for BPE contextual hotwords
+
+The `bpe.vocab` export is **not an Auto Teleprompter invention**.
+It follows the sherpa-onnx procedure for using contextual hotwords with
+recognisers that use BPE tokenisation. The model's ordinary speech-recognition
+path uses the ONNX files and `tokens.txt`; the additional vocabulary lets
+sherpa-onnx tokenise *hotword text* consistently with the recogniser.
+
+Original upstream references:
+
+- [sherpa-onnx: Hotwords](https://k2-fsa.github.io/sherpa/onnx/hotwords/)
+  — contextual-hotword configuration and BPE vocabulary requirements.
+- [sherpa-onnx: `export_bpe_vocab.py`](https://github.com/k2-fsa/sherpa-onnx/blob/master/scripts/export_bpe_vocab.py)
+  — official SentencePiece `bpe.model` to `bpe.vocab` export utility.
+
+Our `scripts/prepare_french_speech_vocabulary.py` implements the same
+vocabulary export and adds pinned downloads, SHA-256 checks, and exact
+token-ID compatibility verification. These additional checks are our
+release-integrity safeguards, not alternative tokenisation rules.
+This procedure applies specifically to BPE recognisers using sherpa-onnx
+contextual hotwords; other model families may have different requirements.
+
 ## French development-time vocabulary preparation (Issue #24)
 
 Candidate: `sherpa-onnx-streaming-zipformer-fr-2023-04-14`. The published
