@@ -32,6 +32,7 @@
   "selectedScriptContainsNoSpokenText": "Le script de téléprompteur sélectionné ne contient aucun texte à prononcer.",
   "unableToLoadSelectedScript": "Impossible de charger le script de téléprompteur sélectionné.",
   "teleprompterScriptLanguageEnglishUnitedKingdom": "Anglais (Royaume-Uni)",
+  "teleprompterScriptLanguageFrenchFrance": "Français (France)",
   "speechModelRequired": "Modèle de reconnaissance vocale requis.",
   "downloadingSpeechModel": "Téléchargement des ressources vocales…",
   "ready": "Prêt.",
