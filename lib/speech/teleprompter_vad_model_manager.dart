@@ -10,7 +10,7 @@ import 'teleprompter_model_sources.dart';
 
 /// Installs the fixed Silero VAD v4 model expected by the sherpa-onnx runtime.
 ///
-/// A source override changes the download location, never the accepted bytes.
+/// The built-in download location and expected bytes are release-controlled.
 /// An existing verified file survives failed downloads and interrupted swaps.
 class TeleprompterVadModelManager {
   static const String expectedSha256 =
