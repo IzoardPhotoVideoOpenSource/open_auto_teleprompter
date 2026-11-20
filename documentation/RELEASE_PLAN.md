@@ -4,7 +4,7 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-11-20
 
 ## 1. Purpose and success criteria
 
@@ -49,7 +49,7 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
-The selected project licence is **GPL-3.0-or-later**, pending final compliance review and publication. Audit first- and third-party assets, code and transitive dependencies, particularly sherpa-onnx, Silero VAD, the specific streaming Zipformer model and vocabulary, downloadable weights and any fonts/media. See [licensing audit](LICENSING_AUDIT.md). Document attribution, source links, copyright notices and whether models may be bundled or downloaded. **Do not make the repository public or redistribute models on assumptions.**
+The selected project licence is **GPL-3.0-or-later**, pending final compliance review and publication. Issue #23 is complete: both ONNX models download at runtime, with pinned checksums; the small `bpe.vocab` remains bundled. Audit first- and third-party assets, code and transitive dependencies, particularly sherpa-onnx, Silero VAD, the specific streaming Zipformer model and vocabulary, downloadable weights and any fonts/media. See [licensing audit](LICENSING_AUDIT.md). Document attribution, source links, copyright notices and whether models may be bundled or downloaded. **Do not make the repository public or redistribute models on assumptions.**
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
@@ -126,7 +126,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-19 | Treat licensing, usable distribution and honest support/documentation as release gates; videos as enhancements | Working plan |
 | 2026-11-19 | Use the existing MkDocs user guide as a starting point rather than rewriting it from scratch | Working plan |
 | 2026-11-19 | Selected GPL-3.0-or-later for original application code; release-specific attribution and compatibility audit #14 still in progress | Agreed, audit open |
-| 2026-11-19 | Plan to download both ASR and Silero VAD models at runtime, with verified configurable URLs (issue #23) | Planned, not implemented |
+| 2026-11-19 | Both ASR and Silero VAD models download at runtime with pinned integrity checks and configurable HTTPS sources (issue #23); clean-install/device validation passed | Implemented; final APK licence/provenance audit outstanding |
 | 2026-11-19 | Platform coverage, package signing and public launch date | Open |
 | 2026-11-19 | Created the Public Release 1.0 milestone and assigned release issues | Completed |
 
