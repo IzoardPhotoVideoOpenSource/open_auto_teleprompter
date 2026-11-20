@@ -60,7 +60,12 @@ class SherpaSpeechEngine implements SpeechEngine {
   bool _disposed = false;
   bool _audioFailurePending = false;
 
-  final SherpaModelManager _modelManager = SherpaModelManager();
+  // Managers use model-specific filesystem paths and manifests. The
+  // recognizer must never be reused for a different model identity.
+  TeleprompterSpeechModel? _preparedModel;
+
+  SherpaModelManager _managerForModel(TeleprompterSpeechModel model) =>
+      SherpaModelManager(model: model);
 
   final TeleprompterVadModelManager _vadModelManager =
       TeleprompterVadModelManager();
@@ -241,11 +246,12 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   @override
   Future<bool> isModelDownloaded(String language) async {
-    if (!_supportsLanguage(language)) {
+    final model = TeleprompterSpeechModelRegistry.forLanguageTag(language);
+    if (model == null) {
       return false;
     }
 
-    return await _modelManager.isInstalled() &&
+    return await _managerForModel(model).isInstalled() &&
         await _vadModelManager.isInstalled();
   }
 
@@ -265,7 +271,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   // ==========================================================================
   @override
   Future<void> downloadModel(String language) async {
-    if (!_supportsLanguage(language)) {
+    final model = TeleprompterSpeechModelRegistry.forLanguageTag(language);
+    if (model == null) {
       _modelDownloadEventController.add(
         ModelDownloadEvent.failed(
           resultCode: ModelDownloadResultCode.unsupportedLanguage,
@@ -280,14 +287,15 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
 
+    final modelManager = _managerForModel(model);
     var lastDownloaded = 0;
     var lastTotal = 0;
     var startedEmitted = false;
 
     try {
-      final needsAsr = !await _modelManager.isInstalled();
+      final needsAsr = !await modelManager.isInstalled();
       final needsVad = !await _vadModelManager.isInstalled();
-      final asrBytes = needsAsr ? SherpaModelManager.expectedDownloadBytes : 0;
+      final asrBytes = needsAsr ? modelManager.modelDownloadBytes : 0;
       final totalBytes =
           asrBytes + (needsVad ? TeleprompterVadModelManager.expectedSize : 0);
 
@@ -310,7 +318,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       }
 
       if (needsAsr) {
-        await _modelManager.download(
+        await modelManager.download(
           onProgress: (downloaded, _) => onResourceProgress(downloaded),
         );
       }
@@ -389,7 +397,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   }
 
   Future<SpeechResultCode> _prepareInternal(String language) async {
-    if (!_supportsLanguage(language)) {
+    final model = TeleprompterSpeechModelRegistry.forLanguageTag(language);
+    if (model == null) {
       const resultCode = SpeechResultCode.unsupportedLanguage;
 
       _speechEventController.add(
@@ -402,7 +411,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       return resultCode;
     }
 
-    if (isPrepared) {
+    if (isPrepared && identical(_preparedModel, model)) {
       _logger.fine(
         'TP_TIMING'
         '|phase=prepare'
@@ -426,7 +435,10 @@ class SherpaSpeechEngine implements SpeechEngine {
     logPreparationTiming('prepare_begin');
 
     try {
-      await _ensureRecognizer();
+      if (_listening && !identical(_preparedModel, model)) {
+        throw StateError('Cannot change speech model during recognition');
+      }
+      await _ensureRecognizer(model);
 
       // Speech following requires VAD as well as the recognizer.
       // A failed VAD setup must never report the engine as prepared.
@@ -484,7 +496,8 @@ class SherpaSpeechEngine implements SpeechEngine {
     _beginTimingSession();
 
     // Stop if it's an unsupported language
-    if (!_supportsLanguage(language)) {
+    final model = TeleprompterSpeechModelRegistry.forLanguageTag(language);
+    if (model == null) {
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: SpeechResultCode.unsupportedLanguage,
@@ -500,7 +513,9 @@ class SherpaSpeechEngine implements SpeechEngine {
     // Hold the prepared recognizer locally to avoid assertions on a
     // nullable engine-owned field when creating this session's stream.
     final recognizer = _recognizer;
-    if (recognizer == null || !_voiceActivityDetector.available) {
+    if (recognizer == null ||
+        !_voiceActivityDetector.available ||
+        !identical(_preparedModel, model)) {
       _logTiming('start_rejected_not_prepared');
 
       _speechEventController.add(
@@ -650,13 +665,21 @@ class SherpaSpeechEngine implements SpeechEngine {
   //   created once and reused for later recognition sessions.
   //
   // ==========================================================================
-  Future<void> _ensureRecognizer() async {
-    if (_recognizer != null) {
-      // Timing diagnostic
+  Future<void> _ensureRecognizer(TeleprompterSpeechModel model) async {
+    if (_recognizer != null && identical(_preparedModel, model)) {
       _logTiming('recognizer_reused');
-
       return;
     }
+
+    // No recognition stream may survive a model change. Do not destroy the
+    // known-working recognizer until the replacement model files are ready.
+    final modelFiles = await _managerForModel(model).getInstalledFiles();
+    final bpeVocabPath = await SherpaBpeVocab.ensureInstalled(model: model);
+
+    _releaseCurrentStream();
+    _recognizer?.free();
+    _recognizer = null;
+    _preparedModel = null;
 
     if (!_bindingsInitialized) {
       sherpa.initBindings();
@@ -667,11 +690,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('bindings_initialized');
     }
 
-    final modelFiles = await _modelManager.getInstalledFiles();
-
-    final bpeVocabPath = await SherpaBpeVocab.ensureInstalled();
-
-    _logger.fine(
+     _logger.fine(
       'TP_HOTWORDS'
       '|event=bpe_vocab_ready'
       '|path=${_audioLogValue(bpeVocabPath)}',
@@ -688,8 +707,8 @@ class SherpaSpeechEngine implements SpeechEngine {
       ),
       tokens: modelFiles.tokens,
       numThreads: 2,
-      modelType: TeleprompterSpeechModelRegistry.english.modelType,
-      modelingUnit: TeleprompterSpeechModelRegistry.english.modelingUnit,
+      modelType: model.modelType,
+      modelingUnit: model.modelingUnit,
       bpeVocab: bpeVocabPath,
     );
 
@@ -702,6 +721,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     );
 
     _recognizer = sherpa.OnlineRecognizer(recognizerConfig);
+    _preparedModel = model;
 
     // Timing diagnostic
     _logTiming('recognizer_created');
@@ -1053,6 +1073,7 @@ class SherpaSpeechEngine implements SpeechEngine {
           _releaseCurrentStream();
           _recognizer?.free();
           _recognizer = null;
+          _preparedModel = null;
           _voiceActivityDetector.dispose();
           _timingStopwatch.stop();
           await _speechEventController.close();
