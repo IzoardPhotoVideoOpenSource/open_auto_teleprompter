@@ -2,9 +2,9 @@
 
 This document explains how speech-model files are selected and prepared by
 maintainers, and how Auto Teleprompter installs and uses them at runtime. It
-describes the current English implementation and the French work in Issue #24;
-a documented French preparation step is **not** evidence that French
-recognition is already available in the application.
+describes the English implementation and controlled French testing in Issue #24.
+French is enabled on the issue branch for validation, **not yet approved for
+the public Release 1.0**.
 
 ## Two distinct workflows
 
@@ -170,12 +170,11 @@ script's exact ID and digest checks must pass before accepting the asset.
   pauses and recovery) on device, while checking the unchanged English
   baseline. Complete Issue #14's release licensing audit.
 
-The French candidate is now available as
-`TeleprompterSpeechModelRegistry.french` and listed under
-`pendingByLanguageTag['fr-FR']`, but `fr-FR` is **not** in the active
-`byLanguageTag` lookup. This is intentional: the current engine still
-initialises the English recogniser, so exposing French as supported before
-model selection is wired through would be unsafe.
+The French model is registered under `byLanguageTag['fr-FR']`. The engine
+resolves the effective script language for downloading, preparing and starting
+recognition, and rejects reuse of a recogniser prepared for another model.
+This activation is **for controlled field tests**, not evidence of successful
+French device operation or a completed licensing audit.
 
 ## Historical Silero preparation script
 
