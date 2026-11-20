@@ -56,6 +56,8 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 - Respect `.gitignore`, existing model preparation scripts and model licensing. In particular, `assets/vad/silero_vad.onnx` is a locally prepared required model; **do not commit or redistribute it** without checking its licence and obtaining the maintainer's approval. See `assets/vad/README.md`.
 - Do not replace speech models, change hotword configuration or introduce new platform-specific audio handling without issue scope and evidence.
+- Treat speech-recognition and VAD models as **versioned, tested application dependencies**, not user-configurable providers. Approved model identities, source URLs, required files, checksums, recognition configuration and provenance belong in application code; changing the model or its source requires review, regression/device testing and an application release. Do not expose arbitrary model download URLs or model replacement in Advanced settings without an explicitly designed and validated extensibility feature.
+- Resolve the effective teleprompter-script language tag through an **explicit many-to-one language-to-model registry**. Several language tags (for example `en-GB` and `en-US`) may share one installed recogniser model. Do not infer download URLs or file names from language tags. Keep interface localisation independent from script-recognition language and reuse language-independent VAD.
 - Avoid committing test logs, generated build outputs, secrets, machine-specific paths or unnecessary large binaries.
 - Documentation should distinguish the current implemented behaviour from proposed features. The main README may be incomplete; verify against code and tests.
 
