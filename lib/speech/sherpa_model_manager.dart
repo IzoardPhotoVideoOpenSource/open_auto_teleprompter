@@ -120,16 +120,20 @@ class SherpaModelException implements Exception {
 //
 // ============================================================================
 class SherpaModelManager {
-  // Keep the original English model identity and directory layout unchanged.
-  static String get modelId => _model.id;
-  static const TeleprompterSpeechModel _model =
-      TeleprompterSpeechModelRegistry.english;
+  // The English model remains the legacy default, preserving installed paths.
+  static String get modelId => TeleprompterSpeechModelRegistry.english.id;
+
+  final TeleprompterSpeechModel model;
+
+  SherpaModelManager({
+    this.model = TeleprompterSpeechModelRegistry.english,
+  });
 
   static const String _verificationMarker = '.download-verified';
   static const String _stagingSuffix = '.staging';
   static const String _backupSuffix = '.backup';
 
-  static final List<TeleprompterSpeechModelFile> _files = _model.files;
+  List<TeleprompterSpeechModelFile> get _files => model.files;
 
   // ==========================================================================
   // isInstalled
@@ -144,8 +148,11 @@ class SherpaModelManager {
   //   Normal startup therefore requires no network access and does not need
   //   to recalculate hashes for the large model files.
   //
+  // Retained for callers using the currently supported English model.
   static int get expectedDownloadBytes =>
-      _files.fold<int>(0, (total, file) => total + file.expectedSize);
+      TeleprompterSpeechModelRegistry.english.expectedDownloadBytes;
+
+  int get modelDownloadBytes => model.expectedDownloadBytes;
 
   // ==========================================================================
   Future<bool> isInstalled() async {
@@ -191,10 +198,10 @@ class SherpaModelManager {
     final directory = await _modelDirectory();
 
     return SherpaModelFiles(
-      encoder: p.join(directory.path, _model.encoderFileName),
-      decoder: p.join(directory.path, _model.decoderFileName),
-      joiner: p.join(directory.path, _model.joinerFileName),
-      tokens: p.join(directory.path, _model.tokensFileName),
+      encoder: p.join(directory.path, model.encoderFileName),
+      decoder: p.join(directory.path, model.decoderFileName),
+      joiner: p.join(directory.path, model.joinerFileName),
+      tokens: p.join(directory.path, model.tokensFileName),
     );
   }
 
@@ -399,7 +406,7 @@ class SherpaModelManager {
     required int totalBytes,
     required void Function(int downloaded, int total)? onProgress,
   }) async {
-    final uri = _model.fileUri(specification.name);
+    final uri = model.fileUri(specification.name);
 
     final request = http.Request('GET', uri);
 
@@ -550,8 +557,7 @@ class SherpaModelManager {
   // Validate all tokens and indices against the vocabulary embedded in
   // the signed application. A download host cannot change token meanings.
   Future<void> _verifyTokensAgainstBundledVocabulary(File file) async {
-    const assetPath =
-        'assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab';
+    final assetPath = model.bpeVocabularyAsset;
     final vocabulary = await rootBundle.loadString(assetPath);
     final units = vocabulary
         .split('\n')
@@ -749,7 +755,7 @@ class SherpaModelManager {
   Future<Directory> _modelDirectory() async {
     final supportDirectory = await getApplicationSupportDirectory();
 
-    return Directory(p.join(supportDirectory.path, 'models', modelId));
+    return Directory(p.join(supportDirectory.path, 'models', model.id));
   }
 }
 
