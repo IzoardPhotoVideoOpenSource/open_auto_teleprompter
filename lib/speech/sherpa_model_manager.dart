@@ -125,9 +125,6 @@ class SherpaModelManager {
 
   static const String _verificationMarker = '.download-verified';
 
-  final TeleprompterModelSourceSettings _sourceSettings =
-      TeleprompterModelSourceSettings();
-
   static const String _stagingSuffix = '.staging';
 
   static const String _backupSuffix = '.backup';
@@ -263,7 +260,6 @@ class SherpaModelManager {
     await stagingDirectory.create(recursive: true);
 
     final client = http.Client();
-    final sources = await _sourceSettings.load();
 
     try {
       // ---------------------------------------------------------------------
@@ -298,7 +294,6 @@ class SherpaModelManager {
 
         await _downloadFile(
           client: client,
-          sources: sources,
           specification: specification,
           destination: stagedFile,
           completedBytes: completedBytes,
@@ -422,14 +417,13 @@ class SherpaModelManager {
   // ==========================================================================
   Future<void> _downloadFile({
     required http.Client client,
-    required TeleprompterModelSources sources,
     required _SherpaDownloadFile specification,
     required File destination,
     required int completedBytes,
     required int totalBytes,
     required void Function(int downloaded, int total)? onProgress,
   }) async {
-    final uri = sources.asrFileUri(specification.name);
+    final uri = TeleprompterModelSources.asrFileUri(specification.name);
 
     final request = http.Request('GET', uri);
 
