@@ -263,7 +263,7 @@ class SherpaModelManager {
 
     try {
       // ---------------------------------------------------------------------
-      // Use a fixed integrity manifest, independent of download mirrors.
+      // Use the fixed integrity manifest for the approved model.
       // ---------------------------------------------------------------------
 
       final metadata = <String, _RemoteFileMetadata>{};
@@ -400,7 +400,7 @@ class SherpaModelManager {
   //
   // ==========================================================================
   // Immutable expected digests come from a reviewed upstream model revision;
-  // user-configured download mirrors are never trusted as checksum authorities.
+  // Download hosts are never trusted as checksum authorities.
   _RemoteFileMetadata _expectedMetadata(_SherpaDownloadFile specification) {
     return _RemoteFileMetadata(
       size: specification.expectedSize,
@@ -412,7 +412,7 @@ class SherpaModelManager {
   // _downloadFile
   // ==========================================================================
   //
-  // Downloads one model file from the selected HTTPS mirror.
+  // Downloads one file of the approved speech model from its fixed HTTPS source.
   //
   // ==========================================================================
   Future<void> _downloadFile({
@@ -572,7 +572,7 @@ class SherpaModelManager {
   //
   // ==========================================================================
   // Validate all tokens and indices against the vocabulary embedded in
-  // the signed application. A mirror cannot change token meanings.
+  // the signed application. A download host cannot change token meanings.
   Future<void> _verifyTokensAgainstBundledVocabulary(File file) async {
     const assetPath =
         'assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab';
