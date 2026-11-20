@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
+import 'teleprompter_speech_model_registry.dart';
+
 // ============================================================================
 // SherpaBpeVocab
 // ============================================================================
@@ -18,24 +20,20 @@ import 'package:path_provider/path_provider.dart';
 //
 // ============================================================================
 class SherpaBpeVocab {
-  static const String _modelName =
-      'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17';
-
-  static const String _assetPath =
-      'assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab';
-
-  static Future<String> ensureInstalled() async {
+  static Future<String> ensureInstalled({
+    TeleprompterSpeechModel model = TeleprompterSpeechModelRegistry.english,
+  }) async {
     final supportDirectory = await getApplicationSupportDirectory();
 
     final targetDirectory = Directory(
-      path.join(supportDirectory.path, 'speech_resources', _modelName),
+      path.join(supportDirectory.path, 'speech_resources', model.id),
     );
 
     await targetDirectory.create(recursive: true);
 
     final targetFile = File(path.join(targetDirectory.path, 'bpe.vocab'));
 
-    final data = await rootBundle.load(_assetPath);
+    final data = await rootBundle.load(model.bpeVocabularyAsset);
     final bytes = data.buffer.asUint8List(
       data.offsetInBytes,
       data.lengthInBytes,
