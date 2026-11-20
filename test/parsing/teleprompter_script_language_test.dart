@@ -82,6 +82,23 @@ void main() {
       );
     });
 
+    test('French script declaration resolves to the French recognizer', () async {
+      final teleprompterScriptText = await File(
+        'test_teleprompter_scripts/issue_24_french_recognition_smoke_test.md',
+      ).readAsString();
+      final teleprompterScriptDocument = ScriptParser().parse(
+        teleprompterScriptText,
+      );
+
+      final languageTag = TeleprompterScriptLanguageResolver.resolveLanguageTag(
+        teleprompterScriptDocument: teleprompterScriptDocument,
+        defaultTeleprompterScriptLanguageTag: 'en-GB',
+      );
+
+      expect(languageTag, 'fr-FR');
+      expect(teleprompterScriptDocument.words, contains('téléprompteur'));
+    });
+
     test('canonical test teleprompter script declares en-GB', () async {
       final teleprompterScriptText = await File(
         'test_teleprompter_scripts/auto_teleprompter_test_script.md',
