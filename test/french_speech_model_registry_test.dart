@@ -1,4 +1,5 @@
 import 'package:auto_teleprompter/speech/teleprompter_speech_model_registry.dart';
+import 'package:auto_teleprompter/language/teleprompter_script_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,12 +28,15 @@ void main() {
       );
     });
 
-    test('French is explicitly pending, not enabled prematurely', () {
+    test('French is active and English retains its shared model', () {
       expect(
-        TeleprompterSpeechModelRegistry.pendingByLanguageTag['fr-FR'],
+        TeleprompterSpeechModelRegistry.forLanguageTag('fr-FR'),
         same(TeleprompterSpeechModelRegistry.french),
       );
-      expect(TeleprompterSpeechModelRegistry.forLanguageTag('fr-FR'), isNull);
+      expect(
+        TeleprompterScriptLanguages.findByLanguageTag('fr-FR'),
+        same(TeleprompterScriptLanguages.frenchFrance),
+      );
       expect(
         TeleprompterSpeechModelRegistry.forLanguageTag('en-GB'),
         same(TeleprompterSpeechModelRegistry.english),
