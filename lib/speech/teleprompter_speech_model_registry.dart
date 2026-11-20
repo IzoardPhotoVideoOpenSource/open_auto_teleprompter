@@ -158,7 +158,7 @@ abstract final class TeleprompterSpeechModelRegistry {
         ],
       );
 
-   static const Map<String, TeleprompterSpeechModel> byLanguageTag = {
+  static const Map<String, TeleprompterSpeechModel> byLanguageTag = {
     'en-GB': english,
     'en-US': english,
     'fr-FR': french,
