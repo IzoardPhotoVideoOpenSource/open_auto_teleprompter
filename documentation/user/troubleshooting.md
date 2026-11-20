@@ -43,11 +43,10 @@ voice-activity models when they are first needed. An Internet connection is
 required for this initial setup. Once installed and verified, speech following
 runs locally without sending microphone audio to the model download servers.
 
-If a download fails because its original hosting location has changed, open
-**Settings > Advanced** and enter a trusted HTTPS mirror containing the
-**same** model files. Save the source settings and retry. A different or
-corrupted model will be rejected because the files must pass integrity checks.
-You can also use **Restore defaults** to undo a temporary override.
+If a model download fails, check the Internet connection and retry. Model
+files are verified against release-pinned integrity checks. Their download
+locations are fixed in the application; if a model source has become unavailable,
+a new application release is needed to change it.
 
 ## My heading or stage direction is being spoken
 
@@ -79,7 +78,7 @@ reduces the distance your eyes travel across each line.
 
 ## I cannot see the current-word indicator
 
-The current-word indicator is optional and is off by default. Pause the
+The current-word indicator is optional and is on by default. Pause the
 teleprompter, open the display controls and enable **Show current word**.
 
 When enabled, the current word is marked with a subtle underline rather than a
