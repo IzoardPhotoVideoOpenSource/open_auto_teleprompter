@@ -25,6 +25,9 @@ abstract final class TeleprompterScriptLanguageLocalizations {
       case 'en-GB':
         return localizations.teleprompterScriptLanguageEnglishUnitedKingdom;
 
+      case 'fr-FR':
+        return localizations.teleprompterScriptLanguageFrenchFrance;
+
       default:
         return teleprompterScriptLanguageTag;
     }
