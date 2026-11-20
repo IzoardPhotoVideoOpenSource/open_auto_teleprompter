@@ -690,7 +690,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('bindings_initialized');
     }
 
-     _logger.fine(
+    _logger.fine(
       'TP_HOTWORDS'
       '|event=bpe_vocab_ready'
       '|path=${_audioLogValue(bpeVocabPath)}',
