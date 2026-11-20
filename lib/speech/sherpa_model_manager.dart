@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'teleprompter_model_sources.dart';
+import 'teleprompter_speech_model_registry.dart';
 
 // ============================================================================
 // SherpaModelFiles
@@ -120,40 +120,16 @@ class SherpaModelException implements Exception {
 //
 // ============================================================================
 class SherpaModelManager {
-  static const String modelId =
-      'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17';
+  // Keep the original English model identity and directory layout unchanged.
+  static const String modelId = TeleprompterSpeechModelRegistry.english.id;
+  static const TeleprompterSpeechModel _model =
+      TeleprompterSpeechModelRegistry.english;
 
   static const String _verificationMarker = '.download-verified';
-
   static const String _stagingSuffix = '.staging';
-
   static const String _backupSuffix = '.backup';
 
-  static const List<_SherpaDownloadFile> _files = [
-    _SherpaDownloadFile(
-      name: 'encoder-epoch-99-avg-1.int8.onnx',
-      expectedSha256:
-          '3810755ce7c3ab26b42a8bcf39d191308fa27fb0f53358823ba46141d03b7eb3',
-      expectedSize: 42845182,
-    ),
-    _SherpaDownloadFile(
-      name: 'decoder-epoch-99-avg-1.int8.onnx',
-      expectedSha256:
-          '21e2a2acd961b3ac72f55be2f10f1a285e1b0b0ba010d7c0b6eab141411b163c',
-      expectedSize: 539499,
-    ),
-    _SherpaDownloadFile(
-      name: 'joiner-epoch-99-avg-1.int8.onnx',
-      expectedSha256:
-          'e085d73b593cf9b0707f370dbd656d58327d3fe36d80d849202ef81df02cb01e',
-      expectedSize: 259572,
-    ),
-    _SherpaDownloadFile(
-      name: 'tokens.txt',
-      expectedSha256: '',
-      expectedSize: 5048,
-    ),
-  ];
+  static const List<TeleprompterSpeechModelFile> _files = _model.files;
 
   // ==========================================================================
   // isInstalled
@@ -215,10 +191,10 @@ class SherpaModelManager {
     final directory = await _modelDirectory();
 
     return SherpaModelFiles(
-      encoder: p.join(directory.path, 'encoder-epoch-99-avg-1.int8.onnx'),
-      decoder: p.join(directory.path, 'decoder-epoch-99-avg-1.int8.onnx'),
-      joiner: p.join(directory.path, 'joiner-epoch-99-avg-1.int8.onnx'),
-      tokens: p.join(directory.path, 'tokens.txt'),
+      encoder: p.join(directory.path, _model.encoderFileName),
+      decoder: p.join(directory.path, _model.decoderFileName),
+      joiner: p.join(directory.path, _model.joinerFileName),
+      tokens: p.join(directory.path, _model.tokensFileName),
     );
   }
 
@@ -401,7 +377,7 @@ class SherpaModelManager {
   // ==========================================================================
   // Immutable expected digests come from a reviewed upstream model revision;
   // Download hosts are never trusted as checksum authorities.
-  _RemoteFileMetadata _expectedMetadata(_SherpaDownloadFile specification) {
+  _RemoteFileMetadata _expectedMetadata(TeleprompterSpeechModelFile specification) {
     return _RemoteFileMetadata(
       size: specification.expectedSize,
       sha256: specification.expectedSha256,
@@ -417,13 +393,13 @@ class SherpaModelManager {
   // ==========================================================================
   Future<void> _downloadFile({
     required http.Client client,
-    required _SherpaDownloadFile specification,
+    required TeleprompterSpeechModelFile specification,
     required File destination,
     required int completedBytes,
     required int totalBytes,
     required void Function(int downloaded, int total)? onProgress,
   }) async {
-    final uri = TeleprompterModelSources.asrFileUri(specification.name);
+    final uri = _model.fileUri(specification.name);
 
     final request = http.Request('GET', uri);
 
@@ -526,7 +502,7 @@ class SherpaModelManager {
   // ==========================================================================
   Future<void> _validateDownloadedFile({
     required File file,
-    required _SherpaDownloadFile specification,
+    required TeleprompterSpeechModelFile specification,
     required _RemoteFileMetadata metadata,
   }) async {
     final actualSize = await file.length();
@@ -775,32 +751,6 @@ class SherpaModelManager {
 
     return Directory(p.join(supportDirectory.path, 'models', modelId));
   }
-}
-
-// ============================================================================
-// _SherpaDownloadFile
-// ============================================================================
-//
-// Purpose:
-//   Describes one file required by the selected Sherpa model.
-//
-//   requirePublishedSha256 distinguishes the three executable ONNX model
-//   components, for which published SHA-256 verification is mandatory, from
-//   auxiliary files such as tokens.txt.
-//
-// ============================================================================
-class _SherpaDownloadFile {
-  final String name;
-
-  final String expectedSha256;
-
-  final int expectedSize;
-
-  const _SherpaDownloadFile({
-    required this.name,
-    required this.expectedSha256,
-    required this.expectedSize,
-  });
 }
 
 // ============================================================================
