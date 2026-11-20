@@ -59,9 +59,9 @@ class TeleprompterSpeechModel {
 
 /// Application-approved models and explicit language-to-model mapping.
 ///
-/// Only approved and fully verified models belong here. French recognition
-/// remains unsupported until the candidate model's precise files, checksums,
-/// vocabulary/hotword behaviour, licences and device performance are verified.
+/// Language mappings are explicitly pinned in this release. French recognition
+/// is enabled for controlled field testing; licensing and device validation
+/// must be completed before a public release.
 abstract final class TeleprompterSpeechModelRegistry {
   static const TeleprompterSpeechModel english =
       TeleprompterSpeechModel(
@@ -109,9 +109,8 @@ abstract final class TeleprompterSpeechModelRegistry {
   // Prepared and pinned French candidate for Issue #24.
   //
   // These SHA-256 values and sizes are from the model publisher's immutable
-  // Hugging Face LFS metadata. The ONNX weights have not yet been downloaded
-  // and independently checked or validated on the Oppo. Do not activate
-  // French in byLanguageTag until the recognition engine switches models.
+  // Hugging Face LFS metadata. Runtime downloads verify each file before
+  // installation. Device and licensing validation remain release blockers.
   static const TeleprompterSpeechModel french =
       TeleprompterSpeechModel(
         id: 'sherpa-onnx-streaming-zipformer-fr-2023-04-14',
@@ -159,14 +158,10 @@ abstract final class TeleprompterSpeechModelRegistry {
         ],
       );
 
-  // Pending association only. Do not use for runtime support checks.
-  static const Map<String, TeleprompterSpeechModel> pendingByLanguageTag = {
-    'fr-FR': french,
-  };
-
-  static const Map<String, TeleprompterSpeechModel> byLanguageTag = {
+   static const Map<String, TeleprompterSpeechModel> byLanguageTag = {
     'en-GB': english,
     'en-US': english,
+    'fr-FR': french,
   };
 
   static TeleprompterSpeechModel? forLanguageTag(String languageTag) =>
