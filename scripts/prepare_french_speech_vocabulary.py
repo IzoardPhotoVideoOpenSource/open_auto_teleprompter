@@ -33,6 +33,13 @@ TRAINING_MODEL_SHA256 = (
     "787932caf5c0adf93e850c18742279142ab33cdff5a6bd1234ad3aca2fc0b998"
 )
 TRAINING_MODEL_BYTES = 244624
+ONNX_TOKENS_BYTES = 4819
+ONNX_TOKENS_SHA256 = (
+    "37fb3f2a7bcb85e5fff3f1f66be04e6fbb05077a22f56d177fe85704e945fb31"
+)
+FRENCH_VOCAB_SHA256 = (
+    "e36bf47b0f5856f75c09073d42b06584c34ab6da32c1df3191f8def158a1bedc"
+)
 
 
 def retrieve(url: str) -> bytes:
@@ -51,6 +58,8 @@ def main() -> None:
         raise RuntimeError("French training bpe.model failed pinned integrity checks")
 
     tokens = retrieve(ONNX_BASE + "tokens.txt")
+    if len(tokens) != ONNX_TOKENS_BYTES or sha256(tokens) != ONNX_TOKENS_SHA256:
+        raise RuntimeError("French ONNX tokens.txt failed pinned integrity checks")
     print(f"French tokens.txt: {len(tokens)} bytes; sha256={sha256(tokens)}")
     rows = tokens.decode("utf-8").splitlines()
     by_id = {}
@@ -78,13 +87,25 @@ def main() -> None:
     finally:
         temporary_model.unlink(missing_ok=True)
 
+    vocabulary_count = processor.get_piece_size()
+    if len(by_id) != vocabulary_count + 2:
+        raise RuntimeError("French ONNX tokens are not vocabulary size + 2")
+    for index in range(vocabulary_count):
+        if by_id[index] != processor.id_to_piece(index):
+            raise RuntimeError(f"French vocabulary mismatch at token {index}")
+    if by_id[vocabulary_count] != "#0" or by_id[vocabulary_count + 1] != "#1":
+        raise RuntimeError("French token special entries are not the expected #0/#1")
+    print("French ONNX tokens match SentencePiece vocabulary and special entries")
+
+    if sha256(vocab.encode("utf-8")) != FRENCH_VOCAB_SHA256:
+        raise RuntimeError("Generated French vocabulary failed pinned integrity check")
+
     vocabulary_path = ASSET_DIR / "bpe.vocab"
     vocabulary_path.write_bytes(vocab.encode("utf-8"))
     print(f"French BPE vocabulary: {processor.get_piece_size()} pieces")
     print(f"Generated {vocabulary_path.relative_to(ROOT)}")
     print(f"Vocabulary SHA256: {sha256(vocab.encode('utf-8'))}")
-    print("Confirm the token file's integrity digest and tokenizer compatibility")
-    print("before adding the French model to the active language registry.")
+    print("French vocabulary and token compatibility verified.")
 
 
 if __name__ == "__main__":
