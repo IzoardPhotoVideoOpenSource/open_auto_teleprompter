@@ -73,6 +73,36 @@ void main() {
     },
   );
 
+  test('French remains unavailable until the model switch is enabled', () async {
+    final input = _FakeAudioInput();
+    final engine = SherpaSpeechEngine(audioInput: input);
+
+    expect(await engine.isModelDownloaded('fr-FR'), isFalse);
+    expect(
+      await engine.prepare('fr-FR'),
+      SpeechResultCode.unsupportedLanguage,
+    );
+    expect(engine.isPrepared, isFalse);
+    expect(input.startCount, 0);
+
+    await engine.dispose();
+  });
+
+  test('French recognition cannot start with the English recognizer', () async {
+    final input = _FakeAudioInput();
+    final engine = SherpaSpeechEngine(audioInput: input);
+    final failure = engine.speechEvents.firstWhere(
+      (event) => event.type == SpeechEventType.failed,
+    );
+
+    await engine.startRecognition('fr-FR');
+    final event = await failure;
+
+    expect(event.resultCode, SpeechResultCode.unsupportedLanguage);
+    expect(input.startCount, 0);
+    await engine.dispose();
+  });
+
   test('recognition cannot start after disposal is requested', () async {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);
