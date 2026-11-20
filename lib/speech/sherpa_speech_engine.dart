@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import 'model_download_event.dart';
 import 'sherpa_bpe_vocab.dart';
 import 'sherpa_model_manager.dart';
+import 'teleprompter_speech_model_registry.dart';
 import 'teleprompter_vad_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
@@ -687,8 +688,8 @@ class SherpaSpeechEngine implements SpeechEngine {
       ),
       tokens: modelFiles.tokens,
       numThreads: 2,
-      modelType: 'zipformer',
-      modelingUnit: 'bpe',
+      modelType: TeleprompterSpeechModelRegistry.english.modelType,
+      modelingUnit: TeleprompterSpeechModelRegistry.english.modelingUnit,
       bpeVocab: bpeVocabPath,
     );
 
@@ -1140,7 +1141,7 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   bool _supportsLanguage(String language) {
-    return language == 'en-GB' || language == 'en-US';
+    return TeleprompterSpeechModelRegistry.forLanguageTag(language) != null;
   }
 
   // ==========================================================================
