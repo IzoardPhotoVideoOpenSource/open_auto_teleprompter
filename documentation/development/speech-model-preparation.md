@@ -69,9 +69,13 @@ hotword tokenisation if its vocabulary does not match the model's output IDs.
    offline. Starting another session reuses the installed model and the
    initialised recogniser as appropriate.
 
-The model manager and bundled-vocabulary installer now accept model
-definitions, but **full language-dependent recogniser switching has not yet
-been implemented**. English is the active runtime baseline.
+The model manager, bundled-vocabulary installer and speech engine now carry
+the resolved model identity through installation checks, download, recogniser
+construction, and reuse. A prepared recogniser cannot be used for a different
+model, and model switching requires stopping recognition first. English remains
+the only *active* runtime language: French is a pinned candidate under
+`pendingByLanguageTag` until we validate the French model on the device and
+enable `fr-FR` deliberately.
 
 ## Upstream procedure for BPE contextual hotwords
 
