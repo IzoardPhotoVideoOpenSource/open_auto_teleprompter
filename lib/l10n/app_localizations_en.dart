@@ -127,6 +127,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teleprompterScriptLanguageEnglishUnitedKingdom => 'English (UK)';
 
   @override
+  String get teleprompterScriptLanguageFrenchFrance => 'French (France)';
+
+  @override
   String get speechModelRequired => 'Speech model required.';
 
   @override
