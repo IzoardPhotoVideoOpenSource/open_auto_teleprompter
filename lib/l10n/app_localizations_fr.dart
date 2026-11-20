@@ -238,6 +238,4 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get currentWordIndicatorExplanation =>
       'Souligner discrètement le mot actuellement suivi par la reconnaissance vocale.';
-
-
 }

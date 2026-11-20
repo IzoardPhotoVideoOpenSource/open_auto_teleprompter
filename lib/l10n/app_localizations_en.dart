@@ -235,6 +235,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get currentWordIndicatorExplanation =>
       'Underline the recognizer’s current word with a subtle marker.';
-
-
 }

@@ -475,8 +475,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Underline the recognizer’s current word with a subtle marker.'**
   String get currentWordIndicatorExplanation;
-
-
 }
 
 class _AppLocalizationsDelegate
