@@ -38,9 +38,16 @@ has been stored, the operating system chooses the initial location.
 
 ## Speech recognition is not ready the first time I use it
 
-Auto Teleprompter downloads the speech-recognition model when it is needed. An
-Internet connection may therefore be required before first use of a supported
-speech language. Once installed, speech recognition itself runs locally.
+Auto Teleprompter downloads both the speech-recognition and Silero
+voice-activity models when they are first needed. An Internet connection is
+required for this initial setup. Once installed and verified, speech following
+runs locally without sending microphone audio to the model download servers.
+
+If a download fails because its original hosting location has changed, open
+**Settings > Advanced** and enter a trusted HTTPS mirror containing the
+**same** model files. Save the source settings and retry. A different or
+corrupted model will be rejected because the files must pass integrity checks.
+You can also use **Restore defaults** to undo a temporary override.
 
 ## My heading or stage direction is being spoken
 

@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import 'model_download_event.dart';
 import 'sherpa_bpe_vocab.dart';
 import 'sherpa_model_manager.dart';
+import 'teleprompter_vad_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
 import 'audio_input.dart';
@@ -59,6 +60,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   bool _audioFailurePending = false;
 
   final SherpaModelManager _modelManager = SherpaModelManager();
+
+  final TeleprompterVadModelManager _vadModelManager =
+      TeleprompterVadModelManager();
 
   final StreamController<SpeechEvent> _speechEventController =
       StreamController<SpeechEvent>.broadcast();
@@ -240,7 +244,8 @@ class SherpaSpeechEngine implements SpeechEngine {
       return false;
     }
 
-    return _modelManager.isInstalled();
+    return await _modelManager.isInstalled() &&
+        await _vadModelManager.isInstalled();
   }
 
   // ==========================================================================
@@ -279,36 +284,49 @@ class SherpaSpeechEngine implements SpeechEngine {
     var startedEmitted = false;
 
     try {
-      await _modelManager.download(
-        onProgress: (downloaded, total) {
-          lastDownloaded = downloaded;
-          lastTotal = total;
+      final needsAsr = !await _modelManager.isInstalled();
+      final needsVad = !await _vadModelManager.isInstalled();
+      final asrBytes = needsAsr ? SherpaModelManager.expectedDownloadBytes : 0;
+      final totalBytes =
+          asrBytes + (needsVad ? TeleprompterVadModelManager.expectedSize : 0);
 
-          if (!startedEmitted) {
-            startedEmitted = true;
+      void onResourceProgress(int downloaded) {
+        lastDownloaded = downloaded;
+        lastTotal = totalBytes;
 
-            _modelDownloadEventController.add(
-              ModelDownloadEvent.started(total: total),
-            );
-          }
-
+        if (!startedEmitted) {
+          startedEmitted = true;
           _modelDownloadEventController.add(
-            ModelDownloadEvent.progress(downloaded: downloaded, total: total),
+            ModelDownloadEvent.started(total: totalBytes),
           );
-        },
-      );
-
-      // A normally functioning download always reports progress. This is
-      // retained as a defensive fallback should the model-manager contract
-      // ever change.
-      if (!startedEmitted) {
+        }
         _modelDownloadEventController.add(
-          ModelDownloadEvent.started(total: lastTotal),
+          ModelDownloadEvent.progress(
+            downloaded: downloaded,
+            total: totalBytes,
+          ),
         );
       }
 
+      if (needsAsr) {
+        await _modelManager.download(
+          onProgress: (downloaded, _) => onResourceProgress(downloaded),
+        );
+      }
+      if (needsVad) {
+        await _vadModelManager.download(
+          onProgress: (downloaded, _) =>
+              onResourceProgress(asrBytes + downloaded),
+        );
+      }
+
+      if (!startedEmitted) {
+        _modelDownloadEventController.add(
+          ModelDownloadEvent.started(total: totalBytes),
+        );
+      }
       _modelDownloadEventController.add(
-        ModelDownloadEvent.completed(total: lastTotal),
+        ModelDownloadEvent.completed(total: totalBytes),
       );
     } on SherpaModelException catch (e) {
       _modelDownloadEventController.add(

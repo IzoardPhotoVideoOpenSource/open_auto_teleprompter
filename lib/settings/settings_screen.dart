@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../language/teleprompter_script_language.dart';
 import '../language/teleprompter_script_language_localizations.dart';
 import '../l10n/app_localizations.dart';
+import '../speech/teleprompter_model_sources.dart';
 import 'application_settings.dart';
 import 'teleprompter_settings.dart';
 import '../widgets/teleprompter_section_heading.dart';
@@ -51,6 +52,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   final TeleprompterSettings _teleprompterSettings = TeleprompterSettings();
 
+  final TeleprompterModelSourceSettings _modelSourceSettings =
+      TeleprompterModelSourceSettings();
+  final TextEditingController _asrSourceController = TextEditingController();
+  final TextEditingController _vadSourceController = TextEditingController();
+
   bool _loading = true;
 
   bool _saving = false;
@@ -90,15 +96,88 @@ class _SettingsScreenState extends State<SettingsScreen> {
   //   runApp() and is supplied by the root application.
   //
   // ==========================================================================
+  @override
+  void dispose() {
+    _asrSourceController.dispose();
+    _vadSourceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveModelSources() async {
+    if (_saving) return;
+    final localizations = AppLocalizations.of(context);
+    setState(() {
+      _saving = true;
+      _errorMessage = '';
+    });
+    try {
+      await _modelSourceSettings.save(
+        TeleprompterModelSources(
+          asrBaseUrl: _asrSourceController.text,
+          vadUrl: _vadSourceController.text,
+        ),
+      );
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(localizations.modelSourceSaved)));
+    } on FormatException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorMessage = error.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorMessage = localizations.modelSourceSaveFailed;
+      });
+    }
+  }
+
+  Future<void> _restoreModelSources() async {
+    if (_saving) return;
+    final localizations = AppLocalizations.of(context);
+    setState(() {
+      _saving = true;
+      _errorMessage = '';
+    });
+    try {
+      await _modelSourceSettings.restoreDefaults();
+      if (!mounted) return;
+      _asrSourceController.text = TeleprompterModelSources.defaultAsrBaseUrl;
+      _vadSourceController.text = TeleprompterModelSources.defaultVadUrl;
+      setState(() {
+        _saving = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(localizations.modelSourceDefaultsRestored)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorMessage = localizations.modelSourceSaveFailed;
+      });
+    }
+  }
+
   Future<void> _loadSettings() async {
     try {
       final defaultTeleprompterScriptLanguageTag = await _teleprompterSettings
           .getDefaultTeleprompterScriptLanguageTag();
+      final modelSources = await _modelSourceSettings.load();
 
       if (!mounted) {
         return;
       }
 
+      _asrSourceController.text = modelSources.asrBaseUrl;
+      _vadSourceController.text = modelSources.vadUrl;
       setState(() {
         _defaultTeleprompterScriptLanguageTag =
             defaultTeleprompterScriptLanguageTag;
@@ -353,6 +432,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             teleprompterScriptLanguageTag,
                           );
                         },
+                ),
+                const SizedBox(height: 28),
+                ExpansionTile(
+                  initiallyExpanded: false,
+                  title: Text(localizations.advancedSettingsTitle),
+                  leading: const Icon(Icons.tune),
+                  childrenPadding: const EdgeInsets.symmetric(vertical: 16),
+                  children: [
+                    Text(localizations.modelSourcesWarning),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _asrSourceController,
+                      enabled: !_saving,
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        labelText: localizations.asrModelSourceLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _vadSourceController,
+                      enabled: !_saving,
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        labelText: localizations.vadModelSourceLabel,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 12,
+                      children: [
+                        FilledButton(
+                          onPressed: _saving ? null : _saveModelSources,
+                          child: Text(localizations.saveModelSources),
+                        ),
+                        OutlinedButton(
+                          onPressed: _saving ? null : _restoreModelSources,
+                          child: Text(localizations.restoreModelSourceDefaults),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
                 if (_saving) ...[
                   const SizedBox(height: 16),

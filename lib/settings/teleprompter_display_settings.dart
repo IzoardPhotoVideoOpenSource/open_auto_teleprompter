@@ -22,7 +22,7 @@ class TeleprompterDisplayPreferences {
 
   static const bool defaultMirrorText = false;
 
-  static const bool defaultShowCurrentWordIndicator = false;
+  static const bool defaultShowCurrentWordIndicator = true;
 
   final double fontSize;
   final double textWidthFraction;

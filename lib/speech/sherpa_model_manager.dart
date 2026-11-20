@@ -1,10 +1,12 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+import 'teleprompter_model_sources.dart';
 
 // ============================================================================
 // SherpaModelFiles
@@ -86,8 +88,8 @@ class SherpaModelException implements Exception {
 //   Downloads, verifies, installs and removes the Sherpa speech-recognition
 //   model used by Auto Teleprompter.
 //
-//   Model integrity information is obtained from Hugging Face at download
-//   time rather than being compiled into the application.
+//   Expected ONNX model digests are pinned in the application. A replacement
+//   download server cannot alter trusted checksums.
 //
 //   Installation is transactional:
 //
@@ -121,13 +123,10 @@ class SherpaModelManager {
   static const String modelId =
       'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17';
 
-  static const String _repository =
-      'csukuangfj/'
-      'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17';
-
-  static const String _revision = 'main';
-
   static const String _verificationMarker = '.download-verified';
+
+  final TeleprompterModelSourceSettings _sourceSettings =
+      TeleprompterModelSourceSettings();
 
   static const String _stagingSuffix = '.staging';
 
@@ -136,17 +135,27 @@ class SherpaModelManager {
   static const List<_SherpaDownloadFile> _files = [
     _SherpaDownloadFile(
       name: 'encoder-epoch-99-avg-1.int8.onnx',
-      requirePublishedSha256: true,
+      expectedSha256:
+          '3810755ce7c3ab26b42a8bcf39d191308fa27fb0f53358823ba46141d03b7eb3',
+      expectedSize: 42845182,
     ),
     _SherpaDownloadFile(
       name: 'decoder-epoch-99-avg-1.int8.onnx',
-      requirePublishedSha256: true,
+      expectedSha256:
+          '21e2a2acd961b3ac72f55be2f10f1a285e1b0b0ba010d7c0b6eab141411b163c',
+      expectedSize: 539499,
     ),
     _SherpaDownloadFile(
       name: 'joiner-epoch-99-avg-1.int8.onnx',
-      requirePublishedSha256: true,
+      expectedSha256:
+          'e085d73b593cf9b0707f370dbd656d58327d3fe36d80d849202ef81df02cb01e',
+      expectedSize: 259572,
     ),
-    _SherpaDownloadFile(name: 'tokens.txt', requirePublishedSha256: false),
+    _SherpaDownloadFile(
+      name: 'tokens.txt',
+      expectedSha256: '',
+      expectedSize: 5048,
+    ),
   ];
 
   // ==========================================================================
@@ -162,6 +171,9 @@ class SherpaModelManager {
   //   Normal startup therefore requires no network access and does not need
   //   to recalculate hashes for the large model files.
   //
+  static int get expectedDownloadBytes =>
+      _files.fold<int>(0, (total, file) => total + file.expectedSize);
+
   // ==========================================================================
   Future<bool> isInstalled() async {
     await _recoverInterruptedSwap();
@@ -221,7 +233,7 @@ class SherpaModelManager {
   //   Downloads and transactionally installs a complete fresh copy of the
   //   current Sherpa model.
   //
-  //   Hugging Face metadata is retrieved before each file is downloaded.
+  //   Expected ONNX digests come from the reviewed model revision.
   //
   //   Encoder, decoder and joiner must have a published SHA-256 value.
   //   tokens.txt is always size-checked and is also hash-checked if Hugging
@@ -251,20 +263,17 @@ class SherpaModelManager {
     await stagingDirectory.create(recursive: true);
 
     final client = http.Client();
+    final sources = await _sourceSettings.load();
 
     try {
       // ---------------------------------------------------------------------
-      // Retrieve current published metadata for all required files before
-      // downloading the model.
+      // Use a fixed integrity manifest, independent of download mirrors.
       // ---------------------------------------------------------------------
 
       final metadata = <String, _RemoteFileMetadata>{};
 
       for (final specification in _files) {
-        metadata[specification.name] = await _fetchMetadata(
-          client,
-          specification,
-        );
+        metadata[specification.name] = _expectedMetadata(specification);
       }
 
       final totalBytes = metadata.values.fold<int>(
@@ -289,6 +298,7 @@ class SherpaModelManager {
 
         await _downloadFile(
           client: client,
+          sources: sources,
           specification: specification,
           destination: stagedFile,
           completedBytes: completedBytes,
@@ -389,145 +399,17 @@ class SherpaModelManager {
   // ==========================================================================
   //
   // Purpose:
-  //   Retrieves Hugging Face's currently published metadata for one required
-  //   model file.
+  //   Returns the fixed integrity manifest for one required model file.
   //
-  //   For Git-LFS-backed model files, lfs.oid contains the published SHA-256
-  //   content identifier.
+  //   Alternate download hosts never supply trusted checksums.
   //
   // ==========================================================================
-  Future<_RemoteFileMetadata> _fetchMetadata(
-    http.Client client,
-    _SherpaDownloadFile specification,
-  ) async {
-    final uri = Uri.parse(
-      'https://huggingface.co/'
-      'api/models/'
-      '$_repository/'
-      'paths-info/'
-      '$_revision',
-    );
-
-    http.Response response;
-
-    try {
-      response = await client.post(
-        uri,
-        headers: const {'Accept': 'application/json'},
-        body: {'paths': specification.name, 'expand': 'false'},
-      );
-    } on SocketException catch (e) {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.network,
-        message:
-            'Unable to contact the speech-model server: '
-            '${e.message}',
-        fileName: specification.name,
-      );
-    } on http.ClientException catch (e) {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.network,
-        message:
-            'Unable to contact the speech-model server: '
-            '${e.message}',
-        fileName: specification.name,
-      );
-    }
-
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.server,
-        message:
-            'The speech-model server returned HTTP '
-            '${response.statusCode} while checking '
-            '${specification.name}.',
-        fileName: specification.name,
-        statusCode: response.statusCode,
-      );
-    }
-
-    dynamic decoded;
-
-    try {
-      decoded = jsonDecode(response.body);
-    } on FormatException {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.metadata,
-        message:
-            'The speech-model server returned invalid metadata for '
-            '${specification.name}.',
-        fileName: specification.name,
-      );
-    }
-
-    if (decoded is! List || decoded.isEmpty) {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.metadata,
-        message:
-            'The speech-model server returned no metadata for '
-            '${specification.name}.',
-        fileName: specification.name,
-      );
-    }
-
-    Map<String, dynamic>? entry;
-
-    for (final value in decoded) {
-      if (value is Map<String, dynamic> &&
-          value['type'] == 'file' &&
-          value['path'] == specification.name) {
-        entry = value;
-        break;
-      }
-    }
-
-    if (entry == null) {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.metadata,
-        message:
-            'The speech-model metadata did not contain '
-            '${specification.name}.',
-        fileName: specification.name,
-      );
-    }
-
-    final sizeValue = entry['size'];
-
-    if (sizeValue is! num || sizeValue <= 0) {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.metadata,
-        message:
-            'The speech-model server returned an invalid size for '
-            '${specification.name}.',
-        fileName: specification.name,
-      );
-    }
-
-    String publishedSha256 = '';
-
-    final lfs = entry['lfs'];
-
-    if (lfs is Map<String, dynamic>) {
-      final oid = lfs['oid'];
-
-      if (oid is String && _looksLikeSha256(oid)) {
-        publishedSha256 = oid.toLowerCase();
-      }
-    }
-
-    if (specification.requirePublishedSha256 && publishedSha256.isEmpty) {
-      throw SherpaModelException(
-        failure: SherpaModelFailure.metadata,
-        message:
-            'The speech-model server did not publish a SHA-256 '
-            'value for ${specification.name}.',
-        fileName: specification.name,
-      );
-    }
-
+  // Immutable expected digests come from a reviewed upstream model revision;
+  // user-configured download mirrors are never trusted as checksum authorities.
+  _RemoteFileMetadata _expectedMetadata(_SherpaDownloadFile specification) {
     return _RemoteFileMetadata(
-      size: sizeValue.toInt(),
-      sha256: publishedSha256,
+      size: specification.expectedSize,
+      sha256: specification.expectedSha256,
     );
   }
 
@@ -535,28 +417,19 @@ class SherpaModelManager {
   // _downloadFile
   // ==========================================================================
   //
-  // Purpose:
-  //   Downloads one model file directly into the staging directory.
-  //
-  //   Progress is reported cumulatively across the complete model rather than
-  //   separately for each individual file.
+  // Downloads one model file from the selected HTTPS mirror.
   //
   // ==========================================================================
   Future<void> _downloadFile({
     required http.Client client,
+    required TeleprompterModelSources sources,
     required _SherpaDownloadFile specification,
     required File destination,
     required int completedBytes,
     required int totalBytes,
     required void Function(int downloaded, int total)? onProgress,
   }) async {
-    final uri = Uri.parse(
-      'https://huggingface.co/'
-      '$_repository/'
-      'resolve/'
-      '$_revision/'
-      '${specification.name}',
-    );
+    final uri = sources.asrFileUri(specification.name);
 
     final request = http.Request('GET', uri);
 
@@ -615,6 +488,13 @@ class SherpaModelManager {
         sink.add(chunk);
 
         fileBytes += chunk.length;
+        if (fileBytes > specification.expectedSize) {
+          throw SherpaModelException(
+            failure: SherpaModelFailure.integrity,
+            message: '${specification.name} exceeded its expected size.',
+            fileName: specification.name,
+          );
+        }
 
         onProgress?.call(completedBytes + fileBytes, totalBytes);
       }
@@ -646,10 +526,8 @@ class SherpaModelManager {
   // Purpose:
   //   Validates one newly downloaded staging file before installation.
   //
-  //   Every file is checked against the size published by Hugging Face.
-  //
-  //   If Hugging Face publishes a SHA-256 for the file, the locally computed
-  //   SHA-256 must also match.
+  //   All files are size-checked, ONNX weights use fixed SHA-256 digests,
+  //   and tokens.txt must match the bundled BPE vocabulary exactly.
   //
   // ==========================================================================
   Future<void> _validateDownloadedFile({
@@ -669,11 +547,8 @@ class SherpaModelManager {
       );
     }
 
-    if (metadata.sha256.isEmpty) {
-      // No SHA-256 was published for this file.
-      //
-      // This is permitted only for files such as tokens.txt for which
-      // requirePublishedSha256 is false.
+    if (metadata.sha256.isEmpty && specification.name == 'tokens.txt') {
+      await _verifyTokensAgainstBundledVocabulary(file);
       return;
     }
 
@@ -702,6 +577,43 @@ class SherpaModelManager {
   //   directory has been successfully moved into place.
   //
   // ==========================================================================
+  // Validate all tokens and indices against the vocabulary embedded in
+  // the signed application. A mirror cannot change token meanings.
+  Future<void> _verifyTokensAgainstBundledVocabulary(File file) async {
+    const assetPath =
+        'assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab';
+    final vocabulary = await rootBundle.loadString(assetPath);
+    final units = vocabulary
+        .split('\n')
+        .where((line) => line.isNotEmpty)
+        .map((line) => line.split('\t').first)
+        .toList();
+    final tokenLines = await file.readAsLines();
+    var valid = tokenLines.length == units.length + 2;
+    if (valid) {
+      for (var index = 0; index < units.length; index++) {
+        if (tokenLines[index] != '${units[index]} $index') {
+          valid = false;
+          break;
+        }
+      }
+    }
+    if (valid) {
+      valid =
+          tokenLines[units.length] == '#0 ${units.length}' &&
+          tokenLines[units.length + 1] == '#1 ${units.length + 1}';
+    }
+    if (!valid) {
+      await file.delete();
+      throw const SherpaModelException(
+        failure: SherpaModelFailure.integrity,
+        message:
+            'Speech model tokens.txt does not match the bundled vocabulary.',
+        fileName: 'tokens.txt',
+      );
+    }
+  }
+
   Future<void> _installStagedModel({
     required Directory currentDirectory,
     required Directory stagingDirectory,
@@ -856,19 +768,6 @@ class SherpaModelManager {
   }
 
   // ==========================================================================
-  // _looksLikeSha256
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Performs basic validation of a SHA-256 identifier received from the
-  //   remote model metadata service.
-  //
-  // ==========================================================================
-  bool _looksLikeSha256(String value) {
-    return RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(value);
-  }
-
-  // ==========================================================================
   // _modelDirectory
   // ==========================================================================
   //
@@ -899,11 +798,14 @@ class SherpaModelManager {
 class _SherpaDownloadFile {
   final String name;
 
-  final bool requirePublishedSha256;
+  final String expectedSha256;
+
+  final int expectedSize;
 
   const _SherpaDownloadFile({
     required this.name,
-    required this.requirePublishedSha256,
+    required this.expectedSha256,
+    required this.expectedSize,
   });
 }
 

@@ -130,7 +130,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speechModelRequired => 'Speech model required.';
 
   @override
-  String get downloadingSpeechModel => 'Downloading speech model...';
+  String get downloadingSpeechModel => 'Downloading speech resources…';
 
   @override
   String get ready => 'Ready.';
@@ -186,10 +186,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speechModelDownloadExplanation =>
-      'The speech recognition model must be downloaded before voice-controlled prompting can be used.';
+      'Speech recognition and voice activity detection models must be downloaded before voice-controlled prompting can be used. Once installed, they work offline.';
 
   @override
-  String get downloadSpeechModelButton => 'Download Speech Model';
+  String get downloadSpeechModelButton => 'Download Speech Models';
 
   @override
   String get startButton => 'Start';
@@ -235,4 +235,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get currentWordIndicatorExplanation =>
       'Underline the recognizer’s current word with a subtle marker.';
+
+  @override
+  String get advancedSettingsTitle => 'Advanced';
+
+  @override
+  String get modelSourcesWarning =>
+      'Change download locations only if the defaults are unavailable. Use trusted HTTPS mirrors containing the identical model files; downloaded files are checked against fixed SHA-256 hashes.';
+
+  @override
+  String get asrModelSourceLabel =>
+      'Speech recognition model directory (HTTPS)';
+
+  @override
+  String get vadModelSourceLabel => 'Silero VAD model file (HTTPS)';
+
+  @override
+  String get saveModelSources => 'Save model sources';
+
+  @override
+  String get restoreModelSourceDefaults => 'Restore defaults';
+
+  @override
+  String get modelSourceSaved =>
+      'Model sources saved. Future downloads will use these locations.';
+
+  @override
+  String get modelSourceDefaultsRestored => 'Default model sources restored.';
+
+  @override
+  String get modelSourceSaveFailed => 'Unable to save model download sources.';
 }

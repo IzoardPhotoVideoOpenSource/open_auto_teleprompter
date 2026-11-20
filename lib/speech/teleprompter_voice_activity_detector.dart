@@ -1,9 +1,8 @@
-import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
+
+import 'teleprompter_vad_model_manager.dart';
 
 // A model-state transition, timed by processed audio samples rather than the
 // wall clock. Silero's speech/silence thresholds introduce detection latency,
@@ -70,7 +69,8 @@ class TeleprompterVadTransitionTracker {
 class TeleprompterVoiceActivityDetector {
   static const sampleRate = 16000;
   static const windowSize = 512;
-  static const assetPath = 'assets/vad/silero_vad.onnx';
+  final TeleprompterVadModelManager _modelManager =
+      TeleprompterVadModelManager();
 
   sherpa.VoiceActivityDetector? _vad;
   final Float32List _pending = Float32List(windowSize);
@@ -100,19 +100,10 @@ class TeleprompterVoiceActivityDetector {
   Future<bool> prepare() async {
     if (_vad != null) return true;
     try {
-      final bytes = await rootBundle.load(assetPath);
-      final directory = await getApplicationSupportDirectory();
-      final modelFile = File('${directory.path}/silero_vad.onnx');
-      if (!await modelFile.exists() ||
-          await modelFile.length() != bytes.lengthInBytes) {
-        await modelFile.writeAsBytes(
-          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-          flush: true,
-        );
-      }
+      final modelPath = await _modelManager.getInstalledPath();
       final config = sherpa.VadModelConfig(
         sileroVad: sherpa.SileroVadModelConfig(
-          model: modelFile.path,
+          model: modelPath,
           threshold: 0.5,
           minSpeechDuration: 0.25,
           minSilenceDuration: 0.5,

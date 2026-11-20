@@ -4,6 +4,8 @@ import 'package:auto_teleprompter/speech/audio_input.dart';
 import 'package:auto_teleprompter/speech/sherpa_speech_engine.dart';
 import 'package:auto_teleprompter/speech/speech_event.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 class _FakeAudioInput implements AudioInput {
   int startCount = 0;
@@ -30,6 +32,12 @@ class _FakeAudioInput implements AudioInput {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   test('disposing an unprepared engine releases audio exactly once', () async {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);
