@@ -11,7 +11,10 @@ class TeleprompterSpeechModelFile {
   });
 }
 
-/// A version-pinned speech-recognition model descriptor.\n///\n/// Only models in [TeleprompterSpeechModelRegistry.byLanguageTag] are currently\n/// enabled for application recognition.
+/// A version-pinned speech-recognition model descriptor.
+///
+/// Only models in [TeleprompterSpeechModelRegistry.byLanguageTag] are currently
+/// enabled for application recognition.
 ///
 /// Language tags do not determine filenames or URLs. Several language tags
 /// may resolve to this same identity and share the same installed model.
