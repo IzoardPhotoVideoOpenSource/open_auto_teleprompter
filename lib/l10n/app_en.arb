@@ -62,6 +62,7 @@
   "selectedScriptContainsNoSpokenText": "The selected teleprompter script contains no spoken text.",
   "unableToLoadSelectedScript": "Unable to load the selected teleprompter script.",
   "teleprompterScriptLanguageEnglishUnitedKingdom": "English (UK)",
+  "teleprompterScriptLanguageFrenchFrance": "French (France)",
   "speechModelRequired": "Speech model required.",
   "downloadingSpeechModel": "Downloading speech resources…",
   "ready": "Ready.",
