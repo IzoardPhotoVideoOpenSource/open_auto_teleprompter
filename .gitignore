@@ -38,6 +38,9 @@ migrate_working_dir/
 .venv-docs/
 build/user-guide/
 
+# Python Environment
+.venv/
+
 # Symbolication related
 app.*.symbols
 
