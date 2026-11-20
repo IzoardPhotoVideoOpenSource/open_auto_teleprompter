@@ -79,7 +79,7 @@ def main() -> None:
         temporary_model.unlink(missing_ok=True)
 
     vocabulary_path = ASSET_DIR / "bpe.vocab"
-    vocabulary_path.write_text(vocab, encoding="utf-8", newline="\n")
+    vocabulary_path.write_bytes(vocab.encode("utf-8"))
     print(f"French BPE vocabulary: {processor.get_piece_size()} pieces")
     print(f"Generated {vocabulary_path.relative_to(ROOT)}")
     print(f"Vocabulary SHA256: {sha256(vocab.encode('utf-8'))}")
