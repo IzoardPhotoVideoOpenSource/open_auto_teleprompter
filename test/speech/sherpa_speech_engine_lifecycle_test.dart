@@ -73,13 +73,13 @@ void main() {
     },
   );
 
-  test('French remains unavailable until the model switch is enabled', () async {
+  test('unsupported language is rejected before model initialization', () async {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);
 
-    expect(await engine.isModelDownloaded('fr-FR'), isFalse);
+    expect(await engine.isModelDownloaded('de-DE'), isFalse);
     expect(
-      await engine.prepare('fr-FR'),
+      await engine.prepare('de-DE'),
       SpeechResultCode.unsupportedLanguage,
     );
     expect(engine.isPrepared, isFalse);
@@ -88,14 +88,14 @@ void main() {
     await engine.dispose();
   });
 
-  test('French recognition cannot start with the English recognizer', () async {
+  test('unsupported recognition cannot start microphone capture', () async {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);
     final failure = engine.speechEvents.firstWhere(
       (event) => event.type == SpeechEventType.failed,
     );
 
-    await engine.startRecognition('fr-FR');
+    await engine.startRecognition('de-DE');
     final event = await failure;
 
     expect(event.resultCode, SpeechResultCode.unsupportedLanguage);
