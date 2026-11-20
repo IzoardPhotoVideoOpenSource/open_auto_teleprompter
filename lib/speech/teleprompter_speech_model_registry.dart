@@ -11,7 +11,7 @@ class TeleprompterSpeechModelFile {
   });
 }
 
-/// A tested speech-recognition model supplied by an application release.
+/// A version-pinned speech-recognition model descriptor.\n///\n/// Only models in [TeleprompterSpeechModelRegistry.byLanguageTag] are currently\n/// enabled for application recognition.
 ///
 /// Language tags do not determine filenames or URLs. Several language tags
 /// may resolve to this same identity and share the same installed model.
@@ -102,6 +102,64 @@ abstract final class TeleprompterSpeechModelRegistry {
           ),
         ],
       );
+
+  // Prepared and pinned French candidate for Issue #24.
+  //
+  // These SHA-256 values and sizes are from the model publisher's immutable
+  // Hugging Face LFS metadata. The ONNX weights have not yet been downloaded
+  // and independently checked or validated on the Oppo. Do not activate
+  // French in byLanguageTag until the recognition engine switches models.
+  static const TeleprompterSpeechModel french =
+      TeleprompterSpeechModel(
+        id: 'sherpa-onnx-streaming-zipformer-fr-2023-04-14',
+        sourceBaseUrl:
+            'https://huggingface.co/shaojieli/'
+            'sherpa-onnx-streaming-zipformer-fr-2023-04-14/'
+            'resolve/3db9565d9633758d6b87b9a7b3dc09ebfb6b2c73/',
+        encoderFileName:
+            'encoder-epoch-29-avg-9-with-averaged-model.int8.onnx',
+        decoderFileName:
+            'decoder-epoch-29-avg-9-with-averaged-model.onnx',
+        joinerFileName:
+            'joiner-epoch-29-avg-9-with-averaged-model.int8.onnx',
+        tokensFileName: 'tokens.txt',
+        modelType: 'zipformer',
+        modelingUnit: 'bpe',
+        bpeVocabularyAsset:
+            'assets/speech/fr/'
+            'sherpa-onnx-streaming-zipformer-fr-2023-04-14/bpe.vocab',
+        files: [
+          TeleprompterSpeechModelFile(
+            name: 'encoder-epoch-29-avg-9-with-averaged-model.int8.onnx',
+            expectedSha256:
+                '47a94a7fdc8dff63d708be4ea0535747640224467f91e238311f1ddbdd09327e',
+            expectedSize: 126655903,
+          ),
+          TeleprompterSpeechModelFile(
+            name: 'decoder-epoch-29-avg-9-with-averaged-model.onnx',
+            expectedSha256:
+                '3ef2840b684440e26382af87b2174d25732a9f113f1965cd8abba7ffc5d033fb',
+            expectedSize: 2092272,
+          ),
+          TeleprompterSpeechModelFile(
+            name: 'joiner-epoch-29-avg-9-with-averaged-model.int8.onnx',
+            expectedSha256:
+                'fc2f3bb851a15a532c6f2422d53eecd1ca949f12b0897e07a852021c30481711',
+            expectedSize: 259572,
+          ),
+          TeleprompterSpeechModelFile(
+            name: 'tokens.txt',
+            expectedSha256:
+                '37fb3f2a7bcb85e5fff3f1f66be04e6fbb05077a22f56d177fe85704e945fb31',
+            expectedSize: 4819,
+          ),
+        ],
+      );
+
+  // Pending association only. Do not use for runtime support checks.
+  static const Map<String, TeleprompterSpeechModel> pendingByLanguageTag = {
+    'fr-FR': french,
+  };
 
   static const Map<String, TeleprompterSpeechModel> byLanguageTag = {
     'en-GB': english,
