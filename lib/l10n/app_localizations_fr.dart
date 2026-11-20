@@ -130,6 +130,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Anglais (Royaume-Uni)';
 
   @override
+  String get teleprompterScriptLanguageFrenchFrance => 'Français (France)';
+
+  @override
   String get speechModelRequired => 'Modèle de reconnaissance vocale requis.';
 
   @override
