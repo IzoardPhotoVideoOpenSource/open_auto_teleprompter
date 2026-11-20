@@ -51,6 +51,10 @@ These are **candidate claims**, not a final verified release feature list.
 
 The selected project licence is **GPL-3.0-or-later**, pending final compliance review and publication. Issue #23 is complete: both ONNX models download at runtime, with pinned checksums; the small `bpe.vocab` remains bundled. Audit first- and third-party assets, code and transitive dependencies, particularly sherpa-onnx, Silero VAD, the specific streaming Zipformer model and vocabulary, downloadable weights and any fonts/media. See [licensing audit](LICENSING_AUDIT.md). Document attribution, source links, copyright notices and whether models may be bundled or downloaded. **Do not make the repository public or redistribute models on assumptions.**
 
+### Multilingual speech recognition — [#24](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/24)
+
+**Release blocker and next implementation issue.** Establish a language-to-model registry, preserve English operation, and integrate and field-test a French streaming ASR model. The release goal is **English and French speech following for teleprompter scripts**, independently of the application's interface languages. Reuse the language-independent Silero VAD. Complete this before the final model provenance and redistribution sign-off under #14; #14 remains open while #24 is implemented.
+
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
 Decide what Release 1.0 promises (Android device/OS coverage; interface and recognition languages; microphone paths; tested versus experimental configurations). Produce a versioned, reproducible GitHub Release with a build users can install without setting up Flutter; establish APK signing/key custody and release tests. Document how required models are obtained, network requirements and first-run setup.
@@ -95,7 +99,7 @@ Prepare bug-report guidance and an issue triage approach; collect installation d
 
 ## 6. Dependencies and recommended sequence
 
-1. **First:** resolve licensing/permissions (#14) and establish exact support/release distribution scope (#15).
+1. **First:** implement language-aware speech recognition and French model support (#24), then finish the licensing/permissions audit of both actual models (#14), and establish exact distribution/support scope (#15).
 2. Build the reusable public-facing foundation: feature inventory and README (#16), guide and screenshots (#17), repository and contributor/privacy readiness (#18).
 3. Prepare the product demo (#19). The development-story video (#20) is valuable, but should not hold up a safe, usable release.
 4. Finalise launch announcements and audience-specific links (#21).
@@ -106,6 +110,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 
 ## 7. Release checklist
 
+- [ ] English and French teleprompter-script speech recognition implemented and validated independently of interface language (#24).
 - [ ] Project licence selected and published; redistribution audit complete.
 - [ ] Third-party notices and model/source rights accounted for.
 - [ ] Supported and untested configurations clearly labelled.
@@ -127,6 +132,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-19 | Use the existing MkDocs user guide as a starting point rather than rewriting it from scratch | Working plan |
 | 2026-11-19 | Selected GPL-3.0-or-later for original application code; release-specific attribution and compatibility audit #14 still in progress | Agreed, audit open |
 | 2026-11-19 | Both ASR and Silero VAD models download at runtime with pinned integrity checks and configurable HTTPS sources (issue #23); clean-install/device validation passed | Implemented; final APK licence/provenance audit outstanding |
+| 2026-11-20 | Require English and French teleprompter-script speech recognition in 1.0; implement model registry under #24 before completing #14; UI language is a separate capability | Agreed; implementation open |
 | 2026-11-19 | Platform coverage, package signing and public launch date | Open |
 | 2026-11-19 | Created the Public Release 1.0 milestone and assigned release issues | Completed |
 
