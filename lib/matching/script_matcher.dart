@@ -258,7 +258,24 @@ class ScriptMatcher {
       return MatchResult.noMatch;
     }
 
-    final candidates = _candidateWordIndices(recoveryLookaheadWindow + 1);
+    // A phrase can begin just behind the confirmed word while its newer
+    // words are still being recognised. Include that overlap when checking
+    // uniqueness; otherwise a repeated phrase later in the script can look
+    // unique and cause an incorrect distant jump.
+    const longestRecoveryPhrase = 4;
+    final firstOverlappingIndex = (_currentWordIndex -
+            (longestRecoveryPhrase - 1))
+        .clamp(0, document.wordCount)
+        .toInt();
+    final candidates = <int>[
+      for (
+        var index = firstOverlappingIndex;
+        index < _currentWordIndex;
+        index++
+      )
+        if (_isMatchableWordIndex(index)) index,
+      ..._candidateWordIndices(recoveryLookaheadWindow + 1),
+    ];
 
     // Try the stronger four-word evidence first. If it is unavailable, a
     // unique three-word phrase containing a substantial word can also
