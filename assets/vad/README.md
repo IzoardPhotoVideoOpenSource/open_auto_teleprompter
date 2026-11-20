@@ -2,8 +2,8 @@
 
 Issue #23 replaces build-time embedding of `silero_vad.onnx` with a verified
 runtime download. The application obtains the required Silero VAD v4 model from
-the default sherpa-onnx release URL, or from a user-configured HTTPS mirror
-under Settings > Advanced.
+the fixed sherpa-onnx release URL defined in application code. Changing the
+model source requires a tested application release.
 
 The model is checked against an expected size of 643854 bytes and a fixed
 SHA-256 digest:
@@ -16,7 +16,7 @@ continues to run entirely offline after installation.
 The old developer-only `scripts/prepare_silero_vad.sh` is no longer
 required for builds after this issue is merged. An existing previously bundled
 VAD file in the app support directory can be reused if its hash matches.
-See `documentation/user/settings.md` for overriding model download locations.
+See `documentation/user/settings.md` for model download behaviour.
 
 The Silero VAD weights are copyright their original authors and subject to
 the MIT licence; see the attribution inventory in
