@@ -3,7 +3,7 @@
 **Status:** In progress — **not** a release sign-off.  
 **Issue:** [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)  
 **Related implementation:** [#23 — runtime VAD download and configurable model sources](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/23)  
-**Source checked:** repository's `main` as inspected on 2026-11-19, including `pubspec.yaml`, `pubspec.lock`, `lib/speech/sherpa_model_manager.dart`, `lib/speech/sherpa_bpe_vocab.dart`, `lib/speech/teleprompter_voice_activity_detector.dart`, and Android Gradle configuration.
+**Source checked:** Issue #14 branch after integrating `main` through Issue #23 (2026-11-20), including `pubspec.yaml`, `pubspec.lock`, `lib/speech/sherpa_model_manager.dart`, `lib/speech/teleprompter_vad_model_manager.dart`, `lib/speech/teleprompter_model_sources.dart`, `lib/speech/sherpa_bpe_vocab.dart`, and Android Gradle configuration.
 
 ## Chosen project licence
 
@@ -13,14 +13,14 @@ The maintainer has selected **GNU General Public License version 3 or any later 
 
 Reference: https://www.apache.org/licenses/GPL-compatibility.html and https://www.gnu.org/licenses/license-compatibility.html
 
-## Model delivery — actual code versus planned release
+## Model delivery — implemented in Issue #23
 
-| Resource | Current code (as audited) | Release intention after #23 | Upstream licensing / obligation |
+| Resource | Current code (as audited) | Integrity and provenance evidence | Upstream licensing / obligation |
 | --- | --- | --- | --- |
-| Zipformer streaming ASR encoder, decoder and joiner (`.int8.onnx`) | **Downloaded at runtime**, not bundled | Same; download from configurable trusted source with strong integrity checks | Model card identifies **Apache-2.0**. Provide source, model licence attribution and any accompanying notices even when files are user-downloaded. |
-| Zipformer `tokens.txt` | **Downloaded at runtime** | Same | Treat as part of the same model; verify provenance and notices. |
-| Zipformer `bpe.vocab` | **Bundled** Flutter asset, copied to app support directory | Presumed still bundled (not in #23 scope) | Record its exact source and confirm licence/copyright; model card alone is not a hash/provenance record for the particular committed file. |
-| Silero `silero_vad.onnx` | **Downloaded by build-time script then bundled**; loaded from Flutter asset | **Downloaded at runtime** after #23, no model weights in APK | Silero upstream is MIT; include copyright and licence notice in distribution/information shown to user. Verify fixed file hash, revision and provenance. |
+| Zipformer streaming ASR encoder, decoder and joiner (`.int8.onnx`) | **Downloaded at runtime**, not bundled | Fixed SHA-256 digests and lengths in `SherpaModelManager`; default Hugging Face source pinned to revision `d42f2d9f7ca24806fb667456a18a9f1b60f70d16`. Independent upstream-file comparison still outstanding. | Model card identifies **Apache-2.0**. Provide source, model licence attribution and any accompanying notices even when files are user-downloaded. |
+| Zipformer `tokens.txt` | **Downloaded at runtime** | Exact size 5,048 bytes; validated against bundled `bpe.vocab` tokens, not a separately pinned SHA-256 digest. | Treat as part of the same model; verify provenance and notices. |
+| Zipformer `bpe.vocab` | **Bundled** Flutter asset, copied to app support directory | Exact committed file still requires source-of-origin comparison, hash record and licensing evidence. | Record its exact source and confirm licence/copyright; model card alone is not a hash/provenance record for the particular committed file. |
+| Silero `silero_vad.onnx` | **Downloaded at runtime**, not bundled as an asset | Fixed expected size **643,854 bytes** and SHA-256 `9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6`; sourced from `k2-fsa/sherpa-onnx` `asr-models` GitHub release; independently compare exact upstream version/conversion. | Silero upstream is MIT; include copyright and licence notice in distribution/information shown to user. Verify fixed file hash, revision and provenance. |
 | sherpa-onnx runtime + native libraries | Flutter/Dart packages plus platform binaries in application | Remain included in binary distribution | sherpa-onnx Apache-2.0; also inventory native ONNX Runtime and included third-party components/notices at the **actual binary** level. |
 | Flutter engine, Dart runtime, third-party Flutter packages | Included via Flutter build | Same | BSD-3-Clause and per-component licences; inspect generated notices and platform dependencies. |
 
@@ -32,6 +32,8 @@ Relevant sources:
 - Silero licence: https://github.com/snakers4/silero-vad/blob/master/LICENSE
 - Silero model licence clarification: https://github.com/snakers4/silero-vad/discussions/817
 - sherpa-onnx: https://github.com/k2-fsa/sherpa-onnx
+
+The default ASR model source is `https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/resolve/d42f2d9f7ca24806fb667456a18a9f1b60f70d16/`. The default VAD source is `https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx`. Alternative HTTPS sources are user-configurable, but expected ONNX checksums remain fixed in code. The successful on-device fresh-install test of #23 verifies actual download and recognition, **not** upstream authorship or permission.
 
 ## Dart/Flutter dependency inventory
 
@@ -61,7 +63,7 @@ LicenseRegistry: https://api.flutter.dev/flutter/foundation/LicenseRegistry-clas
 
 ## Native binary / packaging audit — still required
 
-A GitHub repository inspection cannot prove what a specific APK contains. On the maintainer's Mac, after #23 is implemented and the release build process is settled:
+A GitHub repository inspection cannot prove what a specific APK contains. On the maintainer's Mac, now that #23 is implemented and once the release build process is settled:
 
 1. Build an actual **release** APK/AAB on the intended Flutter/Android toolchain (not just a debug build). Record toolchain versions, release ref, hashes and signing identity as appropriate.
 2. Inspect its packaged `lib/**` shared libraries, APK assets and manifests; enumerate bundled native frameworks and vendored AAR files.
@@ -92,7 +94,8 @@ Link the notices from README/user guide and ideally provide an in-app **About / 
 - [x] Confirmed ASR downloads and current versus future VAD distribution from source code.
 - [x] Preliminary licence compatibility of direct Dart dependencies and principal engine/models.
 - [ ] Verify rights to distribute the *exact* bundled `bpe.vocab`, with traceable source and notices.
-- [ ] Pin/hash the runtime Silero binary and its exact upstream provenance in #23.
+- [x] Pin runtime Silero expected size and hash in #23.
+- [ ] Independently verify the exact pinned Silero binary's upstream origin, conversion/version and rights.
 - [ ] Perform per-package licence extraction for locked transitive packages, **and** Gradle/Maven/native package audit.
 - [ ] Audit final release binaries, inspect generated notices and supply missing notices.
 - [ ] Confirm application's copyright attribution and mark `GPL-3.0-or-later` explicitly in README/relevant source.
