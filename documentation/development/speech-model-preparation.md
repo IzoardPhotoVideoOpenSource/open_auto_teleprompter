@@ -156,17 +156,22 @@ script's exact ID and digest checks must pass before accepting the asset.
 ## What remains before French can be used
 
 - Pass the exact French tokenizer-to-recogniser token compatibility check.
-- Review, pin and implement French model ONNX and token manifests and the
-  source/licensing record; incorporate the verified bundled French
-  vocabulary into the Flutter assets.
+- French ONNX and token filenames, pinned publisher-provided LFS checksums,
+  and the verified bundled vocabulary are now described in the registry.
+  Independently validate downloaded weights, provenance and licensing,
+  including the Release 1.0 licensing audit (Issue #14).
 - Route the effective teleprompter-script language through model download,
   recogniser preparation, contextual hotwords and model switching.
 - Validate French speech and matching (including accents, apostrophes,
   pauses and recovery) on device, while checking the unchanged English
   baseline. Complete Issue #14's release licensing audit.
 
-Until those steps are complete, `fr-FR` is **not** an active speech
-recognition language in the registry.
+The French candidate is now available as
+`TeleprompterSpeechModelRegistry.french` and listed under
+`pendingByLanguageTag['fr-FR']`, but `fr-FR` is **not** in the active
+`byLanguageTag` lookup. This is intentional: the current engine still
+initialises the English recogniser, so exposing French as supported before
+model selection is wired through would be unsafe.
 
 ## Historical Silero preparation script
 
