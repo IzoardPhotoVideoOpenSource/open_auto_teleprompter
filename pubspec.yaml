@@ -34,4 +34,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab
-    
+    - assets/speech/fr/sherpa-onnx-streaming-zipformer-fr-2023-04-14/bpe.vocab
