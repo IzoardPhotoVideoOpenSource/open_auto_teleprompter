@@ -11,9 +11,10 @@ void main() {
       expect(french.id, isNot(english.id));
       expect(french.modelType, 'zipformer');
       expect(french.modelingUnit, 'bpe');
-      expect(french.sourceBaseUrl, contains(
-        '3db9565d9633758d6b87b9a7b3dc09ebfb6b2c73',
-      ));
+      expect(
+        french.sourceBaseUrl,
+        contains('3db9565d9633758d6b87b9a7b3dc09ebfb6b2c73'),
+      );
       expect(french.bpeVocabularyAsset, endsWith('/bpe.vocab'));
       expect(french.files, hasLength(4));
       expect(french.expectedDownloadBytes, 129012566);

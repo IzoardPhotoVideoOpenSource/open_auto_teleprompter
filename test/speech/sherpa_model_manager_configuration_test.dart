@@ -4,18 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Sherpa model manager configuration', () {
-    test('default model preserves the existing English installation identity', () {
-      final manager = SherpaModelManager();
-      expect(manager.model, same(TeleprompterSpeechModelRegistry.english));
-      expect(
-        SherpaModelManager.modelId,
-        'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17',
-      );
-      expect(
-        manager.modelDownloadBytes,
-        SherpaModelManager.expectedDownloadBytes,
-      );
-    });
+    test(
+      'default model preserves the existing English installation identity',
+      () {
+        final manager = SherpaModelManager();
+        expect(manager.model, same(TeleprompterSpeechModelRegistry.english));
+        expect(
+          SherpaModelManager.modelId,
+          'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17',
+        );
+        expect(
+          manager.modelDownloadBytes,
+          SherpaModelManager.expectedDownloadBytes,
+        );
+      },
+    );
 
     test('independent instances retain their own model manifests', () {
       const secondModel = TeleprompterSpeechModel(

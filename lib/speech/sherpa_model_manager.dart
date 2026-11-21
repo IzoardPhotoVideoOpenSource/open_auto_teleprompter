@@ -125,9 +125,7 @@ class SherpaModelManager {
 
   final TeleprompterSpeechModel model;
 
-  SherpaModelManager({
-    this.model = TeleprompterSpeechModelRegistry.english,
-  });
+  SherpaModelManager({this.model = TeleprompterSpeechModelRegistry.english});
 
   static const String _verificationMarker = '.download-verified';
   static const String _stagingSuffix = '.staging';
@@ -384,7 +382,9 @@ class SherpaModelManager {
   // ==========================================================================
   // Immutable expected digests come from a reviewed upstream model revision;
   // Download hosts are never trusted as checksum authorities.
-  _RemoteFileMetadata _expectedMetadata(TeleprompterSpeechModelFile specification) {
+  _RemoteFileMetadata _expectedMetadata(
+    TeleprompterSpeechModelFile specification,
+  ) {
     return _RemoteFileMetadata(
       size: specification.expectedSize,
       sha256: specification.expectedSha256,

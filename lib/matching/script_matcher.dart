@@ -263,10 +263,10 @@ class ScriptMatcher {
     // uniqueness; otherwise a repeated phrase later in the script can look
     // unique and cause an incorrect distant jump.
     const longestRecoveryPhrase = 4;
-    final firstOverlappingIndex = (_currentWordIndex -
-            (longestRecoveryPhrase - 1))
-        .clamp(0, document.wordCount)
-        .toInt();
+    final firstOverlappingIndex =
+        (_currentWordIndex - (longestRecoveryPhrase - 1))
+            .clamp(0, document.wordCount)
+            .toInt();
     final candidates = <int>[
       for (
         var index = firstOverlappingIndex;

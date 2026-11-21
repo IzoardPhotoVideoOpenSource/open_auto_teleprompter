@@ -73,20 +73,23 @@ void main() {
     },
   );
 
-  test('unsupported language is rejected before model initialization', () async {
-    final input = _FakeAudioInput();
-    final engine = SherpaSpeechEngine(audioInput: input);
+  test(
+    'unsupported language is rejected before model initialization',
+    () async {
+      final input = _FakeAudioInput();
+      final engine = SherpaSpeechEngine(audioInput: input);
 
-    expect(await engine.isModelDownloaded('de-DE'), isFalse);
-    expect(
-      await engine.prepare('de-DE'),
-      SpeechResultCode.unsupportedLanguage,
-    );
-    expect(engine.isPrepared, isFalse);
-    expect(input.startCount, 0);
+      expect(await engine.isModelDownloaded('de-DE'), isFalse);
+      expect(
+        await engine.prepare('de-DE'),
+        SpeechResultCode.unsupportedLanguage,
+      );
+      expect(engine.isPrepared, isFalse);
+      expect(input.startCount, 0);
 
-    await engine.dispose();
-  });
+      await engine.dispose();
+    },
+  );
 
   test('unsupported recognition cannot start microphone capture', () async {
     final input = _FakeAudioInput();

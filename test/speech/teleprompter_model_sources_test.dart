@@ -22,10 +22,12 @@ void main() {
 
     test('English model manifest contains precisely the approved files', () {
       final model = TeleprompterSpeechModelRegistry.english;
-      expect(model.sourceBaseUrl,
-          'https://huggingface.co/csukuangfj/'
-          'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/'
-          'resolve/d42f2d9f7ca24806fb667456a18a9f1b60f70d16/');
+      expect(
+        model.sourceBaseUrl,
+        'https://huggingface.co/csukuangfj/'
+        'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/'
+        'resolve/d42f2d9f7ca24806fb667456a18a9f1b60f70d16/',
+      );
       expect(model.files.map((file) => file.name), [
         model.encoderFileName,
         model.decoderFileName,
@@ -37,8 +39,10 @@ void main() {
 
     test('only the approved filenames can resolve under the model URL', () {
       final model = TeleprompterSpeechModelRegistry.english;
-      expect(model.fileUri('tokens.txt').toString(),
-          '${model.sourceBaseUrl}tokens.txt');
+      expect(
+        model.fileUri('tokens.txt').toString(),
+        '${model.sourceBaseUrl}tokens.txt',
+      );
       expect(() => model.fileUri('../escape'), throwsArgumentError);
       expect(() => model.fileUri('another.onnx'), throwsArgumentError);
     });
