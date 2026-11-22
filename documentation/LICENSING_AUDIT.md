@@ -182,12 +182,12 @@ following applicable items before release:
 - any additional fonts, icons, images, sample media or other third-party
   resources found in the final repository/build audit.
 
-The final README should show the project copyright and
-`GPL-3.0-or-later` licence and link to the third-party notices. The
-application should provide a practical user-facing route to open-source
-licences/attributions; Flutter's licence registry may be part of that UI, but
-supplemental native/model notices must be included when Flutter's generated
-licence list does not cover them.
+The README now shows project copyright and `GPL-3.0-or-later` and links to
+third-party notices. **Settings → About** now links to Flutter's built-in
+package licence viewer and to the locally bundled `THIRD_PARTY_NOTICES.md`.
+The latter displays the complete source text offline. The app's navigation
+labels are localised for English and French; statutory licence texts remain
+in their original language.
 
 ## 8. Release 1.0 licensing checklist
 
@@ -210,8 +210,9 @@ and accurate attribution**.
       ONNX Runtime, Silero VAD, speech-model credits and hclust-cpp.
 - [ ] Review remaining applicable native and Gradle/Maven notices and
       finalise the supplementary notice file.
-- [ ] Add GPL/copyright information and notice links to the README, plus a
-      practical in-app route to licence/attribution text.
+- [x] Add GPL/copyright and notice links to README, plus a practical
+      Settings → About route to Flutter licences and supplementary notices.
+- [ ] Validate the new About navigation and offline notices on a device.
 - [ ] Review the resulting notices and resolve any concrete outstanding
       licensing concerns before public release.
 
@@ -237,3 +238,19 @@ Sources: https://github.com/microsoft/onnxruntime/blob/main/LICENSE,
 https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt,
 https://github.com/snakers4/silero-vad/blob/master/LICENSE,
 https://github.com/csukuangfj/hclust-cpp/blob/master/LICENSE.
+
+## 10. In-app licence access (2026-11-22)
+
+- `lib/settings/about_teleprompter_screen.dart` displays project copyright,
+  GPL-3.0-or-later, Flutter's `LicensePage`, and a separate page for the
+  bundled supplementary notice file.
+- `THIRD_PARTY_NOTICES.md` is declared in `pubspec.yaml` as a Flutter
+  asset and read via `rootBundle`. It is maintained once at repository root
+  and shown unmodified in app; no network access or extra dependency.
+- English and French About navigation labels are added to the ARB files and
+  generated localisation classes.
+- `test/settings/about_teleprompter_screen_test.dart` covers navigation,
+  built-in licence viewer, bundled notice availability, and French labels.
+- Local `flutter analyze`, `flutter test` and Android device verification
+  are pending maintainer execution. Do not mark Issue #14 closed until the
+  outstanding dependency/notices review is also complete.
