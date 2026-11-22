@@ -91,9 +91,11 @@ and bundles the corresponding English and French `bpe.vocab` assets.
   `shaojieli/icefall-asr-commonvoice-fr-pruned-transducer-stateless7-streaming-2023-04-02`.
   Both model cards identify Apache-2.0.
 - **Vocabularies:** The bundled `bpe.vocab` files must retain attribution
-  to the relevant English/French source-model creators. Confirm any
-  conditions applicable to the French vocabulary generated from
-  the training `bpe.model`.
+  to the relevant English/French source-model creators. The French preparation procedure is explicitly documented and pinned in
+  `scripts/prepare_french_speech_vocabulary.py`: its training `bpe.model`
+  comes from the Apache-2.0 French source model, and generation is checked
+  against the downstream French `tokens.txt`. English origin still needs a
+  corresponding documented preparation path.
 - **Silero VAD:** The model downloaded by the application is covered by
   Silero's upstream MIT licensing statement; include its copyright and
   licence terms in the supplementary notices.
@@ -206,6 +208,8 @@ and accurate attribution**.
       copyright/NOTICE obligations.
 - [ ] Confirm the bundled vocabularies and downloaded speech models may be
       redistributed and/or downloaded as configured, retaining attribution.
+      **French vocabulary source/generation and model Apache-2.0 declarations
+      verified**; English vocabulary preparation remains undocumented.
 - [x] Create the initial supplementary `THIRD_PARTY_NOTICES.md` covering
       ONNX Runtime, Silero VAD, speech-model credits and hclust-cpp.
 - [ ] Review remaining applicable native and Gradle/Maven notices and
@@ -315,3 +319,72 @@ The maintainer has now confirmed 156 passing Flutter tests and successful
 manual Android navigation of Settings → About, package licences and offline
 supplementary notices on Oppo CPH2791. The older pending-device-validation
 checkbox in section 8 is therefore satisfied; see Issue #14 for evidence.
+
+## 12. Upstream native notices and model evidence review (2026-11-22)
+
+Inspected the native dependency declarations in the **v2.0.2 tag** of
+sherpa-onnx, rather than relying on the repository's moving `master` branch:
+
+- `CMakeLists.txt` references `kaldi-native-fbank`, `kaldi-native-io`,
+  `kissfft`, `utf8proc`, `onnxruntime`, `simple-sentencepiece`, JSON,
+  OpenFST and Kaldi-related components. It includes `hclust-cpp` under
+  the **speaker diarisation** feature condition; this is a possible rather
+  than established Android application runtime requirement.
+- The v2.0.2 `cmake/utf8proc.cmake` names **utf8proc v2.12.0**;
+  [its upstream licence](https://github.com/JuliaStrings/utf8proc/blob/v2.12.0/LICENSE.md)
+  contains MIT notices for current/original contributors **and a separate
+  Unicode data permission notice**. All three are now preserved verbatim
+  in supplementary acknowledgements.
+- The v2.0.2 `cmake/json.cmake` names **nlohmann/json 3.12.0**;
+  its MIT copyright and permission text is preserved in the acknowledgements.
+- KISS FFT is BSD-3-Clause, with copyright (c) 2003-2010 Mark Borgerding;
+  its BSD conditions and disclaimer are preserved in acknowledgements.
+- `kaldi-native-fbank`, `kaldi-native-io` and
+  `simple-sentencepiece` identify Apache-2.0 upstream. The upstream
+  component names are now recorded in acknowledgements, alongside the
+  existing sherpa-onnx Apache-2.0 entry in Flutter's generated registry.
+- `hclust-cpp` remains conservatively noticed despite speaker-diarisation
+  conditional use; no binary-origin forensics are required to retain this
+  licence text.
+
+**French vocabulary is sufficiently traced for licensing purposes:**
+`scripts/prepare_french_speech_vocabulary.py` downloads the French
+training model's `data/lang_bpe_500/bpe.model` and the Apache-2.0 French
+ONNX `tokens.txt`, validates the expected contents, generates tab-separated
+SentencePiece piece/score entries, checks them against the ONNX token IDs,
+and writes the committed `bpe.vocab`. This establishes the upstream Apache
+source and a reproducible transformation. The earlier generic claim that
+French vocabulary generation was unknown is superseded by this finding.
+The English ONNX export script cites the Apache-2.0 source training model
+but its original corresponding vocabulary preparation is not documented in
+this repository, so that specific check remains open.
+
+**Native and Android package review remains incomplete:** ONNX Runtime's
+upstream `ThirdPartyNotices.txt` spans provider-specific and platform-specific
+components. Its current `main` edition cannot safely be taken as the
+licence inventory for the exact sherpa/ONNX Android CPU runtime version.
+A link alone does not necessarily satisfy preservation of component-specific
+copyright and licence text. We must reconcile applicable notices against
+an appropriately versioned upstream file and the resolved Android runtime
+set, without investigating provenance of individual binaries.
+
+The Android launcher icon image files were not readable through the text
+repository connector, so their ownership was **not** established by this
+review. The project contains no other separately declared Flutter fonts or
+illustrations. Confirm whether launcher artwork is original or standard
+Flutter template material before public release.
+
+### Remaining concrete release blockers for Issue #14
+
+1. Document the source and permitted redistribution of the English
+   `bpe.vocab` (or regenerate it from the cited Apache-2.0 model and
+   record the script, as was done for French).
+2. Reconcile the Android release Gradle runtime dependency report and the
+   version-appropriate ONNX Runtime/sherpa native third-party notices;
+   add any missing applicable licence text/attribution.
+3. Confirm the launcher icon's origin/rights.
+4. Review final notice completeness, local formatting/generation changes,
+   and obtain the maintainer's release sign-off.
+
+This review has not identified a GPL-3.0-or-later licence incompatibility.
+It has **not** certified unresolved items as compliant.
