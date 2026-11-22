@@ -5,8 +5,7 @@
 
 This document records the practical checks used to establish which
 third-party dependencies and licence notices are relevant to the
-Android distribution. It is not a binary-authenticity or reproducible-build
-procedure.
+Android distribution. It is a licence-compliance inventory.
 
 ## Evidence reviewed
 
@@ -35,5 +34,5 @@ separately identified by name in the generated notice bundle.
 4. Supply a concise `THIRD_PARTY_NOTICES.md` and a user-facing route
    to the licence information.
 
-No further APK hashing or comparisons with upstream compiled binaries
-are required for this licensing review.
+Further review should address only concrete licensing questions and
+missing attribution or notices.
