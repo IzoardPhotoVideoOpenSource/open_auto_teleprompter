@@ -1434,8 +1434,17 @@ class TeleprompterModelDownloadOverlay extends StatelessWidget {
                         const SizedBox(height: 24),
                         FilledButton.icon(
                           onPressed: onDownload,
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 16,
+                            ),
+                          ),
                           icon: const Icon(Icons.download),
-                          label: Text(localizations.downloadSpeechModelButton),
+                          label: Text(
+                            localizations.downloadSpeechModelButton,
+                            style: theme.textTheme.titleLarge,
+                          ),
                         ),
                       ] else ...[
                         const CircularProgressIndicator(),
