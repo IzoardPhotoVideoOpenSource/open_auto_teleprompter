@@ -624,12 +624,20 @@ void main() {
     expect(multipleSpacersTravel, closeTo(0, 0.1));
     await tester.pumpWidget(const SizedBox.shrink());
 
-    // A heading is also non-spoken but is not an explicit stage direction.
+    // Markdown headings, like stage directions, are explicit non-spoken
+    // sections which should be traversed even when the presenter is silent.
     final heading = parser.parse(
       '$firstParagraph\n\n## Next section\n\n$nextParagraph',
     );
     final headingTravel = await runPause(heading.lines, 11);
-    expect(headingTravel, closeTo(0, 0.1));
+    expect(headingTravel, greaterThan(10));
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    final headingWithSpacers = parser.parse(
+      '$firstParagraph\n\n\n# New chapter\n\n\n$nextParagraph',
+    );
+    final headingWithSpacersTravel = await runPause(headingWithSpacers.lines, 10);
+    expect(headingWithSpacersTravel, greaterThan(10));
     await tester.pumpWidget(const SizedBox.shrink());
 
     // This is a layout defect, not a language-dependent VAD behaviour.
@@ -650,6 +658,35 @@ void main() {
     );
     final explicitStageTravel = await runPause(explicitStage.lines, 11);
     expect(explicitStageTravel, greaterThan(10));
+  });
+
+  testWidgets('Markdown headings are bold and left aligned', (tester) async {
+    final parser = ScriptParser();
+    final headings = parser.parse(
+      '# Chapter title\n\n'
+      'A spoken passage follows.\n\n'
+      '## Section title\n\n'
+      'Another spoken passage follows.',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TeleprompterView(
+            teleprompterScriptDocument: headings,
+            currentWordIndex: 0,
+            fontSize: 30,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    for (final title in ['Chapter title', 'Section title']) {
+      final headingText = tester.widget<Text>(find.text(title));
+      expect(headingText.textAlign, TextAlign.left);
+      expect(headingText.style?.fontWeight, FontWeight.bold);
+      expect(headingText.style?.fontStyle, isNot(FontStyle.italic));
+    }
   });
 
   testWidgets('initial spoken word is placed at 30% of viewport height', (
