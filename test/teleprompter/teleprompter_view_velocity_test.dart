@@ -660,6 +660,92 @@ void main() {
     expect(explicitStageTravel, greaterThan(10));
   });
 
+  testWidgets(
+    'silent stage transition persists after a late next-passage match',
+    (tester) async {
+      final intro = List<String>.generate(12, (i) => 'intro$i');
+      final outro = List<String>.generate(12, (i) => 'outro$i');
+      final testLines = <ScriptLine>[
+        ScriptLine(
+          text: intro.join(' '),
+          words: intro,
+          startWordIndex: 0,
+          type: ScriptLineType.spoken,
+          isCoHost: false,
+        ),
+        const ScriptLine(
+          text: '',
+          words: [],
+          startWordIndex: 12,
+          type: ScriptLineType.spacer,
+          isCoHost: false,
+        ),
+        for (var i = 0; i < 6; i++)
+          ScriptLine(
+            text: 'Stage direction $i: prepare the next scene',
+            words: const [],
+            startWordIndex: 12,
+            type: ScriptLineType.stageDirection,
+            isCoHost: false,
+          ),
+        const ScriptLine(
+          text: 'Introduction',
+          words: [],
+          startWordIndex: 12,
+          type: ScriptLineType.heading,
+          isCoHost: false,
+        ),
+        ScriptLine(
+          text: outro.join(' '),
+          words: outro,
+          startWordIndex: 12,
+          type: ScriptLineType.spoken,
+          isCoHost: false,
+        ),
+      ];
+      final controller = TeleprompterVelocityController()..start();
+      var elapsedMs = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TeleprompterView(
+              teleprompterScriptDocument: TeleprompterDocument(
+                sourceText: '',
+                lines: testLines,
+              ),
+              currentWordIndex: 11,
+              velocityFollowingActive: true,
+              velocityController: controller,
+              velocityElapsedMilliseconds: () => elapsedMs,
+              velocityBaseWordsPerMinute: () => 120,
+              fontSize: 30,
+            ),
+          ),
+        ),
+      );
+      controller.observeConfirmedWord(wordIndex: 11, elapsedMs: 0);
+      elapsedMs = 100;
+      await tester.pump(const Duration(milliseconds: 100));
+      controller.observeSpeechActivity(speechDetected: false, elapsedMs: 100);
+      for (var i = 0; i < 15; i++) {
+        elapsedMs += 100;
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final beforeLateMatch = offset(tester);
+      expect(beforeLateMatch, greaterThan(0));
+
+      // The preceding utterance has already ended. A delayed ASR update
+      // appears to confirm a word after the stage direction and heading.
+      // The scrolling transition must keep its original destination.
+      controller.observeConfirmedWord(wordIndex: 13, elapsedMs: elapsedMs);
+      for (var i = 0; i < 60; i++) {
+        elapsedMs += 100;
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(offset(tester), greaterThan(beforeLateMatch + 20));
+    },
+  );
+
   testWidgets('Markdown headings are bold and left aligned', (tester) async {
     final parser = ScriptParser();
     final headings = parser.parse(
