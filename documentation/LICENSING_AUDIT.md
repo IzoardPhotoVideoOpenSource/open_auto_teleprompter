@@ -200,7 +200,103 @@ Required evidence:
 This work should be performed against the same commit that will be submitted
 for Release 1.0. A debug build is not sufficient evidence.
 
-Detailed, non-formatting Mac commands for collecting the actual Android release dependency graph and APK inventory are in [Android release licence evidence](ANDROID_RELEASE_LICENSE_EVIDENCE.md). This procedure is prepared; the evidence has **not yet been collected**.
+Detailed, non-formatting Mac commands for collecting the actual Android release dependency graph and APK inventory are in [Android release licence evidence](ANDROID_RELEASE_LICENSE_EVIDENCE.md).
+
+### November 22, 2026: first local evidence and corrected APK
+
+The maintainer supplied the Gradle `releaseRuntimeClasspath` report, APK
+file inventory, Flutter/Gradle/Java versions, and release-build log.
+The evidence was collected at Git commit
+`f28305c0868f9c99f87c7458f83d3cf6d208867f`.
+Dependency resolution succeeded with Flutter 3.47.2 / Dart 3.13.2,
+Gradle 9.3.1, Kotlin 2.4.0, and Java 18.0.2.1.
+
+**Important correction:** The initial `apk-inventory.txt` listed only the
+English `bpe.vocab` and included a bundled
+`assets/vad/silero_vad.onnx` (643,854 bytes). That file was evidently
+not an inventory of the freshly built candidate at the specified commit,
+so it **must not** be treated as release-asset evidence. A subsequent
+explicit `flutter build apk --release` succeeded (131.1 MB as displayed
+by Flutter) and the maintainer inspected the **rebuilt** APK using
+`unzip -Z1 ... | grep -E 'bpe\.vocab|silero_vad\.onnx|tokens\.txt|\.onnx
+
+## 7. Notice and attribution plan
+
+Before release, prepare a stable third-party notice document (proposed path:
+`THIRD_PARTY_NOTICES.md`) covering at least:
+
+- Flutter/Dart and relevant runtime components;
+- every production Dart/Flutter package whose licence requires preservation;
+- sherpa-onnx 2.0.2 and the Android ABI/native packages;
+- ONNX Runtime and any native third-party notices shipped with sherpa;
+- the English ASR model and cited source model;
+- the French ASR model and cited source model;
+- both bundled `bpe.vocab` resources and how they were obtained/generated;
+- Silero VAD and its MIT notice;
+- any additional fonts, icons, images, sample media or other third-party
+  resources found in the final repository/build audit.
+
+The final README should show the project copyright and
+`GPL-3.0-or-later` licence and link to the third-party notices. The
+application should provide a practical user-facing route to open-source
+licences/attributions; Flutter's licence registry may be part of that UI, but
+supplemental native/model notices must be included when Flutter's generated
+licence list does not cover them.
+
+## 8. Remaining Release 1.0 blockers
+
+- [x] Select project licence: `GPL-3.0-or-later`.
+- [x] Establish project copyright notice:
+      `Copyright (C) 2026 Rhys Lewis`.
+- [x] Restore the full GPLv3 text on the refreshed Issue #14 branch.
+- [x] Confirm current application uses `sherpa_onnx 2.0.2`.
+- [x] Confirm both currently configured ONNX model repositories and their cited
+      source training models declare Apache-2.0.
+- [x] Record current English and French model revisions/files/hashes from code.
+- [ ] Verify exact locked Dart/Flutter package archive licence files for all
+      production/transitive packages and save the resulting inventory.
+- [ ] Inspect exact sherpa-onnx 2.0.2 Android ABI package contents and notices.
+- [ ] Produce and inspect an actual Release 1.0 Android release dependency
+      graph and APK/AAB.
+- [ ] Identify exact ONNX Runtime/native versions and third-party notices
+      present in the release binary.
+- [ ] Establish file-level provenance/hash evidence for the bundled English
+      `bpe.vocab` and English `tokens.txt`.
+- [ ] Independently recheck the French `bpe.vocab` generation input/output
+      against the pinned Apache-2.0 source model.
+- [ ] Map the exact pinned sherpa-hosted Silero VAD file to upstream Silero and
+      retain its MIT copyright/licence evidence.
+- [ ] Audit all other bundled assets, fonts, icons and media.
+- [ ] Create `THIRD_PARTY_NOTICES.md` and user-facing licence/attribution
+      access.
+- [ ] Add the project GPL/copyright statement to README/release metadata.
+- [ ] Perform final release-candidate reconciliation and maintainer sign-off.
+
+`.
+The output listed precisely:
+
+- `assets/flutter_assets/assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab`
+- `assets/flutter_assets/assets/speech/fr/sherpa-onnx-streaming-zipformer-fr-2023-04-14/bpe.vocab`
+
+Thus the corrected binary has **both** vocabularies and no packaged ONNX
+model weights, downloaded `tokens.txt` files or Silero VAD ONNX asset,
+according to the maintainer's ZIP filename check.
+SHA-256 of the rebuilt `app-release.apk`:
+
+`9273f4d9a43499313ac499af859d833bedc2517f66e47f8d0abd5567529729c8`
+
+The Gradle report includes native sherpa-onnx ABI projects, AndroidX,
+Kotlin/coroutines, DataStore, Okio and other resolved components. The
+**original native `.so` inventory also requires fresh enumeration** from
+the corrected APK before marking native packaging fully reconciled.
+The first APK's native filenames are an indication of what to check,
+not definitive proof of the rebuilt APK contents.
+
+The rebuilt APK is a **local evidence build**, not a final release-candidate
+build: subsequent Issue #14 commits and signing changes will require a final
+recheck. Exact licence texts, native binary provenance, generated notices
+and required third-party attributions remain unverified.
+
 
 ## 7. Notice and attribution plan
 
