@@ -48,7 +48,9 @@ void main() {
 
     final panel = find.byKey(const Key('teleprompter-model-download-panel'));
     final panelCentre = tester.getCenter(panel);
-    final screenCentre = tester.getSize(find.byType(Scaffold)).center(Offset.zero);
+    final screenCentre = tester
+        .getSize(find.byType(Scaffold))
+        .center(Offset.zero);
     expect((panelCentre.dx - screenCentre.dx).abs(), lessThan(2));
     expect((panelCentre.dy - screenCentre.dy).abs(), lessThan(2));
 
@@ -65,10 +67,7 @@ void main() {
   ) async {
     var downloadRequests = 0;
     await tester.pumpWidget(
-      buildOverlay(
-        downloading: false,
-        onDownload: () => downloadRequests++,
-      ),
+      buildOverlay(downloading: false, onDownload: () => downloadRequests++),
     );
     await tester.pumpAndSettle();
     expect(
@@ -99,10 +98,7 @@ void main() {
     expect(find.byIcon(Icons.download), findsNothing);
 
     await tester.pumpWidget(
-      buildOverlay(
-        downloading: false,
-        errorMessage: 'Network unavailable',
-      ),
+      buildOverlay(downloading: false, errorMessage: 'Network unavailable'),
     );
     await tester.pump();
     expect(find.text('Network unavailable'), findsOneWidget);
@@ -128,9 +124,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      buildOverlay(downloading: true, progress: 0.95),
-    );
+    await tester.pumpWidget(buildOverlay(downloading: true, progress: 0.95));
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('95%'), findsOneWidget);

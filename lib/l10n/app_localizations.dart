@@ -395,7 +395,7 @@ abstract class AppLocalizations {
   /// No description provided for @speechModelDownloadExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Speech recognition and voice activity detection models must be downloaded before voice-controlled prompting can be used. Once installed, they work offline.'**
+  /// **'We need to download some speech models.'**
   String get speechModelDownloadExplanation;
 
   /// No description provided for @downloadSpeechModelButton.
