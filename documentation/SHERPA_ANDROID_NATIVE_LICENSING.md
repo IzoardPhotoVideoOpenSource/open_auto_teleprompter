@@ -1,7 +1,7 @@
 # Issue #14 — sherpa-onnx 2.0.2 Android native dependency investigation
 
 **Date:** 2026-11-22  
-**Status:** Upstream source trace established; **published Flutter binary correspondence not yet independently verified**.
+**Status:** Upstream source trace established; exact binary matching is optional supply-chain work and **not a Release 1.0 licensing blocker**.
 
 This is release-licensing evidence, not final legal clearance. It distinguishes the
 upstream v2.0.2 build recipe from the exact binary currently packaged in the
@@ -97,19 +97,26 @@ For `hclust-cpp`, the repository licence includes credits to
 Daniel Müllner and Christoph Dalitz and must not be reduced to the top-level
 sherpa Apache-2.0 designation.
 
-## 4. Required final verification
+## 4. Follow-up checks (licensing vs optional provenance)
+
+**Scope decision (2026-11-22):** The maintainer confirmed the practical
+release-licensing approach: screen for incompatible/restrictive licences,
+retain required native/model notices and provide user-facing attribution.
+The unchecked package SHA comparisons and embedded-version proof below are
+*optional supply-chain work*. Their unchecked status must not block Issue #14.
+
 
 - [x] Establish v2.0.2 upstream tag and commit.
 - [x] Establish v2.0.2 Android source build's default ONNX Runtime version.
 - [x] Cross-check ONNX Runtime archive SHA-256 with GitHub release asset digest.
 - [x] Establish named native `.so` files and Flutter notice-bundle coverage
       of the corrected APK.
-- [ ] Verify published **`sherpa_onnx_android_{arm64,armeabi,x86_64}`
+- [ ] **Optional:** Verify published **`sherpa_onnx_android_{arm64,armeabi,x86_64}`
       2.0.2 package archive** `.so` hashes match the APK `.so` payloads.
-- [ ] Independently determine embedded `libonnxruntime.so` version, using
+- [ ] **Optional:** Independently determine embedded `libonnxruntime.so` version, using
       `OrtGetVersionString` at runtime or safe binary analysis. Do not assume
       upstream default proves published-binary version.
-- [ ] Compare published ONNX Runtime 1.28.2 archive's ABI `.so` digests
+- [ ] **Optional:** Compare published ONNX Runtime 1.28.2 archive's ABI `.so` digests
       to the sherpa packages or the APK, if provenance remains unclear.
 - [ ] Inspect ONNX Runtime 1.28.2 prebuilt distribution for its own complete
       third-party NOTICE and licences, including any code statically linked
@@ -120,7 +127,7 @@ sherpa Apache-2.0 designation.
 - [ ] Add complete, readable supplementary notices and preserve required
       source access / copyright disclaimers before Release 1.0.
 
-### Suggested exact-binary checks (no new build required)
+### Optional exact-binary checks (not required for Release 1.0 licensing)
 
 On the Mac, use `unzip -p` to extract each of the three
 `lib/<abi>/libonnxruntime.so` files from the APK and
@@ -129,9 +136,9 @@ Optionally inspect version strings with `strings`. **Do not** execute an
 Android `.so` on macOS. A verified version string and comparison against
 the published archive offers stronger evidence than filename matching alone.
 
-**Status:** GPL-3.0-or-later compatibility appears plausible for the major
-framework and engine licences; native third-party notice completeness and
-published-binary identity are **not yet established**.
+**Licensing sign-off requires** checking compatibility and retaining any
+required native dependency notices. **Published-binary identity is optional**
+for this issue and does not prevent release once licence obligations are met.
 
 ## 5. Native file SHA-256 fingerprints from rebuilt APK
 
@@ -152,7 +159,7 @@ to upstream's ONNX Runtime v1.28.2 archive.
 | x86_64 | libsherpa-onnx-c-api.so | `796d73b5ff941fabf9415b6dad2c7ee2604c0d35b4e44a7b7b4ce4e3142bc493` |
 | x86_64 | libsherpa-onnx-cxx-api.so | `b8c6f0ed63e1406ec4402abefcc2145fda94ea23ab8ffdb22048ab1443764cfe` |
 
-**Next verification:** Download the upstream
+**Optional provenance verification (not required by Issue #14):** Download the upstream
 `onnxruntime-android-1.28.2.zip` archive, verify its complete SHA-256
 `01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d`,
 then hash the three `jni/<abi>/libonnxruntime.so` entries in that
@@ -160,7 +167,7 @@ archive and compare with this table. Matching hashes would confirm
 byte identity with this upstream v1.28.2 archive.
 
 The binary download was not available in the assistant's environment, so
-that comparison is pending a maintainer-side local command. The three
+that comparison has deliberately been deferred; do not request a maintainer-side download merely to close Issue #14. The three
 sherpa shared-library hashes are captured for a later direct comparison
 against the locked pub.dev packages.
 
