@@ -1443,7 +1443,9 @@ class TeleprompterModelDownloadOverlay extends StatelessWidget {
                           icon: const Icon(Icons.download),
                           label: Text(
                             localizations.downloadSpeechModelButton,
-                            style: theme.textTheme.titleLarge,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                            ),
                           ),
                         ),
                       ] else ...[
