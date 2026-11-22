@@ -15,27 +15,11 @@ a particular folder name or location.
 
 ### Android
 
-We recommend creating **`Documents/teleprompter_scripts`** in your phone's
-internal storage:
-
-`Internal storage → Documents → teleprompter_scripts`
-
-Use the phone's file manager to create the folder and copy your scripts into it.
-When choosing a script in Auto Teleprompter, navigate to this folder through
-**Internal storage → Documents**, rather than relying on the picker's
-**Downloads** shortcut. On some Android devices, the Downloads shortcut can
-show a different or outdated list of files from the actual `Download` folder.
+`Documents/teleprompter_scripts`
 
 ### iOS (planned support)
 
-Once the iOS version is available, a suggested location is
-**Files → On My iPhone → teleprompter_scripts**, where the file provider permits
-creating folders. You can also use a folder in iCloud Drive if it is accessible
-through the system's Files picker. iOS file selection has not yet been validated
-for this app.
-
-These are organisational recommendations, not requirements. You can select a
-supported file from any location available through the system file picker.
+`iCloud Drive/teleprompter_scripts`
 
 ## Spoken text
 
