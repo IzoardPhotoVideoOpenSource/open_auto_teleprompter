@@ -1268,61 +1268,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Widget _buildModelControls() {
-    final localizations = AppLocalizations.of(context);
-
-    return SafeArea(
-      minimum: const EdgeInsets.all(16),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Material(
-          color: Colors.black.withValues(alpha: 0.78),
-          borderRadius: BorderRadius.circular(20),
-          elevation: 8,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_modelDownloading) ...[
-                    LinearProgressIndicator(
-                      value: _modelDownloadProgress > 0
-                          ? _modelDownloadProgress
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(localizations.downloadingSpeechModel),
-                  ] else if (_modelCheckComplete) ...[
-                    Text(
-                      localizations.speechModelDownloadExplanation,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: _downloadModel,
-                      icon: const Icon(Icons.download),
-                      label: Text(localizations.downloadSpeechModelButton),
-                    ),
-                  ] else ...[
-                    const CircularProgressIndicator(),
-                  ],
-                  if (_errorMessage.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _errorMessage,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return TeleprompterModelDownloadOverlay(
+      downloading: _modelDownloading,
+      progress: _modelDownloadProgress,
+      checkComplete: _modelCheckComplete,
+      errorMessage: _errorMessage,
+      onDownload: _downloadModel,
     );
   }
 
@@ -1400,6 +1351,110 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             onShowCurrentWordIndicatorChanged: _updateShowCurrentWordIndicator,
             onDismiss: _dismissPresentationMenu,
           ),
+      ],
+    );
+  }
+}
+
+// Model preparation blocks presentation. Use the identical 52% black scrim
+// as the presentation menu, so the teleprompter stays visible but subdued.
+// Kept separate from download orchestration for focused widget tests.
+class TeleprompterModelDownloadOverlay extends StatelessWidget {
+  const TeleprompterModelDownloadOverlay({
+    super.key,
+    required this.downloading,
+    required this.progress,
+    required this.checkComplete,
+    required this.errorMessage,
+    required this.onDownload,
+  });
+
+  final bool downloading;
+  final double progress;
+  final bool checkComplete;
+  final String errorMessage;
+  final VoidCallback onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(
+          key: Key('teleprompter-model-download-backdrop'),
+          color: Color(0x85000000),
+        ),
+        SafeArea(
+          minimum: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 540),
+              child: Material(
+                key: const Key('teleprompter-model-download-panel'),
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(20),
+                elevation: 14,
+                clipBehavior: Clip.antiAlias,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 32,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (downloading) ...[
+                        Text(
+                          localizations.downloadingSpeechModel,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 24),
+                        LinearProgressIndicator(
+                          key: const Key('teleprompter-model-progress'),
+                          value: progress > 0 ? progress.clamp(0.0, 1.0) : null,
+                          minHeight: 10,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        const SizedBox(height: 16),
+                        if (progress > 0)
+                          Text(
+                            '${(progress.clamp(0.0, 1.0) * 100).round()}%',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                      ] else if (checkComplete) ...[
+                        Text(
+                          localizations.speechModelDownloadExplanation,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton.icon(
+                          onPressed: onDownload,
+                          icon: const Icon(Icons.download),
+                          label: Text(localizations.downloadSpeechModelButton),
+                        ),
+                      ] else ...[
+                        const CircularProgressIndicator(),
+                      ],
+                      if (errorMessage.isNotEmpty) ...[
+                        const SizedBox(height: 20),
+                        Text(
+                          errorMessage,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
