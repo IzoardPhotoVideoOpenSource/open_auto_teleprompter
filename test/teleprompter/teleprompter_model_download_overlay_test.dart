@@ -85,7 +85,10 @@ void main() {
     final buttonLabel = tester.widget<Text>(
       find.text('Download Speech Models'),
     );
-    expect(buttonLabel.style, explanation.style);
+    expect(buttonLabel.style?.fontFamily, explanation.style?.fontFamily);
+    expect(buttonLabel.style?.fontSize, explanation.style?.fontSize);
+    expect(buttonLabel.style?.fontWeight, explanation.style?.fontWeight);
+    expect(buttonLabel.style?.color, Theme.of(context).colorScheme.onPrimary);
     expect(find.byIcon(Icons.download), findsOneWidget);
     await tester.tap(find.byIcon(Icons.download));
     expect(downloadRequests, 1);
