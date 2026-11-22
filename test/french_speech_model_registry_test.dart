@@ -40,11 +40,11 @@ void main() {
       );
       expect(
         TeleprompterSpeechModelRegistry.forLanguageTag('en-GB'),
-        same(TeleprompterSpeechModelRegistry.englishForEvaluation),
+        same(TeleprompterSpeechModelRegistry.english),
       );
       expect(
         TeleprompterSpeechModelRegistry.forLanguageTag('en-US'),
-        same(TeleprompterSpeechModelRegistry.englishForEvaluation),
+        same(TeleprompterSpeechModelRegistry.english),
       );
     });
 
