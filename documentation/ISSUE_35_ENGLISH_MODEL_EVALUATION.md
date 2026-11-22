@@ -28,7 +28,7 @@ Before activating either model:
 
 1. Pin the publisher repository's **full immutable commit SHA**, not `main`.
 2. Record the exact filenames and bytes/SHA-256 of encoder, decoder, joiner and `tokens.txt` and retain an integrity-checked local installation.
-3. Derive the exact `bpe.vocab` from the *corresponding* model's SentencePiece source. Merely constructing it from an arbitrary English model or copying the 20M vocabulary is not acceptable.
+3. Confirm the *corresponding* SentencePiece source. Both candidates have the same ordered 502 token IDs as the current 20M BPE vocabulary, and the original training-model BPE SHA-256 equals the 2023-06-26 model BPE SHA-256. Full SentencePiece piece-order verification remains outstanding; reusing the 20M `bpe.vocab` is justified only after confirming that mapping and live hotword behaviour.
 4. Compare vocabulary pieces and token ordering with the model's `tokens.txt`, including special-token conventions. Test contextual hotwords and initialisms on the device.
 5. Verify attribution/licensing and whether any source model or training data introduces restrictions beyond the displayed model-card licence.
 6. Only then wire a reversible, non-user-facing experimental selection; preserve the 20M default and avoid user-defined URLs and installation changes to unrelated languages.
@@ -42,7 +42,13 @@ Metadata file generated locally: `BuildLogs/issue-35-candidate-metadata.json` (i
 | 2023-06-21 | `9a65b6ea94c311ca770c2bf895b30f456a22d703` | 188,627,621 bytes | `32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f` |
 | 2023-06-26 | `672fbf1b30579d6585301139bb363f42a0ad4a24` | 72,899,647 bytes | `563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1` |
 
-Original training-model tokenizer location for the primary candidate: https://huggingface.co/marcoyang/icefall-libri-giga-pruned-transducer-stateless7-streaming-2023-04-04/tree/main/data/lang_bpe_500 . It has not yet been byte-verified or proven equivalent to the export tokenizer; do not use it untested. The original training repo is also labelled Apache-2.0, subject to Issue #14.
+Original training-model tokenizer location for the primary candidate: https://huggingface.co/marcoyang/icefall-libri-giga-pruned-transducer-stateless7-streaming-2023-04-04/tree/main/data/lang_bpe_500 . Training revision: `df8a1ee67abb67244b87d8011ec64ba46c6e97c0`. Its `bpe.model` has SHA-256 `c53433de083c4a6ad12d034550ef22de68cec62c4f58932a7b6b8b2f1e743fa5`, exactly matching the secondary model publisher's BPE model. The original training repo is also labelled Apache-2.0, subject to Issue #14.
+
+### Token-ID verification from maintainer's report (2026-11-22)
+
+The maintainer ran `tools/issue35_verify_tokenizers.py` and supplied `BuildLogs/issue-35-tokenizers/verification.json`. Both candidate `tokens.txt` files are 502 entries, with ordered token IDs exactly matching all 500 baseline `bpe.vocab` pieces plus `#0` and `#1`. Both token files have SHA-256 `49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb` and both candidate BPE models have SHA-256 `c53433de083c4a6ad12d034550ef22de68cec62c4f58932a7b6b8b2f1e743fa5`.
+
+**Still outstanding:** the report shows `bpe_piece_check: unverified` for each candidate because `sentencepiece` was not installed in the Python environment. Run the same verification utility from a dedicated ignored virtual environment with `sentencepiece` installed, and check `bpe_piece_ids_match` before enabling models. No application runtime selection has yet been changed.
 
 **Note:** upstream sherpa documentation examples use quantized encoder/joiner but unquantized decoder in some configurations. The metadata helper selected an available quantized decoder; verify that specific configuration on device before assuming it is a supported comparison.
 
