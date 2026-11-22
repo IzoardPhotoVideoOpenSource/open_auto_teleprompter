@@ -1429,7 +1429,7 @@ class TeleprompterModelDownloadOverlay extends StatelessWidget {
                         Text(
                           localizations.speechModelDownloadExplanation,
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium,
+                          style: theme.textTheme.titleLarge,
                         ),
                         const SizedBox(height: 24),
                         FilledButton.icon(
