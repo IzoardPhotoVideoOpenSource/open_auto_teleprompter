@@ -165,8 +165,11 @@ individual binaries to their upstream build archives.
 
 ## 7. Notice and attribution plan
 
-Before release, prepare a stable third-party notice document (proposed path:
-`THIRD_PARTY_NOTICES.md`) covering at least:
+An initial supplementary [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)
+now preserves MIT licence texts for ONNX Runtime and Silero VAD, model
+attribution/source links, and the independent BSD-style hclust-cpp notice.
+This document remains a draft, not final release clearance. Reconcile the
+following applicable items before release:
 
 - Flutter/Dart and relevant runtime components;
 - every production Dart/Flutter package whose licence requires preservation;
@@ -203,9 +206,34 @@ and accurate attribution**.
       copyright/NOTICE obligations.
 - [ ] Confirm the bundled vocabularies and downloaded speech models may be
       redistributed and/or downloaded as configured, retaining attribution.
-- [ ] Prepare a concise supplementary `THIRD_PARTY_NOTICES.md` for material
-      not covered by Flutter's generated notices.
+- [x] Create the initial supplementary `THIRD_PARTY_NOTICES.md` covering
+      ONNX Runtime, Silero VAD, speech-model credits and hclust-cpp.
+- [ ] Review remaining applicable native and Gradle/Maven notices and
+      finalise the supplementary notice file.
 - [ ] Add GPL/copyright information and notice links to the README, plus a
       practical in-app route to licence/attribution text.
 - [ ] Review the resulting notices and resolve any concrete outstanding
       licensing concerns before public release.
+
+## 9. Practical notice work (2026-11-22)
+
+- Upstream ONNX Runtime repository declares MIT, Copyright (c) Microsoft
+  Corporation. Its own `ThirdPartyNotices.txt` needs review for relevant
+  incorporated runtime components.
+- The Silero VAD repository declares MIT, Copyright (c) 2020-present
+  Silero Team. The project has explicitly clarified the ONNX weights'
+  licensing; add the permission notice for the app-downloaded model.
+- sherpa-onnx source build uses `hclust-cpp`, whose BSD-style licence
+  attributes © 2011 Daniel Müllner and © 2018 Christoph Dalitz. Preserve
+  the notice where applicable; no need for byte-level binary verification.
+- Existing Flutter `NOTICES.Z` covers many Dart/Flutter and sherpa package
+  licence texts. Do not duplicate the entire Flutter registry in
+  `THIRD_PARTY_NOTICES.md`.
+- The README now includes project GPL-3.0-or-later, copyright and a link to
+  the supplementary notices. In-app access and outstanding licence checks
+  remain open.
+
+Sources: https://github.com/microsoft/onnxruntime/blob/main/LICENSE,
+https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt,
+https://github.com/snakers4/silero-vad/blob/master/LICENSE,
+https://github.com/csukuangfj/hclust-cpp/blob/master/LICENSE.
