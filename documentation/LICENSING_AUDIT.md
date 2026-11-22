@@ -212,7 +212,7 @@ and accurate attribution**.
       finalise the supplementary notice file.
 - [x] Add GPL/copyright and notice links to README, plus a practical
       Settings → About route to Flutter licences and supplementary notices.
-- [ ] Validate the new About navigation and offline notices on a device.
+- [x] Validate the new About navigation and offline notices on a device.
 - [ ] Review the resulting notices and resolve any concrete outstanding
       licensing concerns before public release.
 
@@ -254,3 +254,64 @@ https://github.com/csukuangfj/hclust-cpp/blob/master/LICENSE.
 - Local `flutter analyze`, `flutter test` and Android device verification
   are pending maintainer execution. Do not mark Issue #14 closed until the
   outstanding dependency/notices review is also complete.
+
+## 11. Final release dependency and asset scope review (2026-11-22)
+
+The current branch's `pubspec.lock` contains **101 resolved entries**:
+**14 direct main** (including Flutter and flutter_localizations SDK entries),
+**3 direct dev**, and **84 transitive**. These are lockfile classifications,
+**not** a count of components shipped in the Android APK. In particular, the
+lockfile includes implementations for iOS, Linux, macOS, Windows, web and
+Flutter testing. Licence screening of the Android production set must not
+silently treat all 101 entries as Android runtime dependencies.
+
+The app's `android/app/build.gradle.kts` declares the standard Flutter and
+Android application plugins, but no additional application-level Maven
+libraries. This does not exclude native and transitive dependencies resolved
+by plugins. The resolved Android runtime dependency report already examined
+in this audit remains the proper inventory to reconcile against notices.
+
+The `pubspec.yaml` Flutter asset list contains exactly three paths:
+
+- The project's `THIRD_PARTY_NOTICES.md` document;
+- English `bpe.vocab`;
+- French `bpe.vocab`.
+
+The Android source resource tree additionally contains standard launcher
+icon PNGs, launch-background XML and styles. No project-defined font family,
+custom media or additional Flutter asset directories are declared in
+`pubspec.yaml`. The launcher images should nevertheless receive a brief
+origin/ownership confirmation before public release.
+
+### Speech vocabulary origin evidence
+
+The French ONNX model repository declares Apache-2.0 and explicitly credits
+the French icefall source model. Its published export script points at
+`icefall-asr-commonvoice-fr-pruned-transducer-stateless7-streaming-2023-04-02/data/lang_bpe_500/bpe.model`.
+This establishes the source-model relationship, **not yet** the precise
+transformation used to create the app-bundled `bpe.vocab`.
+The file-generation procedure and any necessary creator attribution remain
+an open check for both languages. Relevant sources:
+
+- https://huggingface.co/shaojieli/sherpa-onnx-streaming-zipformer-fr-2023-04-14
+- https://huggingface.co/shaojieli/sherpa-onnx-streaming-zipformer-fr-2023-04-14/blob/main/export-onnx-stateless7-streaming.sh
+- https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17
+
+### Remaining verification before checkboxes can be closed
+
+1. Classify production Android dependencies in the Gradle resolved runtime
+   inventory and check their licence metadata and any special conditions.
+2. Reconcile relevant notices in ONNX Runtime's upstream
+   `ThirdPartyNotices.txt` and sherpa-onnx native dependencies, rather than
+   blindly reproducing the full notices of unrelated build targets.
+3. Confirm the source and generation route of both bundled vocabularies;
+   keep the English and French model credit and Apache-2.0 attribution.
+4. Confirm ownership or permitted use of launcher icons and check the
+   non-applicable status of any other resources before sign-off.
+5. Regenerate/review the Flutter notices in the final build; reflect the
+   completed evidence in `THIRD_PARTY_NOTICES.md` and Issue #14.
+
+The maintainer has now confirmed 156 passing Flutter tests and successful
+manual Android navigation of Settings → About, package licences and offline
+supplementary notices on Oppo CPH2791. The older pending-device-validation
+checkbox in section 8 is therefore satisfied; see Issue #14 for evidence.
