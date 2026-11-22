@@ -42,6 +42,10 @@ class ScriptMatcher {
 
   int _currentWordIndex = 0;
 
+  // Per-result upper bound, used only when a silent non-spoken boundary must
+  // not be crossed by a delayed recognizer hypothesis.
+  int? _maximumWordIndexForResult;
+
   // ==========================================================================
   // Constructor
   // ==========================================================================
@@ -149,16 +153,25 @@ class ScriptMatcher {
   //   few words.
   //
   // ==========================================================================
-  MatchResult processTranscript(String transcript, {required bool isFinal}) {
+  MatchResult processTranscript(
+    String transcript, {
+    required bool isFinal,
+    int? maximumWordIndex,
+  }) {
     final previousWordIndex = _currentWordIndex;
-    final result = _processTranscriptInternal(transcript, isFinal: isFinal);
+    _maximumWordIndexForResult = maximumWordIndex;
+    try {
+      final result = _processTranscriptInternal(transcript, isFinal: isFinal);
 
-    // Merely re-confirming the same position is not forward progress.
-    if (_currentWordIndex > previousWordIndex) {
-      _lastAdvanceAt = _recoveryElapsed;
+      // Merely re-confirming the same position is not forward progress.
+      if (_currentWordIndex > previousWordIndex) {
+        _lastAdvanceAt = _recoveryElapsed;
+      }
+
+      return result;
+    } finally {
+      _maximumWordIndexForResult = null;
     }
-
-    return result;
   }
 
   MatchResult _processTranscriptInternal(
@@ -916,6 +929,10 @@ class ScriptMatcher {
   //
   // ==========================================================================
   bool _isMatchableWordIndex(int index) {
+    if (_maximumWordIndexForResult != null &&
+        index > _maximumWordIndexForResult!) {
+      return false;
+    }
     final normalizedWord = document.normalizedWordAt(index);
 
     if (normalizedWord == null || normalizedWord.isEmpty) {
