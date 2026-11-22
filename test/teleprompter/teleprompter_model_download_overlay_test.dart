@@ -82,6 +82,10 @@ void main() {
       find.text('We need to download some speech models.'),
     );
     expect(explanation.style, Theme.of(context).textTheme.titleLarge);
+    final buttonLabel = tester.widget<Text>(
+      find.text('Download Speech Models'),
+    );
+    expect(buttonLabel.style, explanation.style);
     expect(find.byIcon(Icons.download), findsOneWidget);
     await tester.tap(find.byIcon(Icons.download));
     expect(downloadRequests, 1);
