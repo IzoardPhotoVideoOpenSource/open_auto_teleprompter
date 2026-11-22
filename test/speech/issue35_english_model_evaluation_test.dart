@@ -39,7 +39,12 @@ void main() {
           RegExp(r'/resolve/[a-f0-9]{40}/$').hasMatch(model.sourceBaseUrl),
           isTrue,
         );
-        expect(model.modelType, 'zipformer');
+        expect(
+          model.modelType,
+          model == TeleprompterSpeechModelRegistry.englishJune26
+              ? 'zipformer2'
+              : 'zipformer',
+        );
         expect(model.modelingUnit, 'bpe');
         expect(model.files.length, 4);
         for (final file in model.files) {
