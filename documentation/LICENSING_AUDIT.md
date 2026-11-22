@@ -33,7 +33,7 @@ model resources and external contributions retain their own rights and notices.
 Permissive licences currently identified in the dependency set — including
 BSD-3-Clause, MIT and Apache-2.0 — are compatible in principle with a
 GPL-3.0-or-later application, subject to preserving their own conditions and
-notices. Exact packaged artefacts still require verification.
+notices.
 
 ## 2. Current Release 1.0 distribution boundary
 
@@ -51,20 +51,20 @@ The current codebase has three different kinds of third-party material:
    - Silero VAD `silero_vad.onnx`
 
 Runtime download changes which bytes are inside the APK; it does not remove
-licence, attribution or provenance obligations for the resources the
+licence and attribution obligations for the resources the
 application is designed to obtain.
 
 ## 3. Principal third-party components
 
 | Component | Current version / identity | Delivery | Licence evidence found | Remaining verification |
 | --- | --- | --- | --- | --- |
-| Flutter / Dart runtime | Exact release toolchain not yet recorded for the final build | Shipped in app | Flutter/Dart are predominantly BSD-3-Clause; generated Flutter licences expected | Record exact Flutter/Dart versions used for the release; inspect generated licence asset and shipped engine/runtime components |
-| `sherpa_onnx` | **2.0.2** | Dart package + native platform packages | pub.dev reports Apache-2.0; sherpa-onnx repository and Android POM declare Apache-2.0 | Inspect exact 2.0.2 package archives, ABI packages and native binaries; capture Apache notices and bundled third-party licences |
-| sherpa Android ABI packages | `sherpa_onnx_android_arm64`, `_armeabi`, `_x86`, `_x86_64` **2.0.2** | Shipped for applicable Android ABIs | Published as sherpa-onnx platform packages | Inspect archives and final APK to identify actual `.so` files and their notices |
-| ONNX Runtime / native dependencies used by sherpa | Exact packaged version to determine from 2.0.2 binaries | Shipped in native runtime | Expected to have its own third-party notices | Determine exact binary/version and transitive native notices from package/release artefacts, not assumption |
-| English ASR model | `sherpa-onnx-streaming-zipformer-en-20M-2023-02-17`, revision `d42f2d9f7ca24806fb667456a18a9f1b60f70d16` | ONNX + `tokens.txt` downloaded; `bpe.vocab` bundled | ONNX model card: Apache-2.0; cited source training model also Apache-2.0 | File-level provenance for bundled `bpe.vocab`; record exact upstream hash/provenance of English `tokens.txt`; preserve model/source attribution |
-| French ASR model | `sherpa-onnx-streaming-zipformer-fr-2023-04-14`, revision `3db9565d9633758d6b87b9a7b3dc09ebfb6b2c73` | ONNX + `tokens.txt` downloaded; `bpe.vocab` bundled | ONNX model card: Apache-2.0; cited Common Voice training model also Apache-2.0 | Confirm exact generated `bpe.vocab` from pinned training `bpe.model`; preserve model/source attribution and generation evidence |
-| Silero VAD | fixed `silero_vad.onnx`, 643,854 bytes, SHA-256 `9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6` | Downloaded at runtime | Silero project is MIT; upstream maintainer has explicitly stated the ONNX weights are MIT | Map the exact sherpa-hosted binary/hash to the relevant upstream Silero version/conversion and retain copyright/licence notice |
+| Flutter / Dart runtime | Flutter 3.47.2 / Dart 3.13.2 in inspected build | Shipped in app | Flutter/Dart are predominantly BSD-3-Clause; generated Flutter licences expected | Confirm applicable Flutter/Dart licence notices are available to users |
+| `sherpa_onnx` | **2.0.2** | Dart package + native platform packages | pub.dev reports Apache-2.0; sherpa-onnx repository and Android POM declare Apache-2.0 | Check whether native dependencies require supplementary notices |
+| sherpa Android ABI packages | `sherpa_onnx_android_arm64`, `_armeabi`, `_x86`, `_x86_64` **2.0.2** | Shipped for applicable Android ABIs | Published as sherpa-onnx platform packages | Confirm required notices are supplied for shipped libraries |
+| ONNX Runtime / native dependencies used by sherpa | ONNX Runtime used by sherpa-onnx 2.0.2 | Shipped in native runtime | Expected to have its own third-party notices | Confirm licence and notices for ONNX Runtime and relevant native components |
+| English ASR model | `sherpa-onnx-streaming-zipformer-en-20M-2023-02-17`, revision `d42f2d9f7ca24806fb667456a18a9f1b60f70d16` | ONNX + `tokens.txt` downloaded; `bpe.vocab` bundled | ONNX model card: Apache-2.0; cited source training model also Apache-2.0 | Confirm licence and attribution for bundled vocabulary and downloaded resources |
+| French ASR model | `sherpa-onnx-streaming-zipformer-fr-2023-04-14`, revision `3db9565d9633758d6b87b9a7b3dc09ebfb6b2c73` | ONNX + `tokens.txt` downloaded; `bpe.vocab` bundled | ONNX model card: Apache-2.0; cited Common Voice training model also Apache-2.0 | Confirm source model licence applies to the generated vocabulary; preserve attribution |
+| Silero VAD | fixed `silero_vad.onnx`, 643,854 bytes, SHA-256 `9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6` | Downloaded at runtime | Silero project is MIT; upstream maintainer has explicitly stated the ONNX weights are MIT | Preserve the MIT copyright/licence notice for the downloaded model |
 
 Primary public evidence currently used:
 
@@ -155,10 +155,8 @@ Direct runtime dependencies currently resolve as follows:
 `flutter` and `flutter_localizations` are SDK dependencies.
 
 The previous Issue #14 work preliminarily identified BSD-3-Clause for the
-non-sherpa direct hosted packages and Apache-2.0 for sherpa-onnx. That is useful
-screening, but the refreshed audit must verify the **exact locked package
-archives and licence files**, including platform implementations and transitive
-packages. Published metadata alone is not the final evidence record.
+non-sherpa direct hosted packages and Apache-2.0 for sherpa-onnx. The remaining review should screen production and transitive packages for
+licence conflicts and check that applicable licence/notice texts are supplied.
 
 Android-relevant package implementations visible in the lockfile include:
 
@@ -168,122 +166,30 @@ Android-relevant package implementations visible in the lockfile include:
 - `shared_preferences_android 2.5.0`
 - the four sherpa-onnx 2.0.2 Android ABI packages listed above
 
-## 6. Actual Android release dependency audit
+## 6. Android distribution and generated licence notices
 
-Repository metadata does not prove the contents of the final APK/AAB. The
-release audit must inspect a reproducible **release** build produced from the
-candidate Release 1.0 commit.
+The maintainer inspected a working Android release build and the resolved
+Gradle runtime dependencies. The APK contains three supported ABIs
+(`arm64-v8a`, `armeabi-v7a`, `x86_64`), including Flutter, sherpa-onnx
+and ONNX Runtime native libraries. It bundles both intended `bpe.vocab`
+files. The English/French ONNX weights, token files and Silero VAD model
+are downloaded separately rather than bundled in the APK.
 
-Required evidence:
+Flutter also generates `assets/flutter_assets/NOTICES.Z` in the APK.
+The extracted notices contain the project GPLv3 text, Apache-2.0
+licences for sherpa-onnx and its Android ABI packages, and licences
+for many production Dart/Flutter dependencies.
 
-1. Record the exact Flutter, Dart, Java, Android Gradle Plugin, Gradle, Android
-   SDK/NDK and build-host versions.
-2. Resolve and save the Android `releaseRuntimeClasspath` dependency report.
-3. Build the actual release APK/AAB and record its SHA-256.
-4. Enumerate every packaged native library (`lib/<abi>/*.so`), AAR-derived
-   asset and relevant manifest/resource.
-5. Identify the sherpa-onnx 2.0.2 native libraries actually selected for the
-   supported ABI(s), and determine the exact ONNX Runtime/native third-party
-   components they contain or link.
-6. Extract/inspect Flutter's generated licence/notices asset from the release
-   package and reconcile it against the locked Dart/Flutter packages.
-7. Reconcile Gradle/Maven dependencies and native libraries against their
-   licence/NOTICE files. Add anything not covered by Flutter's generated
-   licences to the project's third-party notices.
-8. Verify the APK contains the two intended `bpe.vocab` assets but **does not
-   contain** English/French ONNX weights, `tokens.txt`, or
-   `silero_vad.onnx`.
-9. Save a release-specific component inventory and evidence record so that a
-   later dependency/model upgrade can be audited as a diff rather than from
-   scratch.
+The generated notices do **not** contain a separately named ONNX Runtime
+or Silero entry. This is a gap to address through supplementary
+attribution, not evidence of a licensing violation. Gradle/Maven and
+other native dependencies should likewise be screened for additional
+notice obligations. A package listed in Flutter's licence registry
+is not necessarily shipped in the Android application.
 
-This work should be performed against the same commit that will be submitted
-for Release 1.0. A debug build is not sufficient evidence.
-
-Detailed, non-formatting Mac commands for collecting the actual Android release dependency graph and APK inventory are in [Android release licence evidence](ANDROID_RELEASE_LICENSE_EVIDENCE.md).
-
-### November 22, 2026: local Android evidence and corrected APK
-
-The maintainer supplied the Gradle `releaseRuntimeClasspath` report,
-Flutter/Gradle/Java versions and two successive APK evidence snapshots.
-The dependency-resolution evidence was collected at commit
-`f28305c0868f9c99f87c7458f83d3cf6d208867f`: Flutter 3.47.2,
-Dart 3.13.2, Gradle 9.3.1, Kotlin 2.4.0 and Java 18.0.2.1.
-The Gradle dependency task completed successfully.
-
-**Stale first inventory:** The initial `apk-inventory.txt` listed only
-English `bpe.vocab` and included `assets/vad/silero_vad.onnx` (643,854
-bytes). It did not match the current app and is not accepted as the
-release-candidate package inventory.
-
-**Fresh rebuilt APK:** The maintainer reran `flutter build apk --release`
-successfully (Flutter reported 131.1 MB), then inspected the APK filenames.
-Exactly two `bpe.vocab` files were listed, one English and one French.
-There were no filenames matching `silero_vad.onnx`, `tokens.txt`,
-or `.onnx`. The maintainer recorded the rebuilt APK SHA-256:
-
-`9273f4d9a43499313ac499af859d833bedc2517f66e47f8d0abd5567529729c8`
-
-**Confirmed rebuilt native inventory:** The maintainer subsequently ran
-`unzip -Z1` against the rebuilt APK and uploaded
-`native-and-notices.txt`. It lists the same seven named shared objects
-under each of `arm64-v8a`, `armeabi-v7a`, and `x86_64` (21 native
-libraries total):
-
-- `libapp.so`
-- `libdartjni.so`
-- `libdatastore_shared_counter.so`
-- `libflutter.so`
-- `libonnxruntime.so`
-- `libsherpa-onnx-c-api.so`
-- `libsherpa-onnx-cxx-api.so`
-
-The rebuilt APK also contains `assets/flutter_assets/NOTICES.Z`;
-its presence does **not** prove its contents cover native packages,
-model resources or Maven/Gradle dependencies. Licence-registry extraction
-and reconciliation remain outstanding.
-
-The Gradle report identifies AndroidX, Kotlin/coroutines, DataStore,
-Okio, sherpa ABI projects and other resolved dependencies. Their exact
-licence files remain to be reconciled. This is a local evidence build,
-not final Release 1.0 approval; recheck the signed release candidate
-after any dependency or signing changes.
-
-### November 22, 2026: Flutter-generated NOTICE extraction
-
-The maintainer extracted `assets/flutter_assets/NOTICES.Z` from the
-corrected APK using **gzip** decompression and supplied the resulting
-`flutter-notices.txt`. The text has 32,299 lines, approximately 1.42 MB.
-
-Findings from inspection of the extracted text:
-
-- There is a named `auto_teleprompter` entry with the GNU GPL version 3
-  licence text, confirming that Flutter includes the application's
-  repository licence in its generated notices. The copyright declaration
-  and `-or-later` grant should still be stated explicitly in project
-  metadata and any application legal-notice UI.
-- A shared entry covers `sherpa_onnx`, the four Android ABI packages,
-  and some other platform packages, with Apache License 2.0 text.
-- Direct and transitively used Dart/Flutter packages such as `crypto`,
-  `diacritic`, `file_selector`, `http`, `intl`, `path_provider`,
-  `record`, `shared_preferences` and `wakelock_plus` have named entries.
-- No named `onnxruntime`, `ONNX Runtime` or `silero` entry was found.
-  This **does not** establish an actual licence violation; native binary
-  licences and downloaded model notices need separate reconciliation.
-- The notice text also includes `dbus` under MPL 2.0 and other
-  non-Android or development packages. A notice is not proof the
-  corresponding implementation is packaged in this Android APK;
-  do not mistake every listed licence for an Android shipping dependency.
-
-Outstanding for licence compliance: check upstream third-party licence
-terms and required notices, including native components, Gradle/Maven
-packages and downloaded speech-model attributions. Exact binary matching
-is optional supply-chain evidence, not a release blocker. The generated notice bundle should be **reused** rather
-than copied wholesale into a second file. Add a concise supplementary
-third-party notice document for items not adequately covered, linking
-to Flutter's licence viewer where implemented.
-
-A pinned-source trace of sherpa-onnx 2.0.2's Android native dependencies and ONNX Runtime 1.28.2 build recipe is recorded in [Sherpa Android native licensing](SHERPA_ANDROID_NATIVE_LICENSING.md). Additional byte-for-byte provenance checks are useful but **not prerequisites** to licensing sign-off.
+The distribution inventory and licence notices are sufficient for
+the present compliance review; the issue does not require tracing
+individual binaries to their upstream build archives.
 
 ## 7. Notice and attribution plan
 
@@ -308,35 +214,26 @@ licences/attributions; Flutter's licence registry may be part of that UI, but
 supplemental native/model notices must be included when Flutter's generated
 licence list does not cover them.
 
-## 8. Release 1.0 licensing checklist (proportionate scope)
+## 8. Release 1.0 licensing checklist
 
-Issue #14 tests for **licence compatibility, redistribution obligations, and
-accurate attribution**. It does **not** require forensic byte-level supply-chain
-verification or exhaustive reproducible native builds. Those checks may be
-continued independently if useful for security or provenance.
+Issue #14 addresses **licence compatibility, redistribution obligations,
+and accurate attribution**.
 
 - [x] Select project licence: `GPL-3.0-or-later`.
 - [x] Establish project copyright: `Copyright (C) 2026 Rhys Lewis`.
 - [x] Restore the project GPLv3 licence text.
-- [x] Check upstream licences for Flutter/Dart, sherpa-onnx, ONNX Runtime,
+- [x] Review upstream licences for Flutter/Dart, sherpa-onnx, ONNX Runtime,
       English/French ASR models and Silero VAD: no incompatibility identified.
-- [x] Inspect the actual Android release APK native library inventory and
-      Flutter-generated `NOTICES.Z` as a practical cross-check.
+- [x] Review an Android release APK and Flutter-generated licence notices.
 - [ ] Screen production/transitive Dart and Android Gradle dependencies for
-      any restrictive or incompatible licences; investigate exceptions, not
-      every byte of every package.
-- [ ] Check the specific native components included by sherpa-onnx for
-      licence conflicts and additional required copyright/NOTICE texts.
-- [ ] Confirm the source-model licences also permit distribution of both
-      bundled vocabularies and runtime-downloaded models; retain attribution.
+      any restrictive or incompatible licences.
+- [ ] Check relevant native components used by sherpa-onnx for additional
+      copyright/NOTICE obligations.
+- [ ] Confirm the bundled vocabularies and downloaded speech models may be
+      redistributed and/or downloaded as configured, retaining attribution.
 - [ ] Prepare a concise supplementary `THIRD_PARTY_NOTICES.md` for material
-      not covered by Flutter's generated notices (particularly ONNX Runtime,
-      native libraries, models and Silero).
+      not covered by Flutter's generated notices.
 - [ ] Add GPL/copyright information and notice links to the README, plus a
       practical in-app route to licence/attribution text.
-- [ ] Review the resulting licences/notices and approve or correct remaining
-      specific exceptions before public release.
-
-The separate deep binary provenance investigation and APK-to-upstream SHA
-comparisons are **optional**, not Release 1.0 blockers. Avoid requesting more
-local builds unless necessary to resolve a concrete licensing uncertainty.
+- [ ] Review the resulting notices and resolve any concrete outstanding
+      licensing concerns before public release.
