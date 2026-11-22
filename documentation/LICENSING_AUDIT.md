@@ -283,6 +283,8 @@ than copied wholesale into a second file. Add a concise supplementary
 third-party notice document for items not adequately covered, linking
 to Flutter's licence viewer where implemented.
 
+A pinned-source trace of sherpa-onnx 2.0.2's Android native dependencies, ONNX Runtime 1.28.2 recipe and remaining published-binary verification is recorded in [Sherpa Android native licensing](SHERPA_ANDROID_NATIVE_LICENSING.md). Upstream default version is **not yet verified against the exact packaged `.so`**.
+
 ## 7. Notice and attribution plan
 
 Before release, prepare a stable third-party notice document (proposed path:
