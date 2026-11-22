@@ -32,6 +32,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseScriptButton => 'Choose Script';
 
   @override
+  String get aboutSection => 'About';
+
+  @override
+  String get aboutTitle => 'About Auto Teleprompter';
+
+  @override
+  String get projectLicenceDescription => 'Free and open-source software licensed under GPL-3.0-or-later.';
+
+  @override
+  String get openSourceLicences => 'Open-source licences';
+
+  @override
+  String get thirdPartyAcknowledgements => 'Third-party acknowledgements';
+
+  @override
+  String get unableToLoadAcknowledgements => 'Unable to load third-party acknowledgements.';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
