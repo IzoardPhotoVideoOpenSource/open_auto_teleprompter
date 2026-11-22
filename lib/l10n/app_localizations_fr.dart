@@ -33,6 +33,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chooseScriptButton => 'Choisir un script';
 
   @override
+  String get aboutSection => 'À propos';
+
+  @override
+  String get aboutTitle => 'À propos du téléprompteur automatique';
+
+  @override
+  String get projectLicenceDescription => 'Logiciel libre et open source distribué sous licence GPL-3.0 ou ultérieure.';
+
+  @override
+  String get openSourceLicences => 'Licences open source';
+
+  @override
+  String get thirdPartyAcknowledgements => 'Remerciements aux projets tiers';
+
+  @override
+  String get unableToLoadAcknowledgements => 'Impossible de charger les remerciements aux projets tiers.';
+
+  @override
   String get settingsTitle => 'Paramètres';
 
   @override
