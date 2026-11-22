@@ -140,6 +140,42 @@ abstract class AppLocalizations {
   /// **'Choose Script'**
   String get chooseScriptButton;
 
+  /// No description provided for @aboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutSection;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Auto Teleprompter'**
+  String get aboutTitle;
+
+  /// No description provided for @projectLicenceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Free and open-source software licensed under GPL-3.0-or-later.'**
+  String get projectLicenceDescription;
+
+  /// No description provided for @openSourceLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get openSourceLicences;
+
+  /// No description provided for @thirdPartyAcknowledgements.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party acknowledgements'**
+  String get thirdPartyAcknowledgements;
+
+  /// No description provided for @unableToLoadAcknowledgements.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load third-party acknowledgements.'**
+  String get unableToLoadAcknowledgements;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
