@@ -6,6 +6,51 @@ text editor.
 Markdown can enhance a script, but Markdown is **not required**. A normal
 `.txt` file is a valid teleprompter script.
 
+## Recommended locations for teleprompter script files
+
+Keep your teleprompter scripts together in a dedicated folder, separate from
+temporary downloads. Auto Teleprompter opens Markdown (`.md`) and plain-text
+(`.txt`) files through the operating system's file picker; it does not require
+a particular folder name or location.
+
+### Android
+
+We recommend creating **`Documents/teleprompter_scripts`** in your phone's
+internal storage:
+
+`Internal storage → Documents → teleprompter_scripts`
+
+Use the phone's file manager to create the folder and copy your scripts into it.
+When choosing a script in Auto Teleprompter, navigate to this folder through
+**Internal storage → Documents**, rather than relying on the picker's
+**Downloads** shortcut. On some Android devices, the Downloads shortcut can
+show a different or outdated list of files from the actual `Download` folder.
+
+### iOS (planned support)
+
+Once the iOS version is available, a suggested location is
+**Files → On My iPhone → teleprompter_scripts**, where the file provider permits
+creating folders. You can also use a folder in iCloud Drive if it is accessible
+through the system's Files picker. iOS file selection has not yet been validated
+for this app.
+
+### macOS (planned support)
+
+A suggested location is `~/Documents/teleprompter_scripts` in your home
+folder.
+
+### Linux (planned support)
+
+A suggested location is `~/Documents/teleprompter_scripts`, or the equivalent
+Documents directory configured on your system.
+
+### Windows (planned support)
+
+A suggested location is `Documents\\teleprompter_scripts` in your user profile.
+
+These are organisational recommendations, not requirements. The desktop picker
+remembers the directory of your last successfully selected script.
+
 ## Spoken text
 
 Ordinary text is spoken text:
