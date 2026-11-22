@@ -103,6 +103,99 @@ abstract final class TeleprompterSpeechModelRegistry {
     ],
   );
 
+  // Issue #35: individually verified experimental streaming English models.
+  //
+  // Both candidates have the same ordered 500 SentencePiece tokens as the
+  // existing English model (plus #0/#1), so they can use its bundled BPE
+  // vocabulary. Model files are installed in separate ID-based directories.
+  // These are NOT additional user-selectable providers or release defaults.
+  static const TeleprompterSpeechModel englishJune21 = TeleprompterSpeechModel(
+    id: 'sherpa-onnx-streaming-zipformer-en-2023-06-21',
+    sourceBaseUrl:
+        'https://huggingface.co/csukuangfj/'
+        'sherpa-onnx-streaming-zipformer-en-2023-06-21/'
+        'resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703/',
+    encoderFileName: 'encoder-epoch-99-avg-1.int8.onnx',
+    decoderFileName: 'decoder-epoch-99-avg-1.int8.onnx',
+    joinerFileName: 'joiner-epoch-99-avg-1.int8.onnx',
+    tokensFileName: 'tokens.txt',
+    modelType: 'zipformer',
+    modelingUnit: 'bpe',
+    bpeVocabularyAsset: english.bpeVocabularyAsset,
+    files: [
+      TeleprompterSpeechModelFile(
+        name: 'encoder-epoch-99-avg-1.int8.onnx',
+        expectedSha256:
+            '32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f',
+        expectedSize: 187823992,
+      ),
+      TeleprompterSpeechModelFile(
+        name: 'decoder-epoch-99-avg-1.int8.onnx',
+        expectedSha256:
+            '093e23c90869898f761f60aa3363f96d43b9c6e5c06a57860c3a5b3407ab8320',
+        expectedSize: 539246,
+      ),
+      TeleprompterSpeechModelFile(
+        name: 'joiner-epoch-99-avg-1.int8.onnx',
+        expectedSha256:
+            '831477d390e59a61f1b6a6f763b9903e6c6366ff6034f1ddba613be82637122f',
+        expectedSize: 259335,
+      ),
+      TeleprompterSpeechModelFile(
+        name: 'tokens.txt',
+        expectedSha256:
+            '49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb',
+        expectedSize: 5048,
+      ),
+    ],
+  );
+
+  static const TeleprompterSpeechModel englishJune26 = TeleprompterSpeechModel(
+    id: 'sherpa-onnx-streaming-zipformer-en-2023-06-26',
+    sourceBaseUrl:
+        'https://huggingface.co/csukuangfj/'
+        'sherpa-onnx-streaming-zipformer-en-2023-06-26/'
+        'resolve/672fbf1b30579d6585301139bb363f42a0ad4a24/',
+    encoderFileName: 'encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
+    decoderFileName: 'decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
+    joinerFileName: 'joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
+    tokensFileName: 'tokens.txt',
+    modelType: 'zipformer',
+    modelingUnit: 'bpe',
+    bpeVocabularyAsset: english.bpeVocabularyAsset,
+    files: [
+      TeleprompterSpeechModelFile(
+        name: 'encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
+        expectedSha256:
+            '563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1',
+        expectedSize: 71083163,
+      ),
+      TeleprompterSpeechModelFile(
+        name: 'decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
+        expectedSha256:
+            '98da299f471e38bb4e1a8df579b8cc9122d6039576a77e357b3c60f17dd83b02',
+        expectedSize: 1307236,
+      ),
+      TeleprompterSpeechModelFile(
+        name: 'joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
+        expectedSha256:
+            'd944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297',
+        expectedSize: 259335,
+      ),
+      TeleprompterSpeechModelFile(
+        name: 'tokens.txt',
+        expectedSha256:
+            '49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb',
+        expectedSize: 5048,
+      ),
+    ],
+  );
+
+  // Change this ONE line on the issue branch for a controlled device trial:
+  // english (control), englishJune26 (71 MB encoder), englishJune21 (188 MB).
+  // Restore english before release unless Issue #35 selects a replacement.
+  static const TeleprompterSpeechModel englishForEvaluation = english;
+
   // Prepared and pinned French candidate for Issue #24.
   //
   // These SHA-256 values and sizes are from the model publisher's immutable
@@ -152,8 +245,8 @@ abstract final class TeleprompterSpeechModelRegistry {
   );
 
   static const Map<String, TeleprompterSpeechModel> byLanguageTag = {
-    'en-GB': english,
-    'en-US': english,
+    'en-GB': englishForEvaluation,
+    'en-US': englishForEvaluation,
     'fr-FR': french,
   };
 
