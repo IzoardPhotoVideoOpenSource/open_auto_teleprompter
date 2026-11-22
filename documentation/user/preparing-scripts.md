@@ -34,22 +34,8 @@ creating folders. You can also use a folder in iCloud Drive if it is accessible
 through the system's Files picker. iOS file selection has not yet been validated
 for this app.
 
-### macOS (planned support)
-
-A suggested location is `~/Documents/teleprompter_scripts` in your home
-folder.
-
-### Linux (planned support)
-
-A suggested location is `~/Documents/teleprompter_scripts`, or the equivalent
-Documents directory configured on your system.
-
-### Windows (planned support)
-
-A suggested location is `Documents\\teleprompter_scripts` in your user profile.
-
-These are organisational recommendations, not requirements. The desktop picker
-remembers the directory of your last successfully selected script.
+These are organisational recommendations, not requirements. You can select a
+supported file from any location available through the system file picker.
 
 ## Spoken text
 
