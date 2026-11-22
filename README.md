@@ -11,3 +11,14 @@ The speech-recognition and VAD model weights are installed from
 application-approved sources at runtime. Developers preparing or changing
 models should follow the speech-model preparation documentation; ordinary
 users do not need Python or any of the preparation scripts.
+
+## Licence and third-party acknowledgements
+
+Auto Teleprompter is free and open-source software distributed under the
+[GNU General Public License version 3 or later (GPL-3.0-or-later)](LICENSE).
+
+Copyright (C) 2026 Rhys Lewis.
+
+The application uses third-party software and speech models with their own
+licences. See [Third-party licences and acknowledgements](THIRD_PARTY_NOTICES.md).
+Additional Dart/Flutter package notices are compiled into the application.
