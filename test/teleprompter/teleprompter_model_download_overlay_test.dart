@@ -71,6 +71,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(
+      find.text('We need to download some speech models.'),
+      findsOneWidget,
+    );
+    final explanation = tester.widget<Text>(
+      find.text('We need to download some speech models.'),
+    );
+    final context = tester.element(
+      find.text('We need to download some speech models.'),
+    );
+    expect(explanation.style, Theme.of(context).textTheme.titleLarge);
     expect(find.byIcon(Icons.download), findsOneWidget);
     await tester.tap(find.byIcon(Icons.download));
     expect(downloadRequests, 1);
