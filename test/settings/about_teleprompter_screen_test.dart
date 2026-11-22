@@ -31,10 +31,12 @@ void main() {
     await tester.pumpWidget(buildSettings());
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('settings-about')),
-      200,
-    );
+    // The last Settings tile may already exist in the widget tree while
+    // its centre is below the test viewport. Scroll it on-screen first.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('settings-about')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-about')));
     await tester.pumpAndSettle();
 
@@ -53,10 +55,12 @@ void main() {
     await tester.pumpWidget(buildSettings());
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('settings-about')),
-      200,
-    );
+    // The last Settings tile may already exist in the widget tree while
+    // its centre is below the test viewport. Scroll it on-screen first.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('settings-about')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-about')));
     await tester.pumpAndSettle();
 
@@ -76,10 +80,12 @@ void main() {
     await tester.pumpWidget(buildSettings(locale: const Locale('fr')));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('settings-about')),
-      200,
-    );
+    // The last Settings tile may already exist in the widget tree while
+    // its centre is below the test viewport. Scroll it on-screen first.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('settings-about')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-about')));
     await tester.pumpAndSettle();
 
