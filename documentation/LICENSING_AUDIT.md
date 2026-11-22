@@ -200,6 +200,8 @@ Required evidence:
 This work should be performed against the same commit that will be submitted
 for Release 1.0. A debug build is not sufficient evidence.
 
+Detailed, non-formatting Mac commands for collecting the actual Android release dependency graph and APK inventory are in [Android release licence evidence](ANDROID_RELEASE_LICENSE_EVIDENCE.md). This procedure is prepared; the evidence has **not yet been collected**.
+
 ## 7. Notice and attribution plan
 
 Before release, prepare a stable third-party notice document (proposed path:
