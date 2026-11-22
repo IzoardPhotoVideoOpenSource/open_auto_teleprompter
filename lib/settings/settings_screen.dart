@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../language/teleprompter_script_language.dart';
 import '../language/teleprompter_script_language_localizations.dart';
 import '../l10n/app_localizations.dart';
+import 'about_teleprompter_screen.dart';
 import 'application_settings.dart';
 import 'teleprompter_settings.dart';
 import '../widgets/teleprompter_section_heading.dart';
@@ -369,6 +370,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 36),
+                TeleprompterSectionHeading(
+                  icon: Icons.info_outline,
+                  title: localizations.aboutSection,
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  key: const Key('settings-about'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(localizations.aboutTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) =>
+                            const AboutTeleprompterScreen(),
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
     );
