@@ -198,7 +198,7 @@ abstract final class TeleprompterSpeechModelRegistry {
   // Change this ONE line on the issue branch for a controlled device trial:
   // english (control), englishJune26 (71 MB encoder), englishJune21 (188 MB).
   // Restore english before release unless Issue #35 selects a replacement.
-  static const TeleprompterSpeechModel englishForEvaluation = englishJune26;
+  static const TeleprompterSpeechModel englishForEvaluation = english;
 
   // Prepared and pinned French candidate for Issue #24.
   //
