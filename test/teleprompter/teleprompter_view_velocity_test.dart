@@ -1,5 +1,6 @@
 import 'package:auto_teleprompter/models/script_line.dart';
 import 'package:auto_teleprompter/models/teleprompter_document.dart';
+import 'package:auto_teleprompter/parsing/script_parser.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_velocity_controller.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_view.dart';
 import 'package:flutter/material.dart';
@@ -500,6 +501,14 @@ void main() {
         type: ScriptLineType.spoken,
         isCoHost: false,
       ),
+      // A formatting spacer before a genuine stage block must not block it.
+      const ScriptLine(
+        text: '',
+        words: [],
+        startWordIndex: 12,
+        type: ScriptLineType.spacer,
+        isCoHost: false,
+      ),
       for (var i = 0; i < 6; i++)
         ScriptLine(
           text: 'Stage direction $i: adjust camera and lighting',
@@ -511,6 +520,14 @@ void main() {
       ScriptLine(
         text: '',
         words: const [],
+        startWordIndex: 12,
+        type: ScriptLineType.spacer,
+        isCoHost: false,
+      ),
+      // More than one trailing spacer still belongs to the transition.
+      const ScriptLine(
+        text: '',
+        words: [],
         startWordIndex: 12,
         type: ScriptLineType.spacer,
         isCoHost: false,
@@ -585,6 +602,54 @@ void main() {
 
     final proseTravel = await runPause(lines, 10);
     expect(proseTravel, closeTo(0, 0.1));
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    // The previous implementation treated any non-spoken gap as a stage
+    // transition, including an ordinary blank line after spoken prose.
+    final parser = ScriptParser();
+    final firstParagraph = intro.join(' ');
+    final nextParagraph = outro.join(' ');
+
+    final oneSpacer = parser.parse(
+      '$firstParagraph\\n\\n$nextParagraph',
+    );
+    final oneSpacerTravel = await runPause(oneSpacer.lines, 11);
+    expect(oneSpacerTravel, closeTo(0, 0.1));
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    final multipleSpacers = parser.parse(
+      '$firstParagraph\\n\\n\\n\\n$nextParagraph',
+    );
+    final multipleSpacersTravel = await runPause(multipleSpacers.lines, 10);
+    expect(multipleSpacersTravel, closeTo(0, 0.1));
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    // A heading is also non-spoken but is not an explicit stage direction.
+    final heading = parser.parse(
+      '$firstParagraph\\n\\n## Next section\\n\\n$nextParagraph',
+    );
+    final headingTravel = await runPause(heading.lines, 11);
+    expect(headingTravel, closeTo(0, 0.1));
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    // This is a layout defect, not a language-dependent VAD behaviour.
+    final french = parser.parse(
+      '<!-- teleprompter-language: fr-FR -->\\n'
+      'Maintenant, je fais une courte pause.\\n\\n'
+      'Je reprends la lecture du paragraphe suivant.',
+    );
+    final frenchTravel = await runPause(french.lines, 5);
+    expect(frenchTravel, closeTo(0, 0.1));
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    // Use actual :::stage syntax so this verifies parser-to-view semantics.
+    final explicitStage = parser.parse(
+      '$firstParagraph\\n\\n:::stage\\n'
+      'Adjust the camera framing.\\n:::'
+      '\\n\\n\\n$nextParagraph',
+    );
+    final explicitStageTravel = await runPause(explicitStage.lines, 11);
+    expect(explicitStageTravel, greaterThan(10));
   });
 
   testWidgets('initial spoken word is placed at 30% of viewport height', (
