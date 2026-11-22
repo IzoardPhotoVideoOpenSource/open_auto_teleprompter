@@ -60,3 +60,17 @@ Model identities and download locations are fixed and tested as part of each
 application release. Users select a supported teleprompter-script language;
 the application chooses the corresponding model. Download URLs are not
 user-configurable.
+
+## About and licences
+
+Open **Settings → About Auto Teleprompter** for the application's copyright
+and GPL-3.0-or-later licensing information. The About screen provides:
+
+- **Open-source licences:** Flutter's built-in list of package licences.
+- **Third-party acknowledgements:** the supplementary notices for native
+  libraries and downloaded speech models, bundled with the application.
+
+Both are available offline; viewing the licences does not require a speech
+model download or an Internet connection. The About navigation is available
+in English and French. The legal notice text itself is reproduced in its
+original language to preserve its wording.
