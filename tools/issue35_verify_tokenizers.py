@@ -146,11 +146,12 @@ def main():
                 "unverified (install sentencepiece in a project-local environment)"
             )
         else:
-            # In our Sherpa vocab convention, a blank is prefixed before
-            # SentencePiece's own symbols. Check rather than assume this.
+            # Compare the publisher tokenizer's exact token order against
+            # the vocabulary file convention (two appended #0/#1 symbols).
+            # Mismatches are reported, not silently adjusted.
             entry["bpe_piece_count"] = len(pieces)
             entry["bpe_piece_ids_match"] = (
-                len(tokens) == len(pieces) + 1 and tokens[1:-1] == pieces
+                len(tokens) == len(pieces) + 2 and tokens[:-2] == pieces
             )
             entry["bpe_first_8_pieces"] = pieces[:8]
             entry["token_first_8_pieces"] = tokens[:8]
