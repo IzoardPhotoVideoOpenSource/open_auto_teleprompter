@@ -4,7 +4,7 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-19
+**Last reviewed:** 2026-11-22
 
 ## 1. Purpose and success criteria
 
@@ -49,7 +49,7 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
-Choose and publish a project licence. Audit first- and third-party assets, code and transitive dependencies, particularly sherpa-onnx, Silero VAD, the specific streaming Zipformer model and vocabulary, downloadable weights and any fonts/media. Document attribution, source links, copyright notices and whether models may be bundled or downloaded. **Do not make the repository public or redistribute models on assumptions.**
+The project licence is **GPL-3.0-or-later**, with the project copyright notice `Copyright (C) 2026 Rhys Lewis`. Complete the refreshed audit of first- and third-party assets, exact locked/transitive dependencies, sherpa-onnx **2.0.2** native Android packages, Silero VAD, and both the English and French streaming Zipformer models/vocabularies. Inspect an actual Android release dependency graph and APK/AAB, then prepare the required third-party notices and user-facing attribution. **Do not make the repository public or approve Release 1.0 until this audit is complete.**
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
@@ -125,8 +125,10 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-19 | Manage the launch with master issue #13, linked issues #14–#22 and this plan | Agreed |
 | 2026-11-19 | Treat licensing, usable distribution and honest support/documentation as release gates; videos as enhancements | Working plan |
 | 2026-11-19 | Use the existing MkDocs user guide as a starting point rather than rewriting it from scratch | Working plan |
-| 2026-11-19 | Licence, platform coverage, model redistribution, package signing and public launch date | Open |
+| 2026-11-19 | Platform coverage, model redistribution evidence, package signing and public launch date | Open |
 | 2026-11-19 | Consider a GitHub milestone named “Public Release 1.0”; connector cannot create milestones | Optional manual setup |
+| 2026-11-22 | License original project code under `GPL-3.0-or-later`; use `Copyright (C) 2026 Rhys Lewis` | Agreed |
+| 2026-11-22 | Restart Issue #14 from current `main`; preserve the old diverged audit branch and re-audit sherpa-onnx 2.0.2, both speech models and the actual Android release binary | Agreed |
 
 ## 9. Working practices
 
