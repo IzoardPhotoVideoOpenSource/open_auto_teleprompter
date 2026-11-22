@@ -877,11 +877,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return index.toDouble();
   }
 
-  // If a reliably confirmed spoken passage ends before a block of non-spoken
-  // material, a VAD-confirmed pause can prepare the next spoken passage.
-  // Its real rendered position includes stage directions, headings and
-  // subsequent blank lines. Ordinary pauses never activate this behaviour.
-  int? _nextSpokenWordAfterNonSpokenBlock(int confirmedWordIndex) {
+  // Only an explicit stage direction can authorise scrolling in silence.
+  // Spacers and headings may surround it, but ordinary paragraph breaks
+  // must not cause the follower to prepare the next spoken passage.
+  int? _nextSpokenWordAfterStageDirectionBlock(int confirmedWordIndex) {
     final currentLineIndex = _findLineForWord(confirmedWordIndex);
     if (currentLineIndex < 0) {
       return null;
@@ -900,11 +899,17 @@ class _TeleprompterViewState extends State<TeleprompterView>
         widget.teleprompterScriptDocument.lines[nextLineIndex].isSpoken) {
       return null;
     }
+    var containsStageDirection = false;
     while (nextLineIndex < widget.teleprompterScriptDocument.lines.length &&
         !widget.teleprompterScriptDocument.lines[nextLineIndex].isSpoken) {
+      if (widget.teleprompterScriptDocument.lines[nextLineIndex]
+          .isStageDirection) {
+        containsStageDirection = true;
+      }
       nextLineIndex++;
     }
-    if (nextLineIndex >= widget.teleprompterScriptDocument.lines.length ||
+    if (!containsStageDirection ||
+        nextLineIndex >= widget.teleprompterScriptDocument.lines.length ||
         widget.teleprompterScriptDocument.lines[nextLineIndex].words.isEmpty) {
       return null;
     }
@@ -1010,7 +1015,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final nextSpokenWord =
         output.state == TeleprompterVelocityState.sustainedSilence &&
             confirmedIndex != null
-        ? _nextSpokenWordAfterNonSpokenBlock(confirmedIndex)
+        ? _nextSpokenWordAfterStageDirectionBlock(confirmedIndex)
         : null;
     if (nextSpokenWord != null) {
       stageTargetOffset = _velocityCentreOffsetForWord(nextSpokenWord);
