@@ -48,7 +48,31 @@ Original training-model tokenizer location for the primary candidate: https://hu
 
 The maintainer ran `tools/issue35_verify_tokenizers.py` and supplied `BuildLogs/issue-35-tokenizers/verification.json`. Both candidate `tokens.txt` files are 502 entries, with ordered token IDs exactly matching all 500 baseline `bpe.vocab` pieces plus `#0` and `#1`. Both token files have SHA-256 `49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb` and both candidate BPE models have SHA-256 `c53433de083c4a6ad12d034550ef22de68cec62c4f58932a7b6b8b2f1e743fa5`.
 
-**Still outstanding:** the report shows `bpe_piece_check: unverified` for each candidate because `sentencepiece` was not installed in the Python environment. Run the same verification utility from a dedicated ignored virtual environment with `sentencepiece` installed, and check `bpe_piece_ids_match` before enabling models. No application runtime selection has yet been changed.
+**Completed 2026-11-22:** The maintainer reran tokenizer verification with Python `sentencepiece`. Both candidates report `bpe_piece_count: 500` and `bpe_piece_ids_match: true`; the matching BPE model hash, token-file hash and baseline piece ordering establish tokenizer compatibility. This verifies the vocabulary mapping, not the full recognizer or hotword behaviour on the Oppo.
+
+## Experimental model selection (Issue #35 branch only)
+
+The registry now contains separate, immutable `englishJune21` and `englishJune26` model descriptors with the exact publisher ONNX SHA-256 values, file sizes and token hashes from the maintainer's reports. Both share the **verified** existing English `bpe.vocab` asset; `bpe.model` is used for provenance verification only and does **not** need to be installed by the app.
+
+The **only** code-level switch is in `lib/speech/teleprompter_speech_model_registry.dart`:
+
+```dart
+static const TeleprompterSpeechModel englishForEvaluation = english;
+```
+
+For a separate controlled field trial, change `english` to `englishJune26` or `englishJune21`, commit that deliberate experimental change on the issue branch, then reinstall/run the app. Switch back to `english` for the control and before release unless a new model is explicitly accepted. Both English language tags follow this one selection; French remains untouched. This is a developer-controlled test selector, not an Advanced setting or arbitrary model URL option.
+
+`SherpaModelManager` installs each candidate beneath `models/<model.id>`, preserving the original model. The selected model is downloaded through the app's existing first-use model download flow, verified per file. New selection must be made before model preparation; do not switch during a running recognition session. Keep startup, hotwords, VAD and match/scroll settings the same. Record the selected model ID and source revision with each device test.
+
+The exact **runtime** model download bytes (ONNX encoder, decoder, joiner, `tokens.txt`; excluding BPE provenance file) are:
+- 2023-06-21: **188,627,621 bytes**
+- 2023-06-26: **72,654,782 bytes**
+The 2023-06-26 metadata inspector's 72,899,647-byte inventory additionally includes the 244,865-byte publisher `bpe.model`; it is not used as a runtime download.
+
+### Unverified integration details
+
+Neither candidate has yet been downloaded, opened by `sherpa_onnx 2.0.2`, tested with contextual hotwords or run on-device. In particular, validate `modified_beam_search` plus INT8 decoder configurations: model metadata alone cannot establish that this exact configuration works. Confirm successful first-use download, offline reuse, timing, memory, streaming hypotheses and VAD/matching behaviour before accepting results. Flutter/Dart analysis and tests have not been run by the assistant; the maintainer must run them per `AGENTS.md`.
+
 
 **Note:** upstream sherpa documentation examples use quantized encoder/joiner but unquantized decoder in some configurations. The metadata helper selected an available quantized decoder; verify that specific configuration on device before assuming it is a supported comparison.
 
