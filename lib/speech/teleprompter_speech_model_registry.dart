@@ -121,7 +121,9 @@ abstract final class TeleprompterSpeechModelRegistry {
     tokensFileName: 'tokens.txt',
     modelType: 'zipformer',
     modelingUnit: 'bpe',
-    bpeVocabularyAsset: english.bpeVocabularyAsset,
+    bpeVocabularyAsset:
+        'assets/speech/en/'
+        'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab',
     files: [
       TeleprompterSpeechModelFile(
         name: 'encoder-epoch-99-avg-1.int8.onnx',
@@ -162,7 +164,9 @@ abstract final class TeleprompterSpeechModelRegistry {
     tokensFileName: 'tokens.txt',
     modelType: 'zipformer',
     modelingUnit: 'bpe',
-    bpeVocabularyAsset: english.bpeVocabularyAsset,
+    bpeVocabularyAsset:
+        'assets/speech/en/'
+        'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab',
     files: [
       TeleprompterSpeechModelFile(
         name: 'encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
