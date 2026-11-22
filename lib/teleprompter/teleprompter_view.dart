@@ -877,10 +877,9 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return index.toDouble();
   }
 
-  // Only an explicit stage direction can authorise scrolling in silence.
-  // Spacers and headings may surround it, but ordinary paragraph breaks
-  // must not cause the follower to prepare the next spoken passage.
-  int? _nextSpokenWordAfterStageDirectionBlock(int confirmedWordIndex) {
+  // Only an explicit stage direction or Markdown heading can authorise
+  // scrolling in silence. Ordinary paragraph breaks cannot.
+  int? _nextSpokenWordAfterNonSpokenContentBlock(int confirmedWordIndex) {
     final currentLineIndex = _findLineForWord(confirmedWordIndex);
     if (currentLineIndex < 0) {
       return null;
@@ -899,16 +898,16 @@ class _TeleprompterViewState extends State<TeleprompterView>
         widget.teleprompterScriptDocument.lines[nextLineIndex].isSpoken) {
       return null;
     }
-    var containsStageDirection = false;
+    var containsTransitionContent = false;
     while (nextLineIndex < widget.teleprompterScriptDocument.lines.length &&
         !widget.teleprompterScriptDocument.lines[nextLineIndex].isSpoken) {
-      if (widget.teleprompterScriptDocument.lines[nextLineIndex]
-          .isStageDirection) {
-        containsStageDirection = true;
+      final nextLine = widget.teleprompterScriptDocument.lines[nextLineIndex];
+      if (nextLine.isStageDirection || nextLine.isHeading) {
+        containsTransitionContent = true;
       }
       nextLineIndex++;
     }
-    if (!containsStageDirection ||
+    if (!containsTransitionContent ||
         nextLineIndex >= widget.teleprompterScriptDocument.lines.length ||
         widget.teleprompterScriptDocument.lines[nextLineIndex].words.isEmpty) {
       return null;
@@ -1015,7 +1014,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     final nextSpokenWord =
         output.state == TeleprompterVelocityState.sustainedSilence &&
             confirmedIndex != null
-        ? _nextSpokenWordAfterStageDirectionBlock(confirmedIndex)
+        ? _nextSpokenWordAfterNonSpokenContentBlock(confirmedIndex)
         : null;
     if (nextSpokenWord != null) {
       stageTargetOffset = _velocityCentreOffsetForWord(nextSpokenWord);
@@ -1283,8 +1282,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
   // Purpose:
   //   Builds visible non-spoken Markdown heading text.
   //
-  //   Headings share the smaller non-spoken text scale and italic styling
-  //   with stage directions. Their padding retains a visual section break.
+  //   Headings use smaller, bold, left-aligned text to distinguish section
+  //   titles from spoken prose and italic stage directions.
   //
   //   Headings do not participate in speech matching or current-word
   //   highlighting.
@@ -1296,13 +1295,12 @@ class _TeleprompterViewState extends State<TeleprompterView>
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
       child: Text(
         line.text,
-        textAlign: TextAlign.center,
+        textAlign: TextAlign.left,
         style: TextStyle(
           color: widget.nonSpokenTextColor,
           fontSize: widget.fontSize * _nonSpokenFontScale,
           height: widget.lineHeight,
-          fontStyle: FontStyle.italic,
-          fontWeight: FontWeight.normal,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );
