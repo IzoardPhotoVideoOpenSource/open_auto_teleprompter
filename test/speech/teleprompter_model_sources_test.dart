@@ -13,7 +13,7 @@ void main() {
         same(TeleprompterSpeechModelRegistry.english),
       );
       expect(british!.id, TeleprompterSpeechModelRegistry.english.id);
-      expect(british!.modelType, 'zipformer');
+      expect(british.modelType, 'zipformer');
       expect(TeleprompterSpeechModelRegistry.forLanguageTag('de-DE'), isNull);
     });
 
