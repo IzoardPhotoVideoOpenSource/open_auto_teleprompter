@@ -15,7 +15,7 @@ This document records the reproducible comparison protocol. It is not permission
 | Candidate | Model repository | Quantized encoder | Additional configuration |
 | --- | --- | --- | --- |
 | Control (2023-02-17) | `csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17` | `encoder-epoch-99-avg-1.int8.onnx` | Existing bundled `bpe.vocab` |
-| Primary (2023-06-21) | `csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21` | `encoder-epoch-99-avg-1.int8.onnx` (~188 MB decimal) | Publisher repo does **not** list `bpe.model` or `bpe.vocab`. Locate the matching vocabulary in the original training repository and verify token IDs and hotword encoding before activation. |
+| Primary (2023-06-21) | `csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21` | `encoder-epoch-99-avg-1.int8.onnx` (~188 MB decimal) | Publisher export repo omits `bpe.model`, but original training model `marcoyang/icefall-libri-giga-pruned-transducer-stateless7-streaming-2023-04-04` publishes `data/lang_bpe_500/bpe.model` and `tokens.txt`. Pin its revision and verify its token IDs/hotword encoding against the ONNX export before activation. |
 | Secondary (2023-06-26) | `csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26` | `encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx` (~71.1 MB decimal) | Publisher includes `bpe.model`. Export matching `bpe.vocab` with sherpa-onnx's supported exporter; verify token correspondence. |
 
 For 2023-06-26, choose **chunk-16-left-128** consistently for encoder, decoder and joiner; do not accidentally mix files from the `left-64` variant.
@@ -32,6 +32,19 @@ Before activating either model:
 4. Compare vocabulary pieces and token ordering with the model's `tokens.txt`, including special-token conventions. Test contextual hotwords and initialisms on the device.
 5. Verify attribution/licensing and whether any source model or training data introduces restrictions beyond the displayed model-card licence.
 6. Only then wire a reversible, non-user-facing experimental selection; preserve the 20M default and avoid user-defined URLs and installation changes to unrelated languages.
+
+## Candidate source metadata captured 2026-11-22
+
+Metadata file generated locally: `BuildLogs/issue-35-candidate-metadata.json` (ignored). Publisher LFS metadata supplies SHA-256 for ONNX and BPE files; `tokens.txt` is a small Git blob and still requires a locally calculated SHA-256.
+
+| Candidate | Immutable export revision | Selected files size | Encoder SHA-256 |
+| --- | --- | ---: | --- |
+| 2023-06-21 | `9a65b6ea94c311ca770c2bf895b30f456a22d703` | 188,627,621 bytes | `32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f` |
+| 2023-06-26 | `672fbf1b30579d6585301139bb363f42a0ad4a24` | 72,899,647 bytes | `563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1` |
+
+Original training-model tokenizer location for the primary candidate: https://huggingface.co/marcoyang/icefall-libri-giga-pruned-transducer-stateless7-streaming-2023-04-04/tree/main/data/lang_bpe_500 . It has not yet been byte-verified or proven equivalent to the export tokenizer; do not use it untested. The original training repo is also labelled Apache-2.0, subject to Issue #14.
+
+**Note:** upstream sherpa documentation examples use quantized encoder/joiner but unquantized decoder in some configurations. The metadata helper selected an available quantized decoder; verify that specific configuration on device before assuming it is a supported comparison.
 
 ## Field comparison matrix
 
