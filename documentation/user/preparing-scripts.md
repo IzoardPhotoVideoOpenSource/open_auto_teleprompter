@@ -17,10 +17,6 @@ a particular folder name or location.
 
 `Documents/teleprompter_scripts`
 
-### iOS (planned support)
-
-`iCloud Drive/teleprompter_scripts`
-
 ## Spoken text
 
 Ordinary text is spoken text:
