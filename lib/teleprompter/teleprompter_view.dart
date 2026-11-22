@@ -157,7 +157,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
   int? _velocityScaleReferenceWord;
   int _lastVelocitySampleMs = -250;
   double _stageAdvanceWordsPerSecond = 0;
-  int? _stageAdvanceAfterWord;
+  int? _stageAdvanceTargetWordIndex;
 
   // Shared scale for all visible, non-spoken text. May become a display setting.
   static const double _nonSpokenFontScale = 0.65;
@@ -1011,16 +1011,20 @@ class _TeleprompterViewState extends State<TeleprompterView>
         output.wordsPerSecond * _velocityPixelsPerWord! * dt;
     double? stageTargetOffset;
 
-    final nextSpokenWord =
-        output.state == TeleprompterVelocityState.sustainedSilence &&
-            confirmedIndex != null
-        ? _nextSpokenWordAfterNonSpokenContentBlock(confirmedIndex)
+    final inSustainedSilence =
+        output.state == TeleprompterVelocityState.sustainedSilence;
+    if (!inSustainedSilence) {
+      _stageAdvanceTargetWordIndex = null;
+    }
+    final nextSpokenWord = inSustainedSilence && confirmedIndex != null
+        ? _stageAdvanceTargetWordIndex ??
+              _nextSpokenWordAfterNonSpokenContentBlock(confirmedIndex)
         : null;
     if (nextSpokenWord != null) {
       stageTargetOffset = _velocityCentreOffsetForWord(nextSpokenWord);
       if (stageTargetOffset != null && stageTargetOffset > currentOffset) {
-        if (_stageAdvanceAfterWord != confirmedIndex) {
-          _stageAdvanceAfterWord = confirmedIndex;
+        if (_stageAdvanceTargetWordIndex != nextSpokenWord) {
+          _stageAdvanceTargetWordIndex = nextSpokenWord;
           _stageAdvanceWordsPerSecond = 0;
         }
         final baseWordsPerSecond = baseWpm / 60.0;
@@ -1031,11 +1035,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
             _stageAdvanceWordsPerSecond * _velocityPixelsPerWord! * dt;
       } else {
         desiredAdvancePixels = 0;
-        stageTargetOffset = null;
         _stageAdvanceWordsPerSecond = 0;
       }
     } else {
-      _stageAdvanceAfterWord = null;
+      _stageAdvanceTargetWordIndex = null;
       _stageAdvanceWordsPerSecond = 0;
     }
 
@@ -1115,7 +1118,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
     }
 
     _previousTickElapsed = Duration.zero;
-    _stageAdvanceAfterWord = null;
+    _stageAdvanceTargetWordIndex = null;
     _stageAdvanceWordsPerSecond = 0;
   }
 
