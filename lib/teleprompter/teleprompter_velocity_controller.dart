@@ -119,6 +119,7 @@ class TeleprompterVelocityController {
   TeleprompterVelocityState get state => _state;
   double get wordsPerSecond => _velocityWordsPerSecond;
   int? get confirmedWordIndex => _confirmedWordIndex;
+  bool get speechSilenceDetected => _speechDetected == false;
 
   /// Arm a new session. Initial scrolling awaits a reliable match.
   void start() {
