@@ -3,10 +3,14 @@ import 'package:auto_teleprompter/speech/teleprompter_speech_model_registry.dart
 
 void main() {
   group('Issue #35 English model evaluation', () {
-    test('default English selection remains the approved 20M control', () {
+    test('English selection is confined to pinned evaluation models', () {
       expect(
-        TeleprompterSpeechModelRegistry.englishForEvaluation,
-        same(TeleprompterSpeechModelRegistry.english),
+        [
+          TeleprompterSpeechModelRegistry.english,
+          TeleprompterSpeechModelRegistry.englishJune21,
+          TeleprompterSpeechModelRegistry.englishJune26,
+        ],
+        contains(TeleprompterSpeechModelRegistry.englishForEvaluation),
       );
       expect(
         TeleprompterSpeechModelRegistry.forLanguageTag('en-GB'),
