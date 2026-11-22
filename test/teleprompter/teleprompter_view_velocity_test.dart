@@ -611,14 +611,14 @@ void main() {
     final nextParagraph = outro.join(' ');
 
     final oneSpacer = parser.parse(
-      '$firstParagraph\\n\\n$nextParagraph',
+      '$firstParagraph\n\n$nextParagraph',
     );
     final oneSpacerTravel = await runPause(oneSpacer.lines, 11);
     expect(oneSpacerTravel, closeTo(0, 0.1));
     await tester.pumpWidget(const SizedBox.shrink());
 
     final multipleSpacers = parser.parse(
-      '$firstParagraph\\n\\n\\n\\n$nextParagraph',
+      '$firstParagraph\n\n\n\n$nextParagraph',
     );
     final multipleSpacersTravel = await runPause(multipleSpacers.lines, 10);
     expect(multipleSpacersTravel, closeTo(0, 0.1));
@@ -626,7 +626,7 @@ void main() {
 
     // A heading is also non-spoken but is not an explicit stage direction.
     final heading = parser.parse(
-      '$firstParagraph\\n\\n## Next section\\n\\n$nextParagraph',
+      '$firstParagraph\n\n## Next section\n\n$nextParagraph',
     );
     final headingTravel = await runPause(heading.lines, 11);
     expect(headingTravel, closeTo(0, 0.1));
@@ -634,8 +634,8 @@ void main() {
 
     // This is a layout defect, not a language-dependent VAD behaviour.
     final french = parser.parse(
-      '<!-- teleprompter-language: fr-FR -->\\n'
-      'Maintenant, je fais une courte pause.\\n\\n'
+      '<!-- teleprompter-language: fr-FR -->\n'
+      'Maintenant, je fais une courte pause.\n\n'
       'Je reprends la lecture du paragraphe suivant.',
     );
     final frenchTravel = await runPause(french.lines, 5);
@@ -644,9 +644,9 @@ void main() {
 
     // Use actual :::stage syntax so this verifies parser-to-view semantics.
     final explicitStage = parser.parse(
-      '$firstParagraph\\n\\n:::stage\\n'
-      'Adjust the camera framing.\\n:::'
-      '\\n\\n\\n$nextParagraph',
+      '$firstParagraph\n\n:::stage\n'
+      'Adjust the camera framing.\n:::'
+      '\n\n\n$nextParagraph',
     );
     final explicitStageTravel = await runPause(explicitStage.lines, 11);
     expect(explicitStageTravel, greaterThan(10));
