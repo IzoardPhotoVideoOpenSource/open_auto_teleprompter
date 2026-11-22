@@ -4,11 +4,13 @@ import 'package:auto_teleprompter/settings/application_settings.dart';
 import 'package:auto_teleprompter/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
   });
 
   Widget buildSettings({Locale locale = const Locale('en')}) {
@@ -29,7 +31,10 @@ void main() {
     await tester.pumpWidget(buildSettings());
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('settings-about')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings-about')),
+      200,
+    );
     await tester.tap(find.byKey(const Key('settings-about')));
     await tester.pumpAndSettle();
 
@@ -48,7 +53,10 @@ void main() {
     await tester.pumpWidget(buildSettings());
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('settings-about')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings-about')),
+      200,
+    );
     await tester.tap(find.byKey(const Key('settings-about')));
     await tester.pumpAndSettle();
 
@@ -68,7 +76,10 @@ void main() {
     await tester.pumpWidget(buildSettings(locale: const Locale('fr')));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('settings-about')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('settings-about')),
+      200,
+    );
     await tester.tap(find.byKey(const Key('settings-about')));
     await tester.pumpAndSettle();
 
