@@ -21,7 +21,9 @@ script-language metadata. See [Preparing scripts](preparing-scripts.md).
 
 ## 2. Choose the script
 
-Open the **Script** tab and choose your teleprompter script.
+Open the **Script** tab and choose your teleprompter script. See
+[Recommended locations for teleprompter script files](preparing-scripts.md#recommended-locations-for-teleprompter-script-files)
+for suggested folders on each platform.
 
 On desktop platforms, Auto Teleprompter remembers the directory from which you
 last successfully selected a script, so choosing another script should return
