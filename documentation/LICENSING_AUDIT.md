@@ -249,6 +249,40 @@ licence files remain to be reconciled. This is a local evidence build,
 not final Release 1.0 approval; recheck the signed release candidate
 after any dependency or signing changes.
 
+### November 22, 2026: Flutter-generated NOTICE extraction
+
+The maintainer extracted `assets/flutter_assets/NOTICES.Z` from the
+corrected APK using **gzip** decompression and supplied the resulting
+`flutter-notices.txt`. The text has 32,299 lines, approximately 1.42 MB.
+
+Findings from inspection of the extracted text:
+
+- There is a named `auto_teleprompter` entry with the GNU GPL version 3
+  licence text, confirming that Flutter includes the application's
+  repository licence in its generated notices. The copyright declaration
+  and `-or-later` grant should still be stated explicitly in project
+  metadata and any application legal-notice UI.
+- A shared entry covers `sherpa_onnx`, the four Android ABI packages,
+  and some other platform packages, with Apache License 2.0 text.
+- Direct and transitively used Dart/Flutter packages such as `crypto`,
+  `diacritic`, `file_selector`, `http`, `intl`, `path_provider`,
+  `record`, `shared_preferences` and `wakelock_plus` have named entries.
+- No named `onnxruntime`, `ONNX Runtime` or `silero` entry was found.
+  This **does not** establish an actual licence violation; native binary
+  licences and downloaded model notices need separate reconciliation.
+- The notice text also includes `dbus` under MPL 2.0 and other
+  non-Android or development packages. A notice is not proof the
+  corresponding implementation is packaged in this Android APK;
+  do not mistake every listed licence for an Android shipping dependency.
+
+Outstanding: verify exact sherpa-onnx 2.0.2 native build composition and
+ONNX Runtime / embedded native dependencies, exact package archive
+licences, Gradle/Maven notices, and downloaded speech model licence
+presentation. The generated notice bundle should be **reused** rather
+than copied wholesale into a second file. Add a concise supplementary
+third-party notice document for items not adequately covered, linking
+to Flutter's licence viewer where implemented.
+
 ## 7. Notice and attribution plan
 
 Before release, prepare a stable third-party notice document (proposed path:
