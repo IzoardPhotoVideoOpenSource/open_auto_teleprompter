@@ -96,9 +96,9 @@ Bundled vocabulary:
 
 `assets/speech/en/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/bpe.vocab`
 
-The English model and its cited source model both identify Apache-2.0. The
-remaining gap is traceable provenance for this exact bundled vocabulary and an
-independent file-level record for the English token resource.
+The English model and its cited source model both identify Apache-2.0.
+We still need to confirm that the bundled vocabulary is covered by the
+relevant source model's licence and credit its origin.
 
 ### French
 
@@ -126,9 +126,9 @@ The repository records the French vocabulary preparation inputs:
 
 The preparation script follows sherpa-onnx's documented SentencePiece
 `bpe.model` to `bpe.vocab` procedure and checks token-ID compatibility.
-For the licensing audit we still need to independently confirm that the pinned
-training `bpe.model` belongs to the Apache-2.0 French training-model release
-and retain that evidence with the release record.
+For the licensing audit we still need to confirm that the French source
+model's Apache-2.0 terms cover the generated vocabulary and provide
+appropriate attribution.
 
 ## 5. Dart / Flutter package inventory
 
