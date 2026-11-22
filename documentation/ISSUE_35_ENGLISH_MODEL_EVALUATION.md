@@ -1,5 +1,7 @@
 # Issue #35 — English streaming recogniser evaluation
 
+> **Issue #35 final decision (2026-11-22):** Retain the original English 20M Zipformer model for Release 1.0. On the Oppo, the 2023-06-26 Zipformer2 candidate worked successfully after correcting its `modelType` to `zipformer2`, but a controlled A/B run using `vad_speech_pause_noise_test_v2.md` found no meaningful user-experience improvement. The June 21 candidate was not tested because further comparisons were judged unnecessary. The experimental English model descriptors and `englishForEvaluation` switch have therefore been removed from application code. The generic `modelType` configuration in `TeleprompterSpeechModel` and `SherpaSpeechEngine` remains, so appropriately verified Zipformer2 models can be integrated for other languages in future. The following candidate inventory and test instructions are retained as a **historical record**, not the current registry or active test setup. See [Issue #35](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/35) for test observations and comparisons.
+
 This document records the reproducible comparison protocol. It is not permission to replace the release model.
 
 ## Scope and baseline
