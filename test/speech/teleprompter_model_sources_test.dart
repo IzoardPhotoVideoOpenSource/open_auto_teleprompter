@@ -8,10 +8,7 @@ void main() {
       final british = TeleprompterSpeechModelRegistry.forLanguageTag('en-GB');
       final american = TeleprompterSpeechModelRegistry.forLanguageTag('en-US');
       expect(british, same(american));
-      expect(
-        british,
-        same(TeleprompterSpeechModelRegistry.english),
-      );
+      expect(british, same(TeleprompterSpeechModelRegistry.english));
       expect(british!.id, TeleprompterSpeechModelRegistry.english.id);
       expect(british.modelType, 'zipformer');
       expect(TeleprompterSpeechModelRegistry.forLanguageTag('de-DE'), isNull);
