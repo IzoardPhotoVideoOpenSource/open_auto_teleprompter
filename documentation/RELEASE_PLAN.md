@@ -49,7 +49,7 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
-The project licence is **GPL-3.0-or-later**, with the project copyright notice `Copyright (C) 2026 Rhys Lewis`. Complete the refreshed audit of first- and third-party assets, exact locked/transitive dependencies, sherpa-onnx **2.0.2** native Android packages, Silero VAD, and both the English and French streaming Zipformer models/vocabularies. Inspect an actual Android release dependency graph and APK/AAB, then prepare the required third-party notices and user-facing attribution. **Do not make the repository public or approve Release 1.0 until this audit is complete.**
+The project licence is **GPL-3.0-or-later**, with the project copyright notice `Copyright (C) 2026 Rhys Lewis`. Complete a proportionate compatibility and attribution audit for production Dart/Android dependencies, sherpa-onnx **2.0.2** and its native components, Silero VAD, and the English/French speech models and vocabularies. A release APK and generated Flutter notices have already been inspected. Address any restrictive licence or missing required notice, prepare supplementary third-party notices and user-facing attribution. **Byte-for-byte matching of upstream native binaries is optional supply-chain work, not a Release 1.0 licensing blocker.** **Do not make the repository public or approve Release 1.0 until this audit is complete.**
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
