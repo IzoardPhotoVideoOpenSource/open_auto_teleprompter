@@ -49,7 +49,7 @@
   "microphoneCouldNotStart": "Le microphone n’a pas pu démarrer.",
   "speechRecognizerCouldNotStart": "Le système de reconnaissance vocale n’a pas pu démarrer.",
   "internalSpeechRecognitionError": "Une erreur interne de reconnaissance vocale s’est produite.",
-  "speechModelDownloadExplanation": "Les modèles de reconnaissance vocale et de détection d’activité vocale doivent être téléchargés avant l’utilisation du défilement vocal. Ensuite, ils fonctionnent hors ligne.",
+  "speechModelDownloadExplanation": "Nous devons télécharger des modèles de reconnaissance vocale.",
   "downloadSpeechModelButton": "Télécharger les modèles vocaux",
   "startButton": "Démarrer",
   "stopButton": "Arrêter",
