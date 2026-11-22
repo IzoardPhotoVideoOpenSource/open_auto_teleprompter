@@ -1100,7 +1100,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     final currentIndex = _matcher.currentWordIndex;
-    final lineIndex = _teleprompterScriptDocument.lineIndexForWord(currentIndex);
+    final lineIndex = _teleprompterScriptDocument.lineIndexForWord(
+      currentIndex,
+    );
     if (lineIndex < 0) {
       return null;
     }

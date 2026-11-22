@@ -610,9 +610,7 @@ void main() {
     final firstParagraph = intro.join(' ');
     final nextParagraph = outro.join(' ');
 
-    final oneSpacer = parser.parse(
-      '$firstParagraph\n\n$nextParagraph',
-    );
+    final oneSpacer = parser.parse('$firstParagraph\n\n$nextParagraph');
     final oneSpacerTravel = await runPause(oneSpacer.lines, 11);
     expect(oneSpacerTravel, closeTo(0, 0.1));
     await tester.pumpWidget(const SizedBox.shrink());
@@ -636,7 +634,10 @@ void main() {
     final headingWithSpacers = parser.parse(
       '$firstParagraph\n\n\n# New chapter\n\n\n$nextParagraph',
     );
-    final headingWithSpacersTravel = await runPause(headingWithSpacers.lines, 10);
+    final headingWithSpacersTravel = await runPause(
+      headingWithSpacers.lines,
+      10,
+    );
     expect(headingWithSpacersTravel, greaterThan(10));
     await tester.pumpWidget(const SizedBox.shrink());
 

@@ -669,36 +669,40 @@ void main() {
       expect(result.matched, isFalse);
       expect(matcher.currentWordIndex, 0);
     });
-    test('silent non-spoken boundary prevents late final hypothesis crossing', () {
-      final document = _createDocument(
-        'We are finishing the previous passage.\n\n'
-        ':::stage\nIdent Video\n:::\n\n'
-        '## Introduction\n'
-        'We are opening the next passage.',
-      );
-      final matcher = ScriptMatcher(document: document);
-      final previousEnd = document.lines.first.startWordIndex +
-          document.lines.first.words.length - 1;
-      matcher.setCurrentWordIndex(previousEnd);
+    test(
+      'silent non-spoken boundary prevents late final hypothesis crossing',
+      () {
+        final document = _createDocument(
+          'We are finishing the previous passage.\n\n'
+          ':::stage\nIdent Video\n:::\n\n'
+          '## Introduction\n'
+          'We are opening the next passage.',
+        );
+        final matcher = ScriptMatcher(document: document);
+        final previousEnd =
+            document.lines.first.startWordIndex +
+            document.lines.first.words.length -
+            1;
+        matcher.setCurrentWordIndex(previousEnd);
 
-      // A late hypothesis from the previous utterance can contain a phrase
-      // that also occurs in the following passage.
-      const lateResult = 'We are opening the next passage';
-      final guarded = matcher.processTranscript(
-        lateResult,
-        isFinal: true,
-        maximumWordIndex: previousEnd,
-      );
-      // Reconfirmation of the final word is allowed; crossing the boundary
-      // into the next passage is not.
-      expect(guarded.index, lessThanOrEqualTo(previousEnd));
-      expect(matcher.currentWordIndex, previousEnd);
+        // A late hypothesis from the previous utterance can contain a phrase
+        // that also occurs in the following passage.
+        const lateResult = 'We are opening the next passage';
+        final guarded = matcher.processTranscript(
+          lateResult,
+          isFinal: true,
+          maximumWordIndex: previousEnd,
+        );
+        // Reconfirmation of the final word is allowed; crossing the boundary
+        // into the next passage is not.
+        expect(guarded.index, lessThanOrEqualTo(previousEnd));
+        expect(matcher.currentWordIndex, previousEnd);
 
-      // The restriction is per recognition event, not a permanent barrier.
-      final resumed = matcher.processTranscript(lateResult, isFinal: false);
-      expect(resumed.matched, isTrue);
-      expect(matcher.currentWordIndex, greaterThan(previousEnd));
-    });
-
+        // The restriction is per recognition event, not a permanent barrier.
+        final resumed = matcher.processTranscript(lateResult, isFinal: false);
+        expect(resumed.matched, isTrue);
+        expect(matcher.currentWordIndex, greaterThan(previousEnd));
+      },
+    );
   });
 }
