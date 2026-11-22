@@ -8,8 +8,11 @@ void main() {
       final british = TeleprompterSpeechModelRegistry.forLanguageTag('en-GB');
       final american = TeleprompterSpeechModelRegistry.forLanguageTag('en-US');
       expect(british, same(american));
-      expect(british, same(TeleprompterSpeechModelRegistry.english));
-      expect(british!.id, 'sherpa-onnx-streaming-zipformer-en-20M-2023-02-17');
+      expect(
+        british,
+        same(TeleprompterSpeechModelRegistry.englishForEvaluation),
+      );
+      expect(british!.id, TeleprompterSpeechModelRegistry.englishForEvaluation.id);
       expect(TeleprompterSpeechModelRegistry.forLanguageTag('de-DE'), isNull);
     });
 
