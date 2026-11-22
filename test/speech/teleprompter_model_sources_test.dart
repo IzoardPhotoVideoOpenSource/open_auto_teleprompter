@@ -10,9 +10,10 @@ void main() {
       expect(british, same(american));
       expect(
         british,
-        same(TeleprompterSpeechModelRegistry.englishForEvaluation),
+        same(TeleprompterSpeechModelRegistry.english),
       );
-      expect(british!.id, TeleprompterSpeechModelRegistry.englishForEvaluation.id);
+      expect(british!.id, TeleprompterSpeechModelRegistry.english.id);
+      expect(british!.modelType, 'zipformer');
       expect(TeleprompterSpeechModelRegistry.forLanguageTag('de-DE'), isNull);
     });
 
