@@ -97,6 +97,37 @@ For `hclust-cpp`, the repository licence includes credits to
 Daniel Müllner and Christoph Dalitz and must not be reduced to the top-level
 sherpa Apache-2.0 designation.
 
+## 5. Native file SHA-256 fingerprints from rebuilt APK
+
+On 2026-11-22, the maintainer computed SHA-256 on each relevant `.so`
+read directly from the rebuilt APK's ZIP payload. This establishes an
+exact binary fingerprint, but **does not** by itself establish correspondence
+to upstream's ONNX Runtime v1.28.2 archive.
+
+| ABI | Library | SHA-256 |
+| --- | --- | --- |
+| arm64-v8a | libonnxruntime.so | `7a2fb92eb67037837c3f0e428bd732fd0d05ced0546d9e740090c07573d8249a` |
+| arm64-v8a | libsherpa-onnx-c-api.so | `b3dfbc28e69a5876a44a6e66da7dc41af3a28d6bd3c3e8dd78efc501f1634d7e` |
+| arm64-v8a | libsherpa-onnx-cxx-api.so | `5664ac40f1f7050192ecb3a37fb74ba74430a2dadcabedd807c9f8d8a58fb1ce` |
+| armeabi-v7a | libonnxruntime.so | `a89d118bd479b94180badbac6d1554d6cec7565c3dd61d7c97dc6fb7dac4780f` |
+| armeabi-v7a | libsherpa-onnx-c-api.so | `d6fa1130428367624304ee9281dec796301c4829727021d711cd3935069bc821` |
+| armeabi-v7a | libsherpa-onnx-cxx-api.so | `e9e6018992c73d615ce2efd3d26a4585da09b15e6994871b2beba2a2d1af9554` |
+| x86_64 | libonnxruntime.so | `b626c070616d88bd643a6e63dc996d8d478d061176b056d52ce44c961bd355aa` |
+| x86_64 | libsherpa-onnx-c-api.so | `796d73b5ff941fabf9415b6dad2c7ee2604c0d35b4e44a7b7b4ce4e3142bc493` |
+| x86_64 | libsherpa-onnx-cxx-api.so | `b8c6f0ed63e1406ec4402abefcc2145fda94ea23ab8ffdb22048ab1443764cfe` |
+
+**Next verification:** Download the upstream
+`onnxruntime-android-1.28.2.zip` archive, verify its complete SHA-256
+`01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d`,
+then hash the three `jni/<abi>/libonnxruntime.so` entries in that
+archive and compare with this table. Matching hashes would confirm
+byte identity with this upstream v1.28.2 archive.
+
+The binary download was not available in the assistant's environment, so
+that comparison is pending a maintainer-side local command. The three
+sherpa shared-library hashes are captured for a later direct comparison
+against the locked pub.dev packages.
+
 ## 4. Required final verification
 
 - [x] Establish v2.0.2 upstream tag and commit.
