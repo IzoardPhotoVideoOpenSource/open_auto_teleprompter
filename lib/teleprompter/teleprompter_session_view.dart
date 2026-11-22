@@ -1090,6 +1090,43 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //   Detailed matching diagnostics are emitted through the shared logger.
   //
   // ==========================================================================
+  // A final ASR hypothesis can arrive after VAD has detected silence. Do not
+  // let stale words from the preceding passage match into the next passage
+  // across an explicit stage direction or Markdown heading. This restriction
+  // is lifted automatically as soon as VAD detects speech again.
+  int? _silentNonSpokenMatchLimit() {
+    if (!_velocityController.speechSilenceDetected) {
+      return null;
+    }
+
+    final currentIndex = _matcher.currentWordIndex;
+    final lineIndex = _teleprompterScriptDocument.lineIndexForWord(currentIndex);
+    if (lineIndex < 0) {
+      return null;
+    }
+
+    final lines = _teleprompterScriptDocument.lines;
+    final currentLine = lines[lineIndex];
+    if (!currentLine.isSpoken) {
+      return null;
+    }
+
+    var containsExplicitTransition = false;
+    var index = lineIndex + 1;
+    while (index < lines.length && !lines[index].isSpoken) {
+      if (lines[index].isStageDirection || lines[index].isHeading) {
+        containsExplicitTransition = true;
+      }
+      index++;
+    }
+
+    if (!containsExplicitTransition || index >= lines.length) {
+      return null;
+    }
+
+    return currentLine.startWordIndex + currentLine.words.length - 1;
+  }
+
   void _handleSpeechResult(SpeechEvent event) {
     if (event.text.isEmpty) {
       return;
@@ -1097,10 +1134,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     final previousWordIndex = _matcher.currentWordIndex;
 
+    final silentMatchLimit = _silentNonSpokenMatchLimit();
     final result = _matcher.processTranscript(
       event.text,
       isFinal: event.isFinal,
+      maximumWordIndex: silentMatchLimit,
     );
+    if (silentMatchLimit != null && event.isFinal) {
+      _logger.fine(
+        'TP_MATCH|event=silent_boundary_guard'
+        '|maximum_word=$silentMatchLimit'
+        '|current=${_matcher.currentWordIndex}',
+      );
+    }
 
     final currentWordIndex = _matcher.currentWordIndex;
 
