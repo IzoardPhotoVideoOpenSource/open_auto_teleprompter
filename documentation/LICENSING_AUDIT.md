@@ -285,8 +285,8 @@ The `pubspec.yaml` Flutter asset list contains exactly three paths:
 The Android source resource tree additionally contains standard launcher
 icon PNGs, launch-background XML and styles. No project-defined font family,
 custom media or additional Flutter asset directories are declared in
-`pubspec.yaml`. The launcher images should nevertheless receive a brief
-origin/ownership confirmation before public release.
+`pubspec.yaml`. The launcher icons' source has since been confirmed by exact comparison
+with the official Flutter starter template (see section 12).
 
 ### Speech vocabulary origin evidence
 
@@ -312,7 +312,8 @@ an open check for both languages. Relevant sources:
 3. Confirm the source and generation route of both bundled vocabularies;
    keep the English and French model credit and Apache-2.0 attribution.
 4. Confirm ownership or permitted use of launcher icons and check the
-   non-applicable status of any other resources before sign-off.
+   non-applicable status of any other resources before sign-off. **Resolved:**
+   the five launcher PNGs match official Flutter project-template assets.
 5. Regenerate/review the Flutter notices in the final build; reflect the
    completed evidence in `THIRD_PARTY_NOTICES.md` and Issue #14.
 
@@ -356,9 +357,9 @@ SentencePiece piece/score entries, checks them against the ONNX token IDs,
 and writes the committed `bpe.vocab`. This establishes the upstream Apache
 source and a reproducible transformation. The earlier generic claim that
 French vocabulary generation was unknown is superseded by this finding.
-The English ONNX export script cites the Apache-2.0 source training model
-but its original corresponding vocabulary preparation is not documented in
-this repository, so that specific check remains open.
+The English ONNX export script cites the Apache-2.0 source training model;
+see section 13 for the recovered development history of its exported
+vocabulary, which resolves the licence-origin concern.
 
 **Native and Android package review remains incomplete:** ONNX Runtime's
 upstream `ThirdPartyNotices.txt` spans provider-specific and platform-specific
@@ -369,11 +370,13 @@ copyright and licence text. We must reconcile applicable notices against
 an appropriately versioned upstream file and the resolved Android runtime
 set, without investigating provenance of individual binaries.
 
-The Android launcher icon image files were not readable through the text
-repository connector, so their ownership was **not** established by this
-review. The project contains no other separately declared Flutter fonts or
-illustrations. Confirm whether launcher artwork is original or standard
-Flutter template material before public release.
+The five Android launcher PNGs were inspected using base64 GitHub file reads
+and **all five exactly match** the corresponding Flutter Android app-template
+images at `flutter/flutter:stable/packages/flutter_tools/templates/app/android.tmpl/app/src/main/res/mipmap-*/ic_launcher.png`.
+The app therefore ships standard Flutter template artwork, rather than an
+unidentified original image. Flutter's existing notice mechanism covers
+Flutter's licence. No separately declared Flutter fonts or illustrations
+were found.
 
 ### Remaining concrete release blockers for Issue #14
 
@@ -383,7 +386,8 @@ Flutter template material before public release.
 2. Reconcile the Android release Gradle runtime dependency report and the
    version-appropriate ONNX Runtime/sherpa native third-party notices;
    add any missing applicable licence text/attribution.
-3. Confirm the launcher icon's origin/rights.
+3. (Resolved: all five launcher icons are identical to the official Flutter
+   template assets.)
 4. Review final notice completeness, local formatting/generation changes,
    and obtain the maintainer's release sign-off.
 
@@ -421,3 +425,33 @@ with Silero VAD's separate MIT permission. Accordingly the known
 English/French model and vocabulary *licence compatibility* check is
 satisfied, with creator credits preserved in `THIRD_PARTY_NOTICES.md`.
 No binary provenance investigation is required.
+
+## 14. Closing the resource audit and isolating outstanding native checks
+
+All five Android launcher icon PNGs exactly match the Flutter template,
+including mdpi, hdpi, xhdpi, xxhdpi and xxxhdpi variants. The only extra
+application-declared Flutter assets are the notices and the English/French
+`bpe.vocab` files. These vocabularies trace to permissively licensed
+training tokenizers (see sections 12–13). The **non-code resources review is
+complete**, with no incompatible or restrictive licence found.
+
+The remaining compliance evidence is narrowly scoped to **Android runtime
+libraries and their notices**, especially the version-specific ONNX Runtime
+Android 1.28.2 distribution and the exact Gradle releaseRuntimeClasspath.
+The prior runtime-classpath check established the presence of AndroidX,
+Kotlin coroutines, Okio and other plugin dependencies, but the exact
+resolved dependency names/versions were not retained in this audit file.
+Without that inventory, final component-by-component licence/notice sign-off
+would be an unsupported assertion.
+
+The v2.0.2 sherpa Android native declarations identify the vendor package
+`csukuangfj/onnxruntime-libs` release `v1.28.2`, including
+`onnxruntime-android-1.28.2.zip`. That release is independently listed in
+GitHub. The current Microsoft ONNX Runtime `main` notice inventory is
+broader than the Android CPU runtime and cannot be substituted uncritically.
+
+Next evidence needed: a saved text report of the actual Android Gradle
+`releaseRuntimeClasspath`, and a corresponding licence/notice inventory for
+ONNX Runtime 1.28.2 as packaged by the native vendor or a matching source
+release. This is documentation/third-party-notice verification, not a
+forensic exercise about individual binary files.
