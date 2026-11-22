@@ -162,7 +162,7 @@ abstract final class TeleprompterSpeechModelRegistry {
     decoderFileName: 'decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
     joinerFileName: 'joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx',
     tokensFileName: 'tokens.txt',
-    modelType: 'zipformer',
+    modelType: 'zipformer2',
     modelingUnit: 'bpe',
     bpeVocabularyAsset:
         'assets/speech/en/'
