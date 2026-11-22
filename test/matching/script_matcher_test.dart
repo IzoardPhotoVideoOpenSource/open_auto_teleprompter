@@ -689,7 +689,9 @@ void main() {
         isFinal: true,
         maximumWordIndex: previousEnd,
       );
-      expect(guarded.matched, isFalse);
+      // Reconfirmation of the final word is allowed; crossing the boundary
+      // into the next passage is not.
+      expect(guarded.index, lessThanOrEqualTo(previousEnd));
       expect(matcher.currentWordIndex, previousEnd);
 
       // The restriction is per recognition event, not a permanent barrier.
