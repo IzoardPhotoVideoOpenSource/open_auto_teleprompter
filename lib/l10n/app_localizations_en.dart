@@ -189,7 +189,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speechModelDownloadExplanation =>
-      'Speech recognition and voice activity detection models must be downloaded before voice-controlled prompting can be used. Once installed, they work offline.';
+      'We need to download some speech models.';
 
   @override
   String get downloadSpeechModelButton => 'Download Speech Models';
