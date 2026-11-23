@@ -2,3 +2,7 @@ arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 nullable-getter: false
+# Flutter gen-l10n still generates the deprecated SDK design delegates.
+# Restrict this temporary suppression to generated localisation output;
+# remove it when flutter/flutter#194500 is available in stable Flutter.
+header: "// ignore_for_file: deprecated_member_use"

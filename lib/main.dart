@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app/auto_teleprompter_app.dart';
 import 'logging/logging_config.dart';

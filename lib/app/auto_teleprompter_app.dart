@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../home/home_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -113,7 +113,12 @@ class _AutoTeleprompterAppState extends State<AutoTeleprompterApp> {
       locale: _applicationLocale,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Flutter 3.50 gen-l10n still generates legacy design delegates.
+      // Use the standalone Material/Cupertino/Widgets delegates explicitly.
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         brightness: Brightness.dark,
