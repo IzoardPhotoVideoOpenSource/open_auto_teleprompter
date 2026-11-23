@@ -136,7 +136,6 @@ class _SupplementaryNoticesScreenState
   }
 }
 
-
 /// Full ONNX Runtime third-party notices, bundled for offline access.
 ///
 /// The upstream text is large, so render it in modest, lazily built sections

@@ -70,17 +70,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SupplementaryNoticesScreen), findsOneWidget);
-    expect(find.textContaining('Copyright (c) 2020-present Silero Team'),
-        findsOneWidget);
-    expect(find.textContaining('Copyright (c) Microsoft Corporation'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Copyright (c) 2020-present Silero Team'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Copyright (c) Microsoft Corporation'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('about-onnx-runtime-notices')));
     await tester.pumpAndSettle();
 
     expect(find.byType(OnnxRuntimeNoticesScreen), findsOneWidget);
-    expect(find.textContaining('THIRD PARTY SOFTWARE NOTICES AND INFORMATION'),
-        findsOneWidget);
+    expect(
+      find.textContaining('THIRD PARTY SOFTWARE NOTICES AND INFORMATION'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('About navigation is translated in French', (tester) async {
