@@ -61,6 +61,16 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Avoid committing test logs, generated build outputs, secrets, machine-specific paths or unnecessary large binaries.
 - Documentation should distinguish the current implemented behaviour from proposed features. The main README may be incomplete; verify against code and tests.
 
+## Release licensing
+
+- Before every public source or binary release, follow
+  [documentation/RELEASE_LICENSING_CHECKLIST.md](documentation/RELEASE_LICENSING_CHECKLIST.md),
+  reconcile updated package/native/model notices, test offline licence access
+  in the release build and record maintainer sign-off for the exact commit/tag.
+- Keep historic audit findings and new version-specific observations distinct.
+  Downloaded speech/VAD resources require notice review even when not bundled
+  in the installer. Do not mark unverified native vendor notices as verified.
+
 ## Communication
 
 - Before substantial changes, briefly explain the intended approach and the existing components it affects.
