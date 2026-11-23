@@ -4,9 +4,9 @@ Auto Teleprompter is Copyright (C) 2026 Rhys Lewis and is licensed under
 [GPL-3.0-or-later](LICENSE). Third-party components retain their own copyright
 and licence terms; this document does not relicense them.
 
-**Status (2026-11-22):** Supplementary notice review for Issue #14.
-The application provides offline access to this file in Settings → About.
-The final Android runtime dependency reconciliation remains outstanding.
+**Status (2026-11-23):** Supplementary notices for the Release 1.0
+Android licensing review. The app exposes this document and ONNX Runtime's
+separate comprehensive third-party notice file offline in Settings → About.
 
 ## Flutter, Dart and sherpa-onnx
 
@@ -26,12 +26,21 @@ licences and attributions.
 
 [ONNX Runtime](https://github.com/microsoft/onnxruntime) provides the native
 inference runtime used by sherpa-onnx. Its upstream licence is MIT.
-The upstream project also publishes a separate
+The upstream project also publishes
 [ThirdPartyNotices.txt](https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt).
-ONNX Runtime publishes an extensive upstream notice inventory covering
-multiple operating systems and optional inference providers. The Android CPU
-runtime's applicable subcomponent notices still require final reconciliation;
-see the audit rather than assuming every upstream-listed component is shipped.
+For conservative offline attribution, the app also bundles the complete
+[ONNX Runtime third-party notice collection](third_party/onnxruntime/ThirdPartyNotices.txt)
+as a separate Flutter asset, accessible from this acknowledgements screen.
+The text is reproduced unmodified from a public copy distributed by
+[LokalBot](https://github.com/stevyhacker/LokalBot/blob/master/LICENSES/onnxruntime-ThirdPartyNotices.txt),
+which identifies ONNX Runtime 1.28.2 as its native dependency. Our copy and
+that published source are byte-identical (Git blob
+`fbd9f9a95f6013d8ecaef81e02b0033e5882a675`).
+The full inventory covers multiple platforms and optional inference
+providers; listing an item is not a claim that the Android CPU runtime uses it.
+The copy could not be independently checked against Microsoft's exact v1.28.2
+tag in this audit, so this is a conservative full-notice inclusion rather than
+a verified per-component Android-only reduction.
 
 MIT License
 
@@ -322,9 +331,10 @@ unchanged Flutter project-template images. Their file contents match the
 for each density. The Flutter SDK's licence terms and attributions are
 available through the built-in licence registry.
 
-## Remaining review
+## Audit scope
 
-The independent licence notices for other relevant native components,
-Android Gradle/Maven dependencies and any additional resources must be
-reconciled before Release 1.0. See [documentation/LICENSING_AUDIT.md](documentation/LICENSING_AUDIT.md)
-for the working audit and outstanding items.
+No incompatibility has been identified among the reviewed specialist
+components. Standard Flutter, Kotlin and Android framework notices remain
+available through their established mechanisms. For the detailed evidence and
+the remaining upstream-version identity limitation, see
+[documentation/LICENSING_AUDIT.md](documentation/LICENSING_AUDIT.md).
