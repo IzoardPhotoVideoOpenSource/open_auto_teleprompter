@@ -22,3 +22,6 @@ Copyright (C) 2026 Rhys Lewis.
 The application uses third-party software and speech models with their own
 licences. See [Third-party licences and acknowledgements](THIRD_PARTY_NOTICES.md).
 Additional Dart/Flutter package notices are compiled into the application.
+
+For each public source or binary release, follow the
+[release licensing checklist](documentation/RELEASE_LICENSING_CHECKLIST.md).
