@@ -640,3 +640,41 @@ This build-tool compatibility finding does **not** change the specialist
 third-party licence conclusions in section 17. The separate issue of identifying
 the exact shipped native ONNX Runtime binary and its complete vendor notices
 remains open.
+
+## 19. Review-policy correction: consistent reliance on upstream licences (2026-11-23)
+
+The earlier Issue #14 analysis applied a proportionate approach to ordinary
+Dart, Flutter, Kotlin, AndroidX and plugin dependencies: review the published
+licence, compatibility and required notices, relying on the upstream
+maintainers' declarations and existing notice mechanisms. By contrast, the
+investigation into sherpa-onnx/ONNX Runtime continued into binary-specific
+provenance and byte-for-byte upstream third-party notice verification. The
+new routine-release checklist initially carried that higher standard forward
+as though it were necessary for every release.
+
+**Maintainer decision:** Apply **one consistent standard** to all upstream
+dependencies, including sherpa-onnx and its native inference components.
+Rely on the distributor's published licence metadata, licence texts and
+third-party notices as normal evidence; assess GPL-3.0-or-later compatibility
+and preserve applicable credits/notices. Review downloaded models as separate
+licensed resources. Investigate deeper **only** if a concrete exception
+emerges: conflicting/missing licence declarations, non-standard restrictions,
+a known notice omission, a licensing dispute, or independently modified or
+repackaged third-party code.
+
+The comprehensive ONNX Runtime notices already included in the app remain
+available offline. Their mirror provenance and scope are stated honestly,
+but their lack of independently verified byte-for-byte identity with
+Microsoft's exact version tag is **not itself a release blocker**.
+Nor is independent reverse identification of the exact native runtime
+embedded in sherpa-onnx 2.0.3 a routine acceptance criterion.
+
+This corrects the prospective acceptance policy in sections 13–18;
+those sections remain as a dated historical record of what was investigated
+and any stated limitations, **not a mandate to repeat a binary provenance
+audit**. A published top-level licence does not erase distinct third-party
+terms, and this decision does not excuse missing required notices or
+otherwise prevent escalation when evidence of a real discrepancy arises.
+
+The operative procedure is
+[RELEASE_LICENSING_CHECKLIST.md](RELEASE_LICENSING_CHECKLIST.md).
