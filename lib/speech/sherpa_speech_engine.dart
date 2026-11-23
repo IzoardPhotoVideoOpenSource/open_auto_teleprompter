@@ -15,6 +15,7 @@ import 'speech_event.dart';
 import 'audio_input.dart';
 import 'record_audio_input.dart';
 import 'teleprompter_audio_activity_meter.dart';
+import 'teleprompter_vad_audio_adapter.dart';
 import 'teleprompter_voice_activity_detector.dart';
 import 'teleprompter_speech_activity_snapshot.dart';
 import '../logging/logging_config.dart';
@@ -136,6 +137,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   int _audioFramesReceived = 0;
   final TeleprompterAudioActivityMeter _audioActivityMeter =
       TeleprompterAudioActivityMeter();
+  final TeleprompterVadAudioAdapter _vadAudioAdapter =
+      TeleprompterVadAudioAdapter();
   final TeleprompterVoiceActivityDetector _voiceActivityDetector =
       TeleprompterVoiceActivityDetector();
 
@@ -163,6 +166,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     _lastAudioActivityLogMs = -1000;
     _audioFramesReceived = 0;
     _audioActivityMeter.reset();
+    _vadAudioAdapter.reset();
     _voiceActivityDetector.reset();
 
     _logTiming('start_requested');
@@ -774,18 +778,20 @@ class SherpaSpeechEngine implements SpeechEngine {
 
       // This is an RMS-based energy gate, not verified voice activity.
       _audioActivityMeter.observe(samples, sampleRate: format.sampleRate);
-      if (!_voiceActivityDetector.available ||
-          format.sampleRate != TeleprompterVoiceActivityDetector.sampleRate) {
-        _handleVadFailure(
-          'Voice activity detection requires an available model and 16 kHz audio '
-          '(capture rate: ${format.sampleRate} Hz).',
-        );
+      if (!_voiceActivityDetector.available) {
+        _handleVadFailure('Required voice activity detector is unavailable.');
         return;
       }
       try {
-        _voiceActivityDetector.observe(
+        // Sherpa ASR continues to receive the original-rate mono samples
+        // below. Only Silero VAD needs 16 kHz audio.
+        final vadSamples = _vadAudioAdapter.convert(
           samples,
-          captureSampleRate: format.sampleRate,
+          sampleRate: format.sampleRate,
+        );
+        _voiceActivityDetector.observe(
+          vadSamples,
+          captureSampleRate: TeleprompterVoiceActivityDetector.sampleRate,
           onTransition: (transition) {
             _logger.fine(
               'TP_VAD'
@@ -798,7 +804,7 @@ class SherpaSpeechEngine implements SpeechEngine {
           },
         );
       } catch (error) {
-        _handleVadFailure('Voice activity detection failed: $error');
+        _handleVadFailure('Voice activity detection input failed (capture rate: ${format.sampleRate} Hz): $error');
         return;
       }
       _audioFramesReceived += samples.length;
