@@ -598,3 +598,45 @@ audit above. Sections 3–16 record the older 2.0.2 baseline and evidence.
 source and binary release, attach the verification evidence to the release
 issue and obtain explicit maintainer sign-off. Historical audit results alone
 do not approve a new package or release artefact.
+
+## 18. Android obsolete-API diagnostic and compatibility decision (2026-11-23)
+
+The maintainer ran the release-runtime dependency task with
+`-Pandroid.debug.obsoleteApi=true` under AGP 9.3.1 and Gradle 9.5.0.
+The task **passed**, and the additional trace identified the legacy
+`kotlin-android` / `org.jetbrains.kotlin.android` Gradle plugin as the caller
+of `applicationVariants`, `testVariants`, `unitTestVariants`, and
+`libraryVariants` (the last is traced through Kotlin's
+`KotlinAndroidSourceSets.applyKotlinAndroidSourceSetLayout`).
+
+The checked-in `android/app/build.gradle.kts` does **not** apply the Kotlin
+Android plugin directly. The project-level
+`android/settings.gradle.kts` declares the plugin with `apply false`, while
+third-party Flutter Android subprojects including `file_selector_android`,
+`record_android`, `shared_preferences_android`, `jni`, `jni_flutter`,
+`package_info_plus`, the sherpa-onnx Android ABI packages and
+`wakelock_plus` still report its use.
+
+**Decision for Issue #37:** Preserve the existing
+`android.builtInKotlin=false` and `android.newDsl=false` compatibility flags
+in `android/gradle.properties`. Flutter's official built-in Kotlin migration
+instructions describe these as transitional settings for AGP 9; the project
+currently has a successful release build and working Android on-device tests.
+Do not suppress the warnings or modify dependency plugin Gradle build scripts
+inside the pub cache simply to silence them. Before migrating, verify the
+latest published plugin packages and Flutter tooling support the new Kotlin
+and Android DSL mechanisms together. AGP 10 removes the legacy options; that
+future migration remains tracked and should be re-evaluated at the next
+Flutter/plugin/toolchain upgrade.
+
+Official references:
+
+- https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin
+- https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers
+- https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+- https://developer.android.com/build/migrate-to-built-in-kotlin
+
+This build-tool compatibility finding does **not** change the specialist
+third-party licence conclusions in section 17. The separate issue of identifying
+the exact shipped native ONNX Runtime binary and its complete vendor notices
+remains open.
