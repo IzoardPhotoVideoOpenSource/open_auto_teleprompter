@@ -551,3 +551,50 @@ accepts the documented third-party notice provenance limitation, Issue #14
 can be signed off from a practical licensing-review standpoint. A direct
 version-tag hash comparison remains a desirable but currently unavailable
 extra check, rather than reason to audit unrelated standard frameworks.
+
+## 17. Flutter stable and sherpa-onnx 2.0.3 upgrade review (Issue #37, 2026-11-23)
+
+This is a **dated addendum**, not a retroactive alteration of the Issue #14
+audit above. Sections 3–16 record the older 2.0.2 baseline and evidence.
+
+- The app was upgraded to Flutter **3.50.1** / Dart **3.14.0**,
+  sherpa-onnx **2.0.3**, including its Android platform ABI packages at
+  **2.0.3**, and record **7.2.0** / record_darwin **2.0.0**. These are
+  confirmed by the committed `pubspec.lock`. Android tooling uses AGP
+  **9.3.1**, Gradle **9.5.0** and Kotlin Gradle plugin **2.4.20**.
+- The third-party acknowledgements now reference sherpa-onnx **2.0.3** and
+  explicitly identify the locked record packages. The same Apache-2.0
+  sherpa-onnx, MIT ONNX Runtime and Silero, and Apache-2.0 speech-model
+  licences remain the basis of the known specialist attribution inventory;
+  **this is not a claim that the precise native dependency set is identical
+  between 2.0.2 and 2.0.3**.
+- Upstream sherpa-onnx Android build scripts currently default to ONNX
+  Runtime **1.28.2**, consistent with the earlier audit, but this alone does
+  not prove which native runtime was packaged in the exact 2.0.3 Flutter ABI
+  artefacts. Before publicly distributing a binary, reconcile that actual
+  runtime and any vendor-specific obligations against version-appropriate
+  notices. Retain the limitation stated in section 16: the bundled
+  comprehensive notice was copied from a publicly available mirror identifying
+  1.28.2, and was **not** independently verified byte-for-byte against
+  Microsoft's exact release-tag notices.
+- Validation evidence: Flutter analyze had **17 informational** Material/
+  Cupertino import deprecations (tracked separately in Release-1 blocker
+  **#38**); **156 tests passed**; Android debug and release APK builds
+  succeeded; the maintainer's comprehensive Oppo internal-mic session reported
+  stable reading position through fast/slow speech and difficult technical
+  vocabulary. The release APK was **133.5 MB** and the maintainer confirmed
+  that licence information remained accessible in Airplane Mode. This confirms
+  access, not yet a component-by-component release-registry comparison.
+- Still unverified under Issue #37: release `NOTICES.Z` change inventory,
+  exact Android `releaseRuntimeClasspath` and native runtime distribution
+  metadata for the upgraded packages, iOS build/device validation, French
+  device test, USB/Bluetooth mic behaviour and final production signing.
+  An unresolved missing required specialist notice or licence conflict blocks
+  public binary distribution; incomplete platform/device coverage must be
+  identified and addressed before the relevant platform's release.
+
+**Permanent procedure:** Follow
+[RELEASE_LICENSING_CHECKLIST.md](RELEASE_LICENSING_CHECKLIST.md) for every
+source and binary release, attach the verification evidence to the release
+issue and obtain explicit maintainer sign-off. Historical audit results alone
+do not approve a new package or release artefact.
