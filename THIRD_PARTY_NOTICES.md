@@ -4,21 +4,24 @@ Auto Teleprompter is Copyright (C) 2026 Rhys Lewis and is licensed under
 [GPL-3.0-or-later](LICENSE). Third-party components retain their own copyright
 and licence terms; this document does not relicense them.
 
-**Status (2026-11-23):** Supplementary notices for the Release 1.0
-Android licensing review. The app exposes this document and ONNX Runtime's
+**Status (2026-11-23, Issue #37 upgrade):** Supplementary notices for the Release 1.0
+Android licensing review. The package inventory below reflects the upgraded lockfile. The app exposes this document and ONNX Runtime's
 separate comprehensive third-party notice file offline in Settings → About.
 
 ## Flutter, Dart and sherpa-onnx
 
 The application uses [Flutter](https://flutter.dev/), Dart, and
-[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), version 2.0.2.
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), version 2.0.3 (including Android ABI packages at 2.0.3).
+The upgraded audio capture package is `record` 7.2.0; the macOS plugin
+registration now uses `record_darwin` 2.0.0.
 Flutter generates a separate compiled licence-notices registry
 (`assets/flutter_assets/NOTICES.Z`) containing the Flutter/Dart licence
 texts and many direct/transitive package licences. It includes sherpa-onnx
-and its Android ABI packages under the Apache License, Version 2.0.
+and its Android ABI packages under the Apache License, Version 2.0;
+verify the generated registry again for each release build.
 
 The upstream sherpa-onnx source code is licensed under
-[Apache-2.0](https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.2/LICENSE).
+[Apache-2.0](https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.3/LICENSE).
 Other third-party libraries used within sherpa-onnx retain their separate
 licences and attributions.
 
@@ -40,7 +43,10 @@ The full inventory covers multiple platforms and optional inference
 providers; listing an item is not a claim that the Android CPU runtime uses it.
 The copy could not be independently checked against Microsoft's exact v1.28.2
 tag in this audit, so this is a conservative full-notice inclusion rather than
-a verified per-component Android-only reduction.
+a verified per-component Android-only reduction. With the move to sherpa-onnx
+2.0.3, the actual native ONNX Runtime build version and its applicable vendor
+notices require a fresh release-specific check; the earlier v2.0.2 audit alone
+does not establish the contents of the newer binary.
 
 MIT License
 
@@ -314,14 +320,13 @@ USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Other native Apache-2.0 components
 
-sherpa-onnx 2.0.2's native build also references
+The earlier sherpa-onnx 2.0.2 native-build audit also identified
 [kaldi-native-fbank](https://github.com/csukuangfj/kaldi-native-fbank),
 [kaldi-native-io](https://github.com/csukuangfj/kaldi_native_io), and
 [simple-sentencepiece](https://github.com/pkufool/simple-sentencepiece),
 whose upstream licences identify Apache-2.0. Apache-2.0 is available in
-Flutter's licences viewer; source projects retain their own credits. The
-precise platform build's component set must still be reconciled with
-Android native notices.
+Flutter's licences viewer; source projects retain their own credits. The upgraded 2.0.3 platform build's component set and relevant notices
+must be reconfirmed rather than assumed identical.
 
 ## Flutter starter launcher icons
 
@@ -335,6 +340,7 @@ available through the built-in licence registry.
 
 No incompatibility has been identified among the reviewed specialist
 components. Standard Flutter, Kotlin and Android framework notices remain
-available through their established mechanisms. For the detailed evidence and
-the remaining upstream-version identity limitation, see
-[documentation/LICENSING_AUDIT.md](documentation/LICENSING_AUDIT.md).
+available through their established mechanisms. For the historical audit and outstanding upstream-version identity limitation,
+see [documentation/LICENSING_AUDIT.md](documentation/LICENSING_AUDIT.md).
+For every public source or binary release, follow
+[the release licensing checklist](documentation/RELEASE_LICENSING_CHECKLIST.md).
