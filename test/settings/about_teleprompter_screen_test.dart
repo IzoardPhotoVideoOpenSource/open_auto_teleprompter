@@ -16,7 +16,10 @@ void main() {
   Widget buildSettings({Locale locale = const Locale('en')}) {
     return MaterialApp(
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: SettingsScreen(
         applicationLocalePreference: ApplicationLocalePreference.systemDefault,
@@ -24,6 +27,32 @@ void main() {
       ),
     );
   }
+
+  testWidgets('Standalone Material localizations work in English and French', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSettings());
+    await tester.pumpAndSettle();
+
+    var context = tester.element(find.byType(SettingsScreen));
+    final englishBackTooltip = MaterialLocalizations.of(
+      context,
+    ).backButtonTooltip;
+
+    await tester.pumpWidget(buildSettings(locale: const Locale('fr')));
+    await tester.pumpAndSettle();
+
+    context = tester.element(find.byType(SettingsScreen));
+    expect(Localizations.localeOf(context).languageCode, 'fr');
+    expect(
+      MaterialLocalizations.of(context).backButtonTooltip,
+      isNot(equals(englishBackTooltip)),
+    );
+    expect(
+      find.text(AppLocalizations.of(context).settingsTitle),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('Settings About opens project information and Flutter licences', (
     tester,
