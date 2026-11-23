@@ -3,7 +3,7 @@ import 'package:auto_teleprompter/models/teleprompter_document.dart';
 import 'package:auto_teleprompter/parsing/script_parser.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_velocity_controller.dart';
 import 'package:auto_teleprompter/teleprompter/teleprompter_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
