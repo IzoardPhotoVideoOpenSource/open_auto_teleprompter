@@ -69,7 +69,10 @@ Guidance for AI coding assistants and human contributors working in this reposit
   in the release build and record maintainer sign-off for the exact commit/tag.
 - Keep historic audit findings and new version-specific observations distinct.
   Downloaded speech/VAD resources require notice review even when not bundled
-  in the installer. Do not mark unverified native vendor notices as verified.
+  in the installer. Use the same upstream-declaration-based licensing standard
+  for all packages, including sherpa-onnx; investigate native binary provenance
+  only where published terms or concrete evidence warrant it. Preserve required
+  notices without claiming independent verification not performed.
 
 ## Communication
 
