@@ -678,3 +678,23 @@ otherwise prevent escalation when evidence of a real discrepancy arises.
 
 The operative procedure is
 [RELEASE_LICENSING_CHECKLIST.md](RELEASE_LICENSING_CHECKLIST.md).
+
+## 20. Final recurring-process simplification (2026-11-23)
+
+A further review of the permanent checklist found residual steps from the
+original deep audit. The checklist was simplified to a **change-based licensing
+review**: record the candidate, compare against the prior release, check the
+published licence/notice terms of changed components, preserve required
+attribution, confirm GPL source/binary distribution obligations and sign off.
+
+Items **removed as routine licence gates**: `flutter pub outdated`, complete
+Gradle and CocoaPods dependency graph collection, model checksum/source
+integrity revalidation, full `NOTICES.Z` comparisons, repeated licence viewer
+device installations when the build/notices are unchanged, full functional
+regression checks, and binary-level ONNX Runtime provenance reconstruction.
+Those tasks may still be appropriate for a dependency upgrade, a functional
+release test, or investigation of an actual licensing discrepancy; they do not
+need to be repeated as a licensing audit for every release.
+
+The operative procedure is now the shorter
+[RELEASE_LICENSING_CHECKLIST.md](RELEASE_LICENSING_CHECKLIST.md).
