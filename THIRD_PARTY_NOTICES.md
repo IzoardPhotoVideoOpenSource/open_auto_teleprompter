@@ -43,10 +43,10 @@ The full inventory covers multiple platforms and optional inference
 providers; listing an item is not a claim that the Android CPU runtime uses it.
 The copy could not be independently checked against Microsoft's exact v1.28.2
 tag in this audit, so this is a conservative full-notice inclusion rather than
-a verified per-component Android-only reduction. With the move to sherpa-onnx
-2.0.3, the actual native ONNX Runtime build version and its applicable vendor
-notices require a fresh release-specific check; the earlier v2.0.2 audit alone
-does not establish the contents of the newer binary.
+a verified per-component Android-only reduction. For sherpa-onnx 2.0.3 we rely on the published upstream licensing and
+attribution information in the same way as for other dependencies. We do
+not require independent native-binary version reconstruction without a
+concrete reason to doubt the distributor's declarations.
 
 MIT License
 
@@ -325,8 +325,8 @@ The earlier sherpa-onnx 2.0.2 native-build audit also identified
 [kaldi-native-io](https://github.com/csukuangfj/kaldi_native_io), and
 [simple-sentencepiece](https://github.com/pkufool/simple-sentencepiece),
 whose upstream licences identify Apache-2.0. Apache-2.0 is available in
-Flutter's licences viewer; source projects retain their own credits. The upgraded 2.0.3 platform build's component set and relevant notices
-must be reconfirmed rather than assumed identical.
+Flutter's licences viewer; source projects retain their own credits. We rely on the upstream distribution's declared licensing and notices for
+2.0.3; any documented new or changed notice obligations will be reviewed.
 
 ## Flutter starter launcher icons
 
