@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared heading style for script selection, presentation controls, and settings.
 class TeleprompterSectionHeading extends StatelessWidget {

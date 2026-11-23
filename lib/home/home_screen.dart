@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../language/teleprompter_script_language_resolver.dart';
 import '../l10n/app_localizations.dart';
