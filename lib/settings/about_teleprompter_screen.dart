@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -148,9 +150,16 @@ class OnnxRuntimeNoticesScreen extends StatefulWidget {
 }
 
 class _OnnxRuntimeNoticesScreenState extends State<OnnxRuntimeNoticesScreen> {
+  // Load the bundled text as bytes. For assets over 50 KB, loadString can
+  // decode in an isolate; widget tests' fake async clock does not settle
+  // while that real asynchronous work is outstanding. Decoding this small
+  // (roughly 325 KB) local notice file directly also avoids that overhead.
   late final Future<List<String>> _sections = rootBundle
-      .loadString('third_party/onnxruntime/ThirdPartyNotices.txt')
-      .then((source) {
+      .load('third_party/onnxruntime/ThirdPartyNotices.txt')
+      .then((bytes) {
+        final source = utf8.decode(
+          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+        );
         final lines = source.split('\n');
         return [
           for (var start = 0; start < lines.length; start += 60)
