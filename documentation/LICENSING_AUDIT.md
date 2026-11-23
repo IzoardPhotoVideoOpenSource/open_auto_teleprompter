@@ -455,3 +455,44 @@ Next evidence needed: a saved text report of the actual Android Gradle
 ONNX Runtime 1.28.2 as packaged by the native vendor or a matching source
 release. This is documentation/third-party-notice verification, not a
 forensic exercise about individual binary files.
+
+## 15. Focused specialist-component sign-off review (2026-11-23)
+
+Following maintainer clarification, Issue #14's remaining deep review focuses
+on **sherpa-onnx, ONNX Runtime and speech-model resources**, not a new
+platform-wide audit of Android, Kotlin, AndroidX or Flutter. Standard platform
+and framework components are handled through their established licence and
+notice mechanisms, and are investigated further only if a concrete exception
+appears.
+
+- **sherpa-onnx 2.0.2:** Its Apache-2.0 licence and Android ABI package
+  entries are present in the inspected Flutter `NOTICES.Z`; the native
+  dependencies already identified in the v2.0.2 build declarations have
+  received supplementary notices or explicit attribution in
+  `THIRD_PARTY_NOTICES.md`.
+- **English/French Zipformer models and vocabularies:** Apache-2.0 upstream
+  model/source attribution documented; French generation script pinned;
+  English vocabulary training-model derivation documented. No licence
+  incompatibility identified.
+- **Silero VAD:** MIT model-weight permission and complete MIT notice
+  preserved offline.
+- **ONNX Runtime Android 1.28.2:** Core MIT licence preserved offline, but
+  the Android vendor archive's own licence/ThirdPartyNotices files have not
+  been established. The sherpa-onnx v2.0.2 CMake file chooses the
+  `csukuangfj/onnxruntime-libs` 1.28.2 Android distribution. A third-party
+  developer independently raised the same missing-versioned-notices question
+  to sherpa-onnx upstream on 2026-11-20 (issue
+  https://github.com/k2-fsa/sherpa-onnx/issues/4262, for the related iOS
+  binary). The maintainer's response reiterates that upstream licences
+  apply; it does **not** identify the precise set of notices for the Android
+  runtime. Do not treat the upstream issue's closed status as definitive
+  redistribution clearance.
+
+**Remaining specialist action:** Obtain/identify a suitable upstream ONNX
+Runtime 1.28.2 third-party notice inventory, determine what is relevant to
+the packaged Android CPU runtime at a reasonable project level, and preserve
+applicable copyright and licence notices offline. This is not an investigation
+into each native object file. If no trustworthy matching notice inventory can
+be obtained, record the limitation explicitly and seek an authoritative
+version-specific notice set before public binary distribution. Other
+specialist-component licences are checked and no conflict has been found.
