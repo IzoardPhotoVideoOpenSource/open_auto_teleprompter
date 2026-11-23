@@ -35,9 +35,8 @@ void main() {
     await tester.pumpAndSettle();
 
     var context = tester.element(find.byType(SettingsScreen));
-    final englishBackTooltip = MaterialLocalizations.of(
-      context,
-    ).backButtonTooltip;
+    final englishBackTooltip = MaterialLocalizations.of(context)
+        .backButtonTooltip;
 
     await tester.pumpWidget(buildSettings(locale: const Locale('fr')));
     await tester.pumpAndSettle();
