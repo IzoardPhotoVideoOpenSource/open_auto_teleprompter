@@ -17,10 +17,11 @@ void main() {
       -0.3, -0.6, -0.9,
       0.0, 0.0, 0.0,
     ]);
-    expect(
-      adapter.convert(samples, sampleRate: 48000),
-      orderedEquals([0.5, closeTo(-0.6, 0.000001), 0.0]),
-    );
+    final output = adapter.convert(samples, sampleRate: 48000);
+    expect(output.length, 3);
+    expect(output[0], closeTo(0.5, 0.000001));
+    expect(output[1], closeTo(-0.6, 0.000001));
+    expect(output[2], closeTo(0.0, 0.000001));
   });
 
   test('48 kHz sample groups continue across capture callback boundaries', () {
@@ -29,18 +30,22 @@ void main() {
       adapter.convert(Float32List.fromList([0.3]), sampleRate: 48000),
       isEmpty,
     );
-    expect(
-      adapter.convert(Float32List.fromList([0.6, 0.9, -0.3]), sampleRate: 48000),
-      orderedEquals([closeTo(0.6, 0.000001)]),
+    final first = adapter.convert(
+      Float32List.fromList([0.6, 0.9, -0.3]),
+      sampleRate: 48000,
     );
+    expect(first.length, 1);
+    expect(first.single, closeTo(0.6, 0.000001));
     expect(
       adapter.convert(Float32List.fromList([-0.6]), sampleRate: 48000),
       isEmpty,
     );
-    expect(
-      adapter.convert(Float32List.fromList([-0.9]), sampleRate: 48000),
-      orderedEquals([closeTo(-0.6, 0.000001)]),
+    final second = adapter.convert(
+      Float32List.fromList([-0.9]),
+      sampleRate: 48000,
     );
+    expect(second.length, 1);
+    expect(second.single, closeTo(-0.6, 0.000001));
   });
 
   test('reset discards incomplete groups before the next speech session', () {
