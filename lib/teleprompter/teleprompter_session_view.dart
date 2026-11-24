@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -132,6 +135,53 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _appVisible = true;
 
+  // Experimental Android PiP; leave the normal presentation unchanged.
+  static const _pipChannel = MethodChannel('auto_teleprompter/pip');
+  bool _pipSupported = false;
+  bool _inPip = false;
+  bool _pipEntering = false;
+  bool get _isAndroidPipPlatform =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  Future<void> _initializePip() async {
+    if (!_isAndroidPipPlatform) return;
+    _pipChannel.setMethodCallHandler((call) async {
+      if (call.method != 'modeChanged' || !mounted) return;
+      final active = call.arguments == true;
+      setState(() {
+        _inPip = active;
+        _pipEntering = false;
+        _teleprompterPositionRequestId++;
+      });
+      _logger.info('TP_PIP|event=mode_changed|active=$active');
+    });
+    try {
+      final supported = await _pipChannel.invokeMethod<bool>('isSupported');
+      if (mounted) setState(() => _pipSupported = supported == true);
+    } on PlatformException catch (error) {
+      _logger.warning('TP_PIP|event=support_check_failed|error=$error');
+    } on MissingPluginException {
+      // Widget tests and non-native hosts do not provide this channel.
+    }
+  }
+
+  Future<void> _enterPip() async {
+    if (!_pipSupported || _pipEntering || _inPip || !_recognitionRunning) return;
+    setState(() => _pipEntering = true);
+    try {
+      final entered = await _pipChannel.invokeMethod<bool>('enter');
+      _logger.info('TP_PIP|event=entry_result|accepted=$entered');
+      if (entered != true && mounted) {
+        setState(() => _pipEntering = false);
+      }
+    } on PlatformException catch (error) {
+      _logger.warning('TP_PIP|event=entry_failed|error=$error');
+      if (mounted) setState(() => _pipEntering = false);
+    } on MissingPluginException {
+      if (mounted) setState(() => _pipEntering = false);
+    }
+  }
+
   // A newly selected script opens directly in presentation mode. Controls
   // are shown only after an explicit tap or an actionable startup failure.
   bool _controlsVisible = false;
@@ -176,6 +226,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   void initState() {
     super.initState();
+    unawaited(_initializePip());
 
     _appLifecycleListener = AppLifecycleListener(
       onHide: _handleAppHidden,
@@ -237,6 +288,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   @override
   void dispose() {
+    if (_isAndroidPipPlatform) _pipChannel.setMethodCallHandler(null);
     _appLifecycleListener.dispose();
 
     WakelockPlus.disable();
@@ -1295,7 +1347,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           color: Colors.black,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _handleTeleprompterTap,
+            onTap: _inPip ? null : _handleTeleprompterTap,
             child: TeleprompterView(
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
@@ -1309,25 +1361,39 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                   _followDiagnosticsClock.elapsedMilliseconds,
               velocityBaseWordsPerMinute: () =>
                   _readingRateEstimator.wordsPerMinute,
-              fontSize: _displayPreferences.fontSize,
-              textWidthFraction: _displayPreferences.textWidthFraction,
-              mirrorText: _displayPreferences.mirrorText,
+              fontSize: _inPip ? 18 : _displayPreferences.fontSize,
+              textWidthFraction: _inPip ? 1.0 : _displayPreferences.textWidthFraction,
+              mirrorText: !_inPip && _displayPreferences.mirrorText,
               showCurrentWordIndicator:
                   _displayPreferences.showCurrentWordIndicator,
               manualScrollingEnabled:
-                  _recognitionRunning ||
+                  !_inPip && (_recognitionRunning ||
                   _manualRepositioning ||
                   (_controlsVisible &&
                       _speechEngineReady &&
-                      !_recognitionStarting),
+                      !_recognitionStarting)),
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,
             ),
           ),
         ),
-        if (!_modelInstalled) _buildModelControls(),
-        if (_modelInstalled && _controlsVisible)
+        if (_pipSupported && !_inPip && !_pipEntering &&
+            _recognitionRunning && !_controlsVisible && !_manualRepositioning)
+          Positioned(
+            right: 8,
+            top: 8,
+            child: SafeArea(
+              child: IconButton(
+                tooltip: 'Picture in picture (experimental)',
+                color: Colors.white70,
+                icon: const Icon(Icons.picture_in_picture_alt),
+                onPressed: _enterPip,
+              ),
+            ),
+          ),
+        if (!_modelInstalled && !_inPip) _buildModelControls(),
+        if (_modelInstalled && _controlsVisible && !_inPip)
           TeleprompterTransportOverlay(
             onChangeTeleprompterScript: widget.onChangeTeleprompterScript,
             onOpenSettings: widget.onOpenSettings,
