@@ -135,7 +135,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _appVisible = true;
 
-  // Issue 42: deliberately native, static overlay feasibility test.
+  // Issue 42: experimental alternate rendering surface for this session.
   static const _overlayChannel = MethodChannel('auto_teleprompter/overlay');
   bool get _androidOverlay => !kIsWeb &&
       defaultTargetPlatform == TargetPlatform.android;
@@ -144,7 +144,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   Future<void> _startOverlayTest() async {
     if (!_recognitionRunning || _manualRepositioning ||
-        _overlayRequested || _overlayStopping || !_appVisible) return;
+        _overlayRequested || _overlayStopping || !_appVisible) {
+      return;
+    }
     setState(() => _overlayRequested = true);
     try {
       final accepted = await _overlayChannel.invokeMethod<bool>('start');
@@ -1367,10 +1369,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       fit: StackFit.expand,
       children: [
         ColoredBox(
-          color: Colors.black,
+          color: _overlayRequested ? const Color(0x80000000) : Colors.black,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _handleTeleprompterTap,
+            onTap: _overlayRequested ? null : _handleTeleprompterTap,
             child: TeleprompterView(
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
@@ -1389,19 +1391,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               mirrorText: _displayPreferences.mirrorText,
               showCurrentWordIndicator:
                   _displayPreferences.showCurrentWordIndicator,
-              manualScrollingEnabled:
-                  _recognitionRunning ||
+              manualScrollingEnabled: !_overlayRequested &&
+                  (_recognitionRunning ||
                   _manualRepositioning ||
                   (_controlsVisible &&
                       _speechEngineReady &&
-                      !_recognitionStarting),
+                      !_recognitionStarting)),
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,
             ),
           ),
         ),
-        if (_androidOverlay && _recognitionRunning && !_controlsVisible &&
+        if (_androidOverlay && !_overlayRequested && _recognitionRunning && !_controlsVisible &&
             !_manualRepositioning)
           Positioned(
             top: 0,

@@ -18,30 +18,61 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.WindowManager;
+import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.FrameLayout;
 import androidx.core.content.ContextCompat;
+import io.flutter.embedding.android.FlutterView;
+import io.flutter.embedding.android.FlutterTextureView;
+import io.flutter.embedding.engine.FlutterEngine;
+import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener;
 import io.flutter.plugin.common.MethodChannel;
 
-/** Issue 42 platform probe. No audio capture or Flutter renderer here. */
+/** Issue 42: full-screen transparent presentation using the existing engine. */
 public class OverlayService extends Service {
     private static final String TAG = "TP_OVERLAY";
     private static final String CHANNEL = "overlay_test";
     private static final String STOP = "overlay.stop";
     private static MethodChannel flutterChannel;
+    private static MainActivity host;
+    private static OverlayService running;
     private WindowManager windows;
-    private LinearLayout panel;
+    private FrameLayout panel;
+    private FlutterView flutterView;
+    private FlutterEngine engine;
     private boolean attached;
     private boolean receiverRegistered;
+    private boolean ready;
+    private boolean hiding;
+    private boolean rendererAttached;
 
-    static void setChannel(MethodChannel channel) {
+    static void setHost(MainActivity activity, MethodChannel channel) {
+        host = activity;
         flutterChannel = channel;
+    }
+
+    static void clearHost(MainActivity activity) {
+        if (host == activity) {
+            host = null;
+            flutterChannel = null;
+        }
+    }
+
+    static boolean isReady(MainActivity activity) {
+        return host == activity && running != null && running.ready && !running.hiding;
+    }
+
+    static boolean attachFor(MainActivity activity, FlutterEngine engine) {
+        return isReady(activity) && running.attachRenderer(activity, engine);
+    }
+
+    static void hideFor(MainActivity activity) {
+        if (host == activity && running != null) running.requestHide();
     }
 
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
-            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) stopSelf();
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) requestHide();
         }
     };
 
@@ -49,10 +80,10 @@ public class OverlayService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && STOP.equals(intent.getAction())) {
-            stopSelf();
+            requestHide();
             return START_NOT_STICKY;
         }
-        if (attached) return START_NOT_STICKY;
+        if (ready || hiding) return START_NOT_STICKY;
         try {
             NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(new NotificationChannel(CHANNEL,
@@ -80,30 +111,14 @@ public class OverlayService extends Service {
                 new IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED);
             receiverRegistered = true;
             windows = getSystemService(WindowManager.class);
-            panel = new LinearLayout(this);
-            panel.setOrientation(LinearLayout.VERTICAL);
-            panel.setPadding(dp(8), dp(4), dp(8), dp(4));
-            panel.setBackgroundColor(0x80000000);
-            TextView text = new TextView(this);
-            text.setText("Teleprompter overlay test");
-            text.setTextColor(Color.WHITE);
-            text.setTextSize(18);
-            panel.addView(text);
-            Button close = new Button(this);
-            close.setText("Close");
-            close.setOnClickListener(v -> stopSelf());
-            panel.addView(close);
-            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                dp(240), WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-                PixelFormat.TRANSLUCENT);
-            params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-            params.y = dp(48);
-            windows.addView(panel, params);
-            attached = true;
-            Log.i(TAG, "event=attached");
+            running = this;
+            ready = true;
+            Log.i(TAG, "event=service_ready");
+            if (host == null) {
+                requestHide();
+            } else {
+                host.overlayServiceReady();
+            }
         } catch (RuntimeException error) {
             Log.e(TAG, "event=start_failed", error);
             stopSelf();
@@ -111,22 +126,104 @@ public class OverlayService extends Service {
         return START_NOT_STICKY;
     }
 
+    private boolean attachRenderer(MainActivity activity, FlutterEngine existingEngine) {
+        if (attached) return true;
+        try {
+            engine = existingEngine;
+            panel = new FrameLayout(this);
+            panel.setBackgroundColor(Color.TRANSPARENT);
+            FlutterTextureView texture = new FlutterTextureView(activity);
+            texture.setOpaque(false);
+            flutterView = new FlutterView(activity, texture);
+            flutterView.addOnFirstFrameRenderedListener(new FlutterUiDisplayListener() {
+                @Override public void onFlutterUiDisplayed() {
+                    Log.i(TAG, "event=first_flutter_frame");
+                }
+                @Override public void onFlutterUiNoLongerDisplayed() {}
+            });
+            panel.addView(flutterView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            Button close = new Button(this);
+            close.setText("Hide teleprompter");
+            close.setOnClickListener(v -> requestHide());
+            FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.RIGHT);
+            buttonParams.topMargin = dp(12);
+            buttonParams.rightMargin = dp(8);
+            panel.addView(close, buttonParams);
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
+                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                PixelFormat.TRANSLUCENT);
+            windows.addView(panel, params);
+            attached = true;
+            flutterView.attachToFlutterEngine(engine);
+            rendererAttached = true;
+            // The Activity is stopped, but the separate presentation is visible.
+            // Flutter's inactive (no focus) state still permits frames.
+            engine.getLifecycleChannel().appIsResumed();
+            Log.i(TAG, "event=flutter_attached");
+            return true;
+        } catch (RuntimeException error) {
+            Log.e(TAG, "event=renderer_attach_failed", error);
+            detachRenderer();
+            return false;
+        }
+    }
+
+    private void detachRenderer() {
+        if (rendererAttached) {
+            flutterView.detachFromFlutterEngine();
+            rendererAttached = false;
+            engine.getLifecycleChannel().appIsPaused();
+        }
+        if (attached) {
+            windows.removeViewImmediate(panel);
+            attached = false;
+        }
+        flutterView = null;
+        panel = null;
+        engine = null;
+    }
+
+    private void requestHide() {
+        if (hiding) return;
+        hiding = true;
+        ready = false;
+        detachRenderer();
+        Log.i(TAG, "event=hidden");
+        // Ask Dart to stop audio before releasing foreground-service protection.
+        if (flutterChannel != null) {
+            flutterChannel.invokeMethod("stopped", null, new MethodChannel.Result() {
+                @Override public void success(Object result) { stopSelf(); }
+                @Override public void error(String code, String message, Object details) {
+                    Log.e(TAG, "event=stop_failed|code=" + code);
+                    stopSelf();
+                }
+                @Override public void notImplemented() { stopSelf(); }
+            });
+        } else {
+            stopSelf();
+        }
+    }
+
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override public void onTaskRemoved(Intent rootIntent) {
-        stopSelf();
+        requestHide();
         super.onTaskRemoved(rootIntent);
     }
 
     @Override public void onDestroy() {
-        if (attached) {
-            windows.removeViewImmediate(panel);
-            attached = false;
-        }
+        detachRenderer();
         if (receiverRegistered) unregisterReceiver(screenReceiver);
-        if (flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
+        if (running == this) running = null;
+        if (!hiding && flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
         stopForeground(STOP_FOREGROUND_REMOVE);
         Log.i(TAG, "event=stopped");
         super.onDestroy();

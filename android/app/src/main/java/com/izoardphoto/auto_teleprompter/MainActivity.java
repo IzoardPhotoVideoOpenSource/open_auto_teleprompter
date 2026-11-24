@@ -6,16 +6,57 @@ import android.os.Build;
 import android.provider.Settings;
 import androidx.annotation.NonNull;
 import io.flutter.embedding.android.FlutterActivity;
+import io.flutter.embedding.android.FlutterView;
+import android.util.Log;
 import io.flutter.embedding.engine.FlutterEngine;
 import io.flutter.plugin.common.MethodChannel;
 
 public class MainActivity extends FlutterActivity {
+    private FlutterEngine overlayEngine;
+    private boolean activityViewDetached;
+
+    // Transfer only the rendering attachment, not the Dart session.
+    @Override protected void onStop() {
+        super.onStop();
+        if (!OverlayService.isReady(this) || overlayEngine == null) return;
+        FlutterView original = findViewById(FLUTTER_VIEW_ID);
+        if (original == null) {
+            OverlayService.hideFor(this);
+            return;
+        }
+        original.detachFromFlutterEngine();
+        activityViewDetached = true;
+        if (!OverlayService.attachFor(this, overlayEngine)) {
+            OverlayService.hideFor(this);
+        }
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        if (!activityViewDetached) return;
+        OverlayService.hideFor(this);
+        FlutterView original = findViewById(FLUTTER_VIEW_ID);
+        if (original != null && overlayEngine != null) {
+            original.attachToFlutterEngine(overlayEngine);
+            Log.i("TP_OVERLAY", "event=activity_renderer_restored");
+        }
+        activityViewDetached = false;
+    }
+
+    // Only background the Activity once foreground service protection exists.
+    void overlayServiceReady() {
+        if (isFinishing() || isDestroyed() || !moveTaskToBack(true)) {
+            OverlayService.hideFor(this);
+        }
+    }
+
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine engine) {
         super.configureFlutterEngine(engine);
         MethodChannel channel = new MethodChannel(
             engine.getDartExecutor().getBinaryMessenger(), "auto_teleprompter/overlay");
-        OverlayService.setChannel(channel);
+        overlayEngine = engine;
+        OverlayService.setHost(this, channel);
         channel.setMethodCallHandler((call, result) -> {
             Intent service = new Intent(this, OverlayService.class);
             if ("stop".equals(call.method)) {
@@ -46,8 +87,10 @@ public class MainActivity extends FlutterActivity {
 
     @Override
     public void cleanUpFlutterEngine(@NonNull FlutterEngine engine) {
+        OverlayService.hideFor(this);
         stopService(new Intent(this, OverlayService.class));
-        OverlayService.setChannel(null);
+        OverlayService.clearHost(this);
+        overlayEngine = null;
         super.cleanUpFlutterEngine(engine);
     }
 }
