@@ -66,6 +66,7 @@
   "displayControlsTooltip": "Réglages d’affichage",
   "fontSizeControlLabel": "Taille du texte : {size}",
   "textWidthControlLabel": "Largeur du texte : {percent} %",
+  "overlayBackgroundOpacityLabel": "Opacité du fond : {percent} %",
   "mirrorTextLabel": "Texte en miroir",
   "mirrorTextExplanation": "Retourner horizontalement le texte pour un téléprompteur à réflexion.",
   "currentWordIndicatorLabel": "Afficher le mot actuel",

@@ -494,6 +494,12 @@ abstract class AppLocalizations {
   /// **'Text width: {percent}%'**
   String textWidthControlLabel(int percent);
 
+  /// Opacity of the transparent overlay reading background.
+  ///
+  /// In en, this message translates to:
+  /// **'Background opacity: {percent}%'**
+  String overlayBackgroundOpacityLabel(int percent);
+
   /// No description provided for @mirrorTextLabel.
   ///
   /// In en, this message translates to:

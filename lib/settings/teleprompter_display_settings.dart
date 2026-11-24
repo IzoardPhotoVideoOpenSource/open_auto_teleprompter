@@ -24,17 +24,24 @@ class TeleprompterDisplayPreferences {
 
   static const bool defaultShowCurrentWordIndicator = true;
 
+  static const double defaultOverlayBackgroundOpacity = 0.5;
+
+  final double overlayBackgroundOpacity;
   final double fontSize;
   final double textWidthFraction;
   final bool mirrorText;
   final bool showCurrentWordIndicator;
 
   const TeleprompterDisplayPreferences({
+    this.overlayBackgroundOpacity = defaultOverlayBackgroundOpacity,
     this.fontSize = defaultFontSize,
     this.textWidthFraction = defaultTextWidthFraction,
     this.mirrorText = defaultMirrorText,
     this.showCurrentWordIndicator = defaultShowCurrentWordIndicator,
   });
+
+  double backgroundOpacity({required bool overlay}) =>
+      overlay ? overlayBackgroundOpacity : 1.0;
 
   // ========================================================================
   // copyWith
@@ -45,12 +52,14 @@ class TeleprompterDisplayPreferences {
   //
   // ========================================================================
   TeleprompterDisplayPreferences copyWith({
+    double? overlayBackgroundOpacity,
     double? fontSize,
     double? textWidthFraction,
     bool? mirrorText,
     bool? showCurrentWordIndicator,
   }) {
     return TeleprompterDisplayPreferences(
+      overlayBackgroundOpacity: overlayBackgroundOpacity ?? this.overlayBackgroundOpacity,
       fontSize: fontSize ?? this.fontSize,
       textWidthFraction: textWidthFraction ?? this.textWidthFraction,
       mirrorText: mirrorText ?? this.mirrorText,
@@ -72,6 +81,7 @@ class TeleprompterDisplayPreferences {
 //
 // ============================================================================
 class TeleprompterDisplaySettings {
+  static const String _overlayBackgroundOpacityKey = 'teleprompter_display_overlay_background_opacity';
   static const String _fontSizeKey = 'teleprompter_display_font_size';
   static const String _textWidthFractionKey =
       'teleprompter_display_text_width_fraction';
@@ -93,6 +103,7 @@ class TeleprompterDisplaySettings {
   //
   // ========================================================================
   Future<TeleprompterDisplayPreferences> load() async {
+    final storedOpacity = await _preferences.getDouble(_overlayBackgroundOpacityKey);
     final storedFontSize = await _preferences.getDouble(_fontSizeKey);
     final storedTextWidthFraction = await _preferences.getDouble(
       _textWidthFractionKey,
@@ -103,6 +114,9 @@ class TeleprompterDisplaySettings {
     );
 
     return TeleprompterDisplayPreferences(
+      overlayBackgroundOpacity: storedOpacity != null && storedOpacity.isFinite &&
+          storedOpacity >= 0 && storedOpacity <= 1
+          ? storedOpacity : TeleprompterDisplayPreferences.defaultOverlayBackgroundOpacity,
       fontSize: _validatedFontSize(storedFontSize),
       textWidthFraction: _validatedTextWidthFraction(storedTextWidthFraction),
       mirrorText:
@@ -122,6 +136,7 @@ class TeleprompterDisplaySettings {
   //
   // ========================================================================
   Future<void> save(TeleprompterDisplayPreferences preferences) async {
+    await _preferences.setDouble(_overlayBackgroundOpacityKey, preferences.overlayBackgroundOpacity);
     await _preferences.setDouble(_fontSizeKey, preferences.fontSize);
     await _preferences.setDouble(
       _textWidthFractionKey,

@@ -9,6 +9,7 @@ void main() {
     required VoidCallback onChangeTeleprompterScript,
     required VoidCallback onOpenSettings,
     bool canDismiss = true,
+    bool showOverlayOpacity = false,
   }) {
     return MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -16,6 +17,8 @@ void main() {
       home: Scaffold(
         body: TeleprompterTransportOverlay(
           canDismiss: canDismiss,
+          showOverlayOpacity: showOverlayOpacity,
+          onOverlayBackgroundOpacityChanged: (_) {},
           statusMessage: '',
           errorMessage: '',
           fontSize: 30,
@@ -67,6 +70,23 @@ void main() {
     await tester.tap(find.byIcon(Icons.settings));
     expect(settingsRequests, 1);
     expect(dismissRequests, 0);
+  });
+
+  testWidgets('overlay opacity slider is available only in overlay mode', (tester) async {
+    await tester.pumpWidget(buildMenu(
+      showOverlayOpacity: true,
+      onDismiss: () {},
+      onChangeTeleprompterScript: () {},
+      onOpenSettings: () {},
+    ));
+    await tester.pumpAndSettle();
+    final slider = tester.widget<Slider>(
+      find.byKey(const Key('overlay-background-opacity-slider')),
+    );
+    expect(slider.value, 0.5);
+    expect(slider.min, 0);
+    expect(slider.max, 1);
+    expect(find.text('Background opacity: 50%'), findsOneWidget);
   });
 
   testWidgets('tapping the dimmed backdrop requests dismissal', (tester) async {

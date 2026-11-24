@@ -11,6 +11,10 @@ import '../widgets/teleprompter_section_heading.dart';
 class TeleprompterTransportOverlay extends StatefulWidget {
   final bool canDismiss;
   final bool showApplicationActions;
+  final bool showOverlayOpacity;
+  final double overlayBackgroundOpacity;
+  final ValueChanged<double>? onOverlayBackgroundOpacityChanged;
+  final ValueChanged<double>? onOverlayBackgroundOpacityChangeEnd;
   final String statusMessage;
   final String errorMessage;
   final double fontSize;
@@ -32,6 +36,10 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     super.key,
     required this.canDismiss,
     this.showApplicationActions = true,
+    this.showOverlayOpacity = false,
+    this.overlayBackgroundOpacity = TeleprompterDisplayPreferences.defaultOverlayBackgroundOpacity,
+    this.onOverlayBackgroundOpacityChanged,
+    this.onOverlayBackgroundOpacityChangeEnd,
     required this.statusMessage,
     required this.errorMessage,
     required this.fontSize,
@@ -175,6 +183,21 @@ class _TeleprompterTransportOverlayState
                                 onChangeEnd:
                                     widget.onTextWidthFractionChangeEnd,
                               ),
+                              if (widget.showOverlayOpacity) ...[
+                                const SizedBox(height: 8),
+                                Text(localizations.overlayBackgroundOpacityLabel(
+                                  (widget.overlayBackgroundOpacity * 100).round(),
+                                )),
+                                Slider(
+                                  key: const Key('overlay-background-opacity-slider'),
+                                  min: 0,
+                                  max: 1,
+                                  divisions: 100,
+                                  value: widget.overlayBackgroundOpacity,
+                                  onChanged: widget.onOverlayBackgroundOpacityChanged,
+                                  onChangeEnd: widget.onOverlayBackgroundOpacityChangeEnd,
+                                ),
+                              ],
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(

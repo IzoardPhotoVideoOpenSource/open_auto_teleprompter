@@ -246,6 +246,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String overlayBackgroundOpacityLabel(int percent) {
+    return 'Background opacity: $percent%';
+  }
+
+  @override
   String get mirrorTextLabel => 'Mirror text';
 
   @override

@@ -527,6 +527,14 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //   Applies horizontal mirroring and persists it immediately.
   //
   // ==========================================================================
+  void _updateOverlayBackgroundOpacity(double opacity) {
+    setState(() {
+      _displayPreferences = _displayPreferences.copyWith(
+        overlayBackgroundOpacity: opacity,
+      );
+    });
+  }
+
   void _updateMirrorText(bool mirrorText) {
     setState(() {
       _displayPreferences = _displayPreferences.copyWith(
@@ -1473,7 +1481,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       fit: StackFit.expand,
       children: [
         ColoredBox(
-          color: _presentationState.hasOverlay ? const Color(0x80000000) : Colors.black,
+          color: Colors.black.withValues(alpha: _displayPreferences.backgroundOpacity(
+            overlay: _presentationState.hasOverlay,
+          )),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _handleTeleprompterTap,
@@ -1523,6 +1533,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         if (_modelInstalled && _controlsVisible)
           TeleprompterTransportOverlay(
             showApplicationActions: !_presentationState.hasOverlay,
+            showOverlayOpacity: _presentationState.hasOverlay,
+            overlayBackgroundOpacity: _displayPreferences.overlayBackgroundOpacity,
+            onOverlayBackgroundOpacityChanged: _updateOverlayBackgroundOpacity,
+            onOverlayBackgroundOpacityChangeEnd: (_) {
+              unawaited(_saveDisplayPreferences());
+            },
             onChangeTeleprompterScript: widget.onChangeTeleprompterScript,
             onOpenSettings: widget.onOpenSettings,
             canDismiss: _speechEngineReady && !_recognitionStarting,
