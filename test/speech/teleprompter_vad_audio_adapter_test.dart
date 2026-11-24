@@ -13,9 +13,15 @@ void main() {
   test('48 kHz mono input becomes 16 kHz with three-sample averaging', () {
     final adapter = TeleprompterVadAudioAdapter();
     final samples = Float32List.fromList([
-      0.25, 0.5, 0.75,
-      -0.3, -0.6, -0.9,
-      0.0, 0.0, 0.0,
+      0.25,
+      0.5,
+      0.75,
+      -0.3,
+      -0.6,
+      -0.9,
+      0.0,
+      0.0,
+      0.0,
     ]);
     final output = adapter.convert(samples, sampleRate: 48000);
     expect(output.length, 3);

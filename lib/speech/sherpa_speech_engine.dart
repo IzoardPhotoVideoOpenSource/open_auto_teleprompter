@@ -804,7 +804,9 @@ class SherpaSpeechEngine implements SpeechEngine {
           },
         );
       } catch (error) {
-        _handleVadFailure('Voice activity detection input failed (capture rate: ${format.sampleRate} Hz): $error');
+        _handleVadFailure(
+          'Voice activity detection input failed (capture rate: ${format.sampleRate} Hz): $error',
+        );
         return;
       }
       _audioFramesReceived += samples.length;
