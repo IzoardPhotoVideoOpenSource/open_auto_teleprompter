@@ -45,6 +45,29 @@ is off by default.
 
 <!-- Screenshot to add: images/teleprompter-paused.png -->
 
+## Microphones on Android
+
+Auto Teleprompter uses the phone's microphone by default and can select
+certain connected external microphones. These configurations were successfully
+field-tested on an **Oppo Find X9 Pro (CPH2791), Android 17**, for Release 1:
+
+| Input | Connection | English | French | Notes |
+| --- | --- | --- | --- | --- |
+| Oppo built-in microphone | Internal | Tested | Not separately tested | Default when no external input is selected. |
+| RØDE Wireless PRO | USB-C receiver | Tested | Tested | Receiver in **Merged** (dual-mono) mode; observed 48 kHz stereo capture. |
+| DJI Mic 2 | USB receiver | Tested | Tested | External USB input observed in Android logs. |
+| DJI Mic 2 | Direct Bluetooth transmitter | Tested | Tested | Bluetooth SCO input observed in Android logs during English testing; separate French field test reported by maintainer. |
+
+Here, **Tested** refers to the specific device and configuration above, not
+to universal compatibility with every Android phone, receiver firmware or
+Bluetooth device. The French DJI results were practical field checks, not
+separately instrumented log reviews. USB disconnection/recovery while running
+is not a supported use case.
+
+If an external microphone does not work, verify that Android has connected it
+and that the microphone is powered and unmuted. See
+[Troubleshooting](troubleshooting.md).
+
 ## 4. Start speaking
 
 Start the teleprompter and speak the words in the script naturally.
