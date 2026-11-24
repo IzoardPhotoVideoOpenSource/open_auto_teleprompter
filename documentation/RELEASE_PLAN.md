@@ -4,7 +4,7 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-22
+**Last reviewed:** 2026-11-24
 
 ## 1. Purpose and success criteria
 
@@ -129,6 +129,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-19 | Consider a GitHub milestone named “Public Release 1.0”; connector cannot create milestones | Optional manual setup |
 | 2026-11-22 | License original project code under `GPL-3.0-or-later`; use `Copyright (C) 2026 Rhys Lewis` | Agreed |
 | 2026-11-22 | Restart Issue #14 from current `main`; preserve the old diverged audit branch and re-audit sherpa-onnx 2.0.2, both speech models and the actual Android release binary | Agreed |
+| 2026-11-24 | Issue #40 device tests: English recognition passed on Oppo built-in, RØDE Wireless PRO USB, DJI Mic 2 USB and direct Bluetooth; French passed with RØDE USB (log verified) and both DJI paths (maintainer field tests). Scope evidence to Oppo Find X9 Pro Android 17, not all Android hardware. USB receiver disconnect/recovery is out of scope. | Validated; documentation on #40 branch, awaiting merge |
 
 ## 9. Working practices
 
