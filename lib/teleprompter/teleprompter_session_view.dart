@@ -151,7 +151,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     _initialStartPending = false;
     _velocityController.stop();
     setState(() {
-      _presentationState = TeleprompterPresentationState.overlayHidden;
+      _presentationState = _controlsVisible && !_manualRepositioning
+          ? TeleprompterPresentationState.overlayHiddenPaused
+          : TeleprompterPresentationState.overlayHidden;
       _manualRepositionPhase = _ManualRepositionPhase.inactive;
       _controlsVisible = true;
     });
@@ -159,12 +161,25 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     _logger.fine('TP_OVERLAY|event=audio_paused_for_camera');
   }
 
-  Future<void> _restoreOverlayPresentation() async {
-    if (_presentationState != TeleprompterPresentationState.overlayHidden) {
-      return;
+  Future<bool> _restoreOverlayPresentation() async {
+    final previous = _presentationState;
+    if (previous != TeleprompterPresentationState.overlayHidden &&
+        previous != TeleprompterPresentationState.overlayHiddenPaused) {
+      return false;
     }
     setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
+    if (previous == TeleprompterPresentationState.overlayHiddenPaused) {
+      return false;
+    }
     await _startRecognition();
+    return _recognitionRunning || _recognitionStarting;
+  }
+
+  void _rejectOverlayActivation() {
+    if (!mounted ||
+        _presentationState != TeleprompterPresentationState.overlayActivating) return;
+    setState(() => _presentationState = TeleprompterPresentationState.normal);
+    if (!_appVisible) _handleAppHidden();
   }
 
   Future<void> _startOverlayTest() async {
@@ -172,17 +187,15 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         _presentationState != TeleprompterPresentationState.normal || !_appVisible) {
       return;
     }
-    setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
+    setState(() => _presentationState = TeleprompterPresentationState.overlayActivating);
     try {
       final accepted = await _overlayChannel.invokeMethod<bool>('start');
-      if (mounted && accepted != true) {
-        setState(() => _presentationState = TeleprompterPresentationState.normal);
-      }
+      if (accepted != true) _rejectOverlayActivation();
     } on PlatformException catch (error) {
       _logger.warning('TP_OVERLAY|event=start_failed|error=$error');
-      if (mounted) setState(() => _presentationState = TeleprompterPresentationState.normal);
+      _rejectOverlayActivation();
     } on MissingPluginException {
-      if (mounted) setState(() => _presentationState = TeleprompterPresentationState.normal);
+      _rejectOverlayActivation();
     }
   }
 
@@ -260,12 +273,16 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler((call) async {
         if (!mounted) return;
-        if (call.method == 'stopped') {
+        if (call.method == 'activated') {
+          if (_presentationState == TeleprompterPresentationState.overlayActivating) {
+            setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
+          }
+        } else if (call.method == 'stopped') {
           await _stopOverlayTest();
         } else if (call.method == 'hidden') {
           await _hideOverlayPresentation();
         } else if (call.method == 'restored') {
-          await _restoreOverlayPresentation();
+          return await _restoreOverlayPresentation();
         }
       });
     }
@@ -364,14 +381,26 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // Purpose:
   //   Releases the screen wakelock when the application is no longer visible.
   //
-  //   Recognition state is left unchanged. If recognition is still running
-  //   when the application returns to the foreground, the wakelock is restored.
+  //   A genuinely hidden conventional presentation must stop capture.
+  //   A native overlay has its own explicit hide/stop lifecycle.
   //
   // ==========================================================================
   void _handleAppHidden() {
     _appVisible = false;
 
     unawaited(WakelockPlus.disable());
+    if (_presentationState == TeleprompterPresentationState.normal) {
+      _resumeWhenStopped = false;
+      _initialStartPending = false;
+      _velocityController.stop();
+      setState(() {
+        _manualRepositionPhase = _ManualRepositionPhase.inactive;
+        _controlsVisible = true;
+      });
+      if (_recognitionRunning || _recognitionStarting) {
+        unawaited(_speechEngine.stopRecognition());
+      }
+    }
   }
 
   // ==========================================================================
@@ -1018,6 +1047,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     switch (event.type) {
       case SpeechEventType.started:
+        if (!_presentationState.allowsRecognition(appVisible: _appVisible)) {
+          unawaited(_speechEngine.stopRecognition());
+          return;
+        }
         _velocityController.start();
         _followDiagnosticsClock
           ..reset()
@@ -1406,6 +1439,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
               velocityFollowingActive:
+                  _presentationState.allowsRecognition(appVisible: _appVisible) &&
                   _recognitionRunning &&
                   !_manualRepositioning &&
                   !_controlsVisible,

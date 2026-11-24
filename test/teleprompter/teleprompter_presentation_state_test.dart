@@ -10,6 +10,13 @@ void main() {
     expect(state.allowsManualScrolling, isTrue);
   });
 
+  test('activation permits ongoing capture during renderer handoff', () {
+    const state = TeleprompterPresentationState.overlayActivating;
+    expect(state.hasOverlay, isTrue);
+    expect(state.allowsRecognition(appVisible: false), isTrue);
+    expect(state.allowsManualScrolling, isFalse);
+  });
+
   test('visible overlay permits recognition independently of Activity', () {
     const state = TeleprompterPresentationState.overlayVisible;
     expect(state.hasOverlay, isTrue);
@@ -21,6 +28,7 @@ void main() {
   test('hidden and stopping presentations block recognition and scrolling', () {
     for (final state in [
       TeleprompterPresentationState.overlayHidden,
+      TeleprompterPresentationState.overlayHiddenPaused,
       TeleprompterPresentationState.overlayStopping,
     ]) {
       expect(state.allowsRecognition(appVisible: true), isFalse);

@@ -42,13 +42,12 @@ public class OverlayService extends Service {
     private FlutterEngine engine;
     private boolean attached;
     private boolean receiverRegistered;
-    private boolean ready;
-    private boolean hiding;
+    private enum Phase { NEW, READY, VISIBLE, COLLAPSING, COMPACT, EXPANDING, STOPPING }
+    private Phase phase = Phase.NEW;
     private boolean rendererAttached;
     private FlutterEngine sessionEngine;
     private Button restoreButton;
     private boolean compact;
-    private boolean transitioning;
 
     static void setHost(MainActivity activity, MethodChannel channel) {
         host = activity;
@@ -63,11 +62,14 @@ public class OverlayService extends Service {
     }
 
     static boolean isReady(MainActivity activity) {
-        return host == activity && running != null && running.ready && !running.hiding;
+        return host == activity && running != null && running.phase == Phase.READY;
     }
 
     static boolean attachFor(MainActivity activity, FlutterEngine engine) {
-        return isReady(activity) && running.attachRenderer(activity, engine);
+        if (!isReady(activity) || !running.attachRenderer(activity, engine)) return false;
+        running.phase = Phase.VISIBLE;
+        if (flutterChannel != null) flutterChannel.invokeMethod("activated", null);
+        return true;
     }
 
     static void hideFor(MainActivity activity) {
@@ -87,7 +89,7 @@ public class OverlayService extends Service {
             requestHide();
             return START_NOT_STICKY;
         }
-        if (ready || hiding) return START_NOT_STICKY;
+        if (phase != Phase.NEW) return START_NOT_STICKY;
         try {
             NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(new NotificationChannel(CHANNEL,
@@ -116,7 +118,7 @@ public class OverlayService extends Service {
             receiverRegistered = true;
             windows = getSystemService(WindowManager.class);
             running = this;
-            ready = true;
+            phase = Phase.READY;
             Log.i(TAG, "event=service_ready");
             if (host == null) {
                 requestHide();
@@ -197,8 +199,8 @@ public class OverlayService extends Service {
     // Keep the service that was started with a visible Activity, but release
     // actual microphone capture while only the compact control is visible.
     private void collapse() {
-        if (hiding || compact || transitioning || !rendererAttached) return;
-        transitioning = true;
+        if (phase != Phase.VISIBLE || !rendererAttached) return;
+        phase = Phase.COLLAPSING;
         detachRenderer();
         try {
             restoreButton = new Button(this);
@@ -225,8 +227,8 @@ public class OverlayService extends Service {
             }
             flutterChannel.invokeMethod("hidden", null, new MethodChannel.Result() {
                 @Override public void success(Object result) {
-                    if (hiding || !compact) return;
-                    transitioning = false;
+                    if (phase != Phase.COLLAPSING || !compact) return;
+                    phase = Phase.COMPACT;
                     restoreButton.setEnabled(true);
                     updateNotification(false);
                     Log.i(TAG, "event=compact_ready");
@@ -251,8 +253,8 @@ public class OverlayService extends Service {
     }
 
     private void expand() {
-        if (hiding || !compact || transitioning || sessionEngine == null || host == null) return;
-        transitioning = true;
+        if (phase != Phase.COMPACT || !compact || sessionEngine == null || host == null) return;
+        phase = Phase.EXPANDING;
         removeCompact();
         if (!attachRenderer(host, sessionEngine) || flutterChannel == null) {
             requestHide();
@@ -260,9 +262,9 @@ public class OverlayService extends Service {
         }
         flutterChannel.invokeMethod("restored", null, new MethodChannel.Result() {
             @Override public void success(Object result) {
-                if (hiding) return;
-                transitioning = false;
-                updateNotification(true);
+                if (phase != Phase.EXPANDING) return;
+                phase = Phase.VISIBLE;
+                updateNotification(Boolean.TRUE.equals(result));
                 Log.i(TAG, "event=restored");
             }
             @Override public void error(String code, String message, Object details) {
@@ -279,7 +281,7 @@ public class OverlayService extends Service {
         Notification notification = new Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("Teleprompter overlay test")
-            .setContentText(presenting ? "Speech following enabled" : "Hidden — microphone paused")
+            .setContentText(presenting ? "Speech following enabled" : "Microphone paused")
             .setOngoing(true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
             .build();
@@ -287,9 +289,8 @@ public class OverlayService extends Service {
     }
 
     private void requestHide() {
-        if (hiding) return;
-        hiding = true;
-        ready = false;
+        if (phase == Phase.STOPPING) return;
+        phase = Phase.STOPPING;
         removeCompact();
         detachRenderer();
         Log.i(TAG, "event=hidden");
@@ -323,7 +324,7 @@ public class OverlayService extends Service {
         sessionEngine = null;
         if (receiverRegistered) unregisterReceiver(screenReceiver);
         if (running == this) running = null;
-        if (!hiding && flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
+        if (phase != Phase.STOPPING && flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
         stopForeground(STOP_FOREGROUND_REMOVE);
         Log.i(TAG, "event=stopped");
         super.onDestroy();

@@ -1,18 +1,22 @@
 /// Presentation hosting state, independent of recognition and menu state.
-/// Overlay activation is provisional until the native host accepts it.
 enum TeleprompterPresentationState {
   normal,
+  overlayActivating,
   overlayVisible,
   overlayHidden,
+  overlayHiddenPaused,
   overlayStopping;
 
-  bool get hasOverlay => this == overlayVisible || this == overlayHidden;
+  bool get hasOverlay => switch (this) {
+    overlayActivating || overlayVisible || overlayHidden || overlayHiddenPaused => true,
+    normal || overlayStopping => false,
+  };
 
   bool get allowsManualScrolling => this == normal || this == overlayVisible;
 
   bool allowsRecognition({required bool appVisible}) => switch (this) {
     normal => appVisible,
-    overlayVisible => true,
-    overlayHidden || overlayStopping => false,
+    overlayActivating || overlayVisible => true,
+    overlayHidden || overlayHiddenPaused || overlayStopping => false,
   };
 }
