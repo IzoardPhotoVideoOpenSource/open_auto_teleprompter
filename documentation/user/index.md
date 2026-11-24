@@ -43,10 +43,15 @@ Tapping the teleprompter pauses the take and reveals the controls again.
 
 ## Current language support
 
-The current speech-following implementation supports **English (United
-Kingdom)** teleprompter scripts.
+Speech following supports **English (United Kingdom, `en-GB`)** and **French
+(France, `fr-FR`)** teleprompter scripts. Each language requires its own
+speech-recognition model, which the application downloads when first needed.
 
-The application interface can be displayed in English or French.
+The application interface can be displayed in English or French; interface
+language and script-recognition language are independent.
+
+For tested Android microphone configurations and limitations, see
+[Getting started](getting-started.md#microphones-on-android).
 
 ## Next steps
 
