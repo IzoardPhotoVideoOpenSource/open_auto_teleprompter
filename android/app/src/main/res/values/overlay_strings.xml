@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_channel_name">Teleprompter overlay</string>
+    <string name="overlay_title">Teleprompter overlay</string>
+    <string name="overlay_session_active">Overlay session active</string>
+    <string name="overlay_microphone_paused">Microphone paused</string>
+    <string name="overlay_stop">Stop</string>
+    <string name="overlay_hide">Hide teleprompter</string>
+    <string name="overlay_restore_description">Restore teleprompter; long press to close</string>
+</resources>

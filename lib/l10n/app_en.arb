@@ -117,6 +117,7 @@
     "description": "Opacity of the transparent overlay reading background.",
     "placeholders": {"percent": {"type": "int"}}
   },
+  "startOverlayTooltip": "Start transparent overlay",
   "mirrorTextLabel": "Mirror text",
   "mirrorTextExplanation": "Flip the teleprompter text horizontally for a reflective teleprompter.",
   "currentWordIndicatorLabel": "Show current word",

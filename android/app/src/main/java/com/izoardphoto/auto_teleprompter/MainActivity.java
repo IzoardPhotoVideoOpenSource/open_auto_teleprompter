@@ -85,6 +85,7 @@ public class MainActivity extends FlutterActivity {
                     return;
                 }
                 try {
+                    service.putExtra(OverlayService.EXTRA_LANGUAGE, "fr".equals(call.arguments) ? "fr" : "en");
                     startForegroundService(service);
                     result.success(true);
                 } catch (RuntimeException error) {

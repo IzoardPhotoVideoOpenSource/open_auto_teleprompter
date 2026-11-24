@@ -500,6 +500,12 @@ abstract class AppLocalizations {
   /// **'Background opacity: {percent}%'**
   String overlayBackgroundOpacityLabel(int percent);
 
+  /// No description provided for @startOverlayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Start transparent overlay'**
+  String get startOverlayTooltip;
+
   /// No description provided for @mirrorTextLabel.
   ///
   /// In en, this message translates to:

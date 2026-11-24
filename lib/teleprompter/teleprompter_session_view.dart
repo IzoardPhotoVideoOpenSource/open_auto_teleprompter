@@ -136,7 +136,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _appVisible = true;
 
-  // Issue 42: experimental alternate rendering surface for this session.
+  // Optional Android overlay rendering surface for this session.
   static const _overlayChannel = MethodChannel('auto_teleprompter/overlay');
   bool get _androidOverlay => !kIsWeb &&
       defaultTargetPlatform == TargetPlatform.android;
@@ -187,22 +187,23 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (!_appVisible) _handleAppHidden();
   }
 
-  Future<void> _startOverlayTest() async {
+  Future<void> _startOverlayPresentation() async {
     if (!_recognitionRunning || _manualRepositioning ||
         _presentationState != TeleprompterPresentationState.normal || !_appVisible) {
       return;
     }
+    final languageCode = Localizations.localeOf(context).languageCode;
     setState(() => _presentationState = TeleprompterPresentationState.overlayActivating);
     _overlayActivationTimeout?.cancel();
     _overlayActivationTimeout = Timer(const Duration(seconds: 12), () {
       if (mounted &&
           _presentationState == TeleprompterPresentationState.overlayActivating) {
         _logger.warning('TP_OVERLAY|event=activation_timeout');
-        unawaited(_stopOverlayTest());
+        unawaited(_stopOverlayPresentation());
       }
     });
     try {
-      final accepted = await _overlayChannel.invokeMethod<bool>('start');
+      final accepted = await _overlayChannel.invokeMethod<bool>('start', languageCode);
       if (accepted != true) _rejectOverlayActivation();
     } on PlatformException catch (error) {
       _logger.warning('TP_OVERLAY|event=start_failed|error=$error');
@@ -212,7 +213,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
   }
 
-  Future<void> _stopOverlayTest() async {
+  Future<void> _stopOverlayPresentation() async {
     if (!_presentationState.hasOverlay) return;
     _overlayActivationTimeout?.cancel();
     _resumeWhenStopped = false;
@@ -293,7 +294,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
           }
         } else if (call.method == 'stopped') {
-          await _stopOverlayTest();
+          await _stopOverlayPresentation();
         } else if (call.method == 'hidden') {
           await _hideOverlayPresentation();
         } else if (call.method == 'restored') {
@@ -1179,7 +1180,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
-        if (_presentationState.hasOverlay) unawaited(_stopOverlayTest());
+        if (_presentationState.hasOverlay) unawaited(_stopOverlayPresentation());
         _resumeWhenStopped = false;
         _velocityController.stop();
         _followDiagnosticsClock.stop();
@@ -1523,8 +1524,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             right: 0,
             child: SafeArea(
               child: IconButton(
-                tooltip: 'Start experimental overlay',
-                onPressed: _startOverlayTest,
+                tooltip: AppLocalizations.of(context).startOverlayTooltip,
+                onPressed: _startOverlayPresentation,
                 icon: const Icon(Icons.open_in_new),
               ),
             ),

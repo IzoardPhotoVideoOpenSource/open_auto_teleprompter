@@ -10,6 +10,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
+import android.content.res.Configuration;
+import java.util.Locale;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -35,7 +37,14 @@ import io.flutter.plugin.common.MethodChannel;
 /** Issue 42: full-screen transparent presentation using the existing engine. */
 public class OverlayService extends Service {
     private static final String TAG = "TP_OVERLAY";
+    // Retain the existing channel ID to preserve Android notification preferences.
     private static final String CHANNEL = "overlay_test";
+    static final String EXTRA_LANGUAGE = "overlay.language";
+    private Context textContext;
+
+    private String label(int resource) {
+        return (textContext == null ? this : textContext).getString(resource);
+    }
     private static final String STOP = "overlay.stop";
     private static MethodChannel flutterChannel;
     private static MainActivity host;
@@ -130,18 +139,22 @@ public class OverlayService extends Service {
         }
         if (phase != Phase.NEW) return START_NOT_STICKY;
         try {
+            String language = intent == null ? "en" : intent.getStringExtra(EXTRA_LANGUAGE);
+            Configuration configuration = new Configuration(getResources().getConfiguration());
+            configuration.setLocale(Locale.forLanguageTag("fr".equals(language) ? "fr" : "en"));
+            textContext = createConfigurationContext(configuration);
             NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(new NotificationChannel(CHANNEL,
-                "Teleprompter overlay", NotificationManager.IMPORTANCE_LOW));
+                label(R.string.overlay_channel_name), NotificationManager.IMPORTANCE_LOW));
             PendingIntent stop = PendingIntent.getService(this, 1,
                 new Intent(this, OverlayService.class).setAction(STOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification notification = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                .setContentTitle("Teleprompter overlay test")
-                .setContentText("Microphone active for speech following")
+                .setContentTitle(label(R.string.overlay_title))
+                .setContentText(label(R.string.overlay_session_active))
                 .setOngoing(true)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, label(R.string.overlay_stop), stop)
                 .build();
             if (Build.VERSION.SDK_INT >= 30) {
                 startForeground(42, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
@@ -192,7 +205,7 @@ public class OverlayService extends Service {
             panel.addView(flutterView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             Button close = new Button(this);
-            close.setText("Hide teleprompter");
+            close.setText(label(R.string.overlay_hide));
             close.setOnClickListener(v -> collapse());
             FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -254,7 +267,7 @@ public class OverlayService extends Service {
         try {
             restoreButton = new Button(this);
             restoreButton.setText("☰");
-            restoreButton.setContentDescription("Restore teleprompter; long press to close");
+            restoreButton.setContentDescription(label(R.string.overlay_restore_description));
             restoreButton.setEnabled(false);
             restoreButton.setOnClickListener(v -> expand());
             restoreButton.setOnLongClickListener(v -> {
@@ -333,10 +346,10 @@ public class OverlayService extends Service {
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification notification = new Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Teleprompter overlay test")
-            .setContentText(presenting ? "Speech following enabled" : "Microphone paused")
+            .setContentTitle(label(R.string.overlay_title))
+            .setContentText(label(presenting ? R.string.overlay_session_active : R.string.overlay_microphone_paused))
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, label(R.string.overlay_stop), stop)
             .build();
         getSystemService(NotificationManager.class).notify(42, notification);
     }

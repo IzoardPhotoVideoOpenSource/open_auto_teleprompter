@@ -254,6 +254,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get startOverlayTooltip => 'Activer la superposition transparente';
+
+  @override
   String get mirrorTextLabel => 'Texte en miroir';
 
   @override

@@ -251,6 +251,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get startOverlayTooltip => 'Start transparent overlay';
+
+  @override
   String get mirrorTextLabel => 'Mirror text';
 
   @override
