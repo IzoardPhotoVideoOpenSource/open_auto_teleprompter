@@ -2,6 +2,22 @@ import 'package:auto_teleprompter/teleprompter/teleprompter_presentation_state.d
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('foreground return resumes only normal presentation without a menu', () {
+    for (final state in TeleprompterPresentationState.values) {
+      for (final visible in [false, true]) {
+        for (final menu in [false, true]) {
+          expect(
+            state.shouldResumeInForeground(
+              appVisible: visible,
+              menuVisible: menu,
+            ),
+            state == TeleprompterPresentationState.normal && visible && !menu,
+          );
+        }
+      }
+    }
+  });
+
   test('normal presentation permits recognition only while visible', () {
     const state = TeleprompterPresentationState.normal;
     expect(state.hasOverlay, isFalse);

@@ -121,10 +121,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _recognitionStarting = false;
 
   // A newly selected script starts once the required speech model is ready.
-  // Explicit pauses and later resumes never trigger another automatic start.
+  // Foreground return can re-arm this while the model is still preparing.
   bool _initialStartPending = true;
 
-  // A dismissal during asynchronous microphone shutdown resumes only after
+  // A dismissal or foreground return during asynchronous microphone shutdown resumes only after
   // the speech engine confirms that the previous session has stopped.
   bool _resumeWhenStopped = false;
 
@@ -221,6 +221,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       } finally {
         if (mounted) {
           setState(() => _presentationState = TeleprompterPresentationState.normal);
+          _resumeNormalPresentation();
         }
       }
     }
@@ -414,11 +415,38 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   void _handleAppResumed() {
     if (!mounted) return;
+    final wasVisible = _appVisible;
     setState(() => _appVisible = true);
 
-    if (_recognitionRunning) {
+    if (!wasVisible &&
+        _presentationState == TeleprompterPresentationState.normal) {
+      _resumeNormalPresentation();
+    } else if (_recognitionRunning) {
       unawaited(WakelockPlus.enable());
     }
+  }
+
+  // Recognition intent survives a lifecycle interruption. A menu pause
+  // does not. Native overlay restoration remains a separate operation.
+  void _resumeNormalPresentation() {
+    if (!_presentationState.shouldResumeInForeground(
+          appVisible: _appVisible,
+          menuVisible: _controlsVisible,
+        )) {
+      return;
+    }
+
+    if (!_speechEngineReady) {
+      _initialStartPending = true;
+      return;
+    }
+
+    if (_recognitionRunning || _recognitionStarting) {
+      _resumeWhenStopped = true;
+      return;
+    }
+
+    unawaited(_startRecognition());
   }
 
   // ==========================================================================
@@ -821,7 +849,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
-    if (!_presentationState.allowsRecognition(appVisible: _appVisible) ||
+    if (!mounted || _controlsVisible ||
+        !_presentationState.allowsRecognition(appVisible: _appVisible) ||
         !_modelInstalled ||
         !_speechEngineReady ||
         _recognitionRunning ||
@@ -878,6 +907,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   void _openPresentationMenu() {
+    _resumeWhenStopped = false;
     setState(() => _controlsVisible = true);
     unawaited(_pauseRecognition());
   }
@@ -1117,7 +1147,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
         if (_resumeWhenStopped) {
           _resumeWhenStopped = false;
-          unawaited(_startRecognition());
+          if (!_controlsVisible) unawaited(_startRecognition());
         }
 
       case SpeechEventType.result:
@@ -1471,24 +1501,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                 tooltip: 'Start experimental overlay',
                 onPressed: _startOverlayTest,
                 icon: const Icon(Icons.open_in_new),
-              ),
-            ),
-          ),
-        // A lifecycle-driven pause is not a request to open settings.
-        // Explicit resumption also avoids restarting capture after screen lock.
-        if (_modelInstalled && _speechEngineReady && !_controlsVisible &&
-            !_recognitionRunning && !_recognitionStarting &&
-            !_manualRepositioning &&
-            _presentationState.allowsRecognition(appVisible: _appVisible))
-          Positioned(
-            top: 0,
-            left: 0,
-            child: SafeArea(
-              child: IconButton(
-                tooltip: AppLocalizations.of(context).resumeButton,
-                color: Colors.white,
-                icon: const Icon(Icons.play_arrow),
-                onPressed: _startRecognition,
               ),
             ),
           ),

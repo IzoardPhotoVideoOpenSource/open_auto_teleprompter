@@ -14,6 +14,13 @@ enum TeleprompterPresentationState {
 
   bool get allowsManualScrolling => this == normal || this == overlayVisible;
 
+  /// Automatic foreground resumption is only for the conventional host.
+  /// The overlay has its own explicit restore acknowledgement.
+  bool shouldResumeInForeground({
+    required bool appVisible,
+    required bool menuVisible,
+  }) => this == normal && appVisible && !menuVisible;
+
   bool allowsRecognition({required bool appVisible}) => switch (this) {
     normal => appVisible,
     overlayActivating || overlayVisible => true,
