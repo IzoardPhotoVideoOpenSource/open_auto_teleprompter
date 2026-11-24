@@ -1,0 +1,33 @@
+import 'package:auto_teleprompter/teleprompter/teleprompter_presentation_state.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('normal presentation permits recognition only while visible', () {
+    const state = TeleprompterPresentationState.normal;
+    expect(state.hasOverlay, isFalse);
+    expect(state.allowsRecognition(appVisible: true), isTrue);
+    expect(state.allowsRecognition(appVisible: false), isFalse);
+    expect(state.allowsManualScrolling, isTrue);
+  });
+
+  test('visible overlay permits recognition independently of Activity', () {
+    const state = TeleprompterPresentationState.overlayVisible;
+    expect(state.hasOverlay, isTrue);
+    expect(state.allowsRecognition(appVisible: false), isTrue);
+    expect(state.allowsRecognition(appVisible: true), isTrue);
+    expect(state.allowsManualScrolling, isTrue);
+  });
+
+  test('hidden and stopping presentations block recognition and scrolling', () {
+    for (final state in [
+      TeleprompterPresentationState.overlayHidden,
+      TeleprompterPresentationState.overlayStopping,
+    ]) {
+      expect(state.allowsRecognition(appVisible: true), isFalse);
+      expect(state.allowsRecognition(appVisible: false), isFalse);
+      expect(state.allowsManualScrolling, isFalse);
+    }
+    expect(TeleprompterPresentationState.overlayHidden.hasOverlay, isTrue);
+    expect(TeleprompterPresentationState.overlayStopping.hasOverlay, isFalse);
+  });
+}
