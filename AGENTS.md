@@ -43,6 +43,13 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Keep manual repositioning, start/stop, lifecycle changes, microphone selection and normal speech following well-defined. Use bounded, predictable behaviour for any autonomous scrolling or correction.
 - Follow existing structured logging conventions (for example `TP_MATCH`, `TP_VAD`, `TP_FOLLOW`, `TP_SCROLL`). Add actionable diagnostic fields without flooding routine logs or printing sensitive data unnecessarily.
 
+## Presentation architecture
+
+- Keep the normal opaque Flutter application as the cross-platform default, without requiring special overlay permissions.
+- Offer additional native presentation hosts only where supported and explicitly selected. Keep platform capability checks and native window/lifecycle handling separate from shared teleprompter rendering, matching, scrolling and speech processing. Preserve a single session and microphone owner across presentation transitions.
+- Represent presentation lifecycle with explicit states; distinguish intentionally visible presentations, paused or hidden presentations and terminal shutdown. Release microphone capture and stop scrolling when genuinely hidden or closed; preserve intentional pauses and script position. Do not circumvent platform permission or audio arbitration rules.
+- Do not introduce duplicate renderers or substantial platform-specific functionality solely for feature parity. Record platform-specific decisions and verified compatibility in the relevant issue and documentation.
+
 ## Tests and local validation
 
 - Add focused unit tests for new policies and regression tests for changed behaviour, especially pauses, recognition gaps, recovery, bounds and lifecycle transitions.

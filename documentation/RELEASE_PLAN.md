@@ -47,6 +47,11 @@ These are **candidate claims**, not a final verified release feature list.
 
 ## 3. Release blockers
 
+### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/41)
+
+Normal opaque presentation is the default on Android and iOS. Optional full-screen transparent Android presentation is a Release 1 blocker, subject to production hardening and device validation. Use a shared session and renderer; hide to a compact restore control for camera access. Camera apps must release the microphone when audio is disabled. Complete #42 before #41 application-level navigation, including capability-aware controls and persistent display preferences. No PiP or integrated camera recording in Release 1; preserve the unmerged #27 experiment. Do not claim iOS overlay support or universal camera compatibility.
+
+
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
 The project licence is **GPL-3.0-or-later**, with the project copyright notice `Copyright (C) 2026 Rhys Lewis`. Complete a proportionate compatibility and attribution audit for production Dart/Android dependencies, sherpa-onnx **2.0.2** and its native components, Silero VAD, and the English/French speech models and vocabularies. A release APK and generated Flutter notices have already been inspected. Address any restrictive licence or missing required notice, prepare supplementary third-party notices and user-facing attribution. **Do not make the repository public or approve Release 1.0 until this audit is complete.**
@@ -130,6 +135,8 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-22 | License original project code under `GPL-3.0-or-later`; use `Copyright (C) 2026 Rhys Lewis` | Agreed |
 | 2026-11-22 | Restart Issue #14 from current `main`; preserve the old diverged audit branch and re-audit sherpa-onnx 2.0.2, both speech models and the actual Android release binary | Agreed |
 | 2026-11-24 | Issue #40 device tests: English recognition passed on Oppo built-in, RØDE Wireless PRO USB, DJI Mic 2 USB and direct Bluetooth; French passed with RØDE USB (log verified) and both DJI paths (maintainer field tests). Scope evidence to Oppo Find X9 Pro Android 17, not all Android hardware. USB receiver disconnect/recovery is out of scope. | Validated; documentation on #40 branch, awaiting merge |
+
+| 2026-11-24 | Select optional Android transparent overlay (#42), normal opaque default on both platforms, capability-aware menu (#41); discontinue PiP (#27) for Release 1 | Agreed; production validation pending |
 
 ## 9. Working practices
 
