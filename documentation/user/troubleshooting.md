@@ -13,6 +13,30 @@ display.
 
 You can also pause and use the script-position control for a larger jump.
 
+## The teleprompter recognises speech but does not advance with a French script
+
+Check the script's declared language. A French Markdown script should contain:
+
+```markdown
+<!-- teleprompter-language: fr-FR -->
+```
+
+Without a declaration the app uses the default **script** language from
+Settings, which may be English (`en-GB`). Merely writing the script in French,
+changing the interface to French, or including French in the filename does not
+select the French recogniser. The French speech model must also be downloaded
+when first used.
+
+## My external microphone is not being used
+
+Check the receiver or transmitter is powered, connected and unmuted. For the
+RØDE Wireless PRO USB receiver, use **Merged** mode when working with one
+transmitter. On the tested Oppo, USB receivers and the DJI Mic 2 direct
+Bluetooth input were automatically selected when available. Behaviour on
+other Android devices may differ; external microphone support is not a
+blanket compatibility guarantee. Recovery after unexpected receiver
+unplugging while recording is not a supported Release 1 scenario.
+
 ## The teleprompter is at the wrong part of the script
 
 While the teleprompter is running, swipe vertically to the correct part of the
