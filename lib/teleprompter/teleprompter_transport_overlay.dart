@@ -13,6 +13,8 @@ class TeleprompterTransportOverlay extends StatefulWidget {
   final String statusMessage;
   final String errorMessage;
   final double fontSize;
+  final double pipFontSize;
+  final bool showPipFontSize;
   final double textWidthFraction;
   final bool mirrorText;
   final bool showCurrentWordIndicator;
@@ -22,6 +24,8 @@ class TeleprompterTransportOverlay extends StatefulWidget {
   final VoidCallback onDismiss;
   final ValueChanged<double> onFontSizeChanged;
   final ValueChanged<double> onFontSizeChangeEnd;
+  final ValueChanged<double> onPipFontSizeChanged;
+  final ValueChanged<double> onPipFontSizeChangeEnd;
   final ValueChanged<double> onTextWidthFractionChanged;
   final ValueChanged<double> onTextWidthFractionChangeEnd;
   final ValueChanged<bool> onMirrorTextChanged;
@@ -33,6 +37,8 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.statusMessage,
     required this.errorMessage,
     required this.fontSize,
+    required this.pipFontSize,
+    required this.showPipFontSize,
     required this.textWidthFraction,
     required this.mirrorText,
     required this.showCurrentWordIndicator,
@@ -41,6 +47,8 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.onDismiss,
     required this.onFontSizeChanged,
     required this.onFontSizeChangeEnd,
+    required this.onPipFontSizeChanged,
+    required this.onPipFontSizeChangeEnd,
     required this.onTextWidthFractionChanged,
     required this.onTextWidthFractionChangeEnd,
     required this.onMirrorTextChanged,
@@ -156,6 +164,22 @@ class _TeleprompterTransportOverlayState
                                 onChanged: widget.onFontSizeChanged,
                                 onChangeEnd: widget.onFontSizeChangeEnd,
                               ),
+                              if (widget.showPipFontSize) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  'PiP — ${localizations.fontSizeControlLabel(widget.pipFontSize.round())}',
+                                ),
+                                Slider(
+                                  key: const Key('pip-font-size-slider'),
+                                  min: TeleprompterDisplayPreferences.minimumPipFontSize,
+                                  max: TeleprompterDisplayPreferences.maximumPipFontSize,
+                                  divisions: (TeleprompterDisplayPreferences.maximumPipFontSize -
+                                      TeleprompterDisplayPreferences.minimumPipFontSize).round(),
+                                  value: widget.pipFontSize,
+                                  onChanged: widget.onPipFontSizeChanged,
+                                  onChangeEnd: widget.onPipFontSizeChangeEnd,
+                                ),
+                              ],
                               const SizedBox(height: 8),
                               Text(
                                 localizations.textWidthControlLabel(

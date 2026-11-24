@@ -180,7 +180,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   void _seekPipRow(int direction) {
     if (_recognitionStarting || _manualRepositioning ||
-        _teleprompterScriptDocument.wordCount == 0) return;
+        _teleprompterScriptDocument.wordCount == 0) {
+      return;
+    }
     final target = _pipViewKey.currentState?.adjacentSpokenRow(
       _currentWordIndex, direction,
     );
@@ -403,6 +405,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   void _updateFontSize(double fontSize) {
     setState(() {
       _displayPreferences = _displayPreferences.copyWith(fontSize: fontSize);
+    });
+  }
+
+  void _updatePipFontSize(double fontSize) {
+    setState(() {
+      _displayPreferences = _displayPreferences.copyWith(pipFontSize: fontSize);
     });
   }
 
@@ -1389,7 +1397,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                   _followDiagnosticsClock.elapsedMilliseconds,
               velocityBaseWordsPerMinute: () =>
                   _readingRateEstimator.wordsPerMinute,
-              fontSize: _inPip ? 18 : _displayPreferences.fontSize,
+              fontSize: _inPip ? _displayPreferences.pipFontSize : _displayPreferences.fontSize,
               textWidthFraction: _inPip ? 1.0 : _displayPreferences.textWidthFraction,
               mirrorText: !_inPip && _displayPreferences.mirrorText,
               showCurrentWordIndicator:
@@ -1429,6 +1437,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             statusMessage: _statusMessage,
             errorMessage: _errorMessage,
             fontSize: _displayPreferences.fontSize,
+            pipFontSize: _displayPreferences.pipFontSize,
+            showPipFontSize: _pipSupported,
+            onPipFontSizeChanged: _updatePipFontSize,
+            onPipFontSizeChangeEnd: (_) {
+              unawaited(_saveDisplayPreferences());
+            },
             textWidthFraction: _displayPreferences.textWidthFraction,
             mirrorText: _displayPreferences.mirrorText,
             showCurrentWordIndicator:

@@ -16,6 +16,10 @@ class TeleprompterDisplayPreferences {
   static const double minimumFontSize = 20;
   static const double maximumFontSize = 72;
 
+  static const double defaultPipFontSize = defaultFontSize / 2;
+  static const double minimumPipFontSize = minimumFontSize / 2;
+  static const double maximumPipFontSize = maximumFontSize / 2;
+
   static const double defaultTextWidthFraction = 1.0;
   static const double minimumTextWidthFraction = 0.40;
   static const double maximumTextWidthFraction = 1.0;
@@ -25,12 +29,14 @@ class TeleprompterDisplayPreferences {
   static const bool defaultShowCurrentWordIndicator = true;
 
   final double fontSize;
+  final double pipFontSize;
   final double textWidthFraction;
   final bool mirrorText;
   final bool showCurrentWordIndicator;
 
   const TeleprompterDisplayPreferences({
     this.fontSize = defaultFontSize,
+    this.pipFontSize = defaultPipFontSize,
     this.textWidthFraction = defaultTextWidthFraction,
     this.mirrorText = defaultMirrorText,
     this.showCurrentWordIndicator = defaultShowCurrentWordIndicator,
@@ -46,12 +52,14 @@ class TeleprompterDisplayPreferences {
   // ========================================================================
   TeleprompterDisplayPreferences copyWith({
     double? fontSize,
+    double? pipFontSize,
     double? textWidthFraction,
     bool? mirrorText,
     bool? showCurrentWordIndicator,
   }) {
     return TeleprompterDisplayPreferences(
       fontSize: fontSize ?? this.fontSize,
+      pipFontSize: pipFontSize ?? this.pipFontSize,
       textWidthFraction: textWidthFraction ?? this.textWidthFraction,
       mirrorText: mirrorText ?? this.mirrorText,
       showCurrentWordIndicator:
@@ -73,6 +81,7 @@ class TeleprompterDisplayPreferences {
 // ============================================================================
 class TeleprompterDisplaySettings {
   static const String _fontSizeKey = 'teleprompter_display_font_size';
+  static const String _pipFontSizeKey = 'teleprompter_display_pip_font_size';
   static const String _textWidthFractionKey =
       'teleprompter_display_text_width_fraction';
   static const String _mirrorTextKey = 'teleprompter_display_mirror_text';
@@ -94,6 +103,7 @@ class TeleprompterDisplaySettings {
   // ========================================================================
   Future<TeleprompterDisplayPreferences> load() async {
     final storedFontSize = await _preferences.getDouble(_fontSizeKey);
+    final storedPipFontSize = await _preferences.getDouble(_pipFontSizeKey);
     final storedTextWidthFraction = await _preferences.getDouble(
       _textWidthFractionKey,
     );
@@ -104,6 +114,7 @@ class TeleprompterDisplaySettings {
 
     return TeleprompterDisplayPreferences(
       fontSize: _validatedFontSize(storedFontSize),
+      pipFontSize: _validatedPipFontSize(storedPipFontSize),
       textWidthFraction: _validatedTextWidthFraction(storedTextWidthFraction),
       mirrorText:
           storedMirrorText ?? TeleprompterDisplayPreferences.defaultMirrorText,
@@ -123,6 +134,7 @@ class TeleprompterDisplaySettings {
   // ========================================================================
   Future<void> save(TeleprompterDisplayPreferences preferences) async {
     await _preferences.setDouble(_fontSizeKey, preferences.fontSize);
+    await _preferences.setDouble(_pipFontSizeKey, preferences.pipFontSize);
     await _preferences.setDouble(
       _textWidthFractionKey,
       preferences.textWidthFraction,
@@ -149,6 +161,16 @@ class TeleprompterDisplaySettings {
       return TeleprompterDisplayPreferences.defaultFontSize;
     }
 
+    return fontSize;
+  }
+
+  double _validatedPipFontSize(double? fontSize) {
+    if (fontSize == null ||
+        !fontSize.isFinite ||
+        fontSize < TeleprompterDisplayPreferences.minimumPipFontSize ||
+        fontSize > TeleprompterDisplayPreferences.maximumPipFontSize) {
+      return TeleprompterDisplayPreferences.defaultPipFontSize;
+    }
     return fontSize;
   }
 

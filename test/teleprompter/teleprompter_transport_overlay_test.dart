@@ -9,6 +9,7 @@ void main() {
     required VoidCallback onChangeTeleprompterScript,
     required VoidCallback onOpenSettings,
     bool canDismiss = true,
+    bool showPipFontSize = false,
   }) {
     return MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -19,6 +20,10 @@ void main() {
           statusMessage: '',
           errorMessage: '',
           fontSize: 30,
+          pipFontSize: 16,
+          showPipFontSize: showPipFontSize,
+          onPipFontSizeChanged: (_) {},
+          onPipFontSizeChangeEnd: (_) {},
           textWidthFraction: 0.8,
           mirrorText: false,
           showCurrentWordIndicator: false,
@@ -67,6 +72,26 @@ void main() {
     await tester.tap(find.byIcon(Icons.settings));
     expect(settingsRequests, 1);
     expect(dismissRequests, 0);
+  });
+
+  testWidgets('PiP font slider is available only on supported devices', (tester) async {
+    await tester.pumpWidget(
+      buildMenu(
+        showPipFontSize: true,
+        onDismiss: () {},
+        onChangeTeleprompterScript: () {},
+        onOpenSettings: () {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    final slider = tester.widget<Slider>(
+      find.byKey(const Key('pip-font-size-slider')),
+    );
+    expect(slider.min, 10);
+    expect(slider.max, 36);
+    expect(slider.value, 16);
+    expect(slider.divisions, 26);
+    expect(find.byType(Slider), findsNWidgets(3));
   });
 
   testWidgets('tapping the dimmed backdrop requests dismissal', (tester) async {
