@@ -137,6 +137,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   // Experimental Android PiP; leave the normal presentation unchanged.
   static const _pipChannel = MethodChannel('auto_teleprompter/pip');
+  final GlobalKey<TeleprompterViewState> _pipViewKey = GlobalKey<TeleprompterViewState>();
   bool _pipSupported = false;
   bool _inPip = false;
   bool _pipEntering = false;
@@ -146,7 +147,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   Future<void> _initializePip() async {
     if (!_isAndroidPipPlatform) return;
     _pipChannel.setMethodCallHandler((call) async {
-      if (call.method != 'modeChanged' || !mounted) return;
+      if (!mounted) return;
+      if (call.method == 'seek' && _inPip) {
+        final direction = call.arguments;
+        if (direction == -1 || direction == 1) {
+          _seekPipRow(direction == -1 ? -1 : 1);
+        }
+        return;
+      }
+      if (call.method == 'ratioChanged') {
+        _logger.info('TP_PIP|event=ratio_changed|index=${call.arguments}');
+        return;
+      }
+      if (call.method != 'modeChanged') return;
       final active = call.arguments == true;
       setState(() {
         _inPip = active;
@@ -163,6 +176,20 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     } on MissingPluginException {
       // Widget tests and non-native hosts do not provide this channel.
     }
+  }
+
+  void _seekPipRow(int direction) {
+    if (_recognitionStarting || _manualRepositioning ||
+        _teleprompterScriptDocument.wordCount == 0) return;
+    final target = _pipViewKey.currentState?.adjacentSpokenRow(
+      _currentWordIndex, direction,
+    );
+    if (target == null || target == _currentWordIndex) return;
+    _logger.info('TP_PIP|event=seek|direction=$direction|from=$_currentWordIndex|to=$target');
+    if (_recognitionRunning) {
+      _handleManualScrollStart();
+    }
+    _handleManualScrollEnd(target);
   }
 
   Future<void> _enterPip() async {
@@ -1349,6 +1376,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             behavior: HitTestBehavior.opaque,
             onTap: _inPip ? null : _handleTeleprompterTap,
             child: TeleprompterView(
+              key: _pipViewKey,
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,

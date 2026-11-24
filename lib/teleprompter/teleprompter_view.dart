@@ -103,7 +103,7 @@ class TeleprompterView extends StatefulWidget {
   });
 
   @override
-  State<TeleprompterView> createState() => _TeleprompterViewState();
+  State<TeleprompterView> createState() => TeleprompterViewState();
 }
 
 // ============================================================================
@@ -118,7 +118,7 @@ class TeleprompterView extends StatefulWidget {
 enum _ScrollMode { quickReposition, immediate }
 
 // ============================================================================
-// _TeleprompterViewState
+// TeleprompterViewState
 // ============================================================================
 //
 // Purpose:
@@ -126,7 +126,7 @@ enum _ScrollMode { quickReposition, immediate }
 //   currently spoken word on screen.
 //
 // ============================================================================
-class _TeleprompterViewState extends State<TeleprompterView>
+class TeleprompterViewState extends State<TeleprompterView>
     with SingleTickerProviderStateMixin {
   // Position the spoken reading row at 30% of the visible viewport.
   static const double _readingRowFraction = 0.30;
@@ -633,6 +633,35 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //   would flatten measured spacing near the ends of the document.
   //
   // ==========================================================================
+  // Resolve a neighbouring rendered row, not a source Markdown line.
+  int adjacentSpokenRow(int wordIndex, int direction) {
+    final lastWord = widget.teleprompterScriptDocument.wordCount - 1;
+    if (wordIndex < 0 || wordIndex > lastWord || direction == 0) {
+      return wordIndex;
+    }
+    final origin = _scrollOffsetForWord(wordIndex, includeLineProgress: false);
+    if (origin == null) return wordIndex;
+    final tolerance = widget.fontSize * widget.lineHeight / 2;
+    final step = direction < 0 ? -1 : 1;
+    for (var candidate = wordIndex + step;
+        candidate >= 0 && candidate <= lastWord;
+        candidate += step) {
+      final offset = _scrollOffsetForWord(candidate, includeLineProgress: false);
+      if (offset == null) break;
+      if ((offset - origin).abs() > tolerance) {
+        // Anchor to the first spoken word on the target visual row.
+        var first = candidate;
+        while (first > 0) {
+          final previous = _scrollOffsetForWord(first - 1, includeLineProgress: false);
+          if (previous == null || (previous - offset).abs() > tolerance) break;
+          first--;
+        }
+        return first;
+      }
+    }
+    return direction < 0 ? 0 : lastWord;
+  }
+
   double? _scrollOffsetForWord(
     int wordIndex, {
     required bool includeLineProgress,
