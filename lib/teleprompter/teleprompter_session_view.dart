@@ -141,6 +141,27 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       defaultTargetPlatform == TargetPlatform.android;
   bool _overlayRequested = false;
   bool _overlayStopping = false;
+  bool _overlayHidden = false;
+
+  Future<void> _hideOverlayPresentation() async {
+    if (!_overlayRequested || _overlayHidden || _overlayStopping) return;
+    _resumeWhenStopped = false;
+    _initialStartPending = false;
+    _velocityController.stop();
+    setState(() {
+      _overlayHidden = true;
+      _manualRepositionPhase = _ManualRepositionPhase.inactive;
+      _controlsVisible = true;
+    });
+    await _speechEngine.stopRecognition();
+    _logger.fine('TP_OVERLAY|event=audio_paused_for_camera');
+  }
+
+  Future<void> _restoreOverlayPresentation() async {
+    if (!_overlayRequested || !_overlayHidden || _overlayStopping) return;
+    setState(() => _overlayHidden = false);
+    await _startRecognition();
+  }
 
   Future<void> _startOverlayTest() async {
     if (!_recognitionRunning || _manualRepositioning ||
@@ -169,6 +190,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     _velocityController.stop();
     setState(() {
       _overlayRequested = false;
+      _overlayHidden = false;
       _manualRepositionPhase = _ManualRepositionPhase.inactive;
       _controlsVisible = true;
     });
@@ -232,8 +254,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     super.initState();
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler((call) async {
-        if (call.method == 'stopped' && mounted) {
+        if (!mounted) return;
+        if (call.method == 'stopped') {
           await _stopOverlayTest();
+        } else if (call.method == 'hidden') {
+          await _hideOverlayPresentation();
+        } else if (call.method == 'restored') {
+          await _restoreOverlayPresentation();
         }
       });
     }
@@ -759,7 +786,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
-    if (_overlayStopping || !_appVisible && !_overlayRequested ||
+    if (_overlayStopping || _overlayHidden || !_appVisible && !_overlayRequested ||
         !_modelInstalled ||
         !_speechEngineReady ||
         _recognitionRunning ||
@@ -790,10 +817,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Future<void> _pauseRecognition() async {
-    if (_overlayRequested) {
-      await _stopOverlayTest();
-      return;
-    }
     if (!_recognitionRunning) {
       return;
     }
@@ -1372,7 +1395,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           color: _overlayRequested ? const Color(0x80000000) : Colors.black,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _overlayRequested ? null : _handleTeleprompterTap,
+            onTap: _handleTeleprompterTap,
             child: TeleprompterView(
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
@@ -1391,7 +1414,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               mirrorText: _displayPreferences.mirrorText,
               showCurrentWordIndicator:
                   _displayPreferences.showCurrentWordIndicator,
-              manualScrollingEnabled: !_overlayRequested &&
+              manualScrollingEnabled: !_overlayHidden &&
                   (_recognitionRunning ||
                   _manualRepositioning ||
                   (_controlsVisible &&
@@ -1420,6 +1443,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         if (!_modelInstalled) _buildModelControls(),
         if (_modelInstalled && _controlsVisible)
           TeleprompterTransportOverlay(
+            showApplicationActions: !_overlayRequested,
             onChangeTeleprompterScript: widget.onChangeTeleprompterScript,
             onOpenSettings: widget.onOpenSettings,
             canDismiss: _speechEngineReady && !_recognitionStarting,

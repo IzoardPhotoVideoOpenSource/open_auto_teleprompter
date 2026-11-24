@@ -10,6 +10,7 @@ import '../widgets/teleprompter_section_heading.dart';
 // dimmed barrier. The controls slide in from the left; outside taps dismiss.
 class TeleprompterTransportOverlay extends StatefulWidget {
   final bool canDismiss;
+  final bool showApplicationActions;
   final String statusMessage;
   final String errorMessage;
   final double fontSize;
@@ -30,6 +31,7 @@ class TeleprompterTransportOverlay extends StatefulWidget {
   const TeleprompterTransportOverlay({
     super.key,
     required this.canDismiss,
+    this.showApplicationActions = true,
     required this.statusMessage,
     required this.errorMessage,
     required this.fontSize,
@@ -194,6 +196,7 @@ class _TeleprompterTransportOverlayState
                                 value: widget.mirrorText,
                                 onChanged: widget.onMirrorTextChanged,
                               ),
+                              if (widget.showApplicationActions) ...[
                               const Divider(height: 36),
                               OutlinedButton.icon(
                                 onPressed: widget.onChangeTeleprompterScript,
@@ -208,6 +211,7 @@ class _TeleprompterTransportOverlayState
                                 icon: const Icon(Icons.settings),
                                 label: Text(localizations.settingsTooltip),
                               ),
+                              ],
                               if (widget.statusMessage.isNotEmpty) ...[
                                 const SizedBox(height: 20),
                                 Text(

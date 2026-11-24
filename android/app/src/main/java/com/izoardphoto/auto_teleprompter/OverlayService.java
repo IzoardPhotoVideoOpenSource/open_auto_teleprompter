@@ -45,6 +45,10 @@ public class OverlayService extends Service {
     private boolean ready;
     private boolean hiding;
     private boolean rendererAttached;
+    private FlutterEngine sessionEngine;
+    private Button restoreButton;
+    private boolean compact;
+    private boolean transitioning;
 
     static void setHost(MainActivity activity, MethodChannel channel) {
         host = activity;
@@ -130,6 +134,7 @@ public class OverlayService extends Service {
         if (attached) return true;
         try {
             engine = existingEngine;
+            sessionEngine = existingEngine;
             panel = new FrameLayout(this);
             panel.setBackgroundColor(Color.TRANSPARENT);
             FlutterTextureView texture = new FlutterTextureView(activity);
@@ -145,7 +150,7 @@ public class OverlayService extends Service {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             Button close = new Button(this);
             close.setText("Hide teleprompter");
-            close.setOnClickListener(v -> requestHide());
+            close.setOnClickListener(v -> collapse());
             FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.RIGHT);
@@ -189,10 +194,103 @@ public class OverlayService extends Service {
         engine = null;
     }
 
+    // Keep the service that was started with a visible Activity, but release
+    // actual microphone capture while only the compact control is visible.
+    private void collapse() {
+        if (hiding || compact || transitioning || !rendererAttached) return;
+        transitioning = true;
+        detachRenderer();
+        try {
+            restoreButton = new Button(this);
+            restoreButton.setText("☰");
+            restoreButton.setContentDescription("Restore teleprompter; long press to close");
+            restoreButton.setEnabled(false);
+            restoreButton.setOnClickListener(v -> expand());
+            restoreButton.setOnLongClickListener(v -> {
+                requestHide();
+                return true;
+            });
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                dp(56), dp(56), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                PixelFormat.TRANSLUCENT);
+            params.gravity = Gravity.TOP | Gravity.RIGHT;
+            params.y = dp(48);
+            windows.addView(restoreButton, params);
+            compact = true;
+            if (flutterChannel == null) {
+                requestHide();
+                return;
+            }
+            flutterChannel.invokeMethod("hidden", null, new MethodChannel.Result() {
+                @Override public void success(Object result) {
+                    if (hiding || !compact) return;
+                    transitioning = false;
+                    restoreButton.setEnabled(true);
+                    updateNotification(false);
+                    Log.i(TAG, "event=compact_ready");
+                }
+                @Override public void error(String code, String message, Object details) {
+                    requestHide();
+                }
+                @Override public void notImplemented() { requestHide(); }
+            });
+        } catch (RuntimeException error) {
+            Log.e(TAG, "event=collapse_failed", error);
+            requestHide();
+        }
+    }
+
+    private void removeCompact() {
+        if (compact) {
+            windows.removeViewImmediate(restoreButton);
+            compact = false;
+        }
+        restoreButton = null;
+    }
+
+    private void expand() {
+        if (hiding || !compact || transitioning || sessionEngine == null || host == null) return;
+        transitioning = true;
+        removeCompact();
+        if (!attachRenderer(host, sessionEngine) || flutterChannel == null) {
+            requestHide();
+            return;
+        }
+        flutterChannel.invokeMethod("restored", null, new MethodChannel.Result() {
+            @Override public void success(Object result) {
+                if (hiding) return;
+                transitioning = false;
+                updateNotification(true);
+                Log.i(TAG, "event=restored");
+            }
+            @Override public void error(String code, String message, Object details) {
+                requestHide();
+            }
+            @Override public void notImplemented() { requestHide(); }
+        });
+    }
+
+    private void updateNotification(boolean presenting) {
+        PendingIntent stop = PendingIntent.getService(this, 1,
+            new Intent(this, OverlayService.class).setAction(STOP),
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification notification = new Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle("Teleprompter overlay test")
+            .setContentText(presenting ? "Speech following enabled" : "Hidden — microphone paused")
+            .setOngoing(true)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
+            .build();
+        getSystemService(NotificationManager.class).notify(42, notification);
+    }
+
     private void requestHide() {
         if (hiding) return;
         hiding = true;
         ready = false;
+        removeCompact();
         detachRenderer();
         Log.i(TAG, "event=hidden");
         // Ask Dart to stop audio before releasing foreground-service protection.
@@ -220,7 +318,9 @@ public class OverlayService extends Service {
     }
 
     @Override public void onDestroy() {
+        removeCompact();
         detachRenderer();
+        sessionEngine = null;
         if (receiverRegistered) unregisterReceiver(screenReceiver);
         if (running == this) running = null;
         if (!hiding && flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
