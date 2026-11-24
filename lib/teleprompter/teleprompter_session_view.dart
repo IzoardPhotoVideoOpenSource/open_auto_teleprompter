@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -132,6 +135,55 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   bool _appVisible = true;
 
+  // Issue 42: deliberately native, static overlay feasibility test.
+  static const _overlayChannel = MethodChannel('auto_teleprompter/overlay');
+  bool get _androidOverlay => !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.android;
+  bool _overlayRequested = false;
+  bool _overlayStopping = false;
+
+  Future<void> _startOverlayTest() async {
+    if (!_recognitionRunning || _manualRepositioning ||
+        _overlayRequested || _overlayStopping || !_appVisible) return;
+    setState(() => _overlayRequested = true);
+    try {
+      final accepted = await _overlayChannel.invokeMethod<bool>('start');
+      if (mounted && accepted != true) {
+        setState(() => _overlayRequested = false);
+      }
+    } on PlatformException catch (error) {
+      _logger.warning('TP_OVERLAY|event=start_failed|error=$error');
+      if (mounted) setState(() => _overlayRequested = false);
+    } on MissingPluginException {
+      if (mounted) setState(() => _overlayRequested = false);
+    }
+  }
+
+  Future<void> _stopOverlayTest() async {
+    if (!_overlayRequested || _overlayStopping) return;
+    _overlayStopping = true;
+    _resumeWhenStopped = false;
+    _initialStartPending = false;
+    _velocityController.stop();
+    setState(() {
+      _overlayRequested = false;
+      _manualRepositionPhase = _ManualRepositionPhase.inactive;
+      _controlsVisible = true;
+    });
+    try {
+      await _speechEngine.stopRecognition();
+    } finally {
+      _overlayStopping = false;
+      try {
+        await _overlayChannel.invokeMethod<void>('stop');
+      } on PlatformException catch (error) {
+        _logger.warning('TP_OVERLAY|event=stop_failed|error=$error');
+      } on MissingPluginException {
+        // No native host in widget tests.
+      }
+    }
+  }
+
   // A newly selected script opens directly in presentation mode. Controls
   // are shown only after an explicit tap or an actionable startup failure.
   bool _controlsVisible = false;
@@ -176,6 +228,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   void initState() {
     super.initState();
+    if (_androidOverlay) {
+      _overlayChannel.setMethodCallHandler((call) async {
+        if (call.method == 'stopped' && mounted) {
+          await _stopOverlayTest();
+        }
+      });
+    }
 
     _appLifecycleListener = AppLifecycleListener(
       onHide: _handleAppHidden,
@@ -237,6 +296,16 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   @override
   void dispose() {
+    if (_androidOverlay) {
+      _overlayChannel.setMethodCallHandler(null);
+      if (_overlayRequested) {
+        unawaited(_overlayChannel.invokeMethod<void>('stop').catchError(
+          (Object error) {
+            _logger.warning('TP_OVERLAY|event=dispose_failed|error=$error');
+          },
+        ));
+      }
+    }
     _appLifecycleListener.dispose();
 
     WakelockPlus.disable();
@@ -688,7 +757,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
-    if (!_modelInstalled ||
+    if (_overlayStopping || !_appVisible && !_overlayRequested ||
+        !_modelInstalled ||
         !_speechEngineReady ||
         _recognitionRunning ||
         _recognitionStarting) {
@@ -718,6 +788,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Future<void> _pauseRecognition() async {
+    if (_overlayRequested) {
+      await _stopOverlayTest();
+      return;
+    }
     if (!_recognitionRunning) {
       return;
     }
@@ -991,6 +1065,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
+        if (_overlayRequested) unawaited(_stopOverlayTest());
         _resumeWhenStopped = false;
         _velocityController.stop();
         _followDiagnosticsClock.stop();
@@ -1326,6 +1401,20 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             ),
           ),
         ),
+        if (_androidOverlay && _recognitionRunning && !_controlsVisible &&
+            !_manualRepositioning)
+          Positioned(
+            top: 0,
+            right: 0,
+            child: SafeArea(
+              child: IconButton(
+                tooltip: 'Start experimental overlay',
+                onPressed: _overlayRequested || _overlayStopping
+                    ? null : _startOverlayTest,
+                icon: const Icon(Icons.open_in_new),
+              ),
+            ),
+          ),
         if (!_modelInstalled) _buildModelControls(),
         if (_modelInstalled && _controlsVisible)
           TeleprompterTransportOverlay(
