@@ -78,7 +78,22 @@ A Markdown/HTML comment can declare the language of a teleprompter script:
 
 The comment itself is not displayed. If no language is declared, Auto
 Teleprompter uses the default teleprompter script language selected in Settings.
-The current speech-following implementation supports `en-GB`.
+The current speech-following implementation supports **`en-GB`** (English,
+United Kingdom) and **`fr-FR`** (French, France). For example, begin a French
+Markdown script with:
+
+```markdown
+<!-- teleprompter-language: fr-FR -->
+```
+
+The application does not infer the language from the words in your script or
+its filename. If a French script has no declaration while the default script
+language is English, the English recogniser will be used and may not follow
+the text. The interface language is independent of the script language.
+
+The appropriate speech-recognition model must be installed for each language.
+The application offers to download it when needed; this requires Internet
+access initially, but speech recognition then runs locally.
 
 ## Invisible comments
 
