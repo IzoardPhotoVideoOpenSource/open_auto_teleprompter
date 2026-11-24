@@ -155,7 +155,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           ? TeleprompterPresentationState.overlayHiddenPaused
           : TeleprompterPresentationState.overlayHidden;
       _manualRepositionPhase = _ManualRepositionPhase.inactive;
-      _controlsVisible = true;
     });
     await _speechEngine.stopRecognition();
     _logger.fine('TP_OVERLAY|event=audio_paused_for_camera');
@@ -209,7 +208,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     setState(() {
       _presentationState = TeleprompterPresentationState.overlayStopping;
       _manualRepositionPhase = _ManualRepositionPhase.inactive;
-      _controlsVisible = true;
     });
     try {
       await _speechEngine.stopRecognition();
@@ -398,7 +396,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _velocityController.stop();
       setState(() {
         _manualRepositionPhase = _ManualRepositionPhase.inactive;
-        _controlsVisible = true;
       });
       if (_recognitionRunning || _recognitionStarting) {
         unawaited(_speechEngine.stopRecognition());
@@ -416,7 +413,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   void _handleAppResumed() {
-    _appVisible = true;
+    if (!mounted) return;
+    setState(() => _appVisible = true);
 
     if (_recognitionRunning) {
       unawaited(WakelockPlus.enable());
@@ -849,8 +847,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // Purpose:
   //   Pauses recognition while preserving matcher and teleprompter position.
   //
-  //   The sliding menu is revealed before asynchronous microphone shutdown
-  //   completes so a tap gives immediate feedback.
+  //   Menu visibility is controlled separately by the caller.
   //
   // ==========================================================================
   Future<void> _pauseRecognition() async {
@@ -859,10 +856,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     _velocityController.stop();
-    setState(() {
-      _controlsVisible = true;
-    });
-
     await _speechEngine.stopRecognition();
   }
 
@@ -880,8 +873,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   void _handleTeleprompterTap() {
     if (_recognitionRunning && !_manualRepositioning) {
-      unawaited(_pauseRecognition());
+      _openPresentationMenu();
     }
+  }
+
+  void _openPresentationMenu() {
+    setState(() => _controlsVisible = true);
+    unawaited(_pauseRecognition());
   }
 
   // Dismissing the menu resumes the current take without requiring a
@@ -891,6 +889,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       return;
     }
 
+    setState(() => _controlsVisible = false);
     if (_recognitionRunning || _recognitionStarting) {
       _resumeWhenStopped = true;
       return;
@@ -1081,8 +1080,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _manualRepositionPhase = _ManualRepositionPhase.inactive;
 
-          _controlsVisible = false;
-
           _errorMessage = '';
 
           _statusMessage = AppLocalizations.of(context).listening;
@@ -1114,8 +1111,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _recognitionStarting = false;
 
           _recognitionRunning = false;
-
-          _controlsVisible = true;
 
           _statusMessage = AppLocalizations.of(context).ready;
         });
@@ -1459,9 +1454,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               manualScrollingEnabled: _presentationState.allowsManualScrolling &&
                   (_recognitionRunning ||
                   _manualRepositioning ||
-                  (_controlsVisible &&
-                      _speechEngineReady &&
-                      !_recognitionStarting)),
+                  (_speechEngineReady && !_recognitionStarting)),
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,
@@ -1478,6 +1471,24 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                 tooltip: 'Start experimental overlay',
                 onPressed: _startOverlayTest,
                 icon: const Icon(Icons.open_in_new),
+              ),
+            ),
+          ),
+        // A lifecycle-driven pause is not a request to open settings.
+        // Explicit resumption also avoids restarting capture after screen lock.
+        if (_modelInstalled && _speechEngineReady && !_controlsVisible &&
+            !_recognitionRunning && !_recognitionStarting &&
+            !_manualRepositioning &&
+            _presentationState.allowsRecognition(appVisible: _appVisible))
+          Positioned(
+            top: 0,
+            left: 0,
+            child: SafeArea(
+              child: IconButton(
+                tooltip: AppLocalizations.of(context).resumeButton,
+                color: Colors.white,
+                icon: const Icon(Icons.play_arrow),
+                onPressed: _startRecognition,
               ),
             ),
           ),
