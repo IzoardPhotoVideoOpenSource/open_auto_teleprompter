@@ -177,7 +177,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   void _rejectOverlayActivation() {
     if (!mounted ||
-        _presentationState != TeleprompterPresentationState.overlayActivating) return;
+        _presentationState != TeleprompterPresentationState.overlayActivating) {
+      return;
+    }
     setState(() => _presentationState = TeleprompterPresentationState.normal);
     if (!_appVisible) _handleAppHidden();
   }
@@ -272,7 +274,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     super.initState();
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler((call) async {
-        if (!mounted) return;
+        if (!mounted) return null;
         if (call.method == 'activated') {
           if (_presentationState == TeleprompterPresentationState.overlayActivating) {
             setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
@@ -284,6 +286,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         } else if (call.method == 'restored') {
           return await _restoreOverlayPresentation();
         }
+        return null;
       });
     }
 
