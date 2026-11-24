@@ -14,6 +14,10 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.Handler;
+import android.os.Looper;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
@@ -44,6 +48,41 @@ public class OverlayService extends Service {
     private boolean receiverRegistered;
     private enum Phase { NEW, READY, VISIBLE, COLLAPSING, COMPACT, EXPANDING, STOPPING }
     private Phase phase = Phase.NEW;
+    private static final long TRANSITION_TIMEOUT_MS = 10000;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable transitionTimeout = () -> {
+        Log.w(TAG, "event=transition_timeout|phase=" + phase);
+        if (phase == Phase.STOPPING) {
+            stopSelf();
+        } else {
+            requestHide();
+        }
+    };
+    private final Runnable permissionCheck = new Runnable() {
+        @Override public void run() {
+            if (phase == Phase.STOPPING) return;
+            if (!permissionsAvailable()) {
+                Log.w(TAG, "event=permission_lost");
+                requestHide();
+                return;
+            }
+            handler.postDelayed(this, 1000);
+        }
+    };
+
+    private boolean permissionsAvailable() {
+        return Settings.canDrawOverlays(this) &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void enterPhase(Phase next) {
+        handler.removeCallbacks(transitionTimeout);
+        phase = next;
+        if (next == Phase.READY || next == Phase.COLLAPSING ||
+            next == Phase.EXPANDING || next == Phase.STOPPING) {
+            handler.postDelayed(transitionTimeout, TRANSITION_TIMEOUT_MS);
+        }
+    }
     private boolean rendererAttached;
     private FlutterEngine sessionEngine;
     private Button restoreButton;
@@ -67,7 +106,7 @@ public class OverlayService extends Service {
 
     static boolean attachFor(MainActivity activity, FlutterEngine engine) {
         if (!isReady(activity) || !running.attachRenderer(activity, engine)) return false;
-        running.phase = Phase.VISIBLE;
+        running.enterPhase(Phase.VISIBLE);
         if (flutterChannel != null) flutterChannel.invokeMethod("activated", null);
         return true;
     }
@@ -109,8 +148,8 @@ public class OverlayService extends Service {
             } else {
                 startForeground(42, notification);
             }
-            if (!Settings.canDrawOverlays(this)) {
-                stopSelf();
+            if (!permissionsAvailable()) {
+                requestHide();
                 return START_NOT_STICKY;
             }
             ContextCompat.registerReceiver(this, screenReceiver,
@@ -118,7 +157,8 @@ public class OverlayService extends Service {
             receiverRegistered = true;
             windows = getSystemService(WindowManager.class);
             running = this;
-            phase = Phase.READY;
+            enterPhase(Phase.READY);
+            handler.post(permissionCheck);
             Log.i(TAG, "event=service_ready");
             if (host == null) {
                 requestHide();
@@ -127,12 +167,13 @@ public class OverlayService extends Service {
             }
         } catch (RuntimeException error) {
             Log.e(TAG, "event=start_failed", error);
-            stopSelf();
+            requestHide();
         }
         return START_NOT_STICKY;
     }
 
     private boolean attachRenderer(MainActivity activity, FlutterEngine existingEngine) {
+        if (!permissionsAvailable()) return false;
         if (attached) return true;
         try {
             engine = existingEngine;
@@ -183,13 +224,21 @@ public class OverlayService extends Service {
 
     private void detachRenderer() {
         if (rendererAttached) {
-            flutterView.detachFromFlutterEngine();
             rendererAttached = false;
-            engine.getLifecycleChannel().appIsPaused();
+            try {
+                flutterView.detachFromFlutterEngine();
+                engine.getLifecycleChannel().appIsPaused();
+            } catch (RuntimeException error) {
+                Log.e(TAG, "event=renderer_detach_failed", error);
+            }
         }
         if (attached) {
-            windows.removeViewImmediate(panel);
             attached = false;
+            try {
+                windows.removeViewImmediate(panel);
+            } catch (RuntimeException error) {
+                Log.e(TAG, "event=window_remove_failed", error);
+            }
         }
         flutterView = null;
         panel = null;
@@ -200,7 +249,7 @@ public class OverlayService extends Service {
     // actual microphone capture while only the compact control is visible.
     private void collapse() {
         if (phase != Phase.VISIBLE || !rendererAttached) return;
-        phase = Phase.COLLAPSING;
+        enterPhase(Phase.COLLAPSING);
         detachRenderer();
         try {
             restoreButton = new Button(this);
@@ -228,7 +277,7 @@ public class OverlayService extends Service {
             flutterChannel.invokeMethod("hidden", null, new MethodChannel.Result() {
                 @Override public void success(Object result) {
                     if (phase != Phase.COLLAPSING || !compact) return;
-                    phase = Phase.COMPACT;
+                    enterPhase(Phase.COMPACT);
                     restoreButton.setEnabled(true);
                     updateNotification(false);
                     Log.i(TAG, "event=compact_ready");
@@ -246,15 +295,19 @@ public class OverlayService extends Service {
 
     private void removeCompact() {
         if (compact) {
-            windows.removeViewImmediate(restoreButton);
             compact = false;
+            try {
+                windows.removeViewImmediate(restoreButton);
+            } catch (RuntimeException error) {
+                Log.e(TAG, "event=compact_remove_failed", error);
+            }
         }
         restoreButton = null;
     }
 
     private void expand() {
         if (phase != Phase.COMPACT || !compact || sessionEngine == null || host == null) return;
-        phase = Phase.EXPANDING;
+        enterPhase(Phase.EXPANDING);
         removeCompact();
         if (!attachRenderer(host, sessionEngine) || flutterChannel == null) {
             requestHide();
@@ -263,7 +316,7 @@ public class OverlayService extends Service {
         flutterChannel.invokeMethod("restored", null, new MethodChannel.Result() {
             @Override public void success(Object result) {
                 if (phase != Phase.EXPANDING) return;
-                phase = Phase.VISIBLE;
+                enterPhase(Phase.VISIBLE);
                 updateNotification(Boolean.TRUE.equals(result));
                 Log.i(TAG, "event=restored");
             }
@@ -290,7 +343,8 @@ public class OverlayService extends Service {
 
     private void requestHide() {
         if (phase == Phase.STOPPING) return;
-        phase = Phase.STOPPING;
+        enterPhase(Phase.STOPPING);
+        handler.removeCallbacks(permissionCheck);
         removeCompact();
         detachRenderer();
         Log.i(TAG, "event=hidden");
@@ -319,6 +373,7 @@ public class OverlayService extends Service {
     }
 
     @Override public void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
         removeCompact();
         detachRenderer();
         sessionEngine = null;

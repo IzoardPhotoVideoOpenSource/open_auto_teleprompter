@@ -14,6 +14,17 @@ import io.flutter.plugin.common.MethodChannel;
 public class MainActivity extends FlutterActivity {
     private FlutterEngine overlayEngine;
     private boolean activityViewDetached;
+    private boolean activityResumed;
+
+    @Override protected void onResume() {
+        super.onResume();
+        activityResumed = true;
+    }
+
+    @Override protected void onPause() {
+        activityResumed = false;
+        super.onPause();
+    }
 
     // Transfer only the rendering attachment, not the Dart session.
     @Override protected void onStop() {
@@ -45,7 +56,7 @@ public class MainActivity extends FlutterActivity {
 
     // Only background the Activity once foreground service protection exists.
     void overlayServiceReady() {
-        if (isFinishing() || isDestroyed() || !moveTaskToBack(true)) {
+        if (!activityResumed || isFinishing() || isDestroyed() || !moveTaskToBack(true)) {
             OverlayService.hideFor(this);
         }
     }
@@ -63,7 +74,7 @@ public class MainActivity extends FlutterActivity {
                 stopService(service);
                 result.success(null);
             } else if ("start".equals(call.method)) {
-                if (Build.VERSION.SDK_INT < 26) {
+                if (Build.VERSION.SDK_INT < 26 || !activityResumed) {
                     result.success(false);
                     return;
                 }

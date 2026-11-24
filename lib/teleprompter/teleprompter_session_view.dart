@@ -143,6 +143,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   TeleprompterPresentationState _presentationState =
       TeleprompterPresentationState.normal;
 
+  // Bound activation even if the native service never acknowledges startup.
+  Timer? _overlayActivationTimeout;
+
   Future<void> _hideOverlayPresentation() async {
     if (_presentationState != TeleprompterPresentationState.overlayVisible) {
       return;
@@ -179,6 +182,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         _presentationState != TeleprompterPresentationState.overlayActivating) {
       return;
     }
+    _overlayActivationTimeout?.cancel();
     setState(() => _presentationState = TeleprompterPresentationState.normal);
     if (!_appVisible) _handleAppHidden();
   }
@@ -189,6 +193,14 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       return;
     }
     setState(() => _presentationState = TeleprompterPresentationState.overlayActivating);
+    _overlayActivationTimeout?.cancel();
+    _overlayActivationTimeout = Timer(const Duration(seconds: 12), () {
+      if (mounted &&
+          _presentationState == TeleprompterPresentationState.overlayActivating) {
+        _logger.warning('TP_OVERLAY|event=activation_timeout');
+        unawaited(_stopOverlayTest());
+      }
+    });
     try {
       final accepted = await _overlayChannel.invokeMethod<bool>('start');
       if (accepted != true) _rejectOverlayActivation();
@@ -202,6 +214,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   Future<void> _stopOverlayTest() async {
     if (!_presentationState.hasOverlay) return;
+    _overlayActivationTimeout?.cancel();
     _resumeWhenStopped = false;
     _initialStartPending = false;
     _velocityController.stop();
@@ -276,6 +289,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         if (!mounted) return null;
         if (call.method == 'activated') {
           if (_presentationState == TeleprompterPresentationState.overlayActivating) {
+            _overlayActivationTimeout?.cancel();
             setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
           }
         } else if (call.method == 'stopped') {
@@ -349,6 +363,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   @override
   void dispose() {
+    _overlayActivationTimeout?.cancel();
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler(null);
       if (_presentationState != TeleprompterPresentationState.normal) {
