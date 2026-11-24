@@ -148,6 +148,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   Duration _previousTickElapsed = Duration.zero;
 
+  Size _lastViewportSize = Size.zero;
+
   bool _manualScrollActive = false;
   bool _manualPointerReleased = false;
 
@@ -1375,6 +1377,27 @@ class _TeleprompterViewState extends State<TeleprompterView>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        // PiP mode notifications can precede the actual Android resize.
+        // Re-anchor against the laid-out viewport whenever its size changes,
+        // including subsequent PiP resizing and return to full screen.
+        final viewportSize = constraints.biggest;
+        if (viewportSize.isFinite &&
+            !viewportSize.isEmpty &&
+            viewportSize != _lastViewportSize) {
+          final previousSize = _lastViewportSize;
+          _lastViewportSize = viewportSize;
+          if (!previousSize.isEmpty) {
+            _velocityVisualWordPosition = null;
+            _velocityPixelsPerWord = null;
+            _velocityScaleReferenceWord = null;
+            _logger.fine(
+              'TP_SCROLL|event=viewport_resized'
+              '|width=${viewportSize.width.toStringAsFixed(1)}'
+              '|height=${viewportSize.height.toStringAsFixed(1)}',
+            );
+            _scheduleScroll(mode: _ScrollMode.immediate);
+          }
+        }
         // Preserve top padding at startup, and enough room at the end for
         // the final spoken word to reach the 30% reading row.
         final topPadding = constraints.maxHeight * 0.40;
