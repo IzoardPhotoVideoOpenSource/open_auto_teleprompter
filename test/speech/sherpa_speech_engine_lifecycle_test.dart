@@ -157,6 +157,14 @@ void main() {
     expect(input.disposeCount, 1);
   });
 
+  test('confirmed stop is safe before any microphone capture', () async {
+    final input = _FakeAudioInput();
+    final engine = SherpaSpeechEngine(audioInput: input);
+    expect(await engine.stopRecognitionConfirmed(), isTrue);
+    expect(input.stopCount, 0);
+    await engine.dispose();
+  });
+
   test('stop and dispose requests are serialized', () async {
     final input = _FakeAudioInput();
     final engine = SherpaSpeechEngine(audioInput: input);

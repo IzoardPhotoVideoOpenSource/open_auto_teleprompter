@@ -16,7 +16,6 @@ import '../matching/teleprompter_speech_gap_estimator.dart';
 import '../speech/teleprompter_speech_activity_snapshot.dart';
 import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
-import '../speech/speech_engine.dart';
 import '../speech/speech_event.dart';
 import '../speech/teleprompter_script_hotwords.dart';
 import '../settings/teleprompter_display_settings.dart';
@@ -95,7 +94,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   late final ScriptMatcher _matcher;
 
-  late final SpeechEngine _speechEngine;
+  late final SherpaSpeechEngine _speechEngine;
 
   late final AppLifecycleListener _appLifecycleListener;
 
@@ -191,7 +190,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           : TeleprompterPresentationState.overlayHidden;
       _manualRepositionPhase = _ManualRepositionPhase.inactive;
     });
-    await _speechEngine.stopRecognition();
+    if (!await _speechEngine.stopRecognitionConfirmed()) {
+      throw PlatformException(code: 'AUDIO_RELEASE_UNCONFIRMED');
+    }
     _logger.fine('TP_OVERLAY|event=audio_paused_for_camera');
   }
 
@@ -246,7 +247,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   Future<void> _stopOverlayPresentation({bool nativeRequested = false}) async {
-    if (!_presentationState.hasOverlay) return;
+    if (!nativeRequested && !_presentationState.hasOverlay) return;
+    if (!nativeRequested) {
+      try {
+        if (await _overlayChannel.invokeMethod<bool>('requestStop') == true) return;
+      } on PlatformException catch (error) {
+        _logger.warning('TP_OVERLAY|event=request_stop_failed|error=$error');
+      } on MissingPluginException {
+        // No native host in widget tests.
+      }
+    }
+    if (_presentationState == TeleprompterPresentationState.overlayStopping) {
+      throw PlatformException(code: 'SHUTDOWN_ALREADY_PENDING');
+    }
     _overlayActivationTimeout?.cancel();
     _resumeWhenStopped = false;
     _initialStartPending = false;
@@ -255,21 +268,17 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _presentationState = TeleprompterPresentationState.overlayStopping;
       _manualRepositionPhase = _ManualRepositionPhase.inactive;
     });
-    try {
-      await _speechEngine.stopRecognition();
-    } finally {
-      try {
-        if (!nativeRequested) await _overlayChannel.invokeMethod<void>('stop');
-      } on PlatformException catch (error) {
-        _logger.warning('TP_OVERLAY|event=stop_failed|error=$error');
-      } on MissingPluginException {
-        // No native host in widget tests.
-      } finally {
-        if (mounted) {
-          setState(() => _presentationState = TeleprompterPresentationState.normal);
-          _resumeNormalPresentation();
-        }
+    if (!await _speechEngine.stopRecognitionConfirmed()) {
+      _logger.warning('TP_OVERLAY|event=audio_release_unconfirmed');
+      if (nativeRequested) {
+        throw PlatformException(code: 'AUDIO_RELEASE_UNCONFIRMED');
       }
+      await _overlayChannel.invokeMethod<void>('failClosed');
+      return;
+    }
+    if (mounted) {
+      setState(() => _presentationState = TeleprompterPresentationState.normal);
+      _resumeNormalPresentation();
     }
   }
 

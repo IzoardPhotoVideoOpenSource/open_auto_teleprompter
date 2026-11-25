@@ -121,7 +121,13 @@ public class OverlayService extends Service {
     }
 
     static void hideFor(MainActivity activity) {
-        if (host == activity && running != null) running.requestHide();
+        requestStopFor(activity);
+    }
+
+    static boolean requestStopFor(MainActivity activity) {
+        if (host != activity || running == null) return false;
+        running.requestHide();
+        return true;
     }
 
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {

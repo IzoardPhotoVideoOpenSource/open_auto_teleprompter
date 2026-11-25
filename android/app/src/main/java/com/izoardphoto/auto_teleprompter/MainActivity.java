@@ -90,9 +90,11 @@ public class MainActivity extends FlutterActivity {
                 capabilities.put("overlay", supportsOverlay());
                 capabilities.put("activityVisible", activityResumed);
                 result.success(capabilities);
-            } else if ("stop".equals(call.method)) {
-                stopService(service);
-                result.success(null);
+            } else if ("requestStop".equals(call.method)) {
+                result.success(OverlayService.requestStopFor(this));
+            } else if ("failClosed".equals(call.method)) {
+                Log.e("TP_OVERLAY", "event=fail_closed|reason=audio_release_unconfirmed");
+                android.os.Process.killProcess(android.os.Process.myPid());
             } else if ("start".equals(call.method)) {
                 if (!supportsOverlay() || !activityResumed) {
                     result.success(false);
