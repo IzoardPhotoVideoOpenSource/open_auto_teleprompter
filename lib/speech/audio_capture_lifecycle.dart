@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'audio_input.dart';
@@ -28,6 +29,16 @@ class AudioCaptureLifecycle {
   }
 
   Future<void> stop() async {
+    // TEST BRANCH ONLY. Never merge into the production branch.
+    const fault = String.fromEnvironment('ISSUE42_SHUTDOWN_FAULT');
+    if (_releaseUnconfirmed && fault == 'error') {
+      print('TP_FAULT|event=stop_error_injected');
+      throw StateError('Issue 42 deliberately injected stop failure');
+    }
+    if (_releaseUnconfirmed && fault == 'timeout') {
+      print('TP_FAULT|event=stop_timeout_injected');
+      await Completer<void>().future;
+    }
     // Do not clear uncertainty on an exception or while stop is pending.
     await _input.stop();
     _releaseUnconfirmed = false;
