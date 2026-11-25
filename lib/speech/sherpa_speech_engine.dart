@@ -13,6 +13,7 @@ import 'teleprompter_vad_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
 import 'audio_input.dart';
+import 'audio_capture_lifecycle.dart';
 import 'record_audio_input.dart';
 import 'teleprompter_audio_activity_meter.dart';
 import 'teleprompter_vad_audio_adapter.dart';
@@ -53,14 +54,13 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   static bool _bindingsInitialized = false;
 
-  final AudioInput _audioInput;
+  final AudioCaptureLifecycle _audioCapture;
 
   // Queue native capture transitions so Start/Stop/Dispose never overlap.
   Future<void> _lifecycleQueue = Future<void>.value();
   bool _disposeRequested = false;
   bool _disposed = false;
   bool _audioFailurePending = false;
-  bool _audioReleaseUnconfirmed = false;
 
   // Managers use model-specific filesystem paths and manifests. The
   // recognizer must never be reused for a different model identity.
@@ -111,7 +111,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     String teleprompterScriptHotwords = '',
     AudioInput? audioInput,
   }) : _teleprompterScriptHotwords = teleprompterScriptHotwords.trim(),
-       _audioInput = audioInput ?? RecordAudioInput();
+       _audioCapture = AudioCaptureLifecycle(audioInput ?? RecordAudioInput());
 
   // ============================================================================
   // Speech startup timing diagnostics
@@ -497,7 +497,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     if (_listening) {
       return;
     }
-    if (_audioReleaseUnconfirmed) {
+    if (_audioCapture.releaseUnconfirmed) {
       _speechEventController.add(SpeechEvent.failed(
         resultCode: SpeechResultCode.audioInputError,
         message: 'Previous microphone release could not be confirmed.',
@@ -561,8 +561,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       // cannot be dropped by _processAudio.
       _audioFailurePending = false;
       _listening = true;
-      _audioReleaseUnconfirmed = true;
-      await _audioInput.start(
+      await _audioCapture.start(
         onAudio: _processAudio,
         onError: _handleAudioError,
       );
@@ -629,7 +628,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       _enqueueLifecycle(() => _stopRecognitionInternal());
 
   Future<bool> _stopRecognitionInternal({bool emitStopped = true}) async {
-    if (!_listening && _stream == null && !_audioReleaseUnconfirmed) return true;
+    if (!_listening && _stream == null && !_audioCapture.releaseUnconfirmed) return true;
 
     _listening = false;
 
@@ -638,10 +637,8 @@ class SherpaSpeechEngine implements SpeechEngine {
     // -----------------------------------------------------------------------
 
     try {
-      await _audioInput.stop();
-      _audioReleaseUnconfirmed = false;
+      await _audioCapture.stop();
     } catch (e) {
-      _audioReleaseUnconfirmed = true;
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: SpeechResultCode.audioInputError,
@@ -669,10 +666,10 @@ class SherpaSpeechEngine implements SpeechEngine {
       );
     }
 
-    if (emitStopped && !_audioReleaseUnconfirmed && !_disposed && !_disposeRequested) {
+    if (emitStopped && !_audioCapture.releaseUnconfirmed && !_disposed && !_disposeRequested) {
       _speechEventController.add(SpeechEvent.stopped());
     }
-    return !_audioReleaseUnconfirmed;
+    return !_audioCapture.releaseUnconfirmed;
   }
 
   // ==========================================================================
@@ -1062,10 +1059,8 @@ class SherpaSpeechEngine implements SpeechEngine {
   // Preserve the original startup exception if cleanup also fails.
   Future<void> _cleanupFailedStart() async {
     try {
-      await _audioInput.stop();
-      _audioReleaseUnconfirmed = false;
+      await _audioCapture.stop();
     } catch (error) {
-      _audioReleaseUnconfirmed = true;
       _logger.warning('TP_AUDIO|event=start_cleanup_failed|error=$error');
     }
   }
@@ -1095,7 +1090,7 @@ class SherpaSpeechEngine implements SpeechEngine {
         await _stopRecognitionInternal(emitStopped: false);
       } finally {
         try {
-          await _audioInput.dispose();
+          await _audioCapture.dispose();
         } finally {
           _releaseCurrentStream();
           _recognizer?.free();
