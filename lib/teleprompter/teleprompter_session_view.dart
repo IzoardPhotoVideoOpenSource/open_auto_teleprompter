@@ -135,6 +135,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _manualRepositionPhase != _ManualRepositionPhase.inactive;
 
   bool _appVisible = true;
+  bool _nativeActivityVisibilityKnown = false;
+  bool _overlaySupported = false;
+  int _activityVisibilityRevision = 0;
 
   // Optional Android overlay rendering surface for this session.
   static const _overlayChannel = MethodChannel('auto_teleprompter/overlay');
@@ -145,6 +148,35 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   // Bound activation even if the native service never acknowledges startup.
   Timer? _overlayActivationTimeout;
+
+  Future<void> _loadOverlayCapabilities() async {
+    final revision = _activityVisibilityRevision;
+    try {
+      final capabilities = await _overlayChannel.invokeMapMethod<String, bool>(
+        'capabilities',
+      );
+      if (!mounted || capabilities == null) return;
+      setState(() => _overlaySupported = capabilities['overlay'] == true);
+      if (revision == _activityVisibilityRevision &&
+          capabilities.containsKey('activityVisible')) {
+        _handleNativeActivityVisibility(capabilities['activityVisible'] == true);
+      }
+    } on PlatformException catch (error) {
+      _logger.warning('TP_OVERLAY|event=capability_query_failed|error=$error');
+    } on MissingPluginException {
+      // Conventional presentation remains available without the native host.
+    }
+  }
+
+  void _handleNativeActivityVisibility(bool visible) {
+    _activityVisibilityRevision++;
+    _nativeActivityVisibilityKnown = true;
+    if (visible) {
+      _handleAppResumed();
+    } else {
+      _handleAppHidden();
+    }
+  }
 
   Future<void> _hideOverlayPresentation() async {
     if (_presentationState != TeleprompterPresentationState.overlayVisible) {
@@ -188,7 +220,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   Future<void> _startOverlayPresentation() async {
-    if (!_recognitionRunning || _manualRepositioning ||
+    if (!_overlaySupported || !_recognitionRunning || _manualRepositioning ||
         _presentationState != TeleprompterPresentationState.normal || !_appVisible) {
       return;
     }
@@ -213,7 +245,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
   }
 
-  Future<void> _stopOverlayPresentation() async {
+  Future<void> _stopOverlayPresentation({bool nativeRequested = false}) async {
     if (!_presentationState.hasOverlay) return;
     _overlayActivationTimeout?.cancel();
     _resumeWhenStopped = false;
@@ -227,7 +259,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       await _speechEngine.stopRecognition();
     } finally {
       try {
-        await _overlayChannel.invokeMethod<void>('stop');
+        if (!nativeRequested) await _overlayChannel.invokeMethod<void>('stop');
       } on PlatformException catch (error) {
         _logger.warning('TP_OVERLAY|event=stop_failed|error=$error');
       } on MissingPluginException {
@@ -288,13 +320,15 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler((call) async {
         if (!mounted) return null;
-        if (call.method == 'activated') {
+        if (call.method == 'activityVisible') {
+          _handleNativeActivityVisibility(call.arguments == true);
+        } else if (call.method == 'activated') {
           if (_presentationState == TeleprompterPresentationState.overlayActivating) {
             _overlayActivationTimeout?.cancel();
             setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
           }
         } else if (call.method == 'stopped') {
-          await _stopOverlayPresentation();
+          await _stopOverlayPresentation(nativeRequested: true);
         } else if (call.method == 'hidden') {
           await _hideOverlayPresentation();
         } else if (call.method == 'restored') {
@@ -305,8 +339,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     _appLifecycleListener = AppLifecycleListener(
-      onHide: _handleAppHidden,
-      onResume: _handleAppResumed,
+      onHide: () {
+        if (!_nativeActivityVisibilityKnown) _handleAppHidden();
+      },
+      onResume: () {
+        if (!_nativeActivityVisibilityKnown) _handleAppResumed();
+      },
     );
 
     _teleprompterScriptDocument = widget.teleprompterScriptDocument;
@@ -349,6 +387,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       '|effective=$_teleprompterScriptLanguageTag',
     );
 
+    if (_androidOverlay) unawaited(_loadOverlayCapabilities());
     unawaited(_loadDisplayPreferences());
 
     unawaited(_checkModelInstallation());
@@ -1517,7 +1556,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             ),
           ),
         ),
-        if (_androidOverlay && _presentationState == TeleprompterPresentationState.normal && _recognitionRunning && !_controlsVisible &&
+        if (_overlaySupported && _presentationState == TeleprompterPresentationState.normal && _recognitionRunning && !_controlsVisible &&
             !_manualRepositioning)
           Positioned(
             top: 0,

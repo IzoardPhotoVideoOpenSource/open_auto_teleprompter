@@ -17,13 +17,26 @@ public class MainActivity extends FlutterActivity {
     private boolean activityResumed;
     private MethodChannel overlayChannel;
 
+    private boolean supportsOverlay() {
+        return Build.VERSION.SDK_INT >= 26 &&
+            !(Build.VERSION.SDK_INT >= 29 &&
+                getSystemService(android.app.ActivityManager.class).isLowRamDevice());
+    }
+
+    private void reportActivityVisibility(boolean visible) {
+        if (overlayChannel != null) overlayChannel.invokeMethod("activityVisible", visible);
+        Log.i("TP_OVERLAY", "event=activity_visibility|visible=" + visible);
+    }
+
     @Override protected void onResume() {
         super.onResume();
         activityResumed = true;
+        reportActivityVisibility(true);
     }
 
     @Override protected void onPause() {
         activityResumed = false;
+        reportActivityVisibility(false);
         super.onPause();
     }
 
@@ -72,11 +85,16 @@ public class MainActivity extends FlutterActivity {
         OverlayService.setHost(this, channel);
         channel.setMethodCallHandler((call, result) -> {
             Intent service = new Intent(this, OverlayService.class);
-            if ("stop".equals(call.method)) {
+            if ("capabilities".equals(call.method)) {
+                java.util.Map<String, Boolean> capabilities = new java.util.HashMap<>();
+                capabilities.put("overlay", supportsOverlay());
+                capabilities.put("activityVisible", activityResumed);
+                result.success(capabilities);
+            } else if ("stop".equals(call.method)) {
                 stopService(service);
                 result.success(null);
             } else if ("start".equals(call.method)) {
-                if (Build.VERSION.SDK_INT < 26 || !activityResumed) {
+                if (!supportsOverlay() || !activityResumed) {
                     result.success(false);
                     return;
                 }

@@ -62,7 +62,7 @@ public class OverlayService extends Service {
     private final Runnable transitionTimeout = () -> {
         Log.w(TAG, "event=transition_timeout|phase=" + phase);
         if (phase == Phase.STOPPING) {
-            stopSelf();
+            failClosed("shutdown_timeout");
         } else {
             requestHide();
         }
@@ -357,6 +357,14 @@ public class OverlayService extends Service {
         getSystemService(NotificationManager.class).notify(42, notification);
     }
 
+    // A missing shutdown acknowledgement means we cannot establish that the
+    // recorder has released its native microphone. Terminate only our own
+    // process as a last resort; the OS then releases its audio resources.
+    private void failClosed(String reason) {
+        Log.e(TAG, "event=fail_closed|reason=" + reason);
+        android.os.Process.killProcess(android.os.Process.myPid());
+    }
+
     private void requestHide() {
         if (phase == Phase.STOPPING) return;
         enterPhase(Phase.STOPPING);
@@ -370,12 +378,13 @@ public class OverlayService extends Service {
                 @Override public void success(Object result) { stopSelf(); }
                 @Override public void error(String code, String message, Object details) {
                     Log.e(TAG, "event=stop_failed|code=" + code);
-                    stopSelf();
+                    failClosed("shutdown_error");
                 }
-                @Override public void notImplemented() { stopSelf(); }
+                @Override public void notImplemented() { failClosed("shutdown_not_implemented"); }
             });
         } else {
-            stopSelf();
+            if (sessionEngine != null) failClosed("shutdown_channel_missing");
+            else stopSelf();
         }
     }
 
