@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import java.util.Locale;
 import android.graphics.Color;
+import android.graphics.drawable.Icon;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.IBinder;
@@ -52,7 +53,6 @@ public class OverlayService extends Service {
     private WindowManager windows;
     private FrameLayout panel;
     private FlutterView flutterView;
-    private FlutterEngine engine;
     private boolean attached;
     private boolean receiverRegistered;
     private enum Phase { NEW, READY, VISIBLE, COLLAPSING, COMPACT, EXPANDING, STOPPING }
@@ -154,7 +154,9 @@ public class OverlayService extends Service {
                 .setContentTitle(label(R.string.overlay_title))
                 .setContentText(label(R.string.overlay_session_active))
                 .setOngoing(true)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, label(R.string.overlay_stop), stop)
+                .addAction(new Notification.Action.Builder(
+                    Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
+                    label(R.string.overlay_stop), stop).build())
                 .build();
             if (Build.VERSION.SDK_INT >= 30) {
                 startForeground(42, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
@@ -189,7 +191,6 @@ public class OverlayService extends Service {
         if (!permissionsAvailable()) return false;
         if (attached) return true;
         try {
-            engine = existingEngine;
             sessionEngine = existingEngine;
             panel = new FrameLayout(this);
             panel.setBackgroundColor(Color.TRANSPARENT);
@@ -221,11 +222,12 @@ public class OverlayService extends Service {
                 PixelFormat.TRANSLUCENT);
             windows.addView(panel, params);
             attached = true;
-            flutterView.attachToFlutterEngine(engine);
+            // Mark ownership before attachment so partial failures are cleaned up.
             rendererAttached = true;
+            flutterView.attachToFlutterEngine(existingEngine);
             // The Activity is stopped, but the separate presentation is visible.
             // Flutter's inactive (no focus) state still permits frames.
-            engine.getLifecycleChannel().appIsResumed();
+            existingEngine.getLifecycleChannel().appIsResumed();
             Log.i(TAG, "event=flutter_attached");
             return true;
         } catch (RuntimeException error) {
@@ -240,7 +242,7 @@ public class OverlayService extends Service {
             rendererAttached = false;
             try {
                 flutterView.detachFromFlutterEngine();
-                engine.getLifecycleChannel().appIsPaused();
+                if (sessionEngine != null) sessionEngine.getLifecycleChannel().appIsPaused();
             } catch (RuntimeException error) {
                 Log.e(TAG, "event=renderer_detach_failed", error);
             }
@@ -255,7 +257,6 @@ public class OverlayService extends Service {
         }
         flutterView = null;
         panel = null;
-        engine = null;
     }
 
     // Keep the service that was started with a visible Activity, but release
@@ -349,7 +350,9 @@ public class OverlayService extends Service {
             .setContentTitle(label(R.string.overlay_title))
             .setContentText(label(presenting ? R.string.overlay_session_active : R.string.overlay_microphone_paused))
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, label(R.string.overlay_stop), stop)
+            .addAction(new Notification.Action.Builder(
+                    Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
+                    label(R.string.overlay_stop), stop).build())
             .build();
         getSystemService(NotificationManager.class).notify(42, notification);
     }
@@ -390,9 +393,18 @@ public class OverlayService extends Service {
         removeCompact();
         detachRenderer();
         sessionEngine = null;
-        if (receiverRegistered) unregisterReceiver(screenReceiver);
+        if (receiverRegistered) {
+            receiverRegistered = false;
+            try {
+                unregisterReceiver(screenReceiver);
+            } catch (IllegalArgumentException error) {
+                Log.w(TAG, "event=receiver_unregister_failed", error);
+            }
+        }
         if (running == this) running = null;
         if (phase != Phase.STOPPING && flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
+        textContext = null;
+        windows = null;
         stopForeground(STOP_FOREGROUND_REMOVE);
         Log.i(TAG, "event=stopped");
         super.onDestroy();

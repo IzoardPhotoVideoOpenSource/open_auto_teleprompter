@@ -36,3 +36,8 @@ android {
 flutter {
     source = "../.."
 }
+
+// Report the exact location of deprecated Java API use in our native host.
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-Xlint:deprecation")
+}

@@ -15,6 +15,7 @@ public class MainActivity extends FlutterActivity {
     private FlutterEngine overlayEngine;
     private boolean activityViewDetached;
     private boolean activityResumed;
+    private MethodChannel overlayChannel;
 
     @Override protected void onResume() {
         super.onResume();
@@ -67,6 +68,7 @@ public class MainActivity extends FlutterActivity {
         MethodChannel channel = new MethodChannel(
             engine.getDartExecutor().getBinaryMessenger(), "auto_teleprompter/overlay");
         overlayEngine = engine;
+        overlayChannel = channel;
         OverlayService.setHost(this, channel);
         channel.setMethodCallHandler((call, result) -> {
             Intent service = new Intent(this, OverlayService.class);
@@ -102,6 +104,10 @@ public class MainActivity extends FlutterActivity {
         OverlayService.hideFor(this);
         stopService(new Intent(this, OverlayService.class));
         OverlayService.clearHost(this);
+        if (overlayChannel != null) {
+            overlayChannel.setMethodCallHandler(null);
+            overlayChannel = null;
+        }
         overlayEngine = null;
         super.cleanUpFlutterEngine(engine);
     }
