@@ -59,6 +59,14 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Representative testing must extend beyond a single diagnostic teleprompter script. Include ordinary prose, specialist terms/initialisms, different speaking rates, short and long pauses, and available microphone paths when relevant.
 - Prefer measurable behaviours (match freshness, confirmed word, VAD state, scrolling velocity/offset and recovery) alongside human assessment of whether the text remains comfortable to read.
 
+### Fault-injection testing
+
+- Prefer automated fault injection through production interfaces and simulated dependencies where practical.
+- When device-level validation requires deliberately defective application code, isolate it on a separately named, issue-specific fault-injection branch. Record its exact production base and test commit, injected faults, build parameters, expected outcomes and observed evidence.
+- **Never merge a fault-injection branch or its deliberate faults into a production branch, and never distribute binaries built from it.** Use controlled development devices and avoid valuable recordings or unsaved work during destructive tests.
+- Restore and reinstall a normal build from the production branch after testing; confirm normal operation with a regression test. Record any limitations of the evidence separately from expected platform behaviour.
+- Retain useful fault-injection branches as historical, reproducible test fixtures, exempt from routine merged-branch deletion. They are not maintained production branches. Review the current implementation and create a fresh isolated test branch when revalidation against newer production code is needed.
+
 ## Files, dependencies and distribution
 
 - Respect `.gitignore`, existing model preparation scripts and model licensing. In particular, `assets/vad/silero_vad.onnx` is a locally prepared required model; **do not commit or redistribute it** without checking its licence and obtaining the maintainer's approval. See `assets/vad/README.md`.
