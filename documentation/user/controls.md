@@ -6,28 +6,11 @@ unnecessary distraction.
 
 <!-- Main annotated screenshot to add: images/teleprompter-paused.png -->
 
-## Transport controls
+## Opening and dismissing the display menu
 
-### Jump to beginning
-
-Moves the teleprompter to the start of the spoken script. The speech matcher is
-repositioned to the same place.
-
-### Start / Resume
-
-Starts speech following or resumes it after a pause. When speech following
-starts, the teleprompter controls and main application navigation are hidden.
-
-### Jump to end
-
-Moves the teleprompter to the end of the spoken script. This can also be useful
-when checking the layout of the final section before a take.
-
-### Script position
-
-The position control lets you seek through the spoken words in the script while
-paused. Moving it changes both the position shown in the teleprompter and the
-position used by speech matching.
+Tap the running script to pause recognition and open the menu. Tap outside the
+menu to dismiss it and resume. In conventional presentation, the menu also
+provides **Choose another script** and **Settings**.
 
 ## Manual repositioning while running
 
@@ -46,8 +29,7 @@ synchronized.
 Speech recognition then resumes automatically. The teleprompter controls remain
 hidden throughout the repositioning operation.
 
-The **Script position** control remains available while paused and is useful for
-making larger jumps through a long script.
+For larger jumps, flick through the script while reading.
 
 ## Display controls
 
@@ -75,8 +57,20 @@ Enables an optional subtle underline beneath the current spoken word. This
 indicates the application's current logical position in the script without
 using a prominent background highlight.
 
-The indicator is off by default. It can be useful when checking speech tracking
+The indicator is on by default. It can be useful when checking speech tracking
 or confirming the new position after manually scrolling the script.
+
+### Background opacity (Android overlay only)
+
+While the transparent overlay is active, the display menu includes a background
+opacity slider from 0% (transparent) to 100% (opaque), with a 50% default.
+The text is unaffected. The preference is remembered and does not change the
+opaque background of conventional presentation.
+
+## Android overlay controls
+
+See [Recording with a phone camera](camera-overlay.md) for activation, hiding,
+restoring and closing the overlay.
 
 ## Smooth following
 

@@ -1,9 +1,16 @@
 # auto_teleprompter
 
-A Flutter application for speech-following teleprompting.
+A Flutter application for speech-following teleprompting. Conventional opaque
+presentation is the default. An optional transparent overlay on supported Android
+devices lets presenters read above a separate camera app that releases its
+microphone when audio capture is disabled. The overlay is not available on iOS;
+final release compatibility qualification is ongoing.
 
 ## Documentation
 
+- [User guide](documentation/user/index.md)
+- [Recording with a phone camera (Android)](documentation/user/camera-overlay.md)
+- [Privacy and permissions](documentation/user/privacy.md)
 - [Speech models: developer preparation, runtime installation and verification](documentation/development/speech-model-preparation.md)
 - [User settings and speech-model downloads](documentation/user/settings.md)
 

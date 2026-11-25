@@ -1,6 +1,8 @@
 # Settings
 
-Open Settings using the settings control in the main application.
+Open Settings using the settings control on the script chooser or in the
+conventional teleprompter's display menu. Close the Android overlay before
+changing application settings.
 
 <!-- Screenshot to add: images/settings.png -->
 
@@ -47,6 +49,9 @@ every script.
 
 **Show current word** adds a subtle underline beneath the application's current
 spoken-word position. It is on by default, and can be switched off.
+
+The Android overlay also remembers its background opacity separately from the
+normal opaque display. See [Controls](controls.md#background-opacity-android-overlay-only).
 
 
 

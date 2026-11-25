@@ -7,18 +7,16 @@ The teleprompter has two important operating states.
 ### Paused
 
 When paused, speech following is inactive, teleprompter controls are visible,
-main application navigation is available, and you can reposition the script or
-change display settings. The teleprompter remains paused until you explicitly
-resume it.
+and you can change display settings. In conventional presentation the menu also
+provides access to another script and Settings. Dismiss the menu to resume.
 
 ### Running
 
-When running, speech following is active, teleprompter controls and application
-navigation are hidden, and the script follows your progress.
+When running, speech following is active, the display menu is hidden, and the script follows your progress.
 
 If **Show current word** is enabled in the display controls, the current spoken
 position is indicated with a subtle underline. This indicator is optional and is
-off by default.
+on by default.
 
 ## Pausing a take
 
@@ -30,8 +28,8 @@ without leaving the immersive teleprompter view.
 
 ## Resuming
 
-Use the central start/resume control. Speech following resumes from the current
-teleprompter position.
+Tap outside the display menu to dismiss it. Speech following resumes from the
+current teleprompter position.
 
 ## Following your speech
 
@@ -73,11 +71,13 @@ need to press **Resume** after a manual scroll.
 If **Show current word** is enabled, the underline moves to the newly selected
 word when the repositioning completes.
 
-## Repositioning while paused
+## Leaving the application
 
-When the teleprompter is paused, you can still use the position control to make
-larger jumps through the script. When you resume, the selected word becomes the
-new starting point for speech matching.
+In conventional presentation, recognition stops when the app goes into the
+background and resumes when you return, unless you intentionally paused it by
+opening the display menu. The optional Android overlay is different: it remains
+visible while the camera app is underneath it. See [Recording with a phone
+camera](camera-overlay.md) for how to hide or close it.
 
 ## Physical teleprompters
 

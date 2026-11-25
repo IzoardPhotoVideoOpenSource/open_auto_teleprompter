@@ -12,20 +12,19 @@ The application is intended for situations such as:
 - recording videos;
 - presenting to camera;
 - delivering a prepared talk;
-- working with a physical mirrored teleprompter.
+- working with a physical mirrored teleprompter;
+- recording with a separate camera app on the same supported Android phone, using the optional transparent overlay.
 
 Speech recognition is performed locally by the application after the required
 speech model has been installed.
 
 ## Quick start
 
-1. Open the **Script** tab.
-2. Choose a `.md` or `.txt` teleprompter script.
-3. Open the **Teleprompter** tab.
-4. Start the teleprompter.
-5. Speak the script naturally.
-6. Tap the teleprompter while it is running whenever you want to pause.
-7. Resume when you are ready to continue.
+1. Choose a `.md` or `.txt` teleprompter script from the opening screen.
+2. Allow microphone access and any required model downloads.
+3. When recognition is ready, speak the script naturally.
+4. Tap the script to pause and reveal the display menu.
+5. Dismiss the menu to resume, or swipe the running script to reposition.
 
 See [Getting started](getting-started.md) for a complete first run.
 
@@ -38,8 +37,9 @@ Headings and stage directions can also be displayed, but they are not treated
 as words that you are expected to speak. They are deliberately shown in a more
 subdued style than spoken text.
 
-When the teleprompter is running, controls are hidden to reduce distraction.
-Tapping the teleprompter pauses the take and reveals the controls again.
+Most controls are hidden while reading. The optional Android overlay activation
+control remains available on supported devices. Tapping the teleprompter pauses
+speech following and reveals the display menu.
 
 ## Current language support
 
@@ -58,6 +58,8 @@ For tested Android microphone configurations and limitations, see
 - [Getting started](getting-started.md)
 - [Preparing scripts](preparing-scripts.md)
 - [Using the teleprompter](using-the-teleprompter.md)
+- [Recording with a phone camera (Android)](camera-overlay.md)
 - [Controls](controls.md)
+- [Privacy and permissions](privacy.md)
 - [Settings](settings.md)
 - [Troubleshooting](troubleshooting.md)

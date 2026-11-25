@@ -4,7 +4,7 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-24
+**Last reviewed:** 2026-11-25
 
 ## 1. Purpose and success criteria
 
@@ -50,6 +50,8 @@ These are **candidate claims**, not a final verified release feature list.
 ### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/41)
 
 Normal opaque presentation is the default on Android and iOS. Optional full-screen transparent Android presentation is a Release 1 blocker, subject to production hardening and device validation. Use a shared session and renderer; hide to a compact restore control for camera access. Camera apps must release the microphone when audio is disabled. Complete #42 before #41 application-level navigation, including capability-aware controls and persistent display preferences. No PiP or integrated camera recording in Release 1; preserve the unmerged #27 experiment. Do not claim iOS overlay support or universal camera compatibility.
+
+As of 25 November, overlay functionality, opacity, localisation, normal lifecycle and injected shutdown failures have been validated on the reference Oppo. User-guide overlay and privacy drafts are in place; final sustained recording, external microphone, French recognition, orientation, screen-lock and release-build qualification remain open. Review navigation and screenshots after #41 and complete the publication privacy review under #18. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
 
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)

@@ -21,7 +21,7 @@ script-language metadata. See [Preparing scripts](preparing-scripts.md).
 
 ## 2. Choose the script
 
-Open the **Script** tab and choose your teleprompter script. See
+Choose your teleprompter script from the opening screen. See
 [Recommended locations for teleprompter script files](preparing-scripts.md#recommended-locations-for-teleprompter-script-files)
 for suggested folders on each platform.
 
@@ -33,15 +33,17 @@ you to the same location.
 
 ## 3. Open the teleprompter
 
-Switch to the **Teleprompter** tab.
+After choosing a script, the teleprompter opens automatically. Allow microphone
+access and wait for required model downloads and preparation. Recognition starts
+when ready.
 
-Before starting, you can adjust the display to suit your camera position and
+Tap the running script to open the display menu. You can adjust the display to suit your camera position and
 reading distance. Useful first adjustments are text size, spoken-text width and
 mirror mode if you are using a physical reflective teleprompter.
 
 You can also enable **Show current word** if you want a subtle underline showing
 the application's current spoken-word position. This indicator is optional and
-is off by default.
+is on by default.
 
 <!-- Screenshot to add: images/teleprompter-paused.png -->
 
@@ -70,7 +72,8 @@ and that the microphone is powered and unmuted. See
 
 ## 4. Start speaking
 
-Start the teleprompter and speak the words in the script naturally.
+Once recognition is ready, dismiss any open display menu and speak the words in
+the script naturally.
 
 The application listens to your speech and advances its position through the
 script. The display follows your progress smoothly. If **Show current word** is
@@ -83,8 +86,7 @@ You do not need to maintain a predetermined speaking rate.
 ## 5. Pause when necessary
 
 While the teleprompter is running, tap the teleprompter display. This pauses
-speech following and brings back the application and teleprompter controls.
-Controls remain visible while the teleprompter is paused.
+speech following and opens the display menu. The menu remains open until dismissed.
 
 ## 6. Reposition if necessary
 
@@ -96,15 +98,12 @@ When scrolling settles, Auto Teleprompter selects a spoken word near the centre
 of the display, makes that the new speech-following position, and resumes
 recognition automatically.
 
-When paused, you can still use the transport controls to jump to the beginning,
-seek to a different point in the script, or jump to the end. This is useful for
-making larger moves through a long script.
+For a larger move, swipe or flick through the running script before continuing.
 
 ## 7. Resume after a pause
 
-If you paused by tapping the display, use the central start/resume control when
-you are ready. The teleprompter resumes from the current script position and
-returns to the distraction-free running display.
+If you paused by opening the display menu, tap outside the menu to dismiss it
+and resume from the current script position.
 
 After swipe-to-reposition, no manual resume is required.
 
@@ -112,3 +111,10 @@ After swipe-to-reposition, no manual resume is required.
     For your first real recording, use a short script. This makes it easier to
     find a comfortable text size, width and camera-reading position before
     working with longer material.
+
+## Recording with the same Android phone
+
+For a supported Android device, you can place the speech-following script over
+another camera app. See [Recording with a phone camera](camera-overlay.md) for
+permissions, microphone requirements and the hide/restore workflow. Normal opaque
+presentation does not require overlay permission.

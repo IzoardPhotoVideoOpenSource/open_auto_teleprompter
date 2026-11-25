@@ -39,6 +39,15 @@ highlighted and controls hidden.
 Show the Settings screen, including application language and default
 teleprompter-script language.
 
+## Android overlay screenshots
+
+Capture on the tested Android phone rather than macOS. Show the activation
+control, Android overlay permission flow, transparent script above the camera
+preview, background opacity menu, and compact restore button. Use a non-sensitive
+sample script and camera scene. Retake navigation and display-menu screenshots
+after #41; the existing transport callouts above are historical and must not be
+used as final release references.
+
 ## Optional later screenshots
 
 Only add these if they materially improve the explanation:

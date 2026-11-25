@@ -11,7 +11,7 @@ the correct part of the script. Speech recognition stops temporarily while you
 scroll, then resumes automatically from a spoken word near the centre of the
 display.
 
-You can also pause and use the script-position control for a larger jump.
+For a larger jump, flick through the running script.
 
 ## The teleprompter recognises speech but does not advance with a French script
 
@@ -46,8 +46,7 @@ When scrolling settles, Auto Teleprompter selects a spoken word near the centre
 of the display and synchronizes the speech matcher to that position before
 recognition resumes automatically.
 
-For a large move through the script, you can instead tap to pause and use the
-transport controls.
+For a large move through the script, flick vertically before resuming reading.
 
 ## The script will not open
 
@@ -118,7 +117,35 @@ when the display is being viewed through reflective teleprompter glass.
 This is expected. The application-interface language and teleprompter-script
 language are independent.
 
+## The transparent overlay is unavailable or does not appear
+
+The overlay is optional and Android-only. The activation icon appears on
+supported devices once conventional recognition is running and the display menu
+is closed. If Android opens its special-access settings, allow **Display over
+other apps** for Auto Teleprompter, return to the app and try activation again.
+If the device or system policy does not support it, use conventional presentation.
+
+## The camera or teleprompter cannot use the microphone
+
+Disable audio capture in the camera app and ensure it releases the microphone.
+Some apps retain the microphone even when audio is disabled; such configurations
+are not supported. Hide the overlay to release its microphone, then restore it
+when ready. If necessary, close both apps and restart with camera audio disabled.
+Do not assume that an external microphone permits simultaneous audio capture by
+both apps. See [Recording with a phone camera](camera-overlay.md).
+
+## The overlay disappears unexpectedly
+
+Locking the screen, revoking overlay permission or returning to the normal app
+can close the overlay. If the app cannot confirm microphone shutdown, it may
+terminate as a last resort. Reopen it, select the script and reposition as
+needed. If Android still indicates microphone use, check which app is using it
+in the system privacy controls. Report repeated unexpected closures.
+
 ## A problem persists
 
 Record the platform, application version or build, what you expected, what
 actually happened, and the smallest script that reproduces the problem.
+
+Diagnostic logs can contain script words, recognition results and device details.
+Review and redact them before sharing. See [Privacy and permissions](privacy.md).
