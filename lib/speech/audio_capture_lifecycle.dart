@@ -28,7 +28,8 @@ class AudioCaptureLifecycle {
   }
 
   Future<void> stop() async {
-    // Do not clear uncertainty on an exception or while stop is pending.
+    // Even a stop attempted from idle must not acknowledge release on error.
+    _releaseUnconfirmed = true;
     await _input.stop();
     _releaseUnconfirmed = false;
   }

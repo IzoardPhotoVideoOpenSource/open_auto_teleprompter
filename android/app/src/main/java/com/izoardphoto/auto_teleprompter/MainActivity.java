@@ -110,11 +110,16 @@ public class MainActivity extends FlutterActivity {
                 result.success(capabilities);
             } else if ("requestStop".equals(call.method)) {
                 result.success(OverlayService.requestStopFor(this));
+            } else if ("beginSessionDisposal".equals(call.method)) {
+                result.success(OverlayService.beginSessionDisposalFor(this));
+            } else if ("completeSessionDisposal".equals(call.method)) {
+                OverlayService.completeSessionDisposalFor(this, Boolean.TRUE.equals(call.arguments));
+                result.success(null);
             } else if ("failClosed".equals(call.method)) {
                 Log.e("TP_OVERLAY", "event=fail_closed|reason=audio_release_unconfirmed");
                 android.os.Process.killProcess(android.os.Process.myPid());
             } else if ("start".equals(call.method)) {
-                if (!supportsOverlay() || !activityResumed) {
+                if (!supportsOverlay() || !activityResumed || OverlayService.hasSession()) {
                     result.success(false);
                     return;
                 }
@@ -139,8 +144,7 @@ public class MainActivity extends FlutterActivity {
 
     @Override
     public void cleanUpFlutterEngine(@NonNull FlutterEngine engine) {
-        OverlayService.hideFor(this);
-        stopService(new Intent(this, OverlayService.class));
+        OverlayService.engineCleaningUp(this);
         OverlayService.clearHost(this);
         if (overlayChannel != null) {
             overlayChannel.setMethodCallHandler(null);

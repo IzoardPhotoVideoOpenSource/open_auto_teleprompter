@@ -39,6 +39,19 @@ Future<void> start(AudioCaptureLifecycle capture) => capture.start(
 );
 
 void main() {
+  test('failed idle stop requires successful retry before starting', () async {
+    final input = _FaultInput()..failStop = true;
+    final capture = AudioCaptureLifecycle(input);
+    expect(capture.releaseUnconfirmed, isFalse);
+    await expectLater(capture.stop(), throwsStateError);
+    expect(capture.releaseUnconfirmed, isTrue);
+    await expectLater(start(capture), throwsA(isA<AudioInputException>()));
+    expect(input.starts, 0);
+    input.failStop = false;
+    await capture.stop();
+    expect(capture.releaseUnconfirmed, isFalse);
+  });
+
   test('failed stop retains uncertainty and prevents another start', () async {
     final input = _FaultInput();
     final capture = AudioCaptureLifecycle(input);

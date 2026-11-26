@@ -61,6 +61,8 @@ public class OverlayService extends Service {
     private boolean receiverRegistered;
     private enum Phase { NEW, READY, VISIBLE, COLLAPSING, COMPACT, EXPANDING, STOPPING }
     private Phase phase = Phase.NEW;
+    private boolean shutdownAcknowledged;
+    private boolean sessionDisposing;
     private static final long TRANSITION_TIMEOUT_MS = 10000;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable transitionTimeout = () -> {
@@ -134,6 +136,43 @@ public class OverlayService extends Service {
         return true;
     }
 
+    static boolean hasSession() {
+        return running != null;
+    }
+
+    // Widget disposal cannot keep a UI method handler alive: the next script
+    // may own that channel. Use explicit acknowledgements from the disposing
+    // session instead, retaining the native shutdown watchdog.
+    static boolean beginSessionDisposalFor(MainActivity activity) {
+        if (host != activity) return false;
+        if (running == null) {
+            // Cancel a foreground service start that has not been delivered.
+            activity.stopService(new Intent(activity, OverlayService.class));
+            return false;
+        }
+        running.sessionDisposing = true;
+        running.beginShutdown();
+        return true;
+    }
+
+    static void completeSessionDisposalFor(MainActivity activity, boolean released) {
+        if (host != activity || running == null || !running.sessionDisposing) return;
+        if (released) running.acknowledgeShutdown();
+        else running.failClosed("session_disposal_release_unconfirmed");
+    }
+
+    // Engine teardown cannot wait for a Dart reply. If the overlay still
+    // owns an unacknowledged session, fail closed rather than destroy its
+    // watchdog and foreground protection while capture may still be active.
+    static void engineCleaningUp(MainActivity activity) {
+        if (host != activity) return;
+        if (running != null && !running.shutdownAcknowledged) {
+            running.failClosed("engine_destroyed_before_release");
+            return;
+        }
+        activity.stopService(new Intent(activity, OverlayService.class));
+    }
+
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) requestHide();
@@ -144,10 +183,16 @@ public class OverlayService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && STOP.equals(intent.getAction())) {
-            requestHide();
+            if (phase == Phase.NEW) stopSelf();
+            else requestHide();
             return START_NOT_STICKY;
         }
         if (phase != Phase.NEW) return START_NOT_STICKY;
+        if (host == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        running = this;
         try {
             String language = intent == null ? "en" : intent.getStringExtra(EXTRA_LANGUAGE);
             Configuration configuration = new Configuration(getResources().getConfiguration());
@@ -194,7 +239,6 @@ public class OverlayService extends Service {
                 updateCompactOrientation();
             });
             orientation.start();
-            running = this;
             enterPhase(Phase.READY);
             handler.post(permissionCheck);
             Log.i(TAG, "event=service_ready");
@@ -465,7 +509,7 @@ public class OverlayService extends Service {
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 
-    private void requestHide() {
+    private void beginShutdown() {
         if (phase == Phase.STOPPING) return;
         enterPhase(Phase.STOPPING);
         stopOrientation();
@@ -473,19 +517,37 @@ public class OverlayService extends Service {
         removeCompact();
         detachRenderer();
         Log.i(TAG, "event=hidden");
+    }
+
+    private void acknowledgeShutdown() {
+        shutdownAcknowledged = true;
+        handler.removeCallbacks(transitionTimeout);
+        Log.i(TAG, "event=shutdown_acknowledged");
+        stopSelf();
+    }
+
+    private void requestHide() {
+        if (phase == Phase.STOPPING) return;
+        beginShutdown();
         // Ask Dart to stop audio before releasing foreground-service protection.
         if (flutterChannel != null) {
             flutterChannel.invokeMethod("stopped", null, new MethodChannel.Result() {
-                @Override public void success(Object result) { stopSelf(); }
+                @Override public void success(Object result) {
+                    if (sessionDisposing) return;
+                    if (Boolean.TRUE.equals(result)) acknowledgeShutdown();
+                    else failClosed("shutdown_not_acknowledged");
+                }
                 @Override public void error(String code, String message, Object details) {
+                    if (sessionDisposing) return;
                     Log.e(TAG, "event=stop_failed|code=" + code);
                     failClosed("shutdown_error");
                 }
-                @Override public void notImplemented() { failClosed("shutdown_not_implemented"); }
+                @Override public void notImplemented() {
+                    if (!sessionDisposing) failClosed("shutdown_not_implemented");
+                }
             });
         } else {
-            if (sessionEngine != null) failClosed("shutdown_channel_missing");
-            else stopSelf();
+            failClosed("shutdown_channel_missing");
         }
     }
 
@@ -499,6 +561,10 @@ public class OverlayService extends Service {
     }
 
     @Override public void onDestroy() {
+        if (running == this && !shutdownAcknowledged) {
+            failClosed("service_destroyed_before_release");
+            return;
+        }
         handler.removeCallbacksAndMessages(null);
         stopOrientation();
         removeCompact();
@@ -513,7 +579,6 @@ public class OverlayService extends Service {
             }
         }
         if (running == this) running = null;
-        if (phase != Phase.STOPPING && flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
         textContext = null;
         windows = null;
         overlayContext = null;

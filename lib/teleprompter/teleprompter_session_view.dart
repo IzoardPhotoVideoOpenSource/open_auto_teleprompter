@@ -179,7 +179,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   Future<void> _hideOverlayPresentation() async {
     if (_presentationState != TeleprompterPresentationState.overlayVisible) {
-      return;
+      throw PlatformException(code: 'INVALID_HIDE_STATE');
     }
     _resumeWhenStopped = false;
     _initialStartPending = false;
@@ -328,7 +328,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     super.initState();
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler((call) async {
-        if (!mounted) return null;
+        if (!mounted) {
+          throw PlatformException(code: 'SESSION_DISPOSED');
+        }
         if (call.method == 'activityVisible') {
           _handleNativeActivityVisibility(call.arguments == true);
         } else if (call.method == 'activated') {
@@ -338,6 +340,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           }
         } else if (call.method == 'stopped') {
           await _stopOverlayPresentation(nativeRequested: true);
+          return true;
         } else if (call.method == 'hidden') {
           await _hideOverlayPresentation();
         } else if (call.method == 'restored') {
@@ -413,22 +416,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   void dispose() {
     _overlayActivationTimeout?.cancel();
+    final disposingOverlay = _androidOverlay &&
+        _presentationState != TeleprompterPresentationState.normal;
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler(null);
-      if (_presentationState != TeleprompterPresentationState.normal) {
-        unawaited(_overlayChannel.invokeMethod<void>('stop').catchError(
-          (Object error) {
-            _logger.warning('TP_OVERLAY|event=dispose_failed|error=$error');
-          },
-        ));
-      }
     }
+    _velocityController.stop();
+    _resumeWhenStopped = false;
+    _initialStartPending = false;
     _appLifecycleListener.dispose();
 
     WakelockPlus.disable();
 
     unawaited(
-      _speechEngine.dispose().catchError((Object error, StackTrace trace) {
+      (disposingOverlay ? _disposeOverlaySession() : _speechEngine.dispose())
+          .catchError((Object error, StackTrace trace) {
         _logger.warning('TP_AUDIO|event=dispose_failed|error=$error');
       }),
     );
@@ -438,6 +440,30 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     super.dispose();
+  }
+
+  // The native service hides immediately and retains its watchdog until this
+  // disposed session explicitly confirms microphone release. Do not touch
+  // widget state or the channel handler after disposal.
+  Future<void> _disposeOverlaySession() async {
+    var released = false;
+    try {
+      await _overlayChannel.invokeMethod<bool>('beginSessionDisposal');
+      released = await _speechEngine.stopRecognitionConfirmed()
+          .timeout(const Duration(seconds: 10));
+      if (!released) {
+        await _overlayChannel.invokeMethod<void>('failClosed');
+        return;
+      }
+      await _overlayChannel.invokeMethod<void>('completeSessionDisposal', true);
+    } catch (error) {
+      _logger.warning('TP_OVERLAY|event=dispose_failed|error=$error');
+      if (!released) {
+        await _overlayChannel.invokeMethod<void>('failClosed');
+      }
+    } finally {
+      await _speechEngine.dispose();
+    }
   }
 
   // ==========================================================================
