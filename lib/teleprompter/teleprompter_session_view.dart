@@ -264,8 +264,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (!nativeRequested && !_presentationState.hasOverlay) return;
     if (!nativeRequested) {
       try {
-        if (await _overlayChannel.invokeMethod<bool>('requestStop') == true)
+        if (await _overlayChannel.invokeMethod<bool>('requestStop') == true) {
           return;
+        }
       } on PlatformException catch (error) {
         _logger.warning('TP_OVERLAY|event=request_stop_failed|error=$error');
       } on MissingPluginException {
@@ -1277,8 +1278,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
-        if (_presentationState.hasOverlay)
+        if (_presentationState.hasOverlay) {
           unawaited(_stopOverlayPresentation());
+        }
         _resumeWhenStopped = false;
         _velocityController.stop();
         _followDiagnosticsClock.stop();

@@ -631,8 +631,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       _enqueueLifecycle(() => _stopRecognitionInternal());
 
   Future<bool> _stopRecognitionInternal({bool emitStopped = true}) async {
-    if (!_listening && _stream == null && !_audioCapture.releaseUnconfirmed)
+    if (!_listening && _stream == null && !_audioCapture.releaseUnconfirmed) {
       return true;
+    }
 
     _listening = false;
 
