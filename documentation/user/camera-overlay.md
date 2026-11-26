@@ -10,10 +10,12 @@ and camera settings; Auto Teleprompter does not record video.
 
 The reference configuration tested during development is Blackmagic Camera on
 an Oppo Find X9 Pro (CPH2791), using the phone microphone for English speech
-following. The overlay was absent from recorded footage in the initial
-experiment. Portrait and both landscape directions have been validated on the
-Oppo in development testing. Final sustained recording, external microphone,
-French, release-build and rotating-foreground-app qualification is still pending.
+following. The maintainer confirmed that the overlay was absent from recorded footage during
+both the initial experiment and a longer recording rehearsal. Portrait and both
+landscape directions, English and French speech following, and a release build
+were tested on the reference phone. Overlay operation was also exercised above
+OpenCine and the Android home screen. These are reference-device observations,
+not a guarantee of compatibility with other devices or camera apps.
 
 The overlay is Android-only, on devices where the application and Android
 permit it. It is not available on iOS. Conventional opaque presentation remains
@@ -51,9 +53,11 @@ to be used as a teleprompter above a camera preview or a remote-camera
 controller. The script reflows between portrait and landscape using the same
 reading layout as conventional presentation. The overlay briefly fades almost
 completely out during a resize to avoid showing stretched text. Speech capture
-continues during rotation; hiding the overlay using its Hide control is a
-separate action that stops capture. Check orientation and controls on your
-device before recording.
+normally continues during rotation; hiding the overlay using its Hide control is a
+separate action that stops capture. If rotation interrupts manual scrolling,
+the gesture ends and recognition resumes, but the selected word may differ
+from the intended position. Finish the gesture before rotating, or reposition
+again afterwards. Check orientation and controls on your device before recording.
 
 ## Adjust the display
 
@@ -93,8 +97,9 @@ these recordings. Check the transmitter's own instructions and verify the
 complete recording workflow before an important take.
 
 The external microphone configurations listed in [Getting started](getting-started.md#microphones-on-android)
-were tested for conventional recognition; they are not yet a verified overlay
-compatibility matrix.
+were tested for conventional recognition. RØDE Wireless PRO connected by USB
+was also tested with the overlay, including hide and restore. Other external
+microphones are not implied to be overlay-qualified.
 
 ## Permissions and troubleshooting
 
