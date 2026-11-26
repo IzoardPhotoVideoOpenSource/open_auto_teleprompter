@@ -78,7 +78,9 @@ final class OverlayOrientation {
         int systemTurns = displayTurns();
         // Sensor angles and Android display rotations use opposite directions.
         if (!sensor.canDetectOrientation()) physicalTurns = (4 - systemTurns) % 4;
-        int next = (physicalTurns + systemTurns) % 4;
+        // View rotation is clockwise in screen coordinates, the inverse
+        // of the combined sensor/display orientation convention.
+        int next = (8 - physicalTurns - systemTurns) % 4;
         if (next == relativeTurns) return;
         relativeTurns = next;
         Log.i("TP_ORIENTATION", "host=adapter|physical_deg=" + physicalTurns * 90 +

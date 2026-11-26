@@ -1,6 +1,9 @@
 package com.izoardphoto.auto_teleprompter;
 
 import android.content.Context;
+import android.graphics.SurfaceTexture;
+import android.view.TextureView;
+import android.view.MotionEvent;
 import android.util.Log;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -11,6 +14,11 @@ import android.widget.FrameLayout;
 final class OverlayOrientationLayout extends ViewGroup {
     private final FrameLayout content;
     private int quarterTurns;
+    private boolean resizing;
+    private boolean layoutReady;
+    private long previousTimestamp;
+    private TextureView texture;
+    private final Runnable resizeTimeout = () -> finishResize("timeout");
 
     OverlayOrientationLayout(Context context) {
         super(context);
@@ -20,8 +28,68 @@ final class OverlayOrientationLayout extends ViewGroup {
 
     FrameLayout content() { return content; }
 
+    // Preserve Flutter's listener; it owns the surface lifecycle. Observe
+    // updates after forwarding its notifications, never replace its logic.
+    void observeTexture(TextureView view) {
+        texture = view;
+        TextureView.SurfaceTextureListener original = view.getSurfaceTextureListener();
+        if (original == null) throw new IllegalStateException("Missing Flutter texture listener");
+        view.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture surface, int w, int h) {
+                original.onSurfaceTextureAvailable(surface, w, h);
+            }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture surface, int w, int h) {
+                original.onSurfaceTextureSizeChanged(surface, w, h);
+            }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture surface) {
+                return original.onSurfaceTextureDestroyed(surface);
+            }
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture surface) {
+                original.onSurfaceTextureUpdated(surface);
+                if (resizing && layoutReady && surface.getTimestamp() != previousTimestamp) {
+                    finishResize("texture_updated");
+                }
+            }
+        });
+    }
+
+    private void beginResize() {
+        if (texture == null || !texture.isAvailable()) return;
+        SurfaceTexture surface = texture.getSurfaceTexture();
+        if (surface == null) return;
+        previousTimestamp = surface.getTimestamp();
+        resizing = true;
+        layoutReady = false;
+        // Keep the texture composited so it can acquire fresh buffers; a
+        // completely transparent or invisible view may stop texture updates.
+        content.setAlpha(0.01f);
+        removeCallbacks(resizeTimeout);
+        postDelayed(resizeTimeout, 500);
+        Log.i("TP_ORIENTATION", "host=adapter_layout|event=resize_begin");
+    }
+
+    private void finishResize(String reason) {
+        if (!resizing) return;
+        resizing = false;
+        layoutReady = false;
+        removeCallbacks(resizeTimeout);
+        content.setAlpha(1f);
+        Log.i("TP_ORIENTATION", "host=adapter_layout|event=resize_reveal|reason=" + reason);
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        finishResize("detached");
+        super.onDetachedFromWindow();
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        if (resizing) return true;
+        return super.dispatchTouchEvent(event);
+    }
+
     void setQuarterTurns(int turns) {
         if (quarterTurns == turns) return;
+        if (quarterTurns % 2 != turns % 2) beginResize();
         quarterTurns = turns;
         requestLayout();
     }
@@ -30,6 +98,11 @@ final class OverlayOrientationLayout extends ViewGroup {
         int width = MeasureSpec.getSize(widthSpec);
         int height = MeasureSpec.getSize(heightSpec);
         boolean swap = quarterTurns % 2 != 0;
+        int targetWidth = swap ? height : width;
+        int targetHeight = swap ? width : height;
+        if (content.getWidth() > 0 && content.getHeight() > 0 &&
+            (content.getWidth() != targetWidth || content.getHeight() != targetHeight) &&
+            !resizing) beginResize();
         content.measure(
             MeasureSpec.makeMeasureSpec(swap ? height : width, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(swap ? width : height, MeasureSpec.EXACTLY));
@@ -47,6 +120,7 @@ final class OverlayOrientationLayout extends ViewGroup {
         content.setTranslationX((width - contentWidth) / 2f);
         content.setTranslationY((height - contentHeight) / 2f);
         content.setRotation(quarterTurns * 90f);
+        if (resizing) layoutReady = true;
         Log.i("TP_ORIENTATION", "host=adapter_layout|window=" + width + "x" + height +
             "|content=" + contentWidth + "x" + contentHeight +
             "|relative_deg=" + quarterTurns * 90);

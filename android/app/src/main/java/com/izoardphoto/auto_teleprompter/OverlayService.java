@@ -229,6 +229,7 @@ public class OverlayService extends Service {
             panel.setBackgroundColor(Color.TRANSPARENT);
             FlutterTextureView texture = new FlutterTextureView(overlayContext);
             texture.setOpaque(false);
+            panel.observeTexture(texture);
             flutterView = new FlutterView(overlayContext, texture) {
                 @Override protected void onConfigurationChanged(Configuration configuration) {
                     super.onConfigurationChanged(configuration);
