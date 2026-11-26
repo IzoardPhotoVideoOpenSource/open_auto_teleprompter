@@ -193,6 +193,15 @@ public class OverlayService extends Service {
         return START_NOT_STICKY;
     }
 
+    @Override public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        OrientationDiagnostics.log("overlay_service", "configuration_changed", this, panel);
+        if (flutterView != null) {
+            OrientationDiagnostics.log("overlay_flutter", "service_configuration_changed",
+                flutterView.getContext(), flutterView);
+        }
+    }
+
     private boolean attachRenderer(MainActivity activity, FlutterEngine existingEngine) {
         if (!permissionsAvailable()) return false;
         if (attached) return true;
@@ -202,10 +211,30 @@ public class OverlayService extends Service {
             panel.setBackgroundColor(Color.TRANSPARENT);
             FlutterTextureView texture = new FlutterTextureView(activity);
             texture.setOpaque(false);
-            flutterView = new FlutterView(activity, texture);
+            flutterView = new FlutterView(activity, texture) {
+                @Override protected void onConfigurationChanged(Configuration configuration) {
+                    super.onConfigurationChanged(configuration);
+                    OrientationDiagnostics.log("overlay_flutter", "configuration_changed",
+                        getContext(), this);
+                }
+
+                @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+                    super.onSizeChanged(w, h, oldw, oldh);
+                    OrientationDiagnostics.log("overlay_flutter", "size_changed",
+                        getContext(), this);
+                }
+            };
+            panel.addOnLayoutChangeListener((view, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+                if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                    OrientationDiagnostics.log("overlay_window", "layout", this, view);
+                }
+            });
             flutterView.addOnFirstFrameRenderedListener(new FlutterUiDisplayListener() {
                 @Override public void onFlutterUiDisplayed() {
                     Log.i(TAG, "event=first_flutter_frame");
+                    OrientationDiagnostics.log("overlay_flutter", "first_frame",
+                        activity, flutterView);
                 }
                 @Override public void onFlutterUiNoLongerDisplayed() {}
             });
@@ -226,6 +255,8 @@ public class OverlayService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                     WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
                 PixelFormat.TRANSLUCENT);
+            OrientationDiagnostics.log("overlay_service", "before_add_window", this, panel);
+            OrientationDiagnostics.log("overlay_flutter", "before_add_window", activity, flutterView);
             windows.addView(panel, params);
             attached = true;
             // Mark ownership before attachment so partial failures are cleaned up.

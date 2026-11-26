@@ -1,6 +1,7 @@
 package com.izoardphoto.auto_teleprompter;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -28,10 +29,18 @@ public class MainActivity extends FlutterActivity {
         Log.i("TP_OVERLAY", "event=activity_visibility|visible=" + visible);
     }
 
+    @Override public void onConfigurationChanged(@NonNull Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        OrientationDiagnostics.log("activity", "configuration_changed", this,
+            findViewById(FLUTTER_VIEW_ID));
+    }
+
     @Override protected void onResume() {
         super.onResume();
         activityResumed = true;
         reportActivityVisibility(true);
+        OrientationDiagnostics.log("activity", "resumed", this,
+            findViewById(FLUTTER_VIEW_ID));
     }
 
     @Override protected void onPause() {
@@ -49,6 +58,7 @@ public class MainActivity extends FlutterActivity {
             OverlayService.hideFor(this);
             return;
         }
+        OrientationDiagnostics.log("activity", "before_overlay_transfer", this, original);
         original.detachFromFlutterEngine();
         activityViewDetached = true;
         if (!OverlayService.attachFor(this, overlayEngine)) {
@@ -63,6 +73,7 @@ public class MainActivity extends FlutterActivity {
         FlutterView original = findViewById(FLUTTER_VIEW_ID);
         if (original != null && overlayEngine != null) {
             original.attachToFlutterEngine(overlayEngine);
+            OrientationDiagnostics.log("activity", "renderer_restored", this, original);
             Log.i("TP_OVERLAY", "event=activity_renderer_restored");
         }
         activityViewDetached = false;
@@ -82,6 +93,14 @@ public class MainActivity extends FlutterActivity {
             engine.getDartExecutor().getBinaryMessenger(), "auto_teleprompter/overlay");
         overlayEngine = engine;
         overlayChannel = channel;
+        // Log actual normal FlutterView bounds when they change, without altering layout.
+        getWindow().getDecorView().addOnLayoutChangeListener((view, left, top, right, bottom,
+            oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                OrientationDiagnostics.log("activity", "window_layout", this,
+                    findViewById(FLUTTER_VIEW_ID));
+            }
+        });
         OverlayService.setHost(this, channel);
         channel.setMethodCallHandler((call, result) -> {
             Intent service = new Intent(this, OverlayService.class);

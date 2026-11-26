@@ -134,6 +134,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
+  Size _lastOrientationDiagnosticSize = Size.zero;
 
   late final ScrollController _scrollController = ScrollController(
     onAttach: _handleScrollPositionAttach,
@@ -1375,6 +1376,15 @@ class _TeleprompterViewState extends State<TeleprompterView>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final size = constraints.biggest;
+        if (size != _lastOrientationDiagnosticSize) {
+          _lastOrientationDiagnosticSize = size;
+          _logger.fine(
+            'TP_ORIENTATION|host=dart|event=layout'
+            '|width=${size.width}|height=${size.height}'
+            '|orientation=${size.width > size.height ? "landscape" : "portrait"}',
+          );
+        }
         // Preserve top padding at startup, and enough room at the end for
         // the final spoken word to reach the 30% reading row.
         final topPadding = constraints.maxHeight * 0.40;
