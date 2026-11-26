@@ -19,9 +19,8 @@ public class MainActivity extends FlutterActivity {
     private MethodChannel overlayChannel;
 
     private boolean supportsOverlay() {
-        return Build.VERSION.SDK_INT >= 26 &&
-            !(Build.VERSION.SDK_INT >= 29 &&
-                getSystemService(android.app.ActivityManager.class).isLowRamDevice());
+        return Build.VERSION.SDK_INT >= 30 &&
+            !getSystemService(android.app.ActivityManager.class).isLowRamDevice();
     }
 
     private void reportActivityVisibility(boolean visible) {

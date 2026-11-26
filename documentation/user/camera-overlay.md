@@ -16,9 +16,8 @@ and release-build qualification is still pending.
 
 The overlay is Android-only, on devices where the application and Android
 permit it. It is not available on iOS. Conventional opaque presentation remains
-the default. Android API 26 or later is required by the overlay host; additional
-device restrictions apply (the current app excludes low-RAM devices on Android
-10 or later). This is not a guarantee of compatibility with every Android
+the default. Android 11 (API 30) or later is required by the overlay host;
+additional device restrictions apply (the current app excludes low-RAM devices). This is not a guarantee of compatibility with every Android
 version or device.
 
 **The camera app must disable audio capture and actually release the microphone.**

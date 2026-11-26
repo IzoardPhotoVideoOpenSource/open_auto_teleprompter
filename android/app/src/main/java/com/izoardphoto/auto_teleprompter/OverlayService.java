@@ -167,11 +167,11 @@ public class OverlayService extends Service {
                     Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
                     label(R.string.overlay_stop), stop).build())
                 .build();
-            if (Build.VERSION.SDK_INT >= 30) {
-                startForeground(42, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
-            } else {
-                startForeground(42, notification);
+            if (Build.VERSION.SDK_INT < 30) {
+                stopSelf();
+                return START_NOT_STICKY;
             }
+            startForeground(42, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             if (!permissionsAvailable()) {
                 requestHide();
                 return START_NOT_STICKY;
@@ -181,16 +181,11 @@ public class OverlayService extends Service {
             receiverRegistered = true;
             // Use a display-associated window context rather than the stopped
             // Activity or an application-wide service configuration.
-            if (Build.VERSION.SDK_INT >= 30) {
-                DisplayManager displays = getSystemService(DisplayManager.class);
-                Display display = displays.getDisplay(Display.DEFAULT_DISPLAY);
-                if (display == null) throw new IllegalStateException("No primary display");
-                overlayContext = createDisplayContext(display).createWindowContext(
-                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
-            } else {
-                // Preserve the existing pre-Android 11 window host.
-                overlayContext = this;
-            }
+            DisplayManager displays = getSystemService(DisplayManager.class);
+            Display display = displays.getDisplay(Display.DEFAULT_DISPLAY);
+            if (display == null) throw new IllegalStateException("No primary display");
+            overlayContext = createDisplayContext(display).createWindowContext(
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
             windows = overlayContext.getSystemService(WindowManager.class);
             OrientationDiagnostics.log("overlay_context", "created", overlayContext, null);
             running = this;
