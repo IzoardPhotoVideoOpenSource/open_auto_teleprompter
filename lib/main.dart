@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/auto_teleprompter_app.dart';
 import 'logging/logging_config.dart';
 import 'settings/application_settings.dart';
+import 'settings/teleprompter_display_settings.dart';
 
 // ============================================================================
 // main
@@ -31,9 +32,17 @@ Future<void> main() async {
     applicationLocalePreference = ApplicationLocalePreference.systemDefault;
   }
 
+  var displayPreferences = const TeleprompterDisplayPreferences();
+  try {
+    displayPreferences = await TeleprompterDisplaySettings().load();
+  } catch (_) {
+    // Use safe defaults if stored display preferences cannot be read.
+  }
+
   runApp(
     AutoTeleprompterApp(
       initialApplicationLocalePreference: applicationLocalePreference,
+      initialDisplayPreferences: displayPreferences,
     ),
   );
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../home/home_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../settings/application_settings.dart';
+import '../settings/teleprompter_display_settings.dart';
 
 // ============================================================================
 // AutoTeleprompterApp
@@ -21,8 +22,11 @@ import '../settings/application_settings.dart';
 class AutoTeleprompterApp extends StatefulWidget {
   final ApplicationLocalePreference initialApplicationLocalePreference;
 
+  final TeleprompterDisplayPreferences initialDisplayPreferences;
+
   const AutoTeleprompterApp({
     super.key,
+    this.initialDisplayPreferences = const TeleprompterDisplayPreferences(),
     this.initialApplicationLocalePreference =
         ApplicationLocalePreference.systemDefault,
   });
@@ -126,6 +130,7 @@ class _AutoTeleprompterAppState extends State<AutoTeleprompterApp> {
         useMaterial3: true,
       ),
       home: HomeScreen(
+        initialDisplayPreferences: widget.initialDisplayPreferences,
         applicationLocalePreference: _applicationLocalePreference,
         onApplicationLocalePreferenceChanged:
             _handleApplicationLocalePreferenceChanged,

@@ -45,6 +45,9 @@ class TeleprompterSessionView extends StatefulWidget {
   final VoidCallback onChangeTeleprompterScript;
 
   final VoidCallback onOpenSettings;
+  final TeleprompterDisplayPreferences displayPreferences;
+  final ValueChanged<TeleprompterDisplayPreferences> onDisplayPreferencesChanged;
+  final VoidCallback onSaveDisplayPreferences;
 
   const TeleprompterSessionView({
     super.key,
@@ -52,6 +55,9 @@ class TeleprompterSessionView extends StatefulWidget {
     required this.teleprompterScriptLanguageTag,
     required this.onChangeTeleprompterScript,
     required this.onOpenSettings,
+    required this.displayPreferences,
+    required this.onDisplayPreferencesChanged,
+    required this.onSaveDisplayPreferences,
   });
 
   @override
@@ -97,9 +103,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   late final SherpaSpeechEngine _speechEngine;
 
   late final AppLifecycleListener _appLifecycleListener;
-
-  final TeleprompterDisplaySettings _teleprompterDisplaySettings =
-      TeleprompterDisplaySettings();
 
   // These subscriptions are created during initState and all cancelled
   // during dispose. An initially empty collection avoids nullable fields.
@@ -323,8 +326,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _positionStallReported = false;
   static const int _positionStallThresholdMs = 1500;
 
-  TeleprompterDisplayPreferences _displayPreferences =
-      const TeleprompterDisplayPreferences();
+  TeleprompterDisplayPreferences get _displayPreferences => widget.displayPreferences;
 
   String _statusMessage = '';
 
@@ -421,7 +423,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     );
 
     if (_androidOverlay) unawaited(_loadOverlayCapabilities());
-    unawaited(_loadDisplayPreferences());
 
     unawaited(_checkModelInstallation());
   }
@@ -562,123 +563,26 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     unawaited(_startRecognition());
   }
 
-  // ==========================================================================
-  // _loadDisplayPreferences
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Loads the user's persistent teleprompter presentation preferences.
-  //
-  // ==========================================================================
-  Future<void> _loadDisplayPreferences() async {
-    try {
-      final displayPreferences = await _teleprompterDisplaySettings.load();
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _displayPreferences = displayPreferences;
-        _teleprompterPositionRequestId++;
-      });
-    } catch (_) {
-      // Keep safe in-memory defaults if preferences cannot be read.
-    }
-  }
-
-  // ==========================================================================
-  // _updateFontSize
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Applies a font-size change immediately while paused.
-  //
-  // ==========================================================================
   void _updateFontSize(double fontSize) {
-    setState(() {
-      _displayPreferences = _displayPreferences.copyWith(fontSize: fontSize);
-    });
+    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(fontSize: fontSize));
   }
 
-  // ==========================================================================
-  // _updateTextWidthFraction
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Applies a text-width change immediately while paused.
-  //
-  // ==========================================================================
   void _updateTextWidthFraction(double textWidthFraction) {
-    setState(() {
-      _displayPreferences = _displayPreferences.copyWith(
-        textWidthFraction: textWidthFraction,
-      );
-    });
+    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(textWidthFraction: textWidthFraction));
   }
 
-  // ==========================================================================
-  // _updateMirrorText
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Applies horizontal mirroring and persists it immediately.
-  //
-  // ==========================================================================
   void _updateOverlayBackgroundOpacity(double opacity) {
-    setState(() {
-      _displayPreferences = _displayPreferences.copyWith(
-        overlayBackgroundOpacity: opacity,
-      );
-    });
+    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(overlayBackgroundOpacity: opacity));
   }
 
   void _updateMirrorText(bool mirrorText) {
-    setState(() {
-      _displayPreferences = _displayPreferences.copyWith(
-        mirrorText: mirrorText,
-      );
-    });
-
-    unawaited(_saveDisplayPreferences());
+    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(mirrorText: mirrorText));
+    widget.onSaveDisplayPreferences();
   }
 
-  // ==========================================================================
-  // _updateShowCurrentWordIndicator
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Shows or hides the optional visual indicator for the recognizer's current
-  //   spoken-word position and persists the choice immediately.
-  //
-  // ==========================================================================
   void _updateShowCurrentWordIndicator(bool showCurrentWordIndicator) {
-    setState(() {
-      _displayPreferences = _displayPreferences.copyWith(
-        showCurrentWordIndicator: showCurrentWordIndicator,
-      );
-    });
-
-    unawaited(_saveDisplayPreferences());
-  }
-
-  // ==========================================================================
-  // _saveDisplayPreferences
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Persists the current teleprompter presentation preferences.
-  //
-  //   Slider movement updates the UI continuously, but persistence is deferred
-  //   until the drag ends so SharedPreferences is not written on every frame.
-  //
-  // ==========================================================================
-  Future<void> _saveDisplayPreferences() async {
-    try {
-      await _teleprompterDisplaySettings.save(_displayPreferences);
-    } catch (_) {
-      // Display settings are non-critical. Keep current in-memory values.
-    }
+    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(showCurrentWordIndicator: showCurrentWordIndicator));
+    widget.onSaveDisplayPreferences();
   }
 
   // ==========================================================================
@@ -1647,7 +1551,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                 _displayPreferences.overlayBackgroundOpacity,
             onOverlayBackgroundOpacityChanged: _updateOverlayBackgroundOpacity,
             onOverlayBackgroundOpacityChangeEnd: (_) {
-              unawaited(_saveDisplayPreferences());
+              widget.onSaveDisplayPreferences();
             },
             onChangeTeleprompterScript: widget.onChangeTeleprompterScript,
             onOpenSettings: widget.onOpenSettings,
@@ -1661,11 +1565,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                 _displayPreferences.showCurrentWordIndicator,
             onFontSizeChanged: _updateFontSize,
             onFontSizeChangeEnd: (_) {
-              unawaited(_saveDisplayPreferences());
+              widget.onSaveDisplayPreferences();
             },
             onTextWidthFractionChanged: _updateTextWidthFraction,
             onTextWidthFractionChangeEnd: (_) {
-              unawaited(_saveDisplayPreferences());
+              widget.onSaveDisplayPreferences();
             },
             onMirrorTextChanged: _updateMirrorText,
             onShowCurrentWordIndicatorChanged: _updateShowCurrentWordIndicator,
