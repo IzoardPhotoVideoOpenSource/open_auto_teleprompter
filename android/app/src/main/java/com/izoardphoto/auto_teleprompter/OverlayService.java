@@ -166,9 +166,17 @@ public class OverlayService extends Service {
     // watchdog and foreground protection while capture may still be active.
     static void engineCleaningUp(MainActivity activity) {
         if (host != activity) return;
-        if (running != null && !running.shutdownAcknowledged) {
-            running.failClosed("engine_destroyed_before_release");
-            return;
+        if (running != null) {
+            if (running.phase == Phase.COMPACT) {
+                // COMPACT is reached only after the hidden acknowledgement.
+                // Disable restoration synchronously before destroying the engine.
+                running.beginShutdown();
+                running.acknowledgeShutdown();
+                Log.i(TAG, "event=engine_cleanup_from_compact");
+            } else if (!running.shutdownAcknowledged) {
+                running.failClosed("engine_destroyed_before_release");
+                return;
+            }
         }
         activity.stopService(new Intent(activity, OverlayService.class));
     }
@@ -391,6 +399,10 @@ public class OverlayService extends Service {
             flutterChannel.invokeMethod("hidden", null, new MethodChannel.Result() {
                 @Override public void success(Object result) {
                     if (phase != Phase.COLLAPSING || !compact) return;
+                    if (!Boolean.TRUE.equals(result)) {
+                        requestHide();
+                        return;
+                    }
                     enterPhase(Phase.COMPACT);
                     restoreButton.setEnabled(true);
                     updateNotification(false);

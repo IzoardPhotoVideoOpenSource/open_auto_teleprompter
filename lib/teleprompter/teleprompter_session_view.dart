@@ -343,6 +343,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           return true;
         } else if (call.method == 'hidden') {
           await _hideOverlayPresentation();
+          return true;
         } else if (call.method == 'restored') {
           return await _restoreOverlayPresentation();
         }
