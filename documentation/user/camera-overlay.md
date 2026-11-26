@@ -11,8 +11,9 @@ and camera settings; Auto Teleprompter does not record video.
 The reference configuration tested during development is Blackmagic Camera on
 an Oppo Find X9 Pro (CPH2791), using the phone microphone for English speech
 following. The overlay was absent from recorded footage in the initial
-experiment. Final sustained recording, external microphone, French, orientation
-and release-build qualification is still pending.
+experiment. Portrait and both landscape directions have been validated on the
+Oppo in development testing. Final sustained recording, external microphone,
+French, release-build and rotating-foreground-app qualification is still pending.
 
 The overlay is Android-only, on devices where the application and Android
 permit it. It is not available on iOS. Conventional opaque presentation remains
@@ -41,6 +42,18 @@ short test recording before relying on a particular camera configuration.
 
 The overlay is a full-screen reading surface, not a movable or resizable window.
 It receives touch input while visible.
+
+## Phone orientation
+
+The overlay responds to physical phone rotation independently of the app
+underneath it, including apps that remain in portrait. This allows the phone
+to be used as a teleprompter above a camera preview or a remote-camera
+controller. The script reflows between portrait and landscape using the same
+reading layout as conventional presentation. The overlay briefly fades almost
+completely out during a resize to avoid showing stretched text. Speech capture
+continues during rotation; hiding the overlay using its Hide control is a
+separate action that stops capture. Check orientation and controls on your
+device before recording.
 
 ## Adjust the display
 
