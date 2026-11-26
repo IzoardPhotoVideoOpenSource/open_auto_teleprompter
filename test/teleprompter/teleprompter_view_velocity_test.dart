@@ -130,6 +130,82 @@ void main() {
     expect(scrollStarts, 1);
   });
 
+  testWidgets('cancelled drag during viewport rotation completes once', (
+    tester,
+  ) async {
+    var selectedWordIndex = 10;
+    var positionRequestId = 0;
+    var scrollStarts = 0;
+    var manualRepositioning = false;
+    await tester.binding.setSurfaceSize(const Size(400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => TeleprompterView(
+              teleprompterScriptDocument: document,
+              currentWordIndex: selectedWordIndex,
+              positionRequestId: positionRequestId,
+              fontSize: 30,
+              showCurrentWordIndicator: true,
+              manualScrollingEnabled: true,
+              manualRepositioning: manualRepositioning,
+              onManualScrollStart: () => setState(() {
+                scrollStarts++;
+                manualRepositioning = true;
+              }),
+              onManualScrollEnd: (wordIndex) => setState(() {
+                selectedWordIndex = wordIndex;
+                positionRequestId++;
+                manualRepositioning = false;
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final viewport = find.byType(SingleChildScrollView);
+    final gesture = await tester.startGesture(tester.getCenter(viewport));
+    await gesture.moveBy(const Offset(0, -50));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.moveBy(const Offset(0, -180));
+    await tester.pump();
+    expect(scrollStarts, 1);
+    expect(manualRepositioning, isTrue);
+    await gesture.cancel();
+    await tester.binding.setSurfaceSize(const Size(800, 400));
+    await tester.pumpAndSettle();
+    expect(positionRequestId, 1);
+    expect(manualRepositioning, isFalse);
+
+    final spokenText = find.descendant(
+      of: find.byType(TeleprompterView),
+      matching: find.byType(RichText),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(spokenText);
+    final start = words.take(selectedWordIndex).fold<int>(
+      0, (total, word) => total + word.length + 1,
+    );
+    final boxes = paragraph.getBoxesForSelection(TextSelection(
+      baseOffset: start,
+      extentOffset: start + words[selectedWordIndex].length,
+    ));
+    expect(boxes, isNotEmpty);
+    final centre = paragraph.localToGlobal(boxes.first.toRect().center);
+    final row = tester.getTopLeft(viewport).dy + tester.getSize(viewport).height * 0.30;
+    expect(centre.dy, closeTo(row, 5));
+
+    // A fresh gesture must still work after the cancellation.
+    await tester.drag(viewport, const Offset(0, -150));
+    await tester.pumpAndSettle();
+    expect(scrollStarts, 2);
+    expect(positionRequestId, 2);
+    expect(manualRepositioning, isFalse);
+  });
+
   testWidgets('backward reposition highlights its selected word', (
     tester,
   ) async {

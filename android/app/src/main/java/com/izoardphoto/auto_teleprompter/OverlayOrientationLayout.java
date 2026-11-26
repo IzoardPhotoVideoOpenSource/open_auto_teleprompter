@@ -16,6 +16,8 @@ final class OverlayOrientationLayout extends ViewGroup {
     private int quarterTurns;
     private boolean resizing;
     private boolean layoutReady;
+    private boolean discardTouchSequence;
+    private MotionEvent lastTouch;
     private long previousTimestamp;
     private TextureView texture;
     private final Runnable resizeTimeout = () -> finishResize("timeout");
@@ -57,6 +59,7 @@ final class OverlayOrientationLayout extends ViewGroup {
         if (texture == null || !texture.isAvailable()) return;
         SurfaceTexture surface = texture.getSurfaceTexture();
         if (surface == null) return;
+        cancelActiveTouch();
         previousTimestamp = surface.getTimestamp();
         resizing = true;
         layoutReady = false;
@@ -77,18 +80,55 @@ final class OverlayOrientationLayout extends ViewGroup {
         Log.i("TP_ORIENTATION", "host=adapter_layout|event=resize_reveal|reason=" + reason);
     }
 
+    private void clearLastTouch() {
+        if (lastTouch != null) {
+            lastTouch.recycle();
+            lastTouch = null;
+        }
+    }
+
+    private void cancelActiveTouch() {
+        if (lastTouch == null) return;
+        MotionEvent cancellation = MotionEvent.obtain(lastTouch);
+        clearLastTouch();
+        discardTouchSequence = true;
+        cancellation.setAction(MotionEvent.ACTION_CANCEL);
+        try {
+            // Dispatch through the original child transform before it changes.
+            super.dispatchTouchEvent(cancellation);
+            Log.i("TP_ORIENTATION", "host=adapter_layout|event=touch_cancelled_for_rotation");
+        } finally {
+            cancellation.recycle();
+        }
+    }
+
     @Override protected void onDetachedFromWindow() {
+        clearLastTouch();
+        discardTouchSequence = false;
         finishResize("detached");
         super.onDetachedFromWindow();
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
-        if (resizing) return true;
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            clearLastTouch();
+            discardTouchSequence = resizing;
+        }
+        if (resizing || discardTouchSequence) {
+            // Never deliver the tail of a cancelled gesture, even after reveal.
+            return true;
+        }
+        clearLastTouch();
+        if (action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL) {
+            lastTouch = MotionEvent.obtain(event);
+        }
         return super.dispatchTouchEvent(event);
     }
 
     void setQuarterTurns(int turns) {
         if (quarterTurns == turns) return;
+        cancelActiveTouch();
         if (quarterTurns % 2 != turns % 2) beginResize();
         quarterTurns = turns;
         requestLayout();
