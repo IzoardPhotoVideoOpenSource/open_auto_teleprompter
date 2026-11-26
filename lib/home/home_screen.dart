@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../language/teleprompter_script_language_resolver.dart';
@@ -44,6 +48,27 @@ class _HomeScreenState extends State<HomeScreen> {
   TeleprompterScriptSelection _teleprompterScriptSelection =
       const NoTeleprompterScriptSelected();
   bool _emptyMenuVisible = false;
+  bool _overlaySupported = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      unawaited(_loadOverlayCapability());
+    }
+  }
+
+  Future<void> _loadOverlayCapability() async {
+    try {
+      final capabilities = await const MethodChannel('auto_teleprompter/overlay')
+          .invokeMapMethod<String, bool>('capabilities');
+      if (mounted) setState(() => _overlaySupported = capabilities?['overlay'] == true);
+    } on PlatformException {
+      // Unsupported or unavailable native host: keep the conventional UI.
+    } on MissingPluginException {
+      // No native host on this platform.
+    }
+  }
   bool _loading = false;
   String _loadError = '';
 
@@ -272,6 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_emptyMenuVisible)
             ApplicationNavigationMenu(
               preferences: _displayPreferences,
+              showOverlayOpacity: _overlaySupported,
               menuLabel: MaterialLocalizations.of(context).openAppDrawerTooltip,
               displayLabel: strings.displayControlsTooltip,
               loadScriptLabel: strings.openScriptButton,

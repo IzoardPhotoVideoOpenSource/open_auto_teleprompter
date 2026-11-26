@@ -21,7 +21,6 @@ import '../speech/teleprompter_script_hotwords.dart';
 import '../settings/teleprompter_display_settings.dart';
 import '../widgets/application_navigation_menu.dart';
 import 'teleprompter_presentation_state.dart';
-import 'teleprompter_transport_overlay.dart';
 import 'teleprompter_view.dart';
 import 'teleprompter_velocity_controller.dart';
 
@@ -38,6 +37,8 @@ import 'teleprompter_velocity_controller.dart';
 //
 //
 // ============================================================================
+enum _OverlayLaunchIntent { none, afterRecognitionRestart }
+
 class TeleprompterSessionView extends StatefulWidget {
   final TeleprompterDocument teleprompterScriptDocument;
 
@@ -151,6 +152,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   // Bound activation even if the native service never acknowledges startup.
   Timer? _overlayActivationTimeout;
+  _OverlayLaunchIntent _overlayLaunchIntent = _OverlayLaunchIntent.none;
 
   Future<void> _loadOverlayCapabilities() async {
     final revision = _activityVisibilityRevision;
@@ -228,8 +230,18 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (!_appVisible) _handleAppHidden();
   }
 
+  void _requestOverlayFromMenu() {
+    if (!_controlsVisible || !_speechEngineReady || _manualRepositioning) return;
+    if (_overlaySupported && _appVisible &&
+        _presentationState == TeleprompterPresentationState.normal) {
+      _overlayLaunchIntent = _OverlayLaunchIntent.afterRecognitionRestart;
+    }
+    _dismissPresentationMenu();
+  }
+
   Future<void> _startOverlayPresentation() async {
     if (!_overlaySupported ||
+        _controlsVisible ||
         !_recognitionRunning ||
         _manualRepositioning ||
         _presentationState != TeleprompterPresentationState.normal ||
@@ -439,6 +451,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   void dispose() {
     _overlayActivationTimeout?.cancel();
+    _overlayLaunchIntent = _OverlayLaunchIntent.none;
     final disposingOverlay =
         _androidOverlay &&
         _presentationState != TeleprompterPresentationState.normal;
@@ -507,6 +520,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     unawaited(WakelockPlus.disable());
     if (_presentationState == TeleprompterPresentationState.normal) {
+      _overlayLaunchIntent = _OverlayLaunchIntent.none;
       _resumeWhenStopped = false;
       _initialStartPending = false;
       _velocityController.stop();
@@ -562,28 +576,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
 
     unawaited(_startRecognition());
-  }
-
-  void _updateFontSize(double fontSize) {
-    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(fontSize: fontSize));
-  }
-
-  void _updateTextWidthFraction(double textWidthFraction) {
-    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(textWidthFraction: textWidthFraction));
-  }
-
-  void _updateOverlayBackgroundOpacity(double opacity) {
-    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(overlayBackgroundOpacity: opacity));
-  }
-
-  void _updateMirrorText(bool mirrorText) {
-    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(mirrorText: mirrorText));
-    widget.onSaveDisplayPreferences();
-  }
-
-  void _updateShowCurrentWordIndicator(bool showCurrentWordIndicator) {
-    widget.onDisplayPreferencesChanged(_displayPreferences.copyWith(showCurrentWordIndicator: showCurrentWordIndicator));
-    widget.onSaveDisplayPreferences();
   }
 
   // ==========================================================================
@@ -915,28 +907,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     await _speechEngine.stopRecognition();
   }
 
-  // ==========================================================================
-  // _handleTeleprompterTap
-  // ==========================================================================
-  //
-  // Purpose:
-  //   Implements the teleprompter-specific interaction rule:
-  //
-  //     Native overlay taps still open the legacy menu during Stage 3.
-  //     Conventional presentation uses the explicit hamburger button.
-  //
-  //   Tapping outside that menu dismisses it and resumes the take.
-  //
-  // ==========================================================================
-  void _handleTeleprompterTap() {
-    if (_presentationState.hasOverlay &&
-        _recognitionRunning && !_manualRepositioning) {
-      _openPresentationMenu();
-    }
-  }
-
   void _openPresentationMenu() {
     if (!_recognitionRunning || _manualRepositioning || _controlsVisible) return;
+    _overlayLaunchIntent = _OverlayLaunchIntent.none;
     _resumeWhenStopped = false;
     setState(() => _controlsVisible = true);
     unawaited(_pauseRecognition());
@@ -1144,6 +1117,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _statusMessage = AppLocalizations.of(context).listening;
         });
+        if (_overlayLaunchIntent == _OverlayLaunchIntent.afterRecognitionRestart) {
+          _overlayLaunchIntent = _OverlayLaunchIntent.none;
+          unawaited(_startOverlayPresentation());
+        }
 
       case SpeechEventType.stopped:
         _velocityController.stop();
@@ -1186,6 +1163,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
+        _overlayLaunchIntent = _OverlayLaunchIntent.none;
         if (_presentationState.hasOverlay) {
           unawaited(_stopOverlayPresentation());
         }
@@ -1497,7 +1475,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           ),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _presentationState.hasOverlay ? _handleTeleprompterTap : null,
             child: TeleprompterView(
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
@@ -1531,7 +1508,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             ),
           ),
         ),
-        if (_presentationState == TeleprompterPresentationState.normal &&
+        if ((_presentationState == TeleprompterPresentationState.normal ||
+             _presentationState == TeleprompterPresentationState.overlayVisible) &&
             _modelInstalled && !_controlsVisible)
           Positioned(
             top: 0,
@@ -1546,26 +1524,15 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               ),
             ),
           ),
-        if (_overlaySupported &&
-            _presentationState == TeleprompterPresentationState.normal &&
-            _recognitionRunning &&
-            !_controlsVisible &&
-            !_manualRepositioning)
-          Positioned(
-            top: 0,
-            right: 0,
-            child: SafeArea(
-              child: IconButton(
-                tooltip: AppLocalizations.of(context).startOverlayTooltip,
-                onPressed: _startOverlayPresentation,
-                icon: const Icon(Icons.open_in_new),
-              ),
-            ),
-          ),
         if (!_modelInstalled) _buildModelControls(),
-        if (_modelInstalled && _controlsVisible && !_presentationState.hasOverlay)
+        if (_modelInstalled && _controlsVisible)
           ApplicationNavigationMenu(
             preferences: _displayPreferences,
+            showApplicationActions: _presentationState == TeleprompterPresentationState.normal,
+            showOverlayAction: _overlaySupported && _presentationState == TeleprompterPresentationState.normal,
+            overlayActionEnabled: _speechEngineReady && !_recognitionStarting && _appVisible,
+            dismissBeforeOverlayAction: true,
+            showOverlayOpacity: _overlaySupported,
             menuLabel: MaterialLocalizations.of(context).openAppDrawerTooltip,
             displayLabel: AppLocalizations.of(context).displayControlsTooltip,
             loadScriptLabel: AppLocalizations.of(context).openScriptButton,
@@ -1576,41 +1543,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             onDismiss: _dismissPresentationMenu,
             onLoadScript: widget.onChangeTeleprompterScript,
             onOpenSettings: widget.onOpenSettings,
-            onStartOverlay: () {},
+            onStartOverlay: _requestOverlayFromMenu,
             onPreferencesChanged: widget.onDisplayPreferencesChanged,
             onSavePreferences: widget.onSaveDisplayPreferences,
-          ),
-        if (_modelInstalled && _controlsVisible && _presentationState.hasOverlay)
-          TeleprompterTransportOverlay(
-            showApplicationActions: !_presentationState.hasOverlay,
-            showOverlayOpacity: _presentationState.hasOverlay,
-            overlayBackgroundOpacity:
-                _displayPreferences.overlayBackgroundOpacity,
-            onOverlayBackgroundOpacityChanged: _updateOverlayBackgroundOpacity,
-            onOverlayBackgroundOpacityChangeEnd: (_) {
-              widget.onSaveDisplayPreferences();
-            },
-            onChangeTeleprompterScript: widget.onChangeTeleprompterScript,
-            onOpenSettings: widget.onOpenSettings,
-            canDismiss: _speechEngineReady && !_recognitionStarting,
-            statusMessage: _statusMessage,
-            errorMessage: _errorMessage,
-            fontSize: _displayPreferences.fontSize,
-            textWidthFraction: _displayPreferences.textWidthFraction,
-            mirrorText: _displayPreferences.mirrorText,
-            showCurrentWordIndicator:
-                _displayPreferences.showCurrentWordIndicator,
-            onFontSizeChanged: _updateFontSize,
-            onFontSizeChangeEnd: (_) {
-              widget.onSaveDisplayPreferences();
-            },
-            onTextWidthFractionChanged: _updateTextWidthFraction,
-            onTextWidthFractionChangeEnd: (_) {
-              widget.onSaveDisplayPreferences();
-            },
-            onMirrorTextChanged: _updateMirrorText,
-            onShowCurrentWordIndicatorChanged: _updateShowCurrentWordIndicator,
-            onDismiss: _dismissPresentationMenu,
           ),
       ],
     );

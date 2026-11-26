@@ -13,6 +13,7 @@ class ApplicationNavigationMenu extends StatefulWidget {
   final bool showApplicationActions;
   final bool showOverlayAction;
   final bool overlayActionEnabled;
+  final bool dismissBeforeOverlayAction;
   final bool showOverlayOpacity;
   final bool canDismiss;
   final String statusMessage;
@@ -44,6 +45,7 @@ class ApplicationNavigationMenu extends StatefulWidget {
     this.showApplicationActions = true,
     this.showOverlayAction = false,
     this.overlayActionEnabled = false,
+    this.dismissBeforeOverlayAction = false,
     this.showOverlayOpacity = false,
     this.canDismiss = true,
     this.statusMessage = '',
@@ -76,11 +78,17 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
     super.dispose();
   }
 
-  Future<void> _dismiss() async {
+  Future<void> _dismiss({bool activateOverlay = false}) async {
     if (!widget.canDismiss || _dismissing) return;
     setState(() => _dismissing = true);
     await _slideController.animateBack(0, curve: Curves.easeInCubic);
-    if (mounted) widget.onDismiss();
+    if (mounted) {
+      if (activateOverlay) {
+        widget.onStartOverlay();
+      } else {
+        widget.onDismiss();
+      }
+    }
   }
 
   void _back() {
@@ -106,7 +114,15 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
         leading: const Icon(Icons.open_in_new),
         title: Text(widget.overlayLabel),
         enabled: widget.overlayActionEnabled,
-        onTap: widget.overlayActionEnabled ? widget.onStartOverlay : null,
+        onTap: widget.overlayActionEnabled
+            ? () {
+                if (widget.dismissBeforeOverlayAction) {
+                  _dismiss(activateOverlay: true);
+                } else {
+                  widget.onStartOverlay();
+                }
+              }
+            : null,
       ),
     if (widget.showApplicationActions) ...[
       ListTile(
