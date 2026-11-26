@@ -134,7 +134,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
   static final Logger _logger = LoggingConfig.createLogger('TeleprompterView');
   final Stopwatch _scrollDiagnosticsClock = Stopwatch()..start();
-  Size _lastOrientationDiagnosticSize = Size.zero;
+  Size _lastViewportSize = Size.zero;
 
   late final ScrollController _scrollController = ScrollController(
     onAttach: _handleScrollPositionAttach,
@@ -228,9 +228,7 @@ class _TeleprompterViewState extends State<TeleprompterView>
       _velocityScaleReferenceWord = null;
     }
     if (transportPositionChanged || layoutChanged) {
-      _velocityVisualWordPosition = null;
-      _velocityPixelsPerWord = null;
-      _velocityScaleReferenceWord = null;
+      _resetVisualMeasurements();
       _scheduleScroll(
         mode: transportPositionChanged
             ? _ScrollMode.quickReposition
@@ -600,13 +598,31 @@ class _TeleprompterViewState extends State<TeleprompterView>
   //   changes caused by display controls reposition immediately.
   //
   // ==========================================================================
-  void _scheduleScroll({required _ScrollMode mode}) {
+  void _resetVisualMeasurements() {
+    _velocityVisualWordPosition = null;
+    _velocityPixelsPerWord = null;
+    _velocityScaleReferenceWord = null;
+  }
+
+  void _scheduleScroll({required _ScrollMode mode, bool viewportResize = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
 
+      // A resize must not interrupt a finger drag or its ballistic motion.
+      // The manual selection on completion uses the new layout geometry.
+      if (viewportResize && (_manualScrollActive || widget.manualRepositioning)) {
+        return;
+      }
+
+      if (viewportResize) {
+        _resetVisualMeasurements();
+      }
       _scrollToCurrentWord(mode: mode);
+      if (viewportResize && _scrollController.hasClients) {
+        _logManualSelectionGeometry(widget.currentWordIndex, 'after_resize');
+      }
 
       // Restart velocity following after explicit layout or seek positioning.
       if (_canRunVelocity) {
@@ -1377,8 +1393,14 @@ class _TeleprompterViewState extends State<TeleprompterView>
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
-        if (size != _lastOrientationDiagnosticSize) {
-          _lastOrientationDiagnosticSize = size;
+        if (size != _lastViewportSize && size.isFinite && !size.isEmpty) {
+          final hadLayout = !_lastViewportSize.isEmpty;
+          _lastViewportSize = size;
+          // Initial positioning is already scheduled in initState. Later
+          // resizes invalidate pixel offsets even if the word is unchanged.
+          if (hadLayout) {
+            _scheduleScroll(mode: _ScrollMode.immediate, viewportResize: true);
+          }
           _logger.fine(
             'TP_ORIENTATION|host=dart|event=layout'
             '|width=${size.width}|height=${size.height}'
