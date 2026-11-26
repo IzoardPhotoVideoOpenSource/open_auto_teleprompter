@@ -277,8 +277,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       // The session paints its own opaque or translucent reading background.
-      backgroundColor: hasSelectedTeleprompterScript && !choosingTeleprompterScript
-          ? Colors.transparent : null,
+      backgroundColor:
+          hasSelectedTeleprompterScript && !choosingTeleprompterScript
+          ? Colors.transparent
+          : null,
       // With a script selected, the paused overlay is the operational UI.
       // Only the temporary script chooser uses the application app bar.
       appBar: choosingTeleprompterScript

@@ -186,16 +186,19 @@ void main() {
       matching: find.byType(RichText),
     );
     final paragraph = tester.renderObject<RenderParagraph>(spokenText);
-    final start = words.take(selectedWordIndex).fold<int>(
-      0, (total, word) => total + word.length + 1,
+    final start = words
+        .take(selectedWordIndex)
+        .fold<int>(0, (total, word) => total + word.length + 1);
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(
+        baseOffset: start,
+        extentOffset: start + words[selectedWordIndex].length,
+      ),
     );
-    final boxes = paragraph.getBoxesForSelection(TextSelection(
-      baseOffset: start,
-      extentOffset: start + words[selectedWordIndex].length,
-    ));
     expect(boxes, isNotEmpty);
     final centre = paragraph.localToGlobal(boxes.first.toRect().center);
-    final row = tester.getTopLeft(viewport).dy + tester.getSize(viewport).height * 0.30;
+    final row =
+        tester.getTopLeft(viewport).dy + tester.getSize(viewport).height * 0.30;
     expect(centre.dy, closeTo(row, 5));
 
     // A fresh gesture must still work after the cancellation.
@@ -898,77 +901,84 @@ void main() {
   });
 
   for (final following in [false, true]) {
-    testWidgets('viewport resize preserves reading row (following=$following)', (
-      tester,
-    ) async {
-      const wordIndex = 60;
-      final controller = TeleprompterVelocityController()..start();
-      controller.observeConfirmedWord(wordIndex: wordIndex, elapsedMs: 0);
-      var manualStarts = 0;
-      var manualEnds = 0;
-      await tester.binding.setSurfaceSize(const Size(800, 400));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: TeleprompterView(
-              teleprompterScriptDocument: document,
-              currentWordIndex: wordIndex,
-              fontSize: 30,
-              showCurrentWordIndicator: true,
-              manualScrollingEnabled: true,
-              onManualScrollStart: () => manualStarts++,
-              onManualScrollEnd: (_) => manualEnds++,
-              velocityFollowingActive: following,
-              velocityController: controller,
-              velocityElapsedMilliseconds: () => 0,
-              velocityBaseWordsPerMinute: () => 120,
+    testWidgets(
+      'viewport resize preserves reading row (following=$following)',
+      (tester) async {
+        const wordIndex = 60;
+        final controller = TeleprompterVelocityController()..start();
+        controller.observeConfirmedWord(wordIndex: wordIndex, elapsedMs: 0);
+        var manualStarts = 0;
+        var manualEnds = 0;
+        await tester.binding.setSurfaceSize(const Size(800, 400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: TeleprompterView(
+                teleprompterScriptDocument: document,
+                currentWordIndex: wordIndex,
+                fontSize: 30,
+                showCurrentWordIndicator: true,
+                manualScrollingEnabled: true,
+                onManualScrollStart: () => manualStarts++,
+                onManualScrollEnd: (_) => manualEnds++,
+                velocityFollowingActive: following,
+                velocityController: controller,
+                velocityElapsedMilliseconds: () => 0,
+                velocityBaseWordsPerMinute: () => 120,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      void expectReadingRow() {
-        final spokenText = find.descendant(
-          of: find.byType(TeleprompterView),
-          matching: find.byType(RichText),
-        );
-        final paragraph = tester.renderObject<RenderParagraph>(spokenText);
-        final start = words.take(wordIndex).fold<int>(
-          0, (total, word) => total + word.length + 1,
-        );
-        final boxes = paragraph.getBoxesForSelection(
-          TextSelection(baseOffset: start, extentOffset: start + words[wordIndex].length),
-        );
-        expect(boxes, isNotEmpty);
-        final centre = paragraph.localToGlobal(boxes.first.toRect().center);
-        final viewport = find.byType(SingleChildScrollView);
-        final row = tester.getTopLeft(viewport).dy + tester.getSize(viewport).height * 0.30;
-        expect(centre.dy, closeTo(row, 5));
-        final spans = (tester.widget<RichText>(spokenText).text as TextSpan)
-            .children!.cast<TextSpan>();
-        expect(spans[wordIndex].style?.decoration, TextDecoration.underline);
-        expect(controller.confirmedWordIndex, wordIndex);
-      }
+        void expectReadingRow() {
+          final spokenText = find.descendant(
+            of: find.byType(TeleprompterView),
+            matching: find.byType(RichText),
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(spokenText);
+          final start = words
+              .take(wordIndex)
+              .fold<int>(0, (total, word) => total + word.length + 1);
+          final boxes = paragraph.getBoxesForSelection(
+            TextSelection(
+              baseOffset: start,
+              extentOffset: start + words[wordIndex].length,
+            ),
+          );
+          expect(boxes, isNotEmpty);
+          final centre = paragraph.localToGlobal(boxes.first.toRect().center);
+          final viewport = find.byType(SingleChildScrollView);
+          final row =
+              tester.getTopLeft(viewport).dy +
+              tester.getSize(viewport).height * 0.30;
+          expect(centre.dy, closeTo(row, 5));
+          final spans = (tester.widget<RichText>(spokenText).text as TextSpan)
+              .children!
+              .cast<TextSpan>();
+          expect(spans[wordIndex].style?.decoration, TextDecoration.underline);
+          expect(controller.confirmedWordIndex, wordIndex);
+        }
 
-      await tester.pump();
-      expectReadingRow();
-      // Width-only, height-only, then both dimensions and reverse rotation.
-      for (final size in [
-        const Size(720, 400),
-        const Size(720, 500),
-        const Size(400, 800),
-        const Size(800, 400),
-      ]) {
-        await tester.binding.setSurfaceSize(size);
-        await tester.pump();
         await tester.pump();
         expectReadingRow();
-      }
-      expect(manualStarts, 0);
-      expect(manualEnds, 0);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
+        // Width-only, height-only, then both dimensions and reverse rotation.
+        for (final size in [
+          const Size(720, 400),
+          const Size(720, 500),
+          const Size(400, 800),
+          const Size(800, 400),
+        ]) {
+          await tester.binding.setSurfaceSize(size);
+          await tester.pump();
+          await tester.pump();
+          expectReadingRow();
+        }
+        expect(manualStarts, 0);
+        expect(manualEnds, 0);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
   }
 
   testWidgets('velocity anchor consistently uses the 30% reading row', (

@@ -38,26 +38,39 @@ void main() {
     }
   });
 
-  test('invalid stored opacity falls back without losing other preferences', () async {
-    final storage = SharedPreferencesAsync();
-    final settings = TeleprompterDisplaySettings(preferences: storage);
-    await settings.save(const TeleprompterDisplayPreferences(fontSize: 40));
-    for (final opacity in [-0.1, 1.1, double.nan, double.infinity, double.negativeInfinity]) {
-      await storage.setDouble(
-        'teleprompter_display_overlay_background_opacity', opacity,
-      );
-      final loaded = await settings.load();
-      expect(loaded.overlayBackgroundOpacity, 0.5);
-      expect(loaded.fontSize, 40);
-      expect(loaded.backgroundOpacity(overlay: false), 1.0);
-    }
-  });
+  test(
+    'invalid stored opacity falls back without losing other preferences',
+    () async {
+      final storage = SharedPreferencesAsync();
+      final settings = TeleprompterDisplaySettings(preferences: storage);
+      await settings.save(const TeleprompterDisplayPreferences(fontSize: 40));
+      for (final opacity in [
+        -0.1,
+        1.1,
+        double.nan,
+        double.infinity,
+        double.negativeInfinity,
+      ]) {
+        await storage.setDouble(
+          'teleprompter_display_overlay_background_opacity',
+          opacity,
+        );
+        final loaded = await settings.load();
+        expect(loaded.overlayBackgroundOpacity, 0.5);
+        expect(loaded.fontSize, 40);
+        expect(loaded.backgroundOpacity(overlay: false), 1.0);
+      }
+    },
+  );
 
-  test('overlay opacity defaults to half while normal presentation is opaque', () {
-    const preferences = TeleprompterDisplayPreferences();
-    expect(preferences.backgroundOpacity(overlay: true), 0.5);
-    expect(preferences.backgroundOpacity(overlay: false), 1.0);
-  });
+  test(
+    'overlay opacity defaults to half while normal presentation is opaque',
+    () {
+      const preferences = TeleprompterDisplayPreferences();
+      expect(preferences.backgroundOpacity(overlay: true), 0.5);
+      expect(preferences.backgroundOpacity(overlay: false), 1.0);
+    },
+  );
 
   test('opacity preference survives unrelated updates and does not affect normal presentation', () {
     for (final opacity in [0.0, 0.25, 1.0]) {

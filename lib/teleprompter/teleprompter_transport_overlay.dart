@@ -37,7 +37,8 @@ class TeleprompterTransportOverlay extends StatefulWidget {
     required this.canDismiss,
     this.showApplicationActions = true,
     this.showOverlayOpacity = false,
-    this.overlayBackgroundOpacity = TeleprompterDisplayPreferences.defaultOverlayBackgroundOpacity,
+    this.overlayBackgroundOpacity =
+        TeleprompterDisplayPreferences.defaultOverlayBackgroundOpacity,
     this.onOverlayBackgroundOpacityChanged,
     this.onOverlayBackgroundOpacityChangeEnd,
     required this.statusMessage,
@@ -185,17 +186,24 @@ class _TeleprompterTransportOverlayState
                               ),
                               if (widget.showOverlayOpacity) ...[
                                 const SizedBox(height: 8),
-                                Text(localizations.overlayBackgroundOpacityLabel(
-                                  (widget.overlayBackgroundOpacity * 100).round(),
-                                )),
+                                Text(
+                                  localizations.overlayBackgroundOpacityLabel(
+                                    (widget.overlayBackgroundOpacity * 100)
+                                        .round(),
+                                  ),
+                                ),
                                 Slider(
-                                  key: const Key('overlay-background-opacity-slider'),
+                                  key: const Key(
+                                    'overlay-background-opacity-slider',
+                                  ),
                                   min: 0,
                                   max: 1,
                                   divisions: 100,
                                   value: widget.overlayBackgroundOpacity,
-                                  onChanged: widget.onOverlayBackgroundOpacityChanged,
-                                  onChangeEnd: widget.onOverlayBackgroundOpacityChangeEnd,
+                                  onChanged:
+                                      widget.onOverlayBackgroundOpacityChanged,
+                                  onChangeEnd: widget
+                                      .onOverlayBackgroundOpacityChangeEnd,
                                 ),
                               ],
                               SwitchListTile(
@@ -220,20 +228,20 @@ class _TeleprompterTransportOverlayState
                                 onChanged: widget.onMirrorTextChanged,
                               ),
                               if (widget.showApplicationActions) ...[
-                              const Divider(height: 36),
-                              OutlinedButton.icon(
-                                onPressed: widget.onChangeTeleprompterScript,
-                                icon: const Icon(Icons.folder_open),
-                                label: Text(
-                                  localizations.chooseAnotherScriptButton,
+                                const Divider(height: 36),
+                                OutlinedButton.icon(
+                                  onPressed: widget.onChangeTeleprompterScript,
+                                  icon: const Icon(Icons.folder_open),
+                                  label: Text(
+                                    localizations.chooseAnotherScriptButton,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              OutlinedButton.icon(
-                                onPressed: widget.onOpenSettings,
-                                icon: const Icon(Icons.settings),
-                                label: Text(localizations.settingsTooltip),
-                              ),
+                                const SizedBox(height: 12),
+                                OutlinedButton.icon(
+                                  onPressed: widget.onOpenSettings,
+                                  icon: const Icon(Icons.settings),
+                                  label: Text(localizations.settingsTooltip),
+                                ),
                               ],
                               if (widget.statusMessage.isNotEmpty) ...[
                                 const SizedBox(height: 20),

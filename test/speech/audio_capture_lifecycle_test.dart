@@ -33,10 +33,8 @@ class _FaultInput implements AudioInput {
   Future<void> dispose() async {}
 }
 
-Future<void> start(AudioCaptureLifecycle capture) => capture.start(
-  onAudio: (_, _) {},
-  onError: (_, _) {},
-);
+Future<void> start(AudioCaptureLifecycle capture) =>
+    capture.start(onAudio: (_, _) {}, onError: (_, _) {});
 
 void main() {
   test('failed idle stop requires successful retry before starting', () async {
@@ -75,7 +73,9 @@ void main() {
     final capture = AudioCaptureLifecycle(input);
     await start(capture);
     var completed = false;
-    final stopping = capture.stop().then((_) { completed = true; });
+    final stopping = capture.stop().then((_) {
+      completed = true;
+    });
     await Future<void>.delayed(Duration.zero);
     expect(input.stops, 1);
     expect(completed, isFalse);

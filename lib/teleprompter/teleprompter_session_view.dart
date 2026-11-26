@@ -140,8 +140,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   // Optional Android overlay rendering surface for this session.
   static const _overlayChannel = MethodChannel('auto_teleprompter/overlay');
-  bool get _androidOverlay => !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.android;
+  bool get _androidOverlay =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   TeleprompterPresentationState _presentationState =
       TeleprompterPresentationState.normal;
 
@@ -158,7 +158,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       setState(() => _overlaySupported = capabilities['overlay'] == true);
       if (revision == _activityVisibilityRevision &&
           capabilities.containsKey('activityVisible')) {
-        _handleNativeActivityVisibility(capabilities['activityVisible'] == true);
+        _handleNativeActivityVisibility(
+          capabilities['activityVisible'] == true,
+        );
       }
     } on PlatformException catch (error) {
       _logger.warning('TP_OVERLAY|event=capability_query_failed|error=$error');
@@ -202,7 +204,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         previous != TeleprompterPresentationState.overlayHiddenPaused) {
       return false;
     }
-    setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
+    setState(
+      () => _presentationState = TeleprompterPresentationState.overlayVisible,
+    );
     if (previous == TeleprompterPresentationState.overlayHiddenPaused) {
       return false;
     }
@@ -221,22 +225,32 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   Future<void> _startOverlayPresentation() async {
-    if (!_overlaySupported || !_recognitionRunning || _manualRepositioning ||
-        _presentationState != TeleprompterPresentationState.normal || !_appVisible) {
+    if (!_overlaySupported ||
+        !_recognitionRunning ||
+        _manualRepositioning ||
+        _presentationState != TeleprompterPresentationState.normal ||
+        !_appVisible) {
       return;
     }
     final languageCode = Localizations.localeOf(context).languageCode;
-    setState(() => _presentationState = TeleprompterPresentationState.overlayActivating);
+    setState(
+      () =>
+          _presentationState = TeleprompterPresentationState.overlayActivating,
+    );
     _overlayActivationTimeout?.cancel();
     _overlayActivationTimeout = Timer(const Duration(seconds: 12), () {
       if (mounted &&
-          _presentationState == TeleprompterPresentationState.overlayActivating) {
+          _presentationState ==
+              TeleprompterPresentationState.overlayActivating) {
         _logger.warning('TP_OVERLAY|event=activation_timeout');
         unawaited(_stopOverlayPresentation());
       }
     });
     try {
-      final accepted = await _overlayChannel.invokeMethod<bool>('start', languageCode);
+      final accepted = await _overlayChannel.invokeMethod<bool>(
+        'start',
+        languageCode,
+      );
       if (accepted != true) _rejectOverlayActivation();
     } on PlatformException catch (error) {
       _logger.warning('TP_OVERLAY|event=start_failed|error=$error');
@@ -250,7 +264,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (!nativeRequested && !_presentationState.hasOverlay) return;
     if (!nativeRequested) {
       try {
-        if (await _overlayChannel.invokeMethod<bool>('requestStop') == true) return;
+        if (await _overlayChannel.invokeMethod<bool>('requestStop') == true)
+          return;
       } on PlatformException catch (error) {
         _logger.warning('TP_OVERLAY|event=request_stop_failed|error=$error');
       } on MissingPluginException {
@@ -334,9 +349,13 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         if (call.method == 'activityVisible') {
           _handleNativeActivityVisibility(call.arguments == true);
         } else if (call.method == 'activated') {
-          if (_presentationState == TeleprompterPresentationState.overlayActivating) {
+          if (_presentationState ==
+              TeleprompterPresentationState.overlayActivating) {
             _overlayActivationTimeout?.cancel();
-            setState(() => _presentationState = TeleprompterPresentationState.overlayVisible);
+            setState(
+              () => _presentationState =
+                  TeleprompterPresentationState.overlayVisible,
+            );
           }
         } else if (call.method == 'stopped') {
           await _stopOverlayPresentation(nativeRequested: true);
@@ -417,7 +436,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   void dispose() {
     _overlayActivationTimeout?.cancel();
-    final disposingOverlay = _androidOverlay &&
+    final disposingOverlay =
+        _androidOverlay &&
         _presentationState != TeleprompterPresentationState.normal;
     if (_androidOverlay) {
       _overlayChannel.setMethodCallHandler(null);
@@ -432,8 +452,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     unawaited(
       (disposingOverlay ? _disposeOverlaySession() : _speechEngine.dispose())
           .catchError((Object error, StackTrace trace) {
-        _logger.warning('TP_AUDIO|event=dispose_failed|error=$error');
-      }),
+            _logger.warning('TP_AUDIO|event=dispose_failed|error=$error');
+          }),
     );
 
     for (final subscription in _speechEventSubscriptions) {
@@ -450,8 +470,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     var released = false;
     try {
       await _overlayChannel.invokeMethod<bool>('beginSessionDisposal');
-      released = await _speechEngine.stopRecognitionConfirmed()
-          .timeout(const Duration(seconds: 10));
+      released = await _speechEngine.stopRecognitionConfirmed().timeout(
+        const Duration(seconds: 10),
+      );
       if (!released) {
         await _overlayChannel.invokeMethod<void>('failClosed');
         return;
@@ -521,9 +542,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // does not. Native overlay restoration remains a separate operation.
   void _resumeNormalPresentation() {
     if (!_presentationState.shouldResumeInForeground(
-          appVisible: _appVisible,
-          menuVisible: _controlsVisible,
-        )) {
+      appVisible: _appVisible,
+      menuVisible: _controlsVisible,
+    )) {
       return;
     }
 
@@ -948,7 +969,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   Future<void> _startRecognition() async {
-    if (!mounted || _controlsVisible ||
+    if (!mounted ||
+        _controlsVisible ||
         !_presentationState.allowsRecognition(appVisible: _appVisible) ||
         !_modelInstalled ||
         !_speechEngineReady ||
@@ -1255,7 +1277,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
-        if (_presentationState.hasOverlay) unawaited(_stopOverlayPresentation());
+        if (_presentationState.hasOverlay)
+          unawaited(_stopOverlayPresentation());
         _resumeWhenStopped = false;
         _velocityController.stop();
         _followDiagnosticsClock.stop();
@@ -1557,9 +1580,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       fit: StackFit.expand,
       children: [
         ColoredBox(
-          color: Colors.black.withValues(alpha: _displayPreferences.backgroundOpacity(
-            overlay: _presentationState.hasOverlay,
-          )),
+          color: Colors.black.withValues(
+            alpha: _displayPreferences.backgroundOpacity(
+              overlay: _presentationState.hasOverlay,
+            ),
+          ),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _handleTeleprompterTap,
@@ -1568,7 +1593,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
               velocityFollowingActive:
-                  _presentationState.allowsRecognition(appVisible: _appVisible) &&
+                  _presentationState.allowsRecognition(
+                    appVisible: _appVisible,
+                  ) &&
                   _recognitionRunning &&
                   !_manualRepositioning &&
                   !_controlsVisible,
@@ -1582,17 +1609,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               mirrorText: _displayPreferences.mirrorText,
               showCurrentWordIndicator:
                   _displayPreferences.showCurrentWordIndicator,
-              manualScrollingEnabled: _presentationState.allowsManualScrolling &&
+              manualScrollingEnabled:
+                  _presentationState.allowsManualScrolling &&
                   (_recognitionRunning ||
-                  _manualRepositioning ||
-                  (_speechEngineReady && !_recognitionStarting)),
+                      _manualRepositioning ||
+                      (_speechEngineReady && !_recognitionStarting)),
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,
             ),
           ),
         ),
-        if (_overlaySupported && _presentationState == TeleprompterPresentationState.normal && _recognitionRunning && !_controlsVisible &&
+        if (_overlaySupported &&
+            _presentationState == TeleprompterPresentationState.normal &&
+            _recognitionRunning &&
+            !_controlsVisible &&
             !_manualRepositioning)
           Positioned(
             top: 0,
@@ -1610,7 +1641,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           TeleprompterTransportOverlay(
             showApplicationActions: !_presentationState.hasOverlay,
             showOverlayOpacity: _presentationState.hasOverlay,
-            overlayBackgroundOpacity: _displayPreferences.overlayBackgroundOpacity,
+            overlayBackgroundOpacity:
+                _displayPreferences.overlayBackgroundOpacity,
             onOverlayBackgroundOpacityChanged: _updateOverlayBackgroundOpacity,
             onOverlayBackgroundOpacityChangeEnd: (_) {
               unawaited(_saveDisplayPreferences());

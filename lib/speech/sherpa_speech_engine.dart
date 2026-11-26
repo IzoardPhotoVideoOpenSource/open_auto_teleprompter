@@ -498,10 +498,12 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
     if (_audioCapture.releaseUnconfirmed) {
-      _speechEventController.add(SpeechEvent.failed(
-        resultCode: SpeechResultCode.audioInputError,
-        message: 'Previous microphone release could not be confirmed.',
-      ));
+      _speechEventController.add(
+        SpeechEvent.failed(
+          resultCode: SpeechResultCode.audioInputError,
+          message: 'Previous microphone release could not be confirmed.',
+        ),
+      );
       return;
     }
     //Timing diagnostic
@@ -619,8 +621,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   @override
-  Future<void> stopRecognition() =>
-      _enqueueLifecycle(() async { await _stopRecognitionInternal(); });
+  Future<void> stopRecognition() => _enqueueLifecycle(() async {
+    await _stopRecognitionInternal();
+  });
 
   /// Used by presentation hosts that must positively acknowledge audio release.
   /// A failed stop remains uncertain until a later stop succeeds.
@@ -628,7 +631,8 @@ class SherpaSpeechEngine implements SpeechEngine {
       _enqueueLifecycle(() => _stopRecognitionInternal());
 
   Future<bool> _stopRecognitionInternal({bool emitStopped = true}) async {
-    if (!_listening && _stream == null && !_audioCapture.releaseUnconfirmed) return true;
+    if (!_listening && _stream == null && !_audioCapture.releaseUnconfirmed)
+      return true;
 
     _listening = false;
 
@@ -666,7 +670,10 @@ class SherpaSpeechEngine implements SpeechEngine {
       );
     }
 
-    if (emitStopped && !_audioCapture.releaseUnconfirmed && !_disposed && !_disposeRequested) {
+    if (emitStopped &&
+        !_audioCapture.releaseUnconfirmed &&
+        !_disposed &&
+        !_disposeRequested) {
       _speechEventController.add(SpeechEvent.stopped());
     }
     return !_audioCapture.releaseUnconfirmed;

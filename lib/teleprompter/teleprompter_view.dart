@@ -604,7 +604,10 @@ class _TeleprompterViewState extends State<TeleprompterView>
     _velocityScaleReferenceWord = null;
   }
 
-  void _scheduleScroll({required _ScrollMode mode, bool viewportResize = false}) {
+  void _scheduleScroll({
+    required _ScrollMode mode,
+    bool viewportResize = false,
+  }) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -612,7 +615,8 @@ class _TeleprompterViewState extends State<TeleprompterView>
 
       // A resize must not interrupt a finger drag or its ballistic motion.
       // The manual selection on completion uses the new layout geometry.
-      if (viewportResize && (_manualScrollActive || widget.manualRepositioning)) {
+      if (viewportResize &&
+          (_manualScrollActive || widget.manualRepositioning)) {
         return;
       }
 

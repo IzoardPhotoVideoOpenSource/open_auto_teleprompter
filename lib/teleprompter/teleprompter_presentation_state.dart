@@ -8,7 +8,10 @@ enum TeleprompterPresentationState {
   overlayStopping;
 
   bool get hasOverlay => switch (this) {
-    overlayActivating || overlayVisible || overlayHidden || overlayHiddenPaused => true,
+    overlayActivating ||
+    overlayVisible ||
+    overlayHidden ||
+    overlayHiddenPaused => true,
     normal || overlayStopping => false,
   };
 

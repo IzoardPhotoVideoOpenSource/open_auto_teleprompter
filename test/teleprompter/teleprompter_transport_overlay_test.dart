@@ -72,13 +72,17 @@ void main() {
     expect(dismissRequests, 0);
   });
 
-  testWidgets('overlay opacity slider is available only in overlay mode', (tester) async {
-    await tester.pumpWidget(buildMenu(
-      showOverlayOpacity: true,
-      onDismiss: () {},
-      onChangeTeleprompterScript: () {},
-      onOpenSettings: () {},
-    ));
+  testWidgets('overlay opacity slider is available only in overlay mode', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildMenu(
+        showOverlayOpacity: true,
+        onDismiss: () {},
+        onChangeTeleprompterScript: () {},
+        onOpenSettings: () {},
+      ),
+    );
     await tester.pumpAndSettle();
     final slider = tester.widget<Slider>(
       find.byKey(const Key('overlay-background-opacity-slider')),
