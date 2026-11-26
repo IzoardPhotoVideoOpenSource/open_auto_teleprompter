@@ -19,6 +19,7 @@ import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_event.dart';
 import '../speech/teleprompter_script_hotwords.dart';
 import '../settings/teleprompter_display_settings.dart';
+import '../widgets/application_navigation_menu.dart';
 import 'teleprompter_presentation_state.dart';
 import 'teleprompter_transport_overlay.dart';
 import 'teleprompter_view.dart';
@@ -302,7 +303,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   // A newly selected script opens directly in presentation mode. Controls
-  // are shown only after an explicit tap or an actionable startup failure.
+  // are shown only after an explicit menu action or an actionable startup failure.
   bool _controlsVisible = false;
 
   double _modelDownloadProgress = 0;
@@ -921,18 +922,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // Purpose:
   //   Implements the teleprompter-specific interaction rule:
   //
-  //     Any tap on a running teleprompter pauses the take and opens the menu.
+  //     Native overlay taps still open the legacy menu during Stage 3.
+  //     Conventional presentation uses the explicit hamburger button.
   //
   //   Tapping outside that menu dismisses it and resumes the take.
   //
   // ==========================================================================
   void _handleTeleprompterTap() {
-    if (_recognitionRunning && !_manualRepositioning) {
+    if (_presentationState.hasOverlay &&
+        _recognitionRunning && !_manualRepositioning) {
       _openPresentationMenu();
     }
   }
 
   void _openPresentationMenu() {
+    if (!_recognitionRunning || _manualRepositioning || _controlsVisible) return;
     _resumeWhenStopped = false;
     setState(() => _controlsVisible = true);
     unawaited(_pauseRecognition());
@@ -1493,7 +1497,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           ),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _handleTeleprompterTap,
+            onTap: _presentationState.hasOverlay ? _handleTeleprompterTap : null,
             child: TeleprompterView(
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
@@ -1516,6 +1520,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               showCurrentWordIndicator:
                   _displayPreferences.showCurrentWordIndicator,
               manualScrollingEnabled:
+                  !_controlsVisible &&
                   _presentationState.allowsManualScrolling &&
                   (_recognitionRunning ||
                       _manualRepositioning ||
@@ -1526,6 +1531,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             ),
           ),
         ),
+        if (_presentationState == TeleprompterPresentationState.normal &&
+            _modelInstalled && !_controlsVisible)
+          Positioned(
+            top: 0,
+            left: 0,
+            child: SafeArea(
+              child: IconButton(
+                key: const Key('presentation-menu-button'),
+                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+                onPressed: _recognitionRunning && !_manualRepositioning
+                    ? _openPresentationMenu : null,
+                icon: const Icon(Icons.menu),
+              ),
+            ),
+          ),
         if (_overlaySupported &&
             _presentationState == TeleprompterPresentationState.normal &&
             _recognitionRunning &&
@@ -1543,7 +1563,24 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             ),
           ),
         if (!_modelInstalled) _buildModelControls(),
-        if (_modelInstalled && _controlsVisible)
+        if (_modelInstalled && _controlsVisible && !_presentationState.hasOverlay)
+          ApplicationNavigationMenu(
+            preferences: _displayPreferences,
+            menuLabel: MaterialLocalizations.of(context).openAppDrawerTooltip,
+            displayLabel: AppLocalizations.of(context).displayControlsTooltip,
+            loadScriptLabel: AppLocalizations.of(context).openScriptButton,
+            overlayLabel: AppLocalizations.of(context).startOverlayTooltip,
+            canDismiss: _speechEngineReady && !_recognitionStarting,
+            statusMessage: _statusMessage,
+            errorMessage: _errorMessage,
+            onDismiss: _dismissPresentationMenu,
+            onLoadScript: widget.onChangeTeleprompterScript,
+            onOpenSettings: widget.onOpenSettings,
+            onStartOverlay: () {},
+            onPreferencesChanged: widget.onDisplayPreferencesChanged,
+            onSavePreferences: widget.onSaveDisplayPreferences,
+          ),
+        if (_modelInstalled && _controlsVisible && _presentationState.hasOverlay)
           TeleprompterTransportOverlay(
             showApplicationActions: !_presentationState.hasOverlay,
             showOverlayOpacity: _presentationState.hasOverlay,
