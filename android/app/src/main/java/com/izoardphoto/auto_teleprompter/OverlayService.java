@@ -54,7 +54,8 @@ public class OverlayService extends Service {
     private static OverlayService running;
     private Context overlayContext;
     private WindowManager windows;
-    private FrameLayout panel;
+    private OverlayOrientationLayout panel;
+    private OverlayOrientation orientation;
     private FlutterView flutterView;
     private boolean attached;
     private boolean receiverRegistered;
@@ -188,6 +189,11 @@ public class OverlayService extends Service {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
             windows = overlayContext.getSystemService(WindowManager.class);
             OrientationDiagnostics.log("overlay_context", "created", overlayContext, null);
+            orientation = new OverlayOrientation(overlayContext, display, () -> {
+                if (panel != null) panel.setQuarterTurns(orientation.quarterTurns());
+                updateCompactOrientation();
+            });
+            orientation.start();
             running = this;
             enterPhase(Phase.READY);
             handler.post(permissionCheck);
@@ -218,7 +224,8 @@ public class OverlayService extends Service {
         if (attached) return true;
         try {
             sessionEngine = existingEngine;
-            panel = new FrameLayout(overlayContext);
+            panel = new OverlayOrientationLayout(overlayContext);
+            panel.setQuarterTurns(orientation.quarterTurns());
             panel.setBackgroundColor(Color.TRANSPARENT);
             FlutterTextureView texture = new FlutterTextureView(overlayContext);
             texture.setOpaque(false);
@@ -249,7 +256,7 @@ public class OverlayService extends Service {
                 }
                 @Override public void onFlutterUiNoLongerDisplayed() {}
             });
-            panel.addView(flutterView, new FrameLayout.LayoutParams(
+            panel.content().addView(flutterView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             Button close = new Button(overlayContext);
             close.setText(label(R.string.overlay_hide));
@@ -259,7 +266,7 @@ public class OverlayService extends Service {
                 Gravity.TOP | Gravity.RIGHT);
             buttonParams.topMargin = dp(12);
             buttonParams.rightMargin = dp(8);
-            panel.addView(close, buttonParams);
+            panel.content().addView(close, buttonParams);
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -328,8 +335,8 @@ public class OverlayService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                     WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
-            params.gravity = Gravity.TOP | Gravity.RIGHT;
-            params.y = dp(48);
+            positionCompact(params);
+            restoreButton.setRotation(orientation.quarterTurns() * 90f);
             windows.addView(restoreButton, params);
             compact = true;
             if (flutterChannel == null) {
@@ -352,6 +359,50 @@ public class OverlayService extends Service {
         } catch (RuntimeException error) {
             Log.e(TAG, "event=collapse_failed", error);
             requestHide();
+        }
+    }
+
+    private void positionCompact(WindowManager.LayoutParams params) {
+        int turns = orientation.quarterTurns();
+        params.x = 0;
+        params.y = 0;
+        switch (turns) {
+            case 1:
+                params.gravity = Gravity.BOTTOM | Gravity.RIGHT;
+                params.x = dp(48);
+                break;
+            case 2:
+                params.gravity = Gravity.BOTTOM | Gravity.LEFT;
+                params.y = dp(48);
+                break;
+            case 3:
+                params.gravity = Gravity.TOP | Gravity.LEFT;
+                params.x = dp(48);
+                break;
+            default:
+                params.gravity = Gravity.TOP | Gravity.RIGHT;
+                params.y = dp(48);
+        }
+    }
+
+    private void updateCompactOrientation() {
+        if (!compact || restoreButton == null) return;
+        WindowManager.LayoutParams params =
+            (WindowManager.LayoutParams) restoreButton.getLayoutParams();
+        positionCompact(params);
+        restoreButton.setRotation(orientation.quarterTurns() * 90f);
+        try {
+            windows.updateViewLayout(restoreButton, params);
+        } catch (RuntimeException error) {
+            Log.e(TAG, "event=compact_orientation_failed", error);
+            requestHide();
+        }
+    }
+
+    private void stopOrientation() {
+        if (orientation != null) {
+            orientation.stop();
+            orientation = null;
         }
     }
 
@@ -416,6 +467,7 @@ public class OverlayService extends Service {
     private void requestHide() {
         if (phase == Phase.STOPPING) return;
         enterPhase(Phase.STOPPING);
+        stopOrientation();
         handler.removeCallbacks(permissionCheck);
         removeCompact();
         detachRenderer();
@@ -447,6 +499,7 @@ public class OverlayService extends Service {
 
     @Override public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        stopOrientation();
         removeCompact();
         detachRenderer();
         sessionEngine = null;
