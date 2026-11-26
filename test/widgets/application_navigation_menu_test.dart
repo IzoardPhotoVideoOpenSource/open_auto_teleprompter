@@ -1,0 +1,161 @@
+import 'package:auto_teleprompter/l10n/app_localizations.dart';
+import 'package:auto_teleprompter/settings/teleprompter_display_settings.dart';
+import 'package:auto_teleprompter/widgets/application_navigation_menu.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  Widget buildMenu({
+    bool showApplicationActions = true,
+    bool showOverlayAction = false,
+    bool overlayActionEnabled = false,
+    bool showOverlayOpacity = false,
+    bool canDismiss = true,
+    VoidCallback? onDismiss,
+    VoidCallback? onLoadScript,
+    VoidCallback? onOpenSettings,
+    VoidCallback? onStartOverlay,
+    VoidCallback? onSavePreferences,
+    ValueChanged<TeleprompterDisplayPreferences>? onPreferencesChanged,
+  }) {
+    var preferences = const TeleprompterDisplayPreferences();
+    return MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) => ApplicationNavigationMenu(
+            preferences: preferences,
+            menuLabel: 'Menu',
+            displayLabel: 'Display',
+            loadScriptLabel: 'Load script',
+            overlayLabel: 'Transparent overlay',
+            showApplicationActions: showApplicationActions,
+            showOverlayAction: showOverlayAction,
+            overlayActionEnabled: overlayActionEnabled,
+            showOverlayOpacity: showOverlayOpacity,
+            canDismiss: canDismiss,
+            onDismiss: onDismiss ?? () {},
+            onLoadScript: onLoadScript ?? () {},
+            onOpenSettings: onOpenSettings ?? () {},
+            onStartOverlay: onStartOverlay ?? () {},
+            onSavePreferences: onSavePreferences ?? () {},
+            onPreferencesChanged: (value) {
+              setState(() => preferences = value);
+              onPreferencesChanged?.call(value);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('main actions dispatch without dismissing the menu', (tester) async {
+    var loads = 0;
+    var settings = 0;
+    var dismissals = 0;
+    await tester.pumpWidget(buildMenu(
+      onLoadScript: () => loads++,
+      onOpenSettings: () => settings++,
+      onDismiss: () => dismissals++,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(Slider), findsNothing);
+    expect(find.byKey(const Key('application-menu-overlay')), findsNothing);
+    await tester.tap(find.byKey(const Key('application-menu-load-script')));
+    await tester.tap(find.byKey(const Key('application-menu-settings')));
+    expect(loads, 1);
+    expect(settings, 1);
+    expect(dismissals, 0);
+  });
+
+  testWidgets('display submenu previews and saves preferences; back stays paused',
+      (tester) async {
+    var saves = 0;
+    var dismissals = 0;
+    var preferences = const TeleprompterDisplayPreferences();
+    await tester.pumpWidget(buildMenu(
+      onSavePreferences: () => saves++,
+      onDismiss: () => dismissals++,
+      onPreferencesChanged: (value) => preferences = value,
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('application-menu-display')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Slider), findsNWidgets(2));
+    expect(find.byType(SwitchListTile), findsNWidgets(2));
+    await tester.drag(
+      find.byKey(const Key('application-menu-font-size')),
+      const Offset(50, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(preferences.fontSize, greaterThan(32));
+    expect(saves, 1);
+    await tester.tap(find.byKey(const Key('application-menu-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('application-menu-load-script')), findsOneWidget);
+    expect(dismissals, 0);
+  });
+
+  testWidgets('overlay mode excludes application actions and exposes opacity',
+      (tester) async {
+    await tester.pumpWidget(buildMenu(
+      showApplicationActions: false,
+      showOverlayOpacity: true,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('application-menu-load-script')), findsNothing);
+    expect(find.byKey(const Key('application-menu-settings')), findsNothing);
+    await tester.tap(find.byKey(const Key('application-menu-display')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('overlay-background-opacity-slider')), findsOneWidget);
+  });
+
+  testWidgets('overlay activation is gated by host readiness', (tester) async {
+    var starts = 0;
+    await tester.pumpWidget(buildMenu(
+      showOverlayAction: true,
+      onStartOverlay: () => starts++,
+    ));
+    await tester.pumpAndSettle();
+    final entry = find.byKey(const Key('application-menu-overlay'));
+    expect(tester.widget<ListTile>(entry).enabled, isFalse);
+    await tester.tap(entry);
+    expect(starts, 0);
+    await tester.pumpWidget(buildMenu(
+      showOverlayAction: true,
+      overlayActionEnabled: true,
+      onStartOverlay: () => starts++,
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    expect(starts, 1);
+  });
+
+  testWidgets('backdrop slides left before dismissal', (tester) async {
+    var dismissals = 0;
+    await tester.pumpWidget(buildMenu(onDismiss: () => dismissals++));
+    await tester.pumpAndSettle();
+    final panel = find.byKey(const Key('application-menu-panel'));
+    final start = tester.getTopLeft(panel).dx;
+    await tester.tapAt(const Offset(780, 400));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(tester.getTopLeft(panel).dx, lessThan(start));
+    expect(dismissals, 0);
+    await tester.pumpAndSettle();
+    expect(dismissals, 1);
+  });
+
+  testWidgets('host can prevent dismissal', (tester) async {
+    var dismissals = 0;
+    await tester.pumpWidget(buildMenu(
+      canDismiss: false,
+      onDismiss: () => dismissals++,
+    ));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(780, 400));
+    await tester.pumpAndSettle();
+    expect(dismissals, 0);
+  });
+}
