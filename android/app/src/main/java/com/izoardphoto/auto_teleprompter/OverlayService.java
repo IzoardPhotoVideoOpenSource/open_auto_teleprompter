@@ -15,6 +15,7 @@ import java.util.Locale;
 import android.graphics.Color;
 import android.graphics.drawable.Icon;
 import android.graphics.PixelFormat;
+import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.Handler;
@@ -24,6 +25,7 @@ import android.content.pm.PackageManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.Display;
 import android.view.WindowManager;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -50,6 +52,7 @@ public class OverlayService extends Service {
     private static MethodChannel flutterChannel;
     private static MainActivity host;
     private static OverlayService running;
+    private Context overlayContext;
     private WindowManager windows;
     private FrameLayout panel;
     private FlutterView flutterView;
@@ -114,7 +117,7 @@ public class OverlayService extends Service {
     }
 
     static boolean attachFor(MainActivity activity, FlutterEngine engine) {
-        if (!isReady(activity) || !running.attachRenderer(activity, engine)) return false;
+        if (!isReady(activity) || !running.attachRenderer(engine)) return false;
         running.enterPhase(Phase.VISIBLE);
         if (flutterChannel != null) flutterChannel.invokeMethod("activated", null);
         return true;
@@ -176,7 +179,20 @@ public class OverlayService extends Service {
             ContextCompat.registerReceiver(this, screenReceiver,
                 new IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED);
             receiverRegistered = true;
-            windows = getSystemService(WindowManager.class);
+            // Use a display-associated window context rather than the stopped
+            // Activity or an application-wide service configuration.
+            if (Build.VERSION.SDK_INT >= 30) {
+                DisplayManager displays = getSystemService(DisplayManager.class);
+                Display display = displays.getDisplay(Display.DEFAULT_DISPLAY);
+                if (display == null) throw new IllegalStateException("No primary display");
+                overlayContext = createDisplayContext(display).createWindowContext(
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
+            } else {
+                // Preserve the existing pre-Android 11 window host.
+                overlayContext = this;
+            }
+            windows = overlayContext.getSystemService(WindowManager.class);
+            OrientationDiagnostics.log("overlay_context", "created", overlayContext, null);
             running = this;
             enterPhase(Phase.READY);
             handler.post(permissionCheck);
@@ -202,16 +218,16 @@ public class OverlayService extends Service {
         }
     }
 
-    private boolean attachRenderer(MainActivity activity, FlutterEngine existingEngine) {
+    private boolean attachRenderer(FlutterEngine existingEngine) {
         if (!permissionsAvailable()) return false;
         if (attached) return true;
         try {
             sessionEngine = existingEngine;
-            panel = new FrameLayout(this);
+            panel = new FrameLayout(overlayContext);
             panel.setBackgroundColor(Color.TRANSPARENT);
-            FlutterTextureView texture = new FlutterTextureView(activity);
+            FlutterTextureView texture = new FlutterTextureView(overlayContext);
             texture.setOpaque(false);
-            flutterView = new FlutterView(activity, texture) {
+            flutterView = new FlutterView(overlayContext, texture) {
                 @Override protected void onConfigurationChanged(Configuration configuration) {
                     super.onConfigurationChanged(configuration);
                     OrientationDiagnostics.log("overlay_flutter", "configuration_changed",
@@ -227,20 +243,20 @@ public class OverlayService extends Service {
             panel.addOnLayoutChangeListener((view, left, top, right, bottom,
                 oldLeft, oldTop, oldRight, oldBottom) -> {
                 if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
-                    OrientationDiagnostics.log("overlay_window", "layout", this, view);
+                    OrientationDiagnostics.log("overlay_window", "layout", view.getContext(), view);
                 }
             });
             flutterView.addOnFirstFrameRenderedListener(new FlutterUiDisplayListener() {
                 @Override public void onFlutterUiDisplayed() {
                     Log.i(TAG, "event=first_flutter_frame");
                     OrientationDiagnostics.log("overlay_flutter", "first_frame",
-                        activity, flutterView);
+                        overlayContext, flutterView);
                 }
                 @Override public void onFlutterUiNoLongerDisplayed() {}
             });
             panel.addView(flutterView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            Button close = new Button(this);
+            Button close = new Button(overlayContext);
             close.setText(label(R.string.overlay_hide));
             close.setOnClickListener(v -> collapse());
             FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
@@ -256,7 +272,7 @@ public class OverlayService extends Service {
                     WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
                 PixelFormat.TRANSLUCENT);
             OrientationDiagnostics.log("overlay_service", "before_add_window", this, panel);
-            OrientationDiagnostics.log("overlay_flutter", "before_add_window", activity, flutterView);
+            OrientationDiagnostics.log("overlay_flutter", "before_add_window", overlayContext, flutterView);
             windows.addView(panel, params);
             attached = true;
             // Mark ownership before attachment so partial failures are cleaned up.
@@ -303,7 +319,7 @@ public class OverlayService extends Service {
         enterPhase(Phase.COLLAPSING);
         detachRenderer();
         try {
-            restoreButton = new Button(this);
+            restoreButton = new Button(overlayContext);
             restoreButton.setText("☰");
             restoreButton.setContentDescription(label(R.string.overlay_restore_description));
             restoreButton.setEnabled(false);
@@ -360,7 +376,7 @@ public class OverlayService extends Service {
         if (phase != Phase.COMPACT || !compact || sessionEngine == null || host == null) return;
         enterPhase(Phase.EXPANDING);
         removeCompact();
-        if (!attachRenderer(host, sessionEngine) || flutterChannel == null) {
+        if (!attachRenderer(sessionEngine) || flutterChannel == null) {
             requestHide();
             return;
         }
@@ -426,7 +442,7 @@ public class OverlayService extends Service {
     }
 
     private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+        return Math.round(value * overlayContext.getResources().getDisplayMetrics().density);
     }
 
     @Override public void onTaskRemoved(Intent rootIntent) {
@@ -451,6 +467,7 @@ public class OverlayService extends Service {
         if (phase != Phase.STOPPING && flutterChannel != null) flutterChannel.invokeMethod("stopped", null);
         textContext = null;
         windows = null;
+        overlayContext = null;
         stopForeground(STOP_FOREGROUND_REMOVE);
         Log.i(TAG, "event=stopped");
         super.onDestroy();
