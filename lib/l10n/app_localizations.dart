@@ -356,6 +356,30 @@ abstract class AppLocalizations {
   /// **'Starting...'**
   String get starting;
 
+  /// No description provided for @presentationListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get presentationListening;
+
+  /// No description provided for @presentationSpeechDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech detected'**
+  String get presentationSpeechDetected;
+
+  /// No description provided for @presentationPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get presentationPaused;
+
+  /// No description provided for @presentationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get presentationError;
+
   /// No description provided for @listening.
   ///
   /// In en, this message translates to:

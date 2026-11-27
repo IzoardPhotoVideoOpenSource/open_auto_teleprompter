@@ -21,6 +21,7 @@ import '../speech/teleprompter_script_hotwords.dart';
 import '../settings/teleprompter_display_settings.dart';
 import '../widgets/application_navigation_menu.dart';
 import 'teleprompter_presentation_state.dart';
+import 'teleprompter_presentation_status.dart';
 import 'teleprompter_view.dart';
 import 'teleprompter_velocity_controller.dart';
 
@@ -123,6 +124,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _recognitionRunning = false;
 
   bool _recognitionStarting = false;
+
+  // Display-only observation; never used to control the recognition lifecycle.
+  final ValueNotifier<bool> _headerSpeechDetected = ValueNotifier(false);
 
   // A newly selected script starts once the required speech model is ready.
   // Foreground return can re-arm this while the model is still preparing.
@@ -474,6 +478,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       unawaited(subscription.cancel());
     }
 
+    _headerSpeechDetected.dispose();
     super.dispose();
   }
 
@@ -865,6 +870,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       return;
     }
 
+    _headerSpeechDetected.value = false;
     setState(() {
       _recognitionStarting = true;
 
@@ -1183,7 +1189,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   void _handleSpeechActivitySnapshot(
     TeleprompterSpeechActivitySnapshot snapshot,
   ) {
-    if (!_recognitionRunning || _manualRepositioning) return;
+    if (!mounted || !_recognitionRunning || _manualRepositioning) return;
+
+    _headerSpeechDetected.value = snapshot.speechDetected;
 
     _velocityController.observeSpeechActivity(
       speechDetected: snapshot.speechDetected,
@@ -1450,6 +1458,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     final normalPresentation = !_presentationState.hasOverlay;
     final menuEnabled = _recognitionRunning && !_manualRepositioning &&
         !_controlsVisible && _modelInstalled;
+    final status = TeleprompterRecognitionStatus.resolve(
+      hasError: _errorMessage.isNotEmpty,
+      paused: _controlsVisible || _manualRepositioning || !_appVisible,
+      preparing: !_modelInstalled || !_speechEngineReady || _recognitionStarting,
+      running: _recognitionRunning,
+    );
     final menuButton = IconButton(
       key: const Key('presentation-menu-button'),
       tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
@@ -1468,7 +1482,23 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           child: TeleprompterPresentationLayout(
             reserveHeader: normalPresentation,
             header: normalPresentation
-                ? Align(alignment: Alignment.centerLeft, child: menuButton)
+                ? Row(
+                    children: [
+                      menuButton,
+                      Expanded(
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _headerSpeechDetected,
+                          builder: (context, speechDetected, child) =>
+                              TeleprompterPresentationStatus(
+                                status: status,
+                                speechDetected: speechDetected,
+                                wordIndex: _currentWordIndex,
+                                wordCount: _teleprompterScriptDocument.wordCount,
+                              ),
+                        ),
+                      ),
+                    ],
+                  )
                 : const SizedBox.shrink(),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,

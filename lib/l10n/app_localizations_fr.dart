@@ -165,6 +165,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get starting => 'Démarrage…';
 
   @override
+  String get presentationListening => 'Écoute';
+
+  @override
+  String get presentationSpeechDetected => 'Parole détectée';
+
+  @override
+  String get presentationPaused => 'En pause';
+
+  @override
+  String get presentationError => 'Erreur';
+
+  @override
   String get listening => 'Écoute…';
 
   @override
