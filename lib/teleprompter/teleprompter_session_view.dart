@@ -1441,12 +1441,21 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Builds the teleprompter as an immersive display with controls layered on
-  //   top only while the session is paused.
+  //   Keeps a stationary header in conventional presentation and a full-size
+  //   scrolling viewport in overlay mode. Navigation remains layered above both.
   //
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
+    final normalPresentation = !_presentationState.hasOverlay;
+    final menuEnabled = _recognitionRunning && !_manualRepositioning &&
+        !_controlsVisible && _modelInstalled;
+    final menuButton = IconButton(
+      key: const Key('presentation-menu-button'),
+      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+      onPressed: menuEnabled ? _openPresentationMenu : null,
+      icon: const Icon(Icons.menu),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -1456,9 +1465,14 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               overlay: _presentationState.hasOverlay,
             ),
           ),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            child: TeleprompterView(
+          child: TeleprompterPresentationLayout(
+            reserveHeader: normalPresentation,
+            header: normalPresentation
+                ? Align(alignment: Alignment.centerLeft, child: menuButton)
+                : const SizedBox.shrink(),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              child: TeleprompterView(
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
@@ -1488,23 +1502,17 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,
+              ),
             ),
           ),
         ),
-        if ((_presentationState == TeleprompterPresentationState.normal ||
-             _presentationState == TeleprompterPresentationState.overlayVisible) &&
+        if (_presentationState == TeleprompterPresentationState.overlayVisible &&
             _modelInstalled && !_controlsVisible)
           Positioned(
             top: 0,
             left: 0,
             child: SafeArea(
-              child: IconButton(
-                key: const Key('presentation-menu-button'),
-                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-                onPressed: _recognitionRunning && !_manualRepositioning
-                    ? _openPresentationMenu : null,
-                icon: const Icon(Icons.menu),
-              ),
+              child: menuButton,
             ),
           ),
         if (!_modelInstalled) _buildModelControls(),
@@ -1529,6 +1537,43 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             onPreferencesChanged: widget.onDisplayPreferencesChanged,
             onSavePreferences: widget.onSaveDisplayPreferences,
           ),
+      ],
+    );
+  }
+}
+
+/// Retains the same scrolling child and its state across host changes.
+/// Only the available viewport height changes when the header is removed.
+class TeleprompterPresentationLayout extends StatelessWidget {
+  const TeleprompterPresentationLayout({
+    super.key,
+    required this.reserveHeader,
+    required this.header,
+    required this.child,
+  });
+
+  final bool reserveHeader;
+  final Widget header;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        if (reserveHeader)
+          SafeArea(
+            bottom: false,
+            child: SizedBox(
+              key: const Key('presentation-header'),
+              height: 48,
+              width: double.infinity,
+              child: header,
+            ),
+          ),
+        Expanded(
+          key: const Key('presentation-viewport'),
+          child: ClipRect(child: child),
+        ),
       ],
     );
   }
