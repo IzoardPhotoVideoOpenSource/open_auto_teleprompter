@@ -112,7 +112,7 @@
       }
     }
   },
-  "overlayBackgroundOpacityLabel": "Background opacity: {percent}%",
+  "overlayBackgroundOpacityLabel": "Overlay background opacity: {percent}%",
   "@overlayBackgroundOpacityLabel": {
     "description": "Opacity of the transparent overlay reading background.",
     "placeholders": {"percent": {"type": "int"}}

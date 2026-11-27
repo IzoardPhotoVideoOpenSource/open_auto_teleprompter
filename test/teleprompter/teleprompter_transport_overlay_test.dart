@@ -90,7 +90,7 @@ void main() {
     expect(slider.value, 0.5);
     expect(slider.min, 0);
     expect(slider.max, 1);
-    expect(find.text('Background opacity: 50%'), findsOneWidget);
+    expect(find.text('Overlay background opacity: 50%'), findsOneWidget);
   });
 
   testWidgets('tapping the dimmed backdrop requests dismissal', (tester) async {

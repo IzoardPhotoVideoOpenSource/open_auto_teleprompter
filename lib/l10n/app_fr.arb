@@ -66,7 +66,7 @@
   "displayControlsTooltip": "Réglages d’affichage",
   "fontSizeControlLabel": "Taille du texte : {size}",
   "textWidthControlLabel": "Largeur du texte : {percent} %",
-  "overlayBackgroundOpacityLabel": "Opacité du fond : {percent} %",
+  "overlayBackgroundOpacityLabel": "Opacité du fond de la superposition : {percent} %",
   "startOverlayTooltip": "Activer la superposition transparente",
   "mirrorTextLabel": "Texte en miroir",
   "mirrorTextExplanation": "Retourner horizontalement le texte pour un téléprompteur à réflexion.",

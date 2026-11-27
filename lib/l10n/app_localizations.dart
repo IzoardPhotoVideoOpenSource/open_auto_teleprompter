@@ -497,7 +497,7 @@ abstract class AppLocalizations {
   /// Opacity of the transparent overlay reading background.
   ///
   /// In en, this message translates to:
-  /// **'Background opacity: {percent}%'**
+  /// **'Overlay background opacity: {percent}%'**
   String overlayBackgroundOpacityLabel(int percent);
 
   /// No description provided for @startOverlayTooltip.

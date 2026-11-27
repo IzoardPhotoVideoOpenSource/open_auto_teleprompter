@@ -171,6 +171,22 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
         ),
         onChangeEnd: (_) => widget.onSavePreferences(),
       ),
+      if (widget.showOverlayOpacity) ...[
+        Text(strings.overlayBackgroundOpacityLabel(
+          (preferences.overlayBackgroundOpacity * 100).round(),
+        )),
+        Slider(
+          key: const Key('overlay-background-opacity-slider'),
+          min: 0,
+          max: 1,
+          divisions: 100,
+          value: preferences.overlayBackgroundOpacity,
+          onChanged: (value) => widget.onPreferencesChanged(
+            preferences.copyWith(overlayBackgroundOpacity: value),
+          ),
+          onChangeEnd: (_) => widget.onSavePreferences(),
+        ),
+      ],
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(strings.currentWordIndicatorLabel),
@@ -193,22 +209,6 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
           widget.onSavePreferences();
         },
       ),
-      if (widget.showOverlayOpacity) ...[
-        Text(strings.overlayBackgroundOpacityLabel(
-          (preferences.overlayBackgroundOpacity * 100).round(),
-        )),
-        Slider(
-          key: const Key('overlay-background-opacity-slider'),
-          min: 0,
-          max: 1,
-          divisions: 100,
-          value: preferences.overlayBackgroundOpacity,
-          onChanged: (value) => widget.onPreferencesChanged(
-            preferences.copyWith(overlayBackgroundOpacity: value),
-          ),
-          onChangeEnd: (_) => widget.onSavePreferences(),
-        ),
-      ],
     ];
   }
 

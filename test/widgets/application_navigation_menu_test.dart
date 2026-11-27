@@ -108,7 +108,11 @@ void main() {
     expect(find.byKey(const Key('application-menu-settings')), findsNothing);
     await tester.tap(find.byKey(const Key('application-menu-display')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('overlay-background-opacity-slider')), findsOneWidget);
+    final opacity = find.byKey(const Key('overlay-background-opacity-slider'));
+    expect(opacity, findsOneWidget);
+    expect(find.text('Overlay background opacity: 50%'), findsOneWidget);
+    expect(tester.getTopLeft(opacity).dy,
+        lessThan(tester.getTopLeft(find.byType(SwitchListTile).first).dy));
   });
 
   testWidgets('overlay activation is gated by host readiness', (tester) async {

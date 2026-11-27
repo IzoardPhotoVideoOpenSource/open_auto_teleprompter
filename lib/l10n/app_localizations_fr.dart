@@ -250,7 +250,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String overlayBackgroundOpacityLabel(int percent) {
-    return 'Opacité du fond : $percent %';
+    return 'Opacité du fond de la superposition : $percent %';
   }
 
   @override

@@ -341,8 +341,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   TeleprompterDisplayPreferences get _displayPreferences => widget.displayPreferences;
 
-  String _statusMessage = '';
-
   String _errorMessage = '';
 
   // ==========================================================================
@@ -617,9 +615,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
       _errorMessage = '';
 
-      if (!installed) {
-        _statusMessage = AppLocalizations.of(context).speechModelRequired;
-      }
     });
 
     if (installed) {
@@ -659,9 +654,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
       _speechEngineReady = resultCode == SpeechResultCode.ok;
 
-      if (_speechEngineReady) {
-        _statusMessage = AppLocalizations.of(context).ready;
-      } else {
+      if (!_speechEngineReady) {
         _errorMessage = _speechErrorMessage(resultCode);
         _controlsVisible = true;
       }
@@ -693,7 +686,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
       _errorMessage = '';
 
-      _statusMessage = AppLocalizations.of(context).downloadingSpeechModel;
     });
 
     await _speechEngine.downloadModel(_teleprompterScriptLanguageTag);
@@ -722,7 +714,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _errorMessage = '';
 
-          _statusMessage = AppLocalizations.of(context).downloadingSpeechModel;
         });
 
       case ModelDownloadEventType.progress:
@@ -731,7 +722,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _modelDownloadProgress = event.progressFraction;
 
-          _statusMessage = AppLocalizations.of(context).downloadingSpeechModel;
         });
 
       case ModelDownloadEventType.completed:
@@ -744,7 +734,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _errorMessage = '';
 
-          _statusMessage = '';
         });
 
         unawaited(_prepareSpeechEngine());
@@ -779,7 +768,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
       _errorMessage = _modelDownloadErrorMessage(event.resultCode);
 
-      _statusMessage = '';
     });
 
     if (installed) {
@@ -882,7 +870,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
       _errorMessage = '';
 
-      _statusMessage = AppLocalizations.of(context).starting;
     });
 
     await _speechEngine.startRecognition(_teleprompterScriptLanguageTag);
@@ -1115,7 +1102,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _errorMessage = '';
 
-          _statusMessage = AppLocalizations.of(context).listening;
         });
         if (_overlayLaunchIntent == _OverlayLaunchIntent.afterRecognitionRestart) {
           _overlayLaunchIntent = _OverlayLaunchIntent.none;
@@ -1134,7 +1120,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
             _controlsVisible = false;
 
-            _statusMessage = AppLocalizations.of(context).ready;
           });
 
           _resumeAfterManualRepositionIfReady();
@@ -1149,7 +1134,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _recognitionRunning = false;
 
-          _statusMessage = AppLocalizations.of(context).ready;
         });
 
         if (_resumeWhenStopped) {
@@ -1182,7 +1166,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
           _controlsVisible = true;
 
-          _statusMessage = '';
 
           _errorMessage = _speechErrorMessage(event.resultCode);
         });
@@ -1538,7 +1521,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             loadScriptLabel: AppLocalizations.of(context).openScriptButton,
             overlayLabel: AppLocalizations.of(context).startOverlayTooltip,
             canDismiss: _speechEngineReady && !_recognitionStarting,
-            statusMessage: _statusMessage,
             errorMessage: _errorMessage,
             onDismiss: _dismissPresentationMenu,
             onLoadScript: widget.onChangeTeleprompterScript,

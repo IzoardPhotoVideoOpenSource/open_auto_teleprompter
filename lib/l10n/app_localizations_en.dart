@@ -247,7 +247,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String overlayBackgroundOpacityLabel(int percent) {
-    return 'Background opacity: $percent%';
+    return 'Overlay background opacity: $percent%';
   }
 
   @override
