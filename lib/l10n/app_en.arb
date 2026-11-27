@@ -93,6 +93,7 @@
   "jumpToStartTooltip": "Jump to start",
   "jumpToEndTooltip": "Jump to end",
   "teleprompterProgressLabel": "Teleprompter position",
+  "applicationMenuTitle": "Menu",
   "displayControlsTooltip": "Display settings",
   "fontSizeControlLabel": "Font size: {size}",
   "@fontSizeControlLabel": {

@@ -233,6 +233,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teleprompterProgressLabel => 'Teleprompter position';
 
   @override
+  String get applicationMenuTitle => 'Menu';
+
+  @override
   String get displayControlsTooltip => 'Display settings';
 
   @override

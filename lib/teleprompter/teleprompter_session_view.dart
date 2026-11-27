@@ -1516,7 +1516,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             overlayActionEnabled: _speechEngineReady && !_recognitionStarting && _appVisible,
             dismissBeforeOverlayAction: true,
             showOverlayOpacity: _overlaySupported,
-            menuLabel: MaterialLocalizations.of(context).openAppDrawerTooltip,
+            menuLabel: AppLocalizations.of(context).applicationMenuTitle,
             displayLabel: AppLocalizations.of(context).displayControlsTooltip,
             loadScriptLabel: AppLocalizations.of(context).openScriptButton,
             overlayLabel: AppLocalizations.of(context).startOverlayTooltip,

@@ -262,7 +262,7 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
                                   onPressed: display || widget.canDismiss
                                       ? _back
                                       : null,
-                                  icon: Icon(display ? Icons.arrow_back : Icons.close),
+                                  icon: const Icon(Icons.arrow_back),
                                 ),
                                 Expanded(
                                   child: Text(

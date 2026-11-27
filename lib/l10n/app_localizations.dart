@@ -476,6 +476,12 @@ abstract class AppLocalizations {
   /// **'Teleprompter position'**
   String get teleprompterProgressLabel;
 
+  /// No description provided for @applicationMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get applicationMenuTitle;
+
   /// No description provided for @displayControlsTooltip.
   ///
   /// In en, this message translates to:

@@ -298,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ApplicationNavigationMenu(
               preferences: _displayPreferences,
               showOverlayOpacity: _overlaySupported,
-              menuLabel: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              menuLabel: strings.applicationMenuTitle,
               displayLabel: strings.displayControlsTooltip,
               loadScriptLabel: strings.openScriptButton,
               overlayLabel: strings.startOverlayTooltip,

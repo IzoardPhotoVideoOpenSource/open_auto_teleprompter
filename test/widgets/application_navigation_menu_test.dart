@@ -26,7 +26,7 @@ void main() {
         body: StatefulBuilder(
           builder: (context, setState) => ApplicationNavigationMenu(
             preferences: preferences,
-            menuLabel: 'Menu',
+            menuLabel: AppLocalizations.of(context).applicationMenuTitle,
             displayLabel: 'Display',
             loadScriptLabel: 'Load script',
             overlayLabel: 'Transparent overlay',
@@ -147,6 +147,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     expect(tester.getTopLeft(panel).dx, lessThan(start));
     expect(dismissals, 0);
+    await tester.pumpAndSettle();
+    expect(dismissals, 1);
+  });
+
+  testWidgets('root and display use back arrows with distinct navigation', (tester) async {
+    var dismissals = 0;
+    await tester.pumpWidget(buildMenu(onDismiss: () => dismissals++));
+    await tester.pumpAndSettle();
+    final back = find.byKey(const Key('application-menu-back'));
+    expect(find.text('Menu'), findsOneWidget);
+    expect(find.descendant(of: back, matching: find.byIcon(Icons.arrow_back)), findsOneWidget);
+    await tester.tap(find.byKey(const Key('application-menu-display')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: back, matching: find.byIcon(Icons.arrow_back)), findsOneWidget);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.text('Menu'), findsOneWidget);
+    expect(dismissals, 0);
+    await tester.tap(back);
     await tester.pumpAndSettle();
     expect(dismissals, 1);
   });
