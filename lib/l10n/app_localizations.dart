@@ -374,6 +374,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get presentationPaused;
 
+  /// No description provided for @presentationNoAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio'**
+  String get presentationNoAudio;
+
   /// No description provided for @presentationError.
   ///
   /// In en, this message translates to:

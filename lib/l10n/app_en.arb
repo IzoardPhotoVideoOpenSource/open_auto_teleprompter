@@ -76,6 +76,7 @@
   "presentationListening": "Listening",
   "presentationSpeechDetected": "Speech detected",
   "presentationPaused": "Paused",
+  "presentationNoAudio": "No audio",
   "presentationError": "Error",
   "listening": "Listening...",
   "unsupportedSpeechLanguage": "The selected speech language is not supported.",

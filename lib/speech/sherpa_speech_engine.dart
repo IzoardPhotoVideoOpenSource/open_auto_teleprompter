@@ -13,6 +13,7 @@ import 'teleprompter_vad_model_manager.dart';
 import 'speech_engine.dart';
 import 'speech_event.dart';
 import 'audio_input.dart';
+import 'audio_input_health.dart';
 import 'audio_capture_lifecycle.dart';
 import 'record_audio_input.dart';
 import 'teleprompter_audio_activity_meter.dart';
@@ -61,6 +62,28 @@ class SherpaSpeechEngine implements SpeechEngine {
   bool _disposeRequested = false;
   bool _disposed = false;
   bool _audioFailurePending = false;
+  final _audioHealth = AudioInputHealthMonitor();
+  final _audioHealthClock = Stopwatch();
+  Timer? _audioHealthTimer;
+  final _audioHealthEvents = StreamController<AudioInputHealth>.broadcast();
+  Stream<AudioInputHealth> get audioHealthEvents => _audioHealthEvents.stream;
+  AudioInputHealth _lastPublishedHealth = AudioInputHealth.inactive;
+
+  void _publishAudioHealth() {
+    final health = _audioHealth.health;
+    if (health == _lastPublishedHealth || _audioHealthEvents.isClosed) return;
+    _lastPublishedHealth = health;
+    _logger.fine('TP_AUDIO_HEALTH|session=$_timingSessionId|state=${health.name}');
+    _audioHealthEvents.add(health);
+  }
+
+  void _stopAudioHealth() {
+    _audioHealthTimer?.cancel();
+    _audioHealthTimer = null;
+    _audioHealthClock.stop();
+    _audioHealth.stop();
+    _publishAudioHealth();
+  }
 
   // Managers use model-specific filesystem paths and manifests. The
   // recognizer must never be reused for a different model identity.
@@ -563,6 +586,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       // cannot be dropped by _processAudio.
       _audioFailurePending = false;
       _listening = true;
+      _audioHealthClock..reset()..start();
+      _audioHealth.start(0);
+      _publishAudioHealth();
       await _audioCapture.start(
         onAudio: _processAudio,
         onError: _handleAudioError,
@@ -570,11 +596,16 @@ class SherpaSpeechEngine implements SpeechEngine {
       _logTiming('microphone_start_end');
       _logTiming('audio_subscription_attached');
       if (_audioFailurePending || _disposeRequested) return;
+      _audioHealthTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+        _audioHealth.tick(_audioHealthClock.elapsedMilliseconds);
+        _publishAudioHealth();
+      });
       _speechEventController.add(SpeechEvent.started());
       _logTiming('started_event_emitted');
     } on AudioInputException catch (e) {
       _logTiming('start_failed');
       _listening = false;
+      _stopAudioHealth();
       await _cleanupFailedStart();
       _releaseCurrentStream();
       if (_disposeRequested) return;
@@ -589,6 +620,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     } catch (e) {
       _logTiming('start_failed');
       _listening = false;
+      _stopAudioHealth();
       await _cleanupFailedStart();
       _releaseCurrentStream();
       if (_disposeRequested) return;
@@ -636,6 +668,7 @@ class SherpaSpeechEngine implements SpeechEngine {
     }
 
     _listening = false;
+    _stopAudioHealth();
 
     // -----------------------------------------------------------------------
     // Stop audio capture.
@@ -790,6 +823,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
 
+    _audioHealth.observe(bytes, sampleRate: format.sampleRate,
+      channelCount: format.channelCount, nowMs: _audioHealthClock.elapsedMilliseconds);
+    _publishAudioHealth();
     try {
       final samples = format.channelCount > 1
           ? _pcm16InterleavedToMonoFloat32(
@@ -1107,6 +1143,8 @@ class SherpaSpeechEngine implements SpeechEngine {
           _voiceActivityDetector.dispose();
           _timingStopwatch.stop();
           await _speechEventController.close();
+          _stopAudioHealth();
+          await _audioHealthEvents.close();
           await _speechActivityController.close();
           await _modelDownloadEventController.close();
         }

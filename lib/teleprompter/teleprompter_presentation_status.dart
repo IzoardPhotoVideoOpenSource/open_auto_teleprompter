@@ -7,17 +7,20 @@ enum TeleprompterRecognitionStatus {
   preparing,
   listening,
   paused,
-  error;
+  error,
+  noAudio;
 
   static TeleprompterRecognitionStatus resolve({
     required bool hasError,
     required bool paused,
     required bool preparing,
     required bool running,
+    bool audioUnavailable = false,
   }) {
     if (hasError) return error;
     if (paused) return TeleprompterRecognitionStatus.paused;
     if (preparing) return TeleprompterRecognitionStatus.preparing;
+    if (running && audioUnavailable) return noAudio;
     return running ? listening : TeleprompterRecognitionStatus.paused;
   }
 }
@@ -48,7 +51,8 @@ class TeleprompterPresentationStatus extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final speaking =
         status == TeleprompterRecognitionStatus.listening && speechDetected;
-    final color = status == TeleprompterRecognitionStatus.error
+    final color = (status == TeleprompterRecognitionStatus.error ||
+        status == TeleprompterRecognitionStatus.noAudio)
         ? const Color(0xFFE35B5B)
         : speaking
             ? const Color(0xFF46BF79)
@@ -58,12 +62,7 @@ class TeleprompterPresentationStatus extends StatelessWidget {
       TeleprompterRecognitionStatus.listening => strings.presentationListening,
       TeleprompterRecognitionStatus.paused => strings.presentationPaused,
       TeleprompterRecognitionStatus.error => strings.presentationError,
-    };
-    final icon = switch (status) {
-      TeleprompterRecognitionStatus.preparing => Icons.mic_off,
-      TeleprompterRecognitionStatus.listening => Icons.mic,
-      TeleprompterRecognitionStatus.paused => Icons.mic_off,
-      TeleprompterRecognitionStatus.error => Icons.error_outline,
+      TeleprompterRecognitionStatus.noAudio => strings.presentationNoAudio,
     };
     final position = '${teleprompterPositionPercent(wordIndex, wordCount)}%';
 
@@ -80,12 +79,7 @@ class TeleprompterPresentationStatus extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Semantics(
-            label: speaking ? strings.presentationSpeechDetected : label,
-            child: ExcludeSemantics(
-              child: Icon(icon, color: color, size: 20),
-            ),
-          ),
+          TeleprompterMicrophoneIndicator(status: status, speechDetected: speechDetected),
           const SizedBox(width: 6),
           Flexible(
             child: ExcludeSemantics(
@@ -98,6 +92,42 @@ class TeleprompterPresentationStatus extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shared non-interactive status icon for normal and overlay presentation.
+class TeleprompterMicrophoneIndicator extends StatelessWidget {
+  const TeleprompterMicrophoneIndicator({
+    super.key, required this.status, required this.speechDetected,
+  });
+  final TeleprompterRecognitionStatus status;
+  final bool speechDetected;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final speaking = status == TeleprompterRecognitionStatus.listening && speechDetected;
+    final failed = status == TeleprompterRecognitionStatus.noAudio ||
+        status == TeleprompterRecognitionStatus.error;
+    final label = switch (status) {
+      TeleprompterRecognitionStatus.preparing => strings.starting,
+      TeleprompterRecognitionStatus.listening => speaking
+          ? strings.presentationSpeechDetected : strings.presentationListening,
+      TeleprompterRecognitionStatus.paused => strings.presentationPaused,
+      TeleprompterRecognitionStatus.error => strings.presentationError,
+      TeleprompterRecognitionStatus.noAudio => strings.presentationNoAudio,
+    };
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Icon(
+          status == TeleprompterRecognitionStatus.listening ? Icons.mic : Icons.mic_off,
+          color: failed ? const Color(0xFFE35B5B) :
+              speaking ? const Color(0xFF46BF79) : const Color(0xFFB0B0B0),
+          size: 20,
+        ),
       ),
     );
   }

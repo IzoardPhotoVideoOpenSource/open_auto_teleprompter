@@ -46,6 +46,7 @@
   "presentationListening": "Écoute",
   "presentationSpeechDetected": "Parole détectée",
   "presentationPaused": "En pause",
+  "presentationNoAudio": "Pas de son",
   "presentationError": "Erreur",
   "listening": "Écoute…",
   "unsupportedSpeechLanguage": "La langue de reconnaissance vocale sélectionnée n’est pas prise en charge.",

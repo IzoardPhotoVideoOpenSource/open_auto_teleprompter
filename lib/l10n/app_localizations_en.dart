@@ -171,6 +171,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presentationPaused => 'Paused';
 
   @override
+  String get presentationNoAudio => 'No audio';
+
+  @override
   String get presentationError => 'Error';
 
   @override

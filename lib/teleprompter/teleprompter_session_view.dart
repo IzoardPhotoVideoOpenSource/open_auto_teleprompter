@@ -14,6 +14,7 @@ import '../models/teleprompter_document.dart';
 import '../matching/teleprompter_reading_rate_estimator.dart';
 import '../matching/teleprompter_speech_gap_estimator.dart';
 import '../speech/teleprompter_speech_activity_snapshot.dart';
+import '../speech/audio_input_health.dart';
 import '../speech/model_download_event.dart';
 import '../speech/sherpa_speech_engine.dart';
 import '../speech/speech_event.dart';
@@ -127,6 +128,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   // Display-only observation; never used to control the recognition lifecycle.
   final ValueNotifier<bool> _headerSpeechDetected = ValueNotifier(false);
+  AudioInputHealth _inputHealth = AudioInputHealth.inactive;
 
   // A newly selected script starts once the required speech model is ready.
   // Foreground return can re-arm this while the model is still preparing.
@@ -425,6 +427,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     _speechEventSubscriptions.addAll([
       _speechEngine.speechEvents.listen(_handleSpeechEvent),
+      _speechEngine.audioHealthEvents.listen((health) {
+        if (mounted) setState(() => _inputHealth = health);
+      }),
       _speechEngine.speechActivitySnapshots.listen(
         _handleSpeechActivitySnapshot,
       ),
@@ -1460,9 +1465,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         !_controlsVisible && _modelInstalled;
     final status = TeleprompterRecognitionStatus.resolve(
       hasError: _errorMessage.isNotEmpty,
-      paused: _controlsVisible || _manualRepositioning || !_appVisible,
+      paused: _controlsVisible || _manualRepositioning ||
+          !_presentationState.allowsRecognition(appVisible: _appVisible),
       preparing: !_modelInstalled || !_speechEngineReady || _recognitionStarting,
       running: _recognitionRunning,
+      audioUnavailable: _inputHealth == AudioInputHealth.missing ||
+          _inputHealth == AudioInputHealth.digitalSilence,
     );
     final menuButton = IconButton(
       key: const Key('presentation-menu-button'),
@@ -1542,7 +1550,30 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             top: 0,
             left: 0,
             child: SafeArea(
-              child: menuButton,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  menuButton,
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.75),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: _headerSpeechDetected,
+                          builder: (context, speechDetected, child) =>
+                              TeleprompterMicrophoneIndicator(
+                                status: status, speechDetected: speechDetected,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         if (!_modelInstalled) _buildModelControls(),
