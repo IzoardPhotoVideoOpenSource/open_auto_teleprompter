@@ -34,6 +34,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 ## Code and architecture conventions
 
 - Use idiomatic Dart and the existing repository patterns. Avoid introducing a framework or abstraction without a concrete need.
+- Always use curly braces for Dart control-flow statement bodies (`if`, `else`, `for`, `while`, and `do`), including single-statement bodies and early `return`, `continue` or `break`. Check new and modified code for this convention before committing; do not suppress `curly_braces_in_flow_control_structures`.
 - **Prefer non-nullable variables, fields, parameters and return types by default.** Review a nullable declaration for avoidable initialization, ownership or lifecycle ambiguity, but preserve legitimate optional values and platform/API boundaries. A `null` check is a reason to inspect the contract, not inherently a defect.
 - Where absence or readiness is meaningful application state, prefer precise lifecycle or result types with valid initialized contents. Do not substitute misleading sentinels, arbitrary defaults, unchecked `!`, or unnecessary `late` declarations merely to eliminate `?`.
 - Keep teleprompter-script **selection** separate from **document readiness**. A selected document carries its resolved language as a unit; a document owns its non-nullable immutable content and transitions through explicit lifecycle states. Changing the selected script creates a new session rather than replacing content under an active matcher.

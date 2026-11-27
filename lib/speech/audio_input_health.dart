@@ -25,8 +25,12 @@ class AudioInputHealthMonitor {
   void observe(Uint8List bytes, {required int sampleRate,
       required int channelCount, required int nowMs}) {
     if (_health == AudioInputHealth.inactive || sampleRate <= 0 ||
-        channelCount <= 0 || bytes.length < 2 * channelCount) return;
-    if (nowMs - _lastPacketMs >= timeoutMs) _zeroMs = 0;
+        channelCount <= 0 || bytes.length < 2 * channelCount) {
+      return;
+    }
+    if (nowMs - _lastPacketMs >= timeoutMs) {
+      _zeroMs = 0;
+    }
     _lastPacketMs = nowMs;
     // Examine raw interleaved PCM, not downmixed samples or rounded RMS.
     if (bytes.every((byte) => byte == 0)) {
