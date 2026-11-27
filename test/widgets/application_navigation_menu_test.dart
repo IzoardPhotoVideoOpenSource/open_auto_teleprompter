@@ -11,6 +11,7 @@ void main() {
     bool overlayActionEnabled = false,
     bool showOverlayOpacity = false,
     bool canDismiss = true,
+    String errorMessage = '',
     VoidCallback? onDismiss,
     VoidCallback? onLoadScript,
     VoidCallback? onOpenSettings,
@@ -35,6 +36,7 @@ void main() {
             overlayActionEnabled: overlayActionEnabled,
             showOverlayOpacity: showOverlayOpacity,
             canDismiss: canDismiss,
+            errorMessage: errorMessage,
             onDismiss: onDismiss ?? () {},
             onLoadScript: onLoadScript ?? () {},
             onOpenSettings: onOpenSettings ?? () {},
@@ -168,6 +170,18 @@ void main() {
     await tester.tap(back);
     await tester.pumpAndSettle();
     expect(dismissals, 1);
+  });
+
+  testWidgets('error messages use normal menu text size and error colour',
+      (tester) async {
+    const message = 'Microphone access is required.';
+    await tester.pumpWidget(buildMenu(errorMessage: message));
+    await tester.pumpAndSettle();
+    final finder = find.text(message);
+    final theme = Theme.of(tester.element(finder));
+    final style = tester.widget<Text>(finder).style;
+    expect(style?.fontSize, theme.textTheme.bodyLarge?.fontSize);
+    expect(style?.color, theme.colorScheme.error);
   });
 
   testWidgets('host can prevent dismissal', (tester) async {

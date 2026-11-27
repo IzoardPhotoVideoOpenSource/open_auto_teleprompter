@@ -277,9 +277,13 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
                             if (widget.statusMessage.isNotEmpty)
                               Text(widget.statusMessage),
                             if (widget.errorMessage.isNotEmpty)
-                              Text(widget.errorMessage,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Text(
+                                  widget.errorMessage,
+                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
                                 ),
                               ),
                           ],
