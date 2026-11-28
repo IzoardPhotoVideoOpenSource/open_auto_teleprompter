@@ -130,6 +130,35 @@ public class OverlayService extends Service {
         requestStopFor(activity);
     }
 
+    static boolean requestCollapseFor(MainActivity activity) {
+        if (host != activity || running == null ||
+            running.phase != Phase.VISIBLE || !running.rendererAttached) {
+            return false;
+        }
+        running.collapse();
+        return true;
+    }
+
+    static boolean requestReturnFor(MainActivity activity) {
+        if (host != activity || running == null ||
+            running.phase != Phase.VISIBLE || !running.rendererAttached) {
+            return false;
+        }
+        try {
+            // Request foregrounding while the overlay is still visible.
+            // MainActivity.onStart restores the existing renderer; the same
+            // acknowledged shutdown path releases audio before normal resumption.
+            activity.startActivity(new Intent(activity, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT |
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            running.requestHide();
+            return true;
+        } catch (RuntimeException error) {
+            Log.e(TAG, "event=return_request_failed", error);
+            return false;
+        }
+    }
+
     static boolean requestStopFor(MainActivity activity) {
         if (host != activity || running == null) return false;
         running.requestHide();
@@ -311,15 +340,6 @@ public class OverlayService extends Service {
             });
             panel.content().addView(flutterView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            Button close = new Button(overlayContext);
-            close.setText(label(R.string.overlay_hide));
-            close.setOnClickListener(v -> collapse());
-            FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.RIGHT);
-            buttonParams.topMargin = dp(12);
-            buttonParams.rightMargin = dp(8);
-            panel.content().addView(close, buttonParams);
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,

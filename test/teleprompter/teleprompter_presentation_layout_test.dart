@@ -1,9 +1,42 @@
 import 'package:auto_teleprompter/teleprompter/teleprompter_session_view.dart';
 import 'package:auto_teleprompter/settings/teleprompter_display_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:auto_teleprompter/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('overlay header actions are distinct and disabled during transitions',
+      (tester) async {
+    var hides = 0;
+    var returns = 0;
+    Widget host(bool enabled) => MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: TeleprompterOverlayHeaderActions(
+          enabled: enabled,
+          onHide: () => hides++,
+          onReturn: () => returns++,
+        ),
+      ),
+    );
+    await tester.pumpWidget(host(true));
+    final hide = find.byKey(const Key('overlay-hide-button'));
+    final back = find.byKey(const Key('overlay-return-button'));
+    expect(find.byTooltip('Hide teleprompter'), findsOneWidget);
+    expect(find.byTooltip('Return to normal presentation'), findsOneWidget);
+    await tester.tap(hide);
+    expect(hides, 1);
+    expect(returns, 0);
+    await tester.tap(back);
+    expect(hides, 1);
+    expect(returns, 1);
+    await tester.pumpWidget(host(false));
+    expect(tester.widget<IconButton>(hide).onPressed, isNull);
+    expect(tester.widget<IconButton>(back).onPressed, isNull);
+  });
+
   testWidgets('both hosts reserve header space and retain viewport state',
       (tester) async {
     const childKey = ValueKey('viewport-stateful-child');

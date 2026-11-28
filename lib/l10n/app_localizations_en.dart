@@ -245,6 +245,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startOverlayTooltip => 'Start transparent overlay';
 
   @override
+  String get hideOverlayTooltip => 'Hide teleprompter';
+
+  @override
+  String get returnToNormalTooltip => 'Return to normal presentation';
+
+  @override
   String get mirrorTextLabel => 'Mirror text';
 
   @override

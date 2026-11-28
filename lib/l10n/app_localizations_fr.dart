@@ -247,6 +247,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get startOverlayTooltip => 'Activer la superposition transparente';
 
   @override
+  String get hideOverlayTooltip => 'Masquer le téléprompteur';
+
+  @override
+  String get returnToNormalTooltip => 'Revenir à la présentation normale';
+
+  @override
   String get mirrorTextLabel => 'Texte en miroir';
 
   @override

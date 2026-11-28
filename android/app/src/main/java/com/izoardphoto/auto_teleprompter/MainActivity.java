@@ -108,6 +108,10 @@ public class MainActivity extends FlutterActivity {
                 capabilities.put("overlay", supportsOverlay());
                 capabilities.put("activityVisible", activityResumed);
                 result.success(capabilities);
+            } else if ("requestHide".equals(call.method)) {
+                result.success(OverlayService.requestCollapseFor(this));
+            } else if ("requestReturn".equals(call.method)) {
+                result.success(OverlayService.requestReturnFor(this));
             } else if ("requestStop".equals(call.method)) {
                 result.success(OverlayService.requestStopFor(this));
             } else if ("beginSessionDisposal".equals(call.method)) {

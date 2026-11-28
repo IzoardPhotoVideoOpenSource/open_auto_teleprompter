@@ -69,6 +69,8 @@
   "textWidthControlLabel": "Largeur du texte : {percent} %",
   "overlayBackgroundOpacityLabel": "Opacité du fond de la superposition : {percent} %",
   "startOverlayTooltip": "Activer la superposition transparente",
+  "hideOverlayTooltip": "Masquer le téléprompteur",
+  "returnToNormalTooltip": "Revenir à la présentation normale",
   "mirrorTextLabel": "Texte en miroir",
   "mirrorTextExplanation": "Retourner horizontalement le texte pour un téléprompteur à réflexion.",
   "currentWordIndicatorLabel": "Afficher le mot actuel",

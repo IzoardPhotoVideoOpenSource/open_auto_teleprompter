@@ -191,6 +191,30 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
   }
 
+  bool _overlayHeaderActionPending = false;
+
+  Future<void> _requestOverlayHeaderAction(String method) async {
+    if (_overlayHeaderActionPending || _controlsVisible ||
+        _presentationState != TeleprompterPresentationState.overlayVisible) {
+      return;
+    }
+    setState(() => _overlayHeaderActionPending = true);
+    try {
+      final accepted = await _overlayChannel.invokeMethod<bool>(method);
+      if (accepted != true) {
+        _logger.warning('TP_OVERLAY|event=header_action_rejected|method=$method');
+      }
+    } on PlatformException catch (error) {
+      _logger.warning('TP_OVERLAY|event=header_action_failed|method=$method|error=$error');
+    } on MissingPluginException {
+      _logger.warning('TP_OVERLAY|event=header_action_unavailable|method=$method');
+    } finally {
+      if (mounted) {
+        setState(() => _overlayHeaderActionPending = false);
+      }
+    }
+  }
+
   Future<void> _hideOverlayPresentation() async {
     if (_presentationState != TeleprompterPresentationState.overlayVisible) {
       throw PlatformException(code: 'INVALID_HIDE_STATE');
@@ -1513,6 +1537,18 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                               speechDetected: speechDetected,
                             ),
                       ),
+                      const Spacer(),
+                      TeleprompterOverlayHeaderActions(
+                        enabled: _presentationState ==
+                                TeleprompterPresentationState.overlayVisible &&
+                            !_controlsVisible && !_overlayHeaderActionPending,
+                        onHide: () => unawaited(
+                          _requestOverlayHeaderAction('requestHide'),
+                        ),
+                        onReturn: () => unawaited(
+                          _requestOverlayHeaderAction('requestReturn'),
+                        ),
+                      ),
                     ],
                   ),
             child: GestureDetector(
@@ -1572,6 +1608,42 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             onPreferencesChanged: widget.onDisplayPreferencesChanged,
             onSavePreferences: widget.onSaveDisplayPreferences,
           ),
+      ],
+    );
+  }
+}
+
+/// Overlay-only actions. The native host owns all window transitions.
+class TeleprompterOverlayHeaderActions extends StatelessWidget {
+  const TeleprompterOverlayHeaderActions({
+    super.key,
+    required this.enabled,
+    required this.onHide,
+    required this.onReturn,
+  });
+
+  final bool enabled;
+  final VoidCallback onHide;
+  final VoidCallback onReturn;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: const Key('overlay-hide-button'),
+          tooltip: localizations.hideOverlayTooltip,
+          onPressed: enabled ? onHide : null,
+          icon: const Icon(Icons.visibility_off),
+        ),
+        IconButton(
+          key: const Key('overlay-return-button'),
+          tooltip: localizations.returnToNormalTooltip,
+          onPressed: enabled ? onReturn : null,
+          icon: const Icon(Icons.fullscreen),
+        ),
       ],
     );
   }

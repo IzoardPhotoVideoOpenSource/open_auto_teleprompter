@@ -95,6 +95,8 @@
     "placeholders": {"percent": {"type": "int"}}
   },
   "startOverlayTooltip": "Start transparent overlay",
+  "hideOverlayTooltip": "Hide teleprompter",
+  "returnToNormalTooltip": "Return to normal presentation",
   "mirrorTextLabel": "Mirror text",
   "mirrorTextExplanation": "Flip the teleprompter text horizontally for a reflective teleprompter.",
   "currentWordIndicatorLabel": "Show current word",

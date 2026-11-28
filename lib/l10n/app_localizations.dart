@@ -512,6 +512,18 @@ abstract class AppLocalizations {
   /// **'Start transparent overlay'**
   String get startOverlayTooltip;
 
+  /// No description provided for @hideOverlayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide teleprompter'**
+  String get hideOverlayTooltip;
+
+  /// No description provided for @returnToNormalTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to normal presentation'**
+  String get returnToNormalTooltip;
+
   /// No description provided for @mirrorTextLabel.
   ///
   /// In en, this message translates to:
