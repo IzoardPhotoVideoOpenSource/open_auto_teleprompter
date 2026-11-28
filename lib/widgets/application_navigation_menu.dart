@@ -79,7 +79,9 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
   }
 
   Future<void> _dismiss({bool activateOverlay = false}) async {
-    if (!widget.canDismiss || _dismissing) return;
+    if (!widget.canDismiss || _dismissing) {
+      return;
+    }
     setState(() => _dismissing = true);
     await _slideController.animateBack(0, curve: Curves.easeInCubic);
     if (mounted) {
@@ -92,7 +94,9 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
   }
 
   void _back() {
-    if (_dismissing) return;
+    if (_dismissing) {
+      return;
+    }
     if (_page == ApplicationMenuPage.display) {
       setState(() => _page = ApplicationMenuPage.main);
     } else {

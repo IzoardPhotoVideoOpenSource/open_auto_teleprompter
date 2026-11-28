@@ -33,35 +33,6 @@
   "declaredLanguageOverridesDefault": "A language explicitly declared by a teleprompter script always takes precedence over this default.",
   "unableToLoadSettings": "Unable to load settings.",
   "unableToSaveDefaultScriptLanguage": "Unable to save the default teleprompter script language.",
-  "chooseTeleprompterScript": "Choose a teleprompter script",
-  "teleprompterScriptReady": "Teleprompter script ready",
-  "spokenWordCount": "{count, plural, =1{1 spoken word} other{{count} spoken words}}",
-  "@spokenWordCount": {
-    "description": "Number of spoken words in the loaded teleprompter script.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scriptLanguage": "Language: {language}",
-  "@scriptLanguage": {
-    "description": "Displays the resolved language of the selected teleprompter script.",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
-  "scriptLanguageDefault": "Language: {language} (default)",
-  "@scriptLanguageDefault": {
-    "description": "Displays the resolved language when it came from the user's default.",
-    "placeholders": {
-      "language": {
-        "type": "String"
-      }
-    }
-  },
   "loading": "Loading...",
   "chooseAnotherScriptButton": "Choose Another Script",
   "openScriptButton": "Open Script",

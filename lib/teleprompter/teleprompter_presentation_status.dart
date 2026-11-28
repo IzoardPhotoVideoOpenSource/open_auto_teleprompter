@@ -17,17 +17,27 @@ enum TeleprompterRecognitionStatus {
     required bool running,
     bool audioUnavailable = false,
   }) {
-    if (hasError) return error;
-    if (paused) return TeleprompterRecognitionStatus.paused;
-    if (preparing) return TeleprompterRecognitionStatus.preparing;
-    if (running && audioUnavailable) return noAudio;
+    if (hasError) {
+      return error;
+    }
+    if (paused) {
+      return TeleprompterRecognitionStatus.paused;
+    }
+    if (preparing) {
+      return TeleprompterRecognitionStatus.preparing;
+    }
+    if (running && audioUnavailable) {
+      return noAudio;
+    }
     return running ? listening : TeleprompterRecognitionStatus.paused;
   }
 }
 
 /// Script position, rather than an assertion that every word was spoken.
 int teleprompterPositionPercent(int wordIndex, int wordCount) {
-  if (wordCount <= 1) return 0;
+  if (wordCount <= 1) {
+    return 0;
+  }
   final lastIndex = wordCount - 1;
   return (100 * wordIndex.clamp(0, lastIndex) / lastIndex).floor();
 }

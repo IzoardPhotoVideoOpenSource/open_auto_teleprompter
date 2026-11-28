@@ -260,36 +260,6 @@ abstract class AppLocalizations {
   /// **'Unable to save the default teleprompter script language.'**
   String get unableToSaveDefaultScriptLanguage;
 
-  /// No description provided for @chooseTeleprompterScript.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a teleprompter script'**
-  String get chooseTeleprompterScript;
-
-  /// No description provided for @teleprompterScriptReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Teleprompter script ready'**
-  String get teleprompterScriptReady;
-
-  /// Number of spoken words in the loaded teleprompter script.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 spoken word} other{{count} spoken words}}'**
-  String spokenWordCount(int count);
-
-  /// Displays the resolved language of the selected teleprompter script.
-  ///
-  /// In en, this message translates to:
-  /// **'Language: {language}'**
-  String scriptLanguage(String language);
-
-  /// Displays the resolved language when it came from the user's default.
-  ///
-  /// In en, this message translates to:
-  /// **'Language: {language} (default)'**
-  String scriptLanguageDefault(String language);
-
   /// No description provided for @loading.
   ///
   /// In en, this message translates to:

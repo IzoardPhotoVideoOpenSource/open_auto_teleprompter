@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('normal header reserves space and overlay retains viewport state',
       (tester) async {
-    final childKey = GlobalKey();
+    const childKey = ValueKey('viewport-stateful-child');
     Widget host(bool reserveHeader) => MaterialApp(
       home: Scaffold(
         body: TeleprompterPresentationLayout(
@@ -23,7 +23,7 @@ void main() {
     final header = find.byKey(const Key('presentation-header'));
     final viewport = find.byKey(const Key('presentation-viewport'));
     final normalHeight = tester.getSize(viewport).height;
-    final state = childKey.currentState;
+    final state = tester.state(find.byKey(childKey));
     expect(state, isNotNull);
     expect(tester.getSize(header).height, 48);
     expect(tester.getTopLeft(viewport).dy, tester.getBottomLeft(header).dy);
@@ -31,10 +31,10 @@ void main() {
     await tester.pumpWidget(host(false));
     expect(header, findsNothing);
     expect(tester.getSize(viewport).height, normalHeight + 48);
-    expect(childKey.currentState, same(state));
+    expect(tester.state(find.byKey(childKey)), same(state));
 
     await tester.pumpWidget(host(true));
     expect(tester.getSize(viewport).height, normalHeight);
-    expect(childKey.currentState, same(state));
+    expect(tester.state(find.byKey(childKey)), same(state));
   });
 }

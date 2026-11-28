@@ -1,5 +1,4 @@
 // ignore: unused_import
-import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations.dart';
 
@@ -99,34 +98,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get unableToSaveDefaultScriptLanguage =>
       'Impossible d’enregistrer la langue par défaut du script de téléprompteur.';
-
-  @override
-  String get chooseTeleprompterScript =>
-      'Choisissez un script de téléprompteur';
-
-  @override
-  String get teleprompterScriptReady => 'Script de téléprompteur prêt';
-
-  @override
-  String spokenWordCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count mots à prononcer',
-      one: '1 mot à prononcer',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String scriptLanguage(String language) {
-    return 'Langue : $language';
-  }
-
-  @override
-  String scriptLanguageDefault(String language) {
-    return 'Langue : $language (par défaut)';
-  }
 
   @override
   String get loading => 'Chargement…';

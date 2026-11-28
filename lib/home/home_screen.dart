@@ -62,7 +62,9 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final capabilities = await const MethodChannel('auto_teleprompter/overlay')
           .invokeMapMethod<String, bool>('capabilities');
-      if (mounted) setState(() => _overlaySupported = capabilities?['overlay'] == true);
+      if (mounted) {
+        setState(() => _overlaySupported = capabilities?['overlay'] == true);
+      }
     } on PlatformException {
       // Unsupported or unavailable native host: keep the conventional UI.
     } on MissingPluginException {
@@ -88,14 +90,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _chooseAnotherTeleprompterScript() async {
-    if (_loading) return;
+    if (_loading) {
+      return;
+    }
     setState(() {
       _loading = true;
       _loadError = '';
     });
     try {
       final document = await _scriptLoader.loadScript();
-      if (!mounted || document == null) return;
+      if (!mounted || document == null) {
+        return;
+      }
       if (document.wordCount == 0) {
         _showTeleprompterScriptLoadError(
           AppLocalizations.of(context).selectedScriptContainsNoSpokenText,
@@ -104,7 +110,9 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       final defaultLanguage = await _teleprompterSettings
           .getDefaultTeleprompterScriptLanguageTag();
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       final language = TeleprompterScriptLanguageResolver.resolveLanguageTag(
         teleprompterScriptDocument: document,
         defaultTeleprompterScriptLanguageTag: defaultLanguage,
@@ -123,7 +131,9 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -149,7 +159,9 @@ class _HomeScreenState extends State<HomeScreen> {
   //
   // ==========================================================================
   Future<void> _openSettings() async {
-    if (_loading) return;
+    if (_loading) {
+      return;
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => SettingsScreen(

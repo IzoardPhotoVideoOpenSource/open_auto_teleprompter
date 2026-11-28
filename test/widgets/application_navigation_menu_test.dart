@@ -9,6 +9,7 @@ void main() {
     bool showApplicationActions = true,
     bool showOverlayAction = false,
     bool overlayActionEnabled = false,
+    bool dismissBeforeOverlayAction = false,
     bool showOverlayOpacity = false,
     bool canDismiss = true,
     String errorMessage = '',
@@ -34,6 +35,7 @@ void main() {
             showApplicationActions: showApplicationActions,
             showOverlayAction: showOverlayAction,
             overlayActionEnabled: overlayActionEnabled,
+            dismissBeforeOverlayAction: dismissBeforeOverlayAction,
             showOverlayOpacity: showOverlayOpacity,
             canDismiss: canDismiss,
             errorMessage: errorMessage,
@@ -63,6 +65,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byType(Slider), findsNothing);
+    expect(find.byIcon(Icons.play_arrow), findsNothing);
+    expect(find.byIcon(Icons.first_page), findsNothing);
+    expect(find.byIcon(Icons.last_page), findsNothing);
     expect(find.byKey(const Key('application-menu-overlay')), findsNothing);
     await tester.tap(find.byKey(const Key('application-menu-load-script')));
     await tester.tap(find.byKey(const Key('application-menu-settings')));
@@ -85,6 +90,7 @@ void main() {
     await tester.tap(find.byKey(const Key('application-menu-display')));
     await tester.pumpAndSettle();
     expect(find.byType(Slider), findsNWidgets(2));
+    expect(find.byKey(const Key('overlay-background-opacity-slider')), findsNothing);
     expect(find.byType(SwitchListTile), findsNWidgets(2));
     await tester.drag(
       find.byKey(const Key('application-menu-font-size')),
@@ -112,6 +118,10 @@ void main() {
     await tester.pumpAndSettle();
     final opacity = find.byKey(const Key('overlay-background-opacity-slider'));
     expect(opacity, findsOneWidget);
+    final slider = tester.widget<Slider>(opacity);
+    expect(slider.value, 0.5);
+    expect(slider.min, 0);
+    expect(slider.max, 1);
     expect(find.text('Overlay background opacity: 50%'), findsOneWidget);
     expect(tester.getTopLeft(opacity).dy,
         lessThan(tester.getTopLeft(find.byType(SwitchListTile).first).dy));
@@ -136,6 +146,30 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(entry);
     expect(starts, 1);
+  });
+
+  testWidgets('overlay activation waits for menu animation', (tester) async {
+    var starts = 0;
+    var dismissals = 0;
+    await tester.pumpWidget(buildMenu(
+      showOverlayAction: true,
+      overlayActionEnabled: true,
+      dismissBeforeOverlayAction: true,
+      onStartOverlay: () => starts++,
+      onDismiss: () => dismissals++,
+    ));
+    await tester.pumpAndSettle();
+    final panel = find.byKey(const Key('application-menu-panel'));
+    final start = tester.getTopLeft(panel).dx;
+    await tester.tap(find.byKey(const Key('application-menu-overlay')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(tester.getTopLeft(panel).dx, lessThan(start));
+    expect(starts, 0);
+    expect(dismissals, 0);
+    await tester.pumpAndSettle();
+    expect(starts, 1);
+    expect(dismissals, 0);
   });
 
   testWidgets('backdrop slides left before dismissal', (tester) async {

@@ -82,6 +82,20 @@ void main() {
     expect(find.byType(TeleprompterSessionView), findsNothing);
   });
 
+  testWidgets('empty script is rejected without creating a session', (tester) async {
+    final loader = _ControlledScriptLoader();
+    await tester.pumpWidget(buildHome(loader));
+    await tester.pumpAndSettle();
+    await openMenu(tester);
+    await tester.tap(find.byKey(const Key('application-menu-load-script')));
+    await tester.pumpAndSettle();
+    loader.result.complete(TeleprompterDocument(sourceText: '', lines: []));
+    await tester.pumpAndSettle();
+    expect(find.text('The selected teleprompter script contains no spoken text.'), findsWidgets);
+    expect(find.byKey(const Key('application-menu-load-script')), findsOneWidget);
+    expect(find.byType(TeleprompterSessionView), findsNothing);
+  });
+
   testWidgets('display preferences can be changed and persisted without a script',
       (tester) async {
     await tester.pumpWidget(buildHome(_ControlledScriptLoader()));
