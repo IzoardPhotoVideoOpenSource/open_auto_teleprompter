@@ -13,6 +13,11 @@ import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import java.util.Locale;
 import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.Rect;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.Icon;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
@@ -25,10 +30,13 @@ import android.content.pm.PackageManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.ViewConfiguration;
+import android.view.WindowInsets;
 import android.view.Display;
 import android.view.WindowManager;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.FrameLayout;
 import androidx.core.content.ContextCompat;
 import io.flutter.embedding.android.FlutterView;
@@ -100,7 +108,12 @@ public class OverlayService extends Service {
     }
     private boolean rendererAttached;
     private FlutterEngine sessionEngine;
-    private Button restoreButton;
+    private ImageButton restoreButton;
+    private CompactRestoreGesture restoreGesture;
+    // Fractions in the physical reading orientation, not Android's rotation.
+    private float compactX = 1f;
+    private float compactY = 0f;
+    private boolean compactPositionChosen;
     private boolean compact;
 
     static void setHost(MainActivity activity, MethodChannel channel) {
@@ -294,6 +307,7 @@ public class OverlayService extends Service {
     @Override public void onConfigurationChanged(Configuration configuration) {
         super.onConfigurationChanged(configuration);
         OrientationDiagnostics.log("overlay_service", "configuration_changed", this, panel);
+        updateCompactOrientation();
         if (flutterView != null) {
             OrientationDiagnostics.log("overlay_flutter", "service_configuration_changed",
                 flutterView.getContext(), flutterView);
@@ -394,20 +408,32 @@ public class OverlayService extends Service {
         enterPhase(Phase.COLLAPSING);
         detachRenderer();
         try {
-            restoreButton = new Button(overlayContext);
-            restoreButton.setText("☰");
+            restoreButton = new ImageButton(overlayContext);
+            restoreButton.setImageResource(R.drawable.ic_overlay_restore_eye);
+            restoreButton.setScaleType(ImageView.ScaleType.CENTER);
+            restoreButton.setImageTintList(new ColorStateList(
+                new int[][] {new int[] {-android.R.attr.state_enabled}, new int[] {}},
+                new int[] {0xff999999, Color.WHITE}));
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(0xff303030);
+            background.setCornerRadius(dp(12));
+            restoreButton.setBackground(new RippleDrawable(
+                ColorStateList.valueOf(0x40ffffff), background, null));
             restoreButton.setContentDescription(label(R.string.overlay_restore_description));
             restoreButton.setEnabled(false);
             restoreButton.setOnClickListener(v -> expand());
-            restoreButton.setOnLongClickListener(v -> {
-                requestHide();
-                return true;
-            });
+            restoreGesture = new CompactRestoreGesture(restoreButton, handler,
+                ViewConfiguration.get(overlayContext).getScaledTouchSlop(),
+                (dx, dy) -> moveCompact(dx, dy));
+            restoreButton.setOnTouchListener(restoreGesture);
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                 dp(56), dp(56), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                     WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
+            params.setFitInsetsTypes(WindowInsets.Type.systemBars() |
+                WindowInsets.Type.displayCutout());
+            params.setFitInsetsIgnoringVisibility(true);
             positionCompact(params);
             restoreButton.setRotation(orientation.quarterTurns() * 90f);
             windows.addView(restoreButton, params);
@@ -439,31 +465,61 @@ public class OverlayService extends Service {
         }
     }
 
+    // WindowManager positions a TOP|LEFT window relative to its fitted
+    // display area. Use the same inset policy for our travel limits.
+    private Rect compactTravel(WindowManager.LayoutParams params) {
+        android.view.WindowMetrics metrics = windows.getCurrentWindowMetrics();
+        Rect bounds = metrics.getBounds();
+        Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(
+            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+        return new Rect(0, 0,
+            Math.max(0, bounds.width() - insets.left - insets.right - params.width),
+            Math.max(0, bounds.height() - insets.top - insets.bottom - params.height));
+    }
+
+    private static float unit(float value) {
+        return Math.max(0f, Math.min(1f, value));
+    }
+
     private void positionCompact(WindowManager.LayoutParams params) {
-        int turns = orientation.quarterTurns();
-        params.x = 0;
-        params.y = 0;
-        switch (turns) {
-            case 1:
-                params.gravity = Gravity.BOTTOM | Gravity.RIGHT;
-                params.x = dp(48);
-                break;
-            case 2:
-                params.gravity = Gravity.BOTTOM | Gravity.LEFT;
-                params.y = dp(48);
-                break;
-            case 3:
-                params.gravity = Gravity.TOP | Gravity.LEFT;
-                params.x = dp(48);
-                break;
-            default:
-                params.gravity = Gravity.TOP | Gravity.RIGHT;
-                params.y = dp(48);
+        Rect travel = compactTravel(params);
+        float x = compactX;
+        float y = compactY;
+        if (!compactPositionChosen) {
+            int physicalHeight = orientation.quarterTurns() % 2 == 0
+                ? travel.height() : travel.width();
+            y = physicalHeight == 0 ? 0f : unit((float) dp(48) / physicalHeight);
+        }
+        float[] position = CompactRestorePosition.toWindow(x, y, orientation.quarterTurns());
+        params.gravity = Gravity.TOP | Gravity.LEFT;
+        params.x = Math.round(position[0] * travel.width());
+        params.y = Math.round(position[1] * travel.height());
+    }
+
+    private void moveCompact(float dx, float dy) {
+        if (phase != Phase.COMPACT || !compact || restoreButton == null) return;
+        WindowManager.LayoutParams params =
+            (WindowManager.LayoutParams) restoreButton.getLayoutParams();
+        Rect travel = compactTravel(params);
+        params.x = Math.max(0, Math.min(travel.width(), Math.round(params.x + dx)));
+        params.y = Math.max(0, Math.min(travel.height(), Math.round(params.y + dy)));
+        float x = travel.width() == 0 ? 0f : (float) params.x / travel.width();
+        float y = travel.height() == 0 ? 0f : (float) params.y / travel.height();
+        float[] position = CompactRestorePosition.fromWindow(x, y, orientation.quarterTurns());
+        compactX = position[0];
+        compactY = position[1];
+        compactPositionChosen = true;
+        try {
+            windows.updateViewLayout(restoreButton, params);
+        } catch (RuntimeException error) {
+            Log.e(TAG, "event=compact_move_failed", error);
+            requestHide();
         }
     }
 
     private void updateCompactOrientation() {
         if (!compact || restoreButton == null) return;
+        if (restoreGesture != null) restoreGesture.cancel();
         WindowManager.LayoutParams params =
             (WindowManager.LayoutParams) restoreButton.getLayoutParams();
         positionCompact(params);
@@ -484,6 +540,10 @@ public class OverlayService extends Service {
     }
 
     private void removeCompact() {
+        if (restoreGesture != null) {
+            restoreGesture.cancel();
+            restoreGesture = null;
+        }
         if (compact) {
             compact = false;
             try {

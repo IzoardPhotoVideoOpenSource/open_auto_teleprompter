@@ -17,6 +17,7 @@ final class OverlayOrientation {
     private final OrientationEventListener sensor;
     private int physicalTurns;
     private int relativeTurns;
+    private int previousDisplayTurns = -1;
     private boolean active;
 
     private final DisplayManager.DisplayListener displayListener =
@@ -81,7 +82,8 @@ final class OverlayOrientation {
         // View rotation is clockwise in screen coordinates, the inverse
         // of the combined sensor/display orientation convention.
         int next = (8 - physicalTurns - systemTurns) % 4;
-        if (next == relativeTurns) return;
+        if (next == relativeTurns && systemTurns == previousDisplayTurns) return;
+        previousDisplayTurns = systemTurns;
         relativeTurns = next;
         Log.i("TP_ORIENTATION", "host=adapter|physical_deg=" + physicalTurns * 90 +
             "|display_deg=" + systemTurns * 90 + "|relative_deg=" + next * 90);
