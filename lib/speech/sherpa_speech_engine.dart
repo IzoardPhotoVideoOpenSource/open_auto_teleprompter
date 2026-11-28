@@ -71,7 +71,9 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   void _publishAudioHealth() {
     final health = _audioHealth.health;
-    if (health == _lastPublishedHealth || _audioHealthEvents.isClosed) return;
+    if (health == _lastPublishedHealth || _audioHealthEvents.isClosed) {
+      return;
+    }
     _lastPublishedHealth = health;
     _logger.fine('TP_AUDIO_HEALTH|session=$_timingSessionId|state=${health.name}');
     _audioHealthEvents.add(health);
@@ -516,7 +518,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       _enqueueLifecycle(() => _startRecognitionInternal(language));
 
   Future<void> _startRecognitionInternal(String language) async {
-    if (_disposeRequested || _disposed) return;
+    if (_disposeRequested || _disposed) {
+      return;
+    }
     if (_listening) {
       return;
     }
@@ -595,7 +599,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       );
       _logTiming('microphone_start_end');
       _logTiming('audio_subscription_attached');
-      if (_audioFailurePending || _disposeRequested) return;
+      if (_audioFailurePending || _disposeRequested) {
+        return;
+      }
       _audioHealthTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
         _audioHealth.tick(_audioHealthClock.elapsedMilliseconds);
         _publishAudioHealth();
@@ -608,7 +614,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       _stopAudioHealth();
       await _cleanupFailedStart();
       _releaseCurrentStream();
-      if (_disposeRequested) return;
+      if (_disposeRequested) {
+        return;
+      }
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: e.failure == AudioInputFailure.permissionDenied
@@ -623,7 +631,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       _stopAudioHealth();
       await _cleanupFailedStart();
       _releaseCurrentStream();
-      if (_disposeRequested) return;
+      if (_disposeRequested) {
+        return;
+      }
       _speechEventController.add(
         SpeechEvent.failed(
           resultCode: SpeechResultCode.audioInputError,
@@ -1000,11 +1010,15 @@ class SherpaSpeechEngine implements SpeechEngine {
   void _finalizeCurrentStream() {
     final recognizer = _recognizer;
     final stream = _stream;
-    if (stream == null) return;
+    if (stream == null) {
+      return;
+    }
 
     try {
       // A stream must always be released, even if the recognizer is absent.
-      if (recognizer == null) return;
+      if (recognizer == null) {
+        return;
+      }
       stream.inputFinished();
 
       while (recognizer.isReady(stream)) {
@@ -1054,7 +1068,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   //
   // ==========================================================================
   void _handleAudioError(Object error, StackTrace stackTrace) {
-    if (!_listening || _audioFailurePending || _disposeRequested) return;
+    if (!_listening || _audioFailurePending || _disposeRequested) {
+      return;
+    }
     _audioFailurePending = true;
     unawaited(
       _enqueueLifecycle(() async {
@@ -1078,7 +1094,9 @@ class SherpaSpeechEngine implements SpeechEngine {
   // VAD is required for speech following. Stop capture on any VAD failure
   // rather than silently continuing with unknown speech activity.
   void _handleVadFailure(String message) {
-    if (!_listening || _audioFailurePending || _disposeRequested) return;
+    if (!_listening || _audioFailurePending || _disposeRequested) {
+      return;
+    }
     _audioFailurePending = true;
     _logger.warning('TP_VAD|event=required_vad_failed|message=$message');
     unawaited(
@@ -1125,10 +1143,14 @@ class SherpaSpeechEngine implements SpeechEngine {
 
   @override
   Future<void> dispose() {
-    if (_disposeRequested) return _lifecycleQueue;
+    if (_disposeRequested) {
+      return _lifecycleQueue;
+    }
     _disposeRequested = true;
     return _enqueueLifecycle(() async {
-      if (_disposed) return;
+      if (_disposed) {
+        return;
+      }
       _disposed = true;
       try {
         await _stopRecognitionInternal(emitStopped: false);

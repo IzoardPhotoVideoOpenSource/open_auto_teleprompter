@@ -81,10 +81,10 @@ class TeleprompterSessionView extends StatefulWidget {
 //     - start and pause microphone recognition;
 //     - pass speech transcripts to ScriptMatcher;
 //     - expose the matcher's current word to TeleprompterView;
-//     - pause and reveal controls when the running teleprompter is tapped;
+//     - pause and reveal controls when the hamburger menu is opened;
 //     - keep the display awake only while recognition is running and visible;
 //     - coordinate swipe-to-reposition transport while preserving immersion;
-//     - provide explicit start/end/seek transport positioning.
+//     - coordinate manual script positioning with the matcher.
 //
 // ============================================================================
 // Manual repositioning waits for both scroll selection and recognition stop.
@@ -149,6 +149,10 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   // Optional Android overlay rendering surface for this session.
   static const _overlayChannel = MethodChannel('auto_teleprompter/overlay');
+  // A replacement session may mount before the previous session is disposed.
+  // Only the session that installed the current handler may remove it.
+  static Object _overlayHandlerOwner = Object();
+  final Object _overlayHandlerToken = Object();
   bool get _androidOverlay =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   TeleprompterPresentationState _presentationState =
@@ -163,7 +167,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       final capabilities = await _overlayChannel.invokeMapMethod<String, bool>(
         'capabilities',
       );
-      if (!mounted || capabilities == null) return;
+      if (!mounted || capabilities == null) {
+        return;
+      }
       setState(() => _overlaySupported = capabilities['overlay'] == true);
       if (revision == _activityVisibilityRevision &&
           capabilities.containsKey('activityVisible')) {
@@ -254,7 +260,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     }
     _overlayActivationTimeout?.cancel();
     setState(() => _presentationState = TeleprompterPresentationState.normal);
-    if (!_appVisible) _handleAppHidden();
+    if (!_appVisible) {
+      _handleAppHidden();
+    }
   }
 
   bool get _canStartOverlay =>
@@ -291,7 +299,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         'start',
         languageCode,
       );
-      if (accepted != true) _rejectOverlayActivation();
+      if (accepted != true) {
+        _rejectOverlayActivation();
+      }
     } on PlatformException catch (error) {
       _logger.warning('TP_OVERLAY|event=start_failed|error=$error');
       _rejectOverlayActivation();
@@ -301,7 +311,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   Future<void> _stopOverlayPresentation({bool nativeRequested = false}) async {
-    if (!nativeRequested && !_presentationState.hasOverlay) return;
+    if (!nativeRequested && !_presentationState.hasOverlay) {
+      return;
+    }
     if (!nativeRequested) {
       try {
         if (await _overlayChannel.invokeMethod<bool>('requestStop') == true) {
@@ -380,6 +392,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   void initState() {
     super.initState();
     if (_androidOverlay) {
+      _overlayHandlerOwner = _overlayHandlerToken;
       _overlayChannel.setMethodCallHandler((call) async {
         if (!mounted) {
           throw PlatformException(code: 'SESSION_DISPOSED');
@@ -410,10 +423,14 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     _appLifecycleListener = AppLifecycleListener(
       onHide: () {
-        if (!_nativeActivityVisibilityKnown) _handleAppHidden();
+        if (!_nativeActivityVisibilityKnown) {
+          _handleAppHidden();
+        }
       },
       onResume: () {
-        if (!_nativeActivityVisibilityKnown) _handleAppResumed();
+        if (!_nativeActivityVisibilityKnown) {
+          _handleAppResumed();
+        }
       },
     );
 
@@ -446,7 +463,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     _speechEventSubscriptions.addAll([
       _speechEngine.speechEvents.listen(_handleSpeechEvent),
       _speechEngine.audioHealthEvents.listen((health) {
-        if (mounted) setState(() => _inputHealth = health);
+        if (mounted) {
+          setState(() => _inputHealth = health);
+        }
       }),
       _speechEngine.speechActivitySnapshots.listen(
         _handleSpeechActivitySnapshot,
@@ -460,7 +479,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       '|effective=$_teleprompterScriptLanguageTag',
     );
 
-    if (_androidOverlay) unawaited(_loadOverlayCapabilities());
+    if (_androidOverlay) {
+      unawaited(_loadOverlayCapabilities());
+    }
 
     unawaited(_checkModelInstallation());
   }
@@ -479,8 +500,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     final disposingOverlay =
         _androidOverlay &&
         _presentationState != TeleprompterPresentationState.normal;
-    if (_androidOverlay) {
+    if (_androidOverlay && identical(_overlayHandlerOwner, _overlayHandlerToken)) {
       _overlayChannel.setMethodCallHandler(null);
+      _overlayHandlerOwner = Object();
     }
     _velocityController.stop();
     _resumeWhenStopped = false;
@@ -567,7 +589,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   //
   // ==========================================================================
   void _handleAppResumed() {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     final wasVisible = _appVisible;
     setState(() => _appVisible = true);
 
@@ -1164,7 +1188,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
         if (_resumeWhenStopped) {
           _resumeWhenStopped = false;
-          if (!_controlsVisible) unawaited(_startRecognition());
+          if (!_controlsVisible) {
+            unawaited(_startRecognition());
+          }
         }
 
       case SpeechEventType.result:
@@ -1208,7 +1234,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   void _handleSpeechActivitySnapshot(
     TeleprompterSpeechActivitySnapshot snapshot,
   ) {
-    if (!mounted || !_recognitionRunning || _manualRepositioning) return;
+    if (!mounted || !_recognitionRunning || _manualRepositioning) {
+      return;
+    }
 
     _headerSpeechDetected.value = snapshot.speechDetected;
 
@@ -1225,7 +1253,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     final elapsedMs = _followDiagnosticsClock.elapsedMilliseconds;
     final noAdvanceMs = elapsedMs - _lastPositionAdvanceMs;
-    if (noAdvanceMs < _positionStallThresholdMs) return;
+    if (noAdvanceMs < _positionStallThresholdMs) {
+      return;
+    }
 
     // Anchor at the point a gap is observed, not at the last match.
     if (!_speechGapEstimator.gapActive) {
@@ -1245,7 +1275,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       wordsPerMinute: _readingRateEstimator.wordsPerMinute,
       wordCount: _teleprompterScriptDocument.wordCount,
     );
-    if (elapsedMs - _lastGapLogMs < 1000) return;
+    if (elapsedMs - _lastGapLogMs < 1000) {
+      return;
+    }
     _lastGapLogMs = elapsedMs;
     _logger.fine(
       'TP_FALLBACK_ESTIMATE'
