@@ -1454,8 +1454,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   // ==========================================================================
   //
   // Purpose:
-  //   Keeps a stationary header in conventional presentation and a full-size
-  //   scrolling viewport in overlay mode. Navigation remains layered above both.
+  //   Keeps a stationary header and a separate scrolling viewport in both
+  //   presentation modes. Navigation remains layered above both.
   //
   // ==========================================================================
   @override
@@ -1481,14 +1481,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(
-          color: Colors.black.withValues(
-            alpha: _displayPreferences.backgroundOpacity(
-              overlay: _presentationState.hasOverlay,
-            ),
-          ),
-          child: TeleprompterPresentationLayout(
-            reserveHeader: normalPresentation,
+        TeleprompterPresentationLayout(
+            overlay: !normalPresentation,
+            preferences: _displayPreferences,
             header: normalPresentation
                 ? Row(
                     children: [
@@ -1507,7 +1502,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                       ),
                     ],
                   )
-                : const SizedBox.shrink(),
+                : Row(
+                    children: [
+                      menuButton,
+                      ValueListenableBuilder<bool>(
+                        valueListenable: _headerSpeechDetected,
+                        builder: (context, speechDetected, child) =>
+                            TeleprompterMicrophoneIndicator(
+                              status: status,
+                              speechDetected: speechDetected,
+                            ),
+                      ),
+                    ],
+                  ),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               child: TeleprompterView(
@@ -1542,40 +1549,7 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               onManualScrollEnd: _handleManualScrollEnd,
               ),
             ),
-          ),
         ),
-        if (_presentationState == TeleprompterPresentationState.overlayVisible &&
-            _modelInstalled && !_controlsVisible)
-          Positioned(
-            top: 0,
-            left: 0,
-            child: SafeArea(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  menuButton,
-                  IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.75),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: _headerSpeechDetected,
-                          builder: (context, speechDetected, child) =>
-                              TeleprompterMicrophoneIndicator(
-                                status: status, speechDetected: speechDetected,
-                              ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         if (!_modelInstalled) _buildModelControls(),
         if (_modelInstalled && _controlsVisible)
           ApplicationNavigationMenu(
@@ -1604,16 +1578,18 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 }
 
 /// Retains the same scrolling child and its state across host changes.
-/// Only the available viewport height changes when the header is removed.
+/// The header and viewport have separate backgrounds, avoiding stacked alpha.
 class TeleprompterPresentationLayout extends StatelessWidget {
   const TeleprompterPresentationLayout({
     super.key,
-    required this.reserveHeader,
+    required this.overlay,
+    required this.preferences,
     required this.header,
     required this.child,
   });
 
-  final bool reserveHeader;
+  final bool overlay;
+  final TeleprompterDisplayPreferences preferences;
   final Widget header;
   final Widget child;
 
@@ -1621,8 +1597,12 @@ class TeleprompterPresentationLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        if (reserveHeader)
-          SafeArea(
+        ColoredBox(
+          key: const Key('presentation-header-background'),
+          color: Colors.black.withValues(
+            alpha: preferences.headerBackgroundOpacity(overlay: overlay),
+          ),
+          child: SafeArea(
             bottom: false,
             child: SizedBox(
               key: const Key('presentation-header'),
@@ -1631,9 +1611,16 @@ class TeleprompterPresentationLayout extends StatelessWidget {
               child: header,
             ),
           ),
+        ),
         Expanded(
           key: const Key('presentation-viewport'),
-          child: ClipRect(child: child),
+          child: ColoredBox(
+            key: const Key('presentation-viewport-background'),
+            color: Colors.black.withValues(
+              alpha: preferences.backgroundOpacity(overlay: overlay),
+            ),
+            child: ClipRect(child: child),
+          ),
         ),
       ],
     );

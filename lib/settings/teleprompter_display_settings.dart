@@ -43,6 +43,9 @@ class TeleprompterDisplayPreferences {
   double backgroundOpacity({required bool overlay}) =>
       overlay ? overlayBackgroundOpacity : 1.0;
 
+  double headerBackgroundOpacity({required bool overlay}) =>
+      (backgroundOpacity(overlay: overlay) + 0.10).clamp(0.0, 1.0);
+
   // ========================================================================
   // copyWith
   // ========================================================================
