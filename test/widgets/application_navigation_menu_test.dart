@@ -45,15 +45,19 @@ void main() {
     );
   }
 
-  testWidgets('main actions dispatch without dismissing the menu', (tester) async {
+  testWidgets('main actions dispatch without dismissing the menu', (
+    tester,
+  ) async {
     var loads = 0;
     var settings = 0;
     var dismissals = 0;
-    await tester.pumpWidget(buildMenu(
-      onLoadScript: () => loads++,
-      onOpenSettings: () => settings++,
-      onDismiss: () => dismissals++,
-    ));
+    await tester.pumpWidget(
+      buildMenu(
+        onLoadScript: () => loads++,
+        onOpenSettings: () => settings++,
+        onDismiss: () => dismissals++,
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(Slider), findsNothing);
     expect(find.byIcon(Icons.play_arrow), findsNothing);
@@ -67,41 +71,51 @@ void main() {
     expect(dismissals, 0);
   });
 
-  testWidgets('display submenu previews and saves preferences; back stays paused',
-      (tester) async {
-    var saves = 0;
-    var dismissals = 0;
-    var preferences = const TeleprompterDisplayPreferences();
-    await tester.pumpWidget(buildMenu(
-      onSavePreferences: () => saves++,
-      onDismiss: () => dismissals++,
-      onPreferencesChanged: (value) => preferences = value,
-    ));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('application-menu-display')));
-    await tester.pumpAndSettle();
-    expect(find.byType(Slider), findsNWidgets(2));
-    expect(find.byKey(const Key('overlay-background-opacity-slider')), findsNothing);
-    expect(find.byType(SwitchListTile), findsNWidgets(2));
-    await tester.drag(
-      find.byKey(const Key('application-menu-font-size')),
-      const Offset(50, 0),
-    );
-    await tester.pumpAndSettle();
-    expect(preferences.fontSize, greaterThan(32));
-    expect(saves, 1);
-    await tester.tap(find.byKey(const Key('application-menu-back')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('application-menu-load-script')), findsOneWidget);
-    expect(dismissals, 0);
-  });
+  testWidgets(
+    'display submenu previews and saves preferences; back stays paused',
+    (tester) async {
+      var saves = 0;
+      var dismissals = 0;
+      var preferences = const TeleprompterDisplayPreferences();
+      await tester.pumpWidget(
+        buildMenu(
+          onSavePreferences: () => saves++,
+          onDismiss: () => dismissals++,
+          onPreferencesChanged: (value) => preferences = value,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('application-menu-display')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Slider), findsNWidgets(2));
+      expect(
+        find.byKey(const Key('overlay-background-opacity-slider')),
+        findsNothing,
+      );
+      expect(find.byType(SwitchListTile), findsNWidgets(2));
+      await tester.drag(
+        find.byKey(const Key('application-menu-font-size')),
+        const Offset(50, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(preferences.fontSize, greaterThan(32));
+      expect(saves, 1);
+      await tester.tap(find.byKey(const Key('application-menu-back')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('application-menu-load-script')),
+        findsOneWidget,
+      );
+      expect(dismissals, 0);
+    },
+  );
 
-  testWidgets('overlay mode excludes application actions and exposes opacity',
-      (tester) async {
-    await tester.pumpWidget(buildMenu(
-      showApplicationActions: false,
-      showOverlayOpacity: true,
-    ));
+  testWidgets('overlay mode excludes application actions and exposes opacity', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildMenu(showApplicationActions: false, showOverlayOpacity: true),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('application-menu-load-script')), findsNothing);
     expect(find.byKey(const Key('application-menu-settings')), findsNothing);
@@ -115,8 +129,10 @@ void main() {
     expect(slider.min, 0);
     expect(slider.max, 1);
     expect(find.text('Overlay background opacity: 50%'), findsOneWidget);
-    expect(tester.getTopLeft(opacity).dy,
-        lessThan(tester.getTopLeft(find.byType(SwitchListTile).first).dy));
+    expect(
+      tester.getTopLeft(opacity).dy,
+      lessThan(tester.getTopLeft(find.byType(SwitchListTile).first).dy),
+    );
   });
 
   testWidgets('backdrop slides left before dismissal', (tester) async {
@@ -134,16 +150,24 @@ void main() {
     expect(dismissals, 1);
   });
 
-  testWidgets('root and display use back arrows with distinct navigation', (tester) async {
+  testWidgets('root and display use back arrows with distinct navigation', (
+    tester,
+  ) async {
     var dismissals = 0;
     await tester.pumpWidget(buildMenu(onDismiss: () => dismissals++));
     await tester.pumpAndSettle();
     final back = find.byKey(const Key('application-menu-back'));
     expect(find.text('Menu'), findsOneWidget);
-    expect(find.descendant(of: back, matching: find.byIcon(Icons.arrow_back)), findsOneWidget);
+    expect(
+      find.descendant(of: back, matching: find.byIcon(Icons.arrow_back)),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('application-menu-display')));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: back, matching: find.byIcon(Icons.arrow_back)), findsOneWidget);
+    expect(
+      find.descendant(of: back, matching: find.byIcon(Icons.arrow_back)),
+      findsOneWidget,
+    );
     await tester.tap(back);
     await tester.pumpAndSettle();
     expect(find.text('Menu'), findsOneWidget);
@@ -153,8 +177,9 @@ void main() {
     expect(dismissals, 1);
   });
 
-  testWidgets('error messages use normal menu text size and error colour',
-      (tester) async {
+  testWidgets('error messages use normal menu text size and error colour', (
+    tester,
+  ) async {
     const message = 'Microphone access is required.';
     await tester.pumpWidget(buildMenu(errorMessage: message));
     await tester.pumpAndSettle();
@@ -167,10 +192,9 @@ void main() {
 
   testWidgets('host can prevent dismissal', (tester) async {
     var dismissals = 0;
-    await tester.pumpWidget(buildMenu(
-      canDismiss: false,
-      onDismiss: () => dismissals++,
-    ));
+    await tester.pumpWidget(
+      buildMenu(canDismiss: false, onDismiss: () => dismissals++),
+    );
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(780, 400));
     await tester.pumpAndSettle();

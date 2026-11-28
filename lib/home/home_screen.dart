@@ -41,9 +41,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TeleprompterSettings _teleprompterSettings = TeleprompterSettings();
-  final TeleprompterDisplaySettings _displaySettings = TeleprompterDisplaySettings();
-  late final ScriptLoader _scriptLoader = widget.scriptLoader ?? FileScriptLoader();
-  late TeleprompterDisplayPreferences _displayPreferences = widget.initialDisplayPreferences;
+  final TeleprompterDisplaySettings _displaySettings =
+      TeleprompterDisplaySettings();
+  late final ScriptLoader _scriptLoader =
+      widget.scriptLoader ?? FileScriptLoader();
+  late TeleprompterDisplayPreferences _displayPreferences =
+      widget.initialDisplayPreferences;
   Future<void> _pendingSave = Future<void>.value();
   TeleprompterScriptSelection _teleprompterScriptSelection =
       const NoTeleprompterScriptSelected();
@@ -60,8 +63,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadOverlayCapability() async {
     try {
-      final capabilities = await const MethodChannel('auto_teleprompter/overlay')
-          .invokeMapMethod<String, bool>('capabilities');
+      final capabilities = await const MethodChannel(
+        'auto_teleprompter/overlay',
+      ).invokeMapMethod<String, bool>('capabilities');
       if (mounted) {
         setState(() => _overlaySupported = capabilities?['overlay'] == true);
       }
@@ -71,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // No native host on this platform.
     }
   }
+
   bool _loading = false;
   String _loadError = '';
 
@@ -260,10 +265,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     IconButton(
                       key: const Key('home-menu-button'),
-                      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-                      onPressed: _loading ? null : () {
-                        setState(() => _emptyMenuVisible = true);
-                      },
+                      tooltip: MaterialLocalizations.of(context)
+                          .openAppDrawerTooltip,
+                      onPressed: _loading
+                          ? null
+                          : () {
+                              setState(() => _emptyMenuVisible = true);
+                            },
                       icon: const Icon(Icons.menu),
                     ),
                     Expanded(child: Text(strings.appTitle)),
@@ -278,25 +286,36 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           const Icon(Icons.slideshow_outlined, size: 72),
                           const SizedBox(height: 24),
-                          Text(strings.noTeleprompterScriptSelected,
+                          Text(
+                            strings.noTeleprompterScriptSelected,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 12),
-                          Text(strings.chooseTeleprompterScriptBeforeStarting,
+                          Text(
+                            strings.chooseTeleprompterScriptBeforeStarting,
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 24),
                           FilledButton.icon(
-                            onPressed: _loading ? null : _chooseAnotherTeleprompterScript,
+                            onPressed: _loading
+                                ? null
+                                : _chooseAnotherTeleprompterScript,
                             icon: const Icon(Icons.folder_open),
-                            label: Text(_loading ? strings.loading : strings.openScriptButton),
+                            label: Text(
+                              _loading
+                                  ? strings.loading
+                                  : strings.openScriptButton,
+                            ),
                           ),
                           if (_loadError.isNotEmpty) ...[
                             const SizedBox(height: 16),
-                            Text(_loadError, style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            )),
+                            Text(
+                              _loadError,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
                           ],
                         ],
                       ),

@@ -122,18 +122,20 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
         key: const Key('application-menu-font-size'),
         min: TeleprompterDisplayPreferences.minimumFontSize,
         max: TeleprompterDisplayPreferences.maximumFontSize,
-        divisions: (TeleprompterDisplayPreferences.maximumFontSize -
-                TeleprompterDisplayPreferences.minimumFontSize)
-            .round(),
+        divisions:
+            (TeleprompterDisplayPreferences.maximumFontSize -
+                    TeleprompterDisplayPreferences.minimumFontSize)
+                .round(),
         value: preferences.fontSize,
-        onChanged: (value) => widget.onPreferencesChanged(
-          preferences.copyWith(fontSize: value),
-        ),
+        onChanged: (value) =>
+            widget.onPreferencesChanged(preferences.copyWith(fontSize: value)),
         onChangeEnd: (_) => widget.onSavePreferences(),
       ),
-      Text(strings.textWidthControlLabel(
-        (preferences.textWidthFraction * 100).round(),
-      )),
+      Text(
+        strings.textWidthControlLabel(
+          (preferences.textWidthFraction * 100).round(),
+        ),
+      ),
       Slider(
         key: const Key('application-menu-text-width'),
         min: TeleprompterDisplayPreferences.minimumTextWidthFraction,
@@ -146,9 +148,11 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
         onChangeEnd: (_) => widget.onSavePreferences(),
       ),
       if (widget.showOverlayOpacity) ...[
-        Text(strings.overlayBackgroundOpacityLabel(
-          (preferences.overlayBackgroundOpacity * 100).round(),
-        )),
+        Text(
+          strings.overlayBackgroundOpacityLabel(
+            (preferences.overlayBackgroundOpacity * 100).round(),
+          ),
+        ),
         Slider(
           key: const Key('overlay-background-opacity-slider'),
           min: 0,
@@ -230,9 +234,9 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
                                   key: const Key('application-menu-back'),
                                   tooltip: display
                                       ? MaterialLocalizations.of(context)
-                                          .backButtonTooltip
+                                            .backButtonTooltip
                                       : MaterialLocalizations.of(context)
-                                          .closeButtonTooltip,
+                                            .closeButtonTooltip,
                                   onPressed: display || widget.canDismiss
                                       ? _back
                                       : null,
@@ -240,14 +244,20 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
                                 ),
                                 Expanded(
                                   child: Text(
-                                    display ? widget.displayLabel : widget.menuLabel,
-                                    style: Theme.of(context).textTheme.titleLarge,
+                                    display
+                                        ? widget.displayLabel
+                                        : widget.menuLabel,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge,
                                   ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 16),
-                            ...(display ? _displayEntries(strings) : _mainEntries(strings)),
+                            ...(display
+                                ? _displayEntries(strings)
+                                : _mainEntries(strings)),
                             if (widget.statusMessage.isNotEmpty)
                               Text(widget.statusMessage),
                             if (widget.errorMessage.isNotEmpty)
@@ -255,9 +265,12 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
                                 padding: const EdgeInsets.only(top: 12),
                                 child: Text(
                                   widget.errorMessage,
-                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    color: Theme.of(context).colorScheme.error,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .error,
+                                      ),
                                 ),
                               ),
                           ],

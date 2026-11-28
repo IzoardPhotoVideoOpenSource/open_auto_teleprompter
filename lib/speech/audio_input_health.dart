@@ -22,10 +22,16 @@ class AudioInputHealthMonitor {
     _health = AudioInputHealth.inactive;
   }
 
-  void observe(Uint8List bytes, {required int sampleRate,
-      required int channelCount, required int nowMs}) {
-    if (_health == AudioInputHealth.inactive || sampleRate <= 0 ||
-        channelCount <= 0 || bytes.length < 2 * channelCount) {
+  void observe(
+    Uint8List bytes, {
+    required int sampleRate,
+    required int channelCount,
+    required int nowMs,
+  }) {
+    if (_health == AudioInputHealth.inactive ||
+        sampleRate <= 0 ||
+        channelCount <= 0 ||
+        bytes.length < 2 * channelCount) {
       return;
     }
     if (nowMs - _lastPacketMs >= timeoutMs) {

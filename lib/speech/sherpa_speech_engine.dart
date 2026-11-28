@@ -75,7 +75,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
     _lastPublishedHealth = health;
-    _logger.fine('TP_AUDIO_HEALTH|session=$_timingSessionId|state=${health.name}');
+    _logger.fine(
+      'TP_AUDIO_HEALTH|session=$_timingSessionId|state=${health.name}',
+    );
     _audioHealthEvents.add(health);
   }
 
@@ -590,7 +592,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       // cannot be dropped by _processAudio.
       _audioFailurePending = false;
       _listening = true;
-      _audioHealthClock..reset()..start();
+      _audioHealthClock
+        ..reset()
+        ..start();
       _audioHealth.start(0);
       _publishAudioHealth();
       await _audioCapture.start(
@@ -602,7 +606,9 @@ class SherpaSpeechEngine implements SpeechEngine {
       if (_audioFailurePending || _disposeRequested) {
         return;
       }
-      _audioHealthTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      _audioHealthTimer = Timer.periodic(const Duration(milliseconds: 250), (
+        _,
+      ) {
         _audioHealth.tick(_audioHealthClock.elapsedMilliseconds);
         _publishAudioHealth();
       });
@@ -833,8 +839,12 @@ class SherpaSpeechEngine implements SpeechEngine {
       return;
     }
 
-    _audioHealth.observe(bytes, sampleRate: format.sampleRate,
-      channelCount: format.channelCount, nowMs: _audioHealthClock.elapsedMilliseconds);
+    _audioHealth.observe(
+      bytes,
+      sampleRate: format.sampleRate,
+      channelCount: format.channelCount,
+      nowMs: _audioHealthClock.elapsedMilliseconds,
+    );
     _publishAudioHealth();
     try {
       final samples = format.channelCount > 1

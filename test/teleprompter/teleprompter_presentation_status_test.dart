@@ -29,19 +29,42 @@ void main() {
       running: running,
       audioUnavailable: audioUnavailable,
     );
-    expect(status(error: true, paused: true), TeleprompterRecognitionStatus.error);
-    expect(status(paused: true, running: true), TeleprompterRecognitionStatus.paused);
+    expect(
+      status(error: true, paused: true),
+      TeleprompterRecognitionStatus.error,
+    );
+    expect(
+      status(paused: true, running: true),
+      TeleprompterRecognitionStatus.paused,
+    );
     expect(status(preparing: true), TeleprompterRecognitionStatus.preparing);
     expect(status(running: true), TeleprompterRecognitionStatus.listening);
     expect(status(), TeleprompterRecognitionStatus.paused);
-    expect(status(running: true, audioUnavailable: true), TeleprompterRecognitionStatus.noAudio);
-    expect(status(audioUnavailable: true), TeleprompterRecognitionStatus.paused);
-    expect(status(paused: true, running: true, audioUnavailable: true), TeleprompterRecognitionStatus.paused);
-    expect(status(preparing: true, audioUnavailable: true), TeleprompterRecognitionStatus.preparing);
-    expect(status(error: true, running: true, audioUnavailable: true), TeleprompterRecognitionStatus.error);
+    expect(
+      status(running: true, audioUnavailable: true),
+      TeleprompterRecognitionStatus.noAudio,
+    );
+    expect(
+      status(audioUnavailable: true),
+      TeleprompterRecognitionStatus.paused,
+    );
+    expect(
+      status(paused: true, running: true, audioUnavailable: true),
+      TeleprompterRecognitionStatus.paused,
+    );
+    expect(
+      status(preparing: true, audioUnavailable: true),
+      TeleprompterRecognitionStatus.preparing,
+    );
+    expect(
+      status(error: true, running: true, audioUnavailable: true),
+      TeleprompterRecognitionStatus.error,
+    );
   });
 
-  testWidgets('speech activity changes colour only while listening', (tester) async {
+  testWidgets('speech activity changes colour only while listening', (
+    tester,
+  ) async {
     Widget host(TeleprompterRecognitionStatus status, bool speaking) =>
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -55,45 +78,74 @@ void main() {
             ),
           ),
         );
-    await tester.pumpWidget(host(TeleprompterRecognitionStatus.listening, false));
+    await tester.pumpWidget(
+      host(TeleprompterRecognitionStatus.listening, false),
+    );
     await tester.pumpAndSettle();
     expect(find.text('37%'), findsOneWidget);
     expect(find.text('Listening'), findsOneWidget);
-    expect(tester.widget<Icon>(find.byIcon(Icons.mic)).color, const Color(0xFFB0B0B0));
-    await tester.pumpWidget(host(TeleprompterRecognitionStatus.listening, true));
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.mic)).color,
+      const Color(0xFFB0B0B0),
+    );
+    await tester.pumpWidget(
+      host(TeleprompterRecognitionStatus.listening, true),
+    );
     await tester.pumpAndSettle();
-    expect(tester.widget<Icon>(find.byIcon(Icons.mic)).color, const Color(0xFF46BF79));
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.mic)).color,
+      const Color(0xFF46BF79),
+    );
     await tester.pumpWidget(host(TeleprompterRecognitionStatus.paused, true));
     await tester.pumpAndSettle();
     expect(find.text('Paused'), findsOneWidget);
-    expect(tester.widget<Icon>(find.byIcon(Icons.mic_off)).color, const Color(0xFFB0B0B0));
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.mic_off)).color,
+      const Color(0xFFB0B0B0),
+    );
   });
 
-  testWidgets('audio loss overrides stale speech and recovery restores normal status',
-      (tester) async {
-    Widget host(TeleprompterRecognitionStatus status, bool speaking) =>
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: TeleprompterPresentationStatus(
-              status: status,
-              speechDetected: speaking,
-              wordIndex: 37,
-              wordCount: 101,
+  testWidgets(
+    'audio loss overrides stale speech and recovery restores normal status',
+    (tester) async {
+      Widget host(TeleprompterRecognitionStatus status, bool speaking) =>
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TeleprompterPresentationStatus(
+                status: status,
+                speechDetected: speaking,
+                wordIndex: 37,
+                wordCount: 101,
+              ),
             ),
-          ),
-        );
-    await tester.pumpWidget(host(TeleprompterRecognitionStatus.noAudio, true));
-    await tester.pumpAndSettle();
-    expect(find.text('No audio'), findsOneWidget);
-    expect(tester.widget<Icon>(find.byIcon(Icons.mic_off)).color, const Color(0xFFE35B5B));
-    await tester.pumpWidget(host(TeleprompterRecognitionStatus.listening, false));
-    await tester.pumpAndSettle();
-    expect(tester.widget<Icon>(find.byIcon(Icons.mic)).color, const Color(0xFFB0B0B0));
-    await tester.pumpWidget(host(TeleprompterRecognitionStatus.listening, true));
-    await tester.pumpAndSettle();
-    expect(tester.widget<Icon>(find.byIcon(Icons.mic)).color, const Color(0xFF46BF79));
-  });
-
+          );
+      await tester.pumpWidget(
+        host(TeleprompterRecognitionStatus.noAudio, true),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No audio'), findsOneWidget);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.mic_off)).color,
+        const Color(0xFFE35B5B),
+      );
+      await tester.pumpWidget(
+        host(TeleprompterRecognitionStatus.listening, false),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.mic)).color,
+        const Color(0xFFB0B0B0),
+      );
+      await tester.pumpWidget(
+        host(TeleprompterRecognitionStatus.listening, true),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.mic)).color,
+        const Color(0xFF46BF79),
+      );
+    },
+  );
 }

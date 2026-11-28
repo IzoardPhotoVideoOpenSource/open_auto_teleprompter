@@ -40,7 +40,9 @@ void main() {
     home: HomeScreen(
       applicationLocalePreference: ApplicationLocalePreference.systemDefault,
       onApplicationLocalePreferenceChanged: (_) {},
-      initialDisplayPreferences: const TeleprompterDisplayPreferences(fontSize: 40),
+      initialDisplayPreferences: const TeleprompterDisplayPreferences(
+        fontSize: 40,
+      ),
       scriptLoader: loader,
     ),
   );
@@ -66,7 +68,9 @@ void main() {
     expect(find.byType(TeleprompterSessionView), findsNothing);
   });
 
-  testWidgets('direct chooser cancellation preserves the empty menu', (tester) async {
+  testWidgets('direct chooser cancellation preserves the empty menu', (
+    tester,
+  ) async {
     final loader = _ControlledScriptLoader();
     await tester.pumpWidget(buildHome(loader));
     await tester.pumpAndSettle();
@@ -82,7 +86,9 @@ void main() {
     expect(find.byType(TeleprompterSessionView), findsNothing);
   });
 
-  testWidgets('empty script is rejected without creating a session', (tester) async {
+  testWidgets('empty script is rejected without creating a session', (
+    tester,
+  ) async {
     final loader = _ControlledScriptLoader();
     await tester.pumpWidget(buildHome(loader));
     await tester.pumpAndSettle();
@@ -91,31 +97,39 @@ void main() {
     await tester.pumpAndSettle();
     loader.result.complete(TeleprompterDocument(sourceText: '', lines: []));
     await tester.pumpAndSettle();
-    expect(find.text('The selected teleprompter script contains no spoken text.'), findsWidgets);
-    expect(find.byKey(const Key('application-menu-load-script')), findsOneWidget);
+    expect(
+      find.text('The selected teleprompter script contains no spoken text.'),
+      findsWidgets,
+    );
+    expect(
+      find.byKey(const Key('application-menu-load-script')),
+      findsOneWidget,
+    );
     expect(find.byType(TeleprompterSessionView), findsNothing);
   });
 
-  testWidgets('display preferences can be changed and persisted without a script',
-      (tester) async {
-    await tester.pumpWidget(buildHome(_ControlledScriptLoader()));
-    await tester.pumpAndSettle();
-    await openMenu(tester);
-    await tester.tap(find.byKey(const Key('application-menu-display')));
-    await tester.pumpAndSettle();
-    final fontSlider = find.byKey(const Key('application-menu-font-size'));
-    expect(tester.widget<Slider>(fontSlider).value, 40);
-    await tester.drag(fontSlider, const Offset(60, 0));
-    await tester.pumpAndSettle();
-    final changed = tester.widget<Slider>(fontSlider).value;
-    expect(changed, isNot(40));
-    final stored = await TeleprompterDisplaySettings().load();
-    expect(stored.fontSize, changed);
-    await tester.tapAt(const Offset(780, 400));
-    await tester.pumpAndSettle();
-    await openMenu(tester);
-    await tester.tap(find.byKey(const Key('application-menu-display')));
-    await tester.pumpAndSettle();
-    expect(tester.widget<Slider>(fontSlider).value, changed);
-  });
+  testWidgets(
+    'display preferences can be changed and persisted without a script',
+    (tester) async {
+      await tester.pumpWidget(buildHome(_ControlledScriptLoader()));
+      await tester.pumpAndSettle();
+      await openMenu(tester);
+      await tester.tap(find.byKey(const Key('application-menu-display')));
+      await tester.pumpAndSettle();
+      final fontSlider = find.byKey(const Key('application-menu-font-size'));
+      expect(tester.widget<Slider>(fontSlider).value, 40);
+      await tester.drag(fontSlider, const Offset(60, 0));
+      await tester.pumpAndSettle();
+      final changed = tester.widget<Slider>(fontSlider).value;
+      expect(changed, isNot(40));
+      final stored = await TeleprompterDisplaySettings().load();
+      expect(stored.fontSize, changed);
+      await tester.tapAt(const Offset(780, 400));
+      await tester.pumpAndSettle();
+      await openMenu(tester);
+      await tester.tap(find.byKey(const Key('application-menu-display')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Slider>(fontSlider).value, changed);
+    },
+  );
 }

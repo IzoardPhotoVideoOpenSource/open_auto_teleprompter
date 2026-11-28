@@ -11,16 +11,21 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  test('header is ten percentage points darker in overlay and capped at one', () {
-    for (final opacity in [0.0, 0.25, 0.5, 0.75, 0.95, 1.0]) {
-      final preferences = TeleprompterDisplayPreferences(
-        overlayBackgroundOpacity: opacity,
-      );
-      expect(preferences.headerBackgroundOpacity(overlay: true),
-          closeTo((opacity + 0.1).clamp(0.0, 1.0), 0.000001));
-      expect(preferences.headerBackgroundOpacity(overlay: false), 1.0);
-    }
-  });
+  test(
+    'header is ten percentage points darker in overlay and capped at one',
+    () {
+      for (final opacity in [0.0, 0.25, 0.5, 0.75, 0.95, 1.0]) {
+        final preferences = TeleprompterDisplayPreferences(
+          overlayBackgroundOpacity: opacity,
+        );
+        expect(
+          preferences.headerBackgroundOpacity(overlay: true),
+          closeTo((opacity + 0.1).clamp(0.0, 1.0), 0.000001),
+        );
+        expect(preferences.headerBackgroundOpacity(overlay: false), 1.0);
+      }
+    },
+  );
 
   test('missing stored opacity uses the default', () async {
     final loaded = await TeleprompterDisplaySettings().load();

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:auto_teleprompter/speech/audio_input_health.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,8 +15,12 @@ void main() {
     monitor.observe(quiet, sampleRate: 16000, channelCount: 1, nowMs: 2100);
     expect(monitor.health, AudioInputHealth.receiving);
     for (var i = 1; i <= 20; i++) {
-      monitor.observe(Uint8List(3200), sampleRate: 16000,
-          channelCount: 1, nowMs: 2100 + i * 100);
+      monitor.observe(
+        Uint8List(3200),
+        sampleRate: 16000,
+        channelCount: 1,
+        nowMs: 2100 + i * 100,
+      );
     }
     expect(monitor.health, AudioInputHealth.digitalSilence);
     monitor.observe(quiet, sampleRate: 16000, channelCount: 1, nowMs: 4200);

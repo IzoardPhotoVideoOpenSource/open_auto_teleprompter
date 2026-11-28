@@ -48,7 +48,8 @@ class TeleprompterSessionView extends StatefulWidget {
 
   final VoidCallback onOpenSettings;
   final TeleprompterDisplayPreferences displayPreferences;
-  final ValueChanged<TeleprompterDisplayPreferences> onDisplayPreferencesChanged;
+  final ValueChanged<TeleprompterDisplayPreferences>
+  onDisplayPreferencesChanged;
   final VoidCallback onSaveDisplayPreferences;
 
   const TeleprompterSessionView({
@@ -197,7 +198,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _overlayHeaderActionPending = false;
 
   Future<void> _requestOverlayHeaderAction(String method) async {
-    if (_overlayHeaderActionPending || _controlsVisible ||
+    if (_overlayHeaderActionPending ||
+        _controlsVisible ||
         _presentationState != TeleprompterPresentationState.overlayVisible) {
       return;
     }
@@ -205,12 +207,18 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     try {
       final accepted = await _overlayChannel.invokeMethod<bool>(method);
       if (accepted != true) {
-        _logger.warning('TP_OVERLAY|event=header_action_rejected|method=$method');
+        _logger.warning(
+          'TP_OVERLAY|event=header_action_rejected|method=$method',
+        );
       }
     } on PlatformException catch (error) {
-      _logger.warning('TP_OVERLAY|event=header_action_failed|method=$method|error=$error');
+      _logger.warning(
+        'TP_OVERLAY|event=header_action_failed|method=$method|error=$error',
+      );
     } on MissingPluginException {
-      _logger.warning('TP_OVERLAY|event=header_action_unavailable|method=$method');
+      _logger.warning(
+        'TP_OVERLAY|event=header_action_unavailable|method=$method',
+      );
     } finally {
       if (mounted) {
         setState(() => _overlayHeaderActionPending = false);
@@ -375,7 +383,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   bool _positionStallReported = false;
   static const int _positionStallThresholdMs = 1500;
 
-  TeleprompterDisplayPreferences get _displayPreferences => widget.displayPreferences;
+  TeleprompterDisplayPreferences get _displayPreferences =>
+      widget.displayPreferences;
 
   String _errorMessage = '';
 
@@ -500,7 +509,8 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     final disposingOverlay =
         _androidOverlay &&
         _presentationState != TeleprompterPresentationState.normal;
-    if (_androidOverlay && identical(_overlayHandlerOwner, _overlayHandlerToken)) {
+    if (_androidOverlay &&
+        identical(_overlayHandlerOwner, _overlayHandlerToken)) {
       _overlayChannel.setMethodCallHandler(null);
       _overlayHandlerOwner = Object();
     }
@@ -664,7 +674,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _modelInstalled = installed;
 
       _errorMessage = '';
-
     });
 
     if (installed) {
@@ -735,7 +744,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _modelDownloadProgress = 0;
 
       _errorMessage = '';
-
     });
 
     await _speechEngine.downloadModel(_teleprompterScriptLanguageTag);
@@ -763,7 +771,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _modelDownloadProgress = 0;
 
           _errorMessage = '';
-
         });
 
       case ModelDownloadEventType.progress:
@@ -771,7 +778,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _modelDownloading = true;
 
           _modelDownloadProgress = event.progressFraction;
-
         });
 
       case ModelDownloadEventType.completed:
@@ -783,7 +789,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _modelInstalled = true;
 
           _errorMessage = '';
-
         });
 
         unawaited(_prepareSpeechEngine());
@@ -817,7 +822,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _modelInstalled = installed;
 
       _errorMessage = _modelDownloadErrorMessage(event.resultCode);
-
     });
 
     if (installed) {
@@ -920,7 +924,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       _recognitionStarting = true;
 
       _errorMessage = '';
-
     });
 
     await _speechEngine.startRecognition(_teleprompterScriptLanguageTag);
@@ -946,9 +949,12 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   void _openPresentationMenu() {
-    if (!_recognitionRunning || _manualRepositioning || _controlsVisible ||
+    if (!_recognitionRunning ||
+        _manualRepositioning ||
+        _controlsVisible ||
         (_presentationState != TeleprompterPresentationState.normal &&
-            _presentationState != TeleprompterPresentationState.overlayVisible)) {
+            _presentationState !=
+                TeleprompterPresentationState.overlayVisible)) {
       return;
     }
     _resumeWhenStopped = false;
@@ -1155,7 +1161,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _manualRepositionPhase = _ManualRepositionPhase.inactive;
 
           _errorMessage = '';
-
         });
 
       case SpeechEventType.stopped:
@@ -1169,7 +1174,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
             _recognitionRunning = false;
 
             _controlsVisible = false;
-
           });
 
           _resumeAfterManualRepositionIfReady();
@@ -1183,7 +1187,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _recognitionStarting = false;
 
           _recognitionRunning = false;
-
         });
 
         if (_resumeWhenStopped) {
@@ -1216,7 +1219,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _manualRepositionPhase = _ManualRepositionPhase.inactive;
 
           _controlsVisible = true;
-
 
           _errorMessage = _speechErrorMessage(event.resultCode);
         });
@@ -1507,17 +1509,24 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   Widget build(BuildContext context) {
     final normalPresentation = !_presentationState.hasOverlay;
-    final menuEnabled = _recognitionRunning && !_manualRepositioning &&
-        !_controlsVisible && _modelInstalled &&
+    final menuEnabled =
+        _recognitionRunning &&
+        !_manualRepositioning &&
+        !_controlsVisible &&
+        _modelInstalled &&
         (_presentationState == TeleprompterPresentationState.normal ||
             _presentationState == TeleprompterPresentationState.overlayVisible);
     final status = TeleprompterRecognitionStatus.resolve(
       hasError: _errorMessage.isNotEmpty,
-      paused: _controlsVisible || _manualRepositioning ||
+      paused:
+          _controlsVisible ||
+          _manualRepositioning ||
           !_presentationState.allowsRecognition(appVisible: _appVisible),
-      preparing: !_modelInstalled || !_speechEngineReady || _recognitionStarting,
+      preparing:
+          !_modelInstalled || !_speechEngineReady || _recognitionStarting,
       running: _recognitionRunning,
-      audioUnavailable: _inputHealth == AudioInputHealth.missing ||
+      audioUnavailable:
+          _inputHealth == AudioInputHealth.missing ||
           _inputHealth == AudioInputHealth.digitalSilence,
     );
     final menuButton = IconButton(
@@ -1530,59 +1539,60 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
       fit: StackFit.expand,
       children: [
         TeleprompterPresentationLayout(
-            overlay: !normalPresentation,
-            preferences: _displayPreferences,
-            header: normalPresentation
-                ? Row(
-                    children: [
-                      menuButton,
-                      Expanded(
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: _headerSpeechDetected,
-                          builder: (context, speechDetected, child) =>
-                              TeleprompterPresentationStatus(
-                                status: status,
-                                speechDetected: speechDetected,
-                                wordIndex: _currentWordIndex,
-                                wordCount: _teleprompterScriptDocument.wordCount,
-                              ),
-                        ),
-                      ),
-                      TeleprompterOverlayActivationButton(
-                        supported: _overlaySupported,
-                        enabled: _canStartOverlay,
-                        onActivate: () => unawaited(_startOverlayPresentation()),
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      menuButton,
-                      ValueListenableBuilder<bool>(
+          overlay: !normalPresentation,
+          preferences: _displayPreferences,
+          header: normalPresentation
+              ? Row(
+                  children: [
+                    menuButton,
+                    Expanded(
+                      child: ValueListenableBuilder<bool>(
                         valueListenable: _headerSpeechDetected,
                         builder: (context, speechDetected, child) =>
-                            TeleprompterMicrophoneIndicator(
+                            TeleprompterPresentationStatus(
                               status: status,
                               speechDetected: speechDetected,
+                              wordIndex: _currentWordIndex,
+                              wordCount: _teleprompterScriptDocument.wordCount,
                             ),
                       ),
-                      const Spacer(),
-                      TeleprompterOverlayHeaderActions(
-                        enabled: _presentationState ==
-                                TeleprompterPresentationState.overlayVisible &&
-                            !_controlsVisible && !_overlayHeaderActionPending,
-                        onHide: () => unawaited(
-                          _requestOverlayHeaderAction('requestHide'),
-                        ),
-                        onReturn: () => unawaited(
-                          _requestOverlayHeaderAction('requestReturn'),
-                        ),
+                    ),
+                    TeleprompterOverlayActivationButton(
+                      supported: _overlaySupported,
+                      enabled: _canStartOverlay,
+                      onActivate: () => unawaited(_startOverlayPresentation()),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    menuButton,
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _headerSpeechDetected,
+                      builder: (context, speechDetected, child) =>
+                          TeleprompterMicrophoneIndicator(
+                            status: status,
+                            speechDetected: speechDetected,
+                          ),
+                    ),
+                    const Spacer(),
+                    TeleprompterOverlayHeaderActions(
+                      enabled:
+                          _presentationState ==
+                              TeleprompterPresentationState.overlayVisible &&
+                          !_controlsVisible &&
+                          !_overlayHeaderActionPending,
+                      onHide: () =>
+                          unawaited(_requestOverlayHeaderAction('requestHide')),
+                      onReturn: () => unawaited(
+                        _requestOverlayHeaderAction('requestReturn'),
                       ),
-                    ],
-                  ),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              child: TeleprompterView(
+                    ),
+                  ],
+                ),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            child: TeleprompterView(
               teleprompterScriptDocument: _teleprompterScriptDocument,
               currentWordIndex: _currentWordIndex,
               positionRequestId: _teleprompterPositionRequestId,
@@ -1612,14 +1622,15 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
               manualRepositioning: _manualRepositioning,
               onManualScrollStart: _handleManualScrollStart,
               onManualScrollEnd: _handleManualScrollEnd,
-              ),
             ),
+          ),
         ),
         if (!_modelInstalled) _buildModelControls(),
         if (_modelInstalled && _controlsVisible)
           ApplicationNavigationMenu(
             preferences: _displayPreferences,
-            showApplicationActions: _presentationState == TeleprompterPresentationState.normal,
+            showApplicationActions:
+                _presentationState == TeleprompterPresentationState.normal,
             showOverlayOpacity: _overlaySupported,
             menuLabel: AppLocalizations.of(context).applicationMenuTitle,
             displayLabel: AppLocalizations.of(context).displayControlsTooltip,
