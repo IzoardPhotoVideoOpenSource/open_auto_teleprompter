@@ -16,20 +16,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTooltip => 'Settings';
 
   @override
-  String get scriptTabLabel => 'Script';
-
-  @override
-  String get teleprompterTabLabel => 'Teleprompter';
-
-  @override
   String get noTeleprompterScriptSelected => 'No teleprompter script selected';
 
   @override
   String get chooseTeleprompterScriptBeforeStarting =>
       'Choose a teleprompter script before starting the teleprompter.';
-
-  @override
-  String get chooseScriptButton => 'Choose Script';
 
   @override
   String get aboutSection => 'About';
@@ -103,9 +94,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading...';
 
   @override
-  String get chooseAnotherScriptButton => 'Choose Another Script';
-
-  @override
   String get openScriptButton => 'Open Script';
 
   @override
@@ -123,13 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teleprompterScriptLanguageFrenchFrance => 'French (France)';
 
   @override
-  String get speechModelRequired => 'Speech model required.';
-
-  @override
   String get downloadingSpeechModel => 'Downloading speech resources…';
-
-  @override
-  String get ready => 'Ready.';
 
   @override
   String get starting => 'Starting...';
@@ -148,9 +130,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presentationError => 'Error';
-
-  @override
-  String get listening => 'Listening...';
 
   @override
   String get unsupportedSpeechLanguage =>
@@ -201,21 +180,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadSpeechModelButton => 'Download Speech Models';
-
-  @override
-  String get startButton => 'Start';
-
-  @override
-  String get stopButton => 'Stop';
-
-  @override
-  String get resumeButton => 'Resume';
-
-  @override
-  String get jumpToStartTooltip => 'Jump to start';
-
-  @override
-  String get jumpToEndTooltip => 'Jump to end';
 
   @override
   String get teleprompterProgressLabel => 'Teleprompter position';

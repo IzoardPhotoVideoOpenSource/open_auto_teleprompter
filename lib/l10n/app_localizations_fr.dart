@@ -16,21 +16,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsTooltip => 'Paramètres';
 
   @override
-  String get scriptTabLabel => 'Script';
-
-  @override
-  String get teleprompterTabLabel => 'Téléprompteur';
-
-  @override
   String get noTeleprompterScriptSelected =>
       'Aucun script de téléprompteur sélectionné';
 
   @override
   String get chooseTeleprompterScriptBeforeStarting =>
       'Choisissez un script de téléprompteur avant de démarrer le téléprompteur.';
-
-  @override
-  String get chooseScriptButton => 'Choisir un script';
 
   @override
   String get aboutSection => 'À propos';
@@ -104,9 +95,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loading => 'Chargement…';
 
   @override
-  String get chooseAnotherScriptButton => 'Choisir un autre script';
-
-  @override
   String get openScriptButton => 'Ouvrir un script';
 
   @override
@@ -125,13 +113,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get teleprompterScriptLanguageFrenchFrance => 'Français (France)';
 
   @override
-  String get speechModelRequired => 'Modèle de reconnaissance vocale requis.';
-
-  @override
   String get downloadingSpeechModel => 'Téléchargement des ressources vocales…';
-
-  @override
-  String get ready => 'Prêt.';
 
   @override
   String get starting => 'Démarrage…';
@@ -150,9 +132,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get presentationError => 'Erreur';
-
-  @override
-  String get listening => 'Écoute…';
 
   @override
   String get unsupportedSpeechLanguage =>
@@ -203,21 +182,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get downloadSpeechModelButton => 'Télécharger les modèles vocaux';
-
-  @override
-  String get startButton => 'Démarrer';
-
-  @override
-  String get stopButton => 'Arrêter';
-
-  @override
-  String get resumeButton => 'Reprendre';
-
-  @override
-  String get jumpToStartTooltip => 'Aller au début';
-
-  @override
-  String get jumpToEndTooltip => 'Aller à la fin';
 
   @override
   String get teleprompterProgressLabel => 'Position dans le téléprompteur';

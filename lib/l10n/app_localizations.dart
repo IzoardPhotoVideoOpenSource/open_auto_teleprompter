@@ -110,18 +110,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTooltip;
 
-  /// No description provided for @scriptTabLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Script'**
-  String get scriptTabLabel;
-
-  /// No description provided for @teleprompterTabLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Teleprompter'**
-  String get teleprompterTabLabel;
-
   /// No description provided for @noTeleprompterScriptSelected.
   ///
   /// In en, this message translates to:
@@ -133,12 +121,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a teleprompter script before starting the teleprompter.'**
   String get chooseTeleprompterScriptBeforeStarting;
-
-  /// No description provided for @chooseScriptButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Script'**
-  String get chooseScriptButton;
 
   /// No description provided for @aboutSection.
   ///
@@ -266,12 +248,6 @@ abstract class AppLocalizations {
   /// **'Loading...'**
   String get loading;
 
-  /// No description provided for @chooseAnotherScriptButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Another Script'**
-  String get chooseAnotherScriptButton;
-
   /// No description provided for @openScriptButton.
   ///
   /// In en, this message translates to:
@@ -302,23 +278,11 @@ abstract class AppLocalizations {
   /// **'French (France)'**
   String get teleprompterScriptLanguageFrenchFrance;
 
-  /// No description provided for @speechModelRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Speech model required.'**
-  String get speechModelRequired;
-
   /// No description provided for @downloadingSpeechModel.
   ///
   /// In en, this message translates to:
   /// **'Downloading speech resources…'**
   String get downloadingSpeechModel;
-
-  /// No description provided for @ready.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready.'**
-  String get ready;
 
   /// No description provided for @starting.
   ///
@@ -355,12 +319,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get presentationError;
-
-  /// No description provided for @listening.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening...'**
-  String get listening;
 
   /// No description provided for @unsupportedSpeechLanguage.
   ///
@@ -439,36 +397,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download Speech Models'**
   String get downloadSpeechModelButton;
-
-  /// No description provided for @startButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get startButton;
-
-  /// No description provided for @stopButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop'**
-  String get stopButton;
-
-  /// No description provided for @resumeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get resumeButton;
-
-  /// No description provided for @jumpToStartTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Jump to start'**
-  String get jumpToStartTooltip;
-
-  /// No description provided for @jumpToEndTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Jump to end'**
-  String get jumpToEndTooltip;
 
   /// No description provided for @teleprompterProgressLabel.
   ///
