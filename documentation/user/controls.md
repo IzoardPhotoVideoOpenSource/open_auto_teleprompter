@@ -1,16 +1,29 @@
 # Controls
 
-Teleprompter controls are available while the teleprompter is paused. When it
-is running, they are hidden so the script can fill the display without
-unnecessary distraction.
+A stationary header sits above the scrolling script. The hamburger icon at
+the upper left opens the application menu. In conventional presentation the
+header also shows the confirmed script position as a percentage and microphone
+status. The microphone indicator is green when speech is detected, grey when
+quiet or paused, and red when audio is unavailable or recognition has failed.
 
-<!-- Main annotated screenshot to add: images/teleprompter-paused.png -->
+On supported Android devices, the open-in-new icon enters transparent overlay
+mode. The overlay header instead has a compact microphone indicator and
+controls to hide the overlay or return to conventional presentation.
 
-## Opening and dismissing the display menu
+<!-- Screenshots to add: images/teleprompter-running.png and images/application-menu.png -->
 
-Tap the running script to pause recognition and open the menu. Tap outside the
-menu to dismiss it and resume. In conventional presentation, the menu also
-provides **Choose another script** and **Settings**.
+## Opening and dismissing the menu
+
+Tap the hamburger icon to pause recognition and open the menu. Choose
+**Display** to adjust presentation preferences. Use the back arrow to return
+from Display to the main menu; dismiss the main menu with its back arrow or
+by tapping outside it to resume recognition. Tapping the script alone does
+not open the menu.
+
+In conventional presentation, **Load script** and **Settings** are also
+available, including before a script has been loaded. In overlay mode only
+Display is available in the menu; return to conventional presentation to
+change scripts or application settings.
 
 ## Manual repositioning while running
 
@@ -21,13 +34,13 @@ Speech recognition temporarily stops as soon as manual scrolling begins, so the
 recognizer cannot continue advancing the script while you move it. You can drag
 or flick through the text normally.
 
-When scrolling settles, Auto Teleprompter selects a spoken word near the centre
-of the display and makes it the new current position. The speech matcher is
+When scrolling settles, Auto Teleprompter selects a spoken word near the reading row
+(30% from the top of the scrolling script viewport) and makes it the new current position. The speech matcher is
 moved to the same word, keeping the visible script and recognition position
 synchronized.
 
-Speech recognition then resumes automatically. The teleprompter controls remain
-hidden throughout the repositioning operation.
+Speech recognition then resumes automatically. The header remains visible, with menu and overlay activation disabled during
+repositioning.
 
 For larger jumps, flick through the script while reading.
 
@@ -62,10 +75,13 @@ or confirming the new position after manually scrolling the script.
 
 ### Background opacity (Android overlay only)
 
-While the transparent overlay is active, the display menu includes a background
-opacity slider from 0% (transparent) to 100% (opaque), with a 50% default.
-The text is unaffected. The preference is remembered and does not change the
-opaque background of conventional presentation.
+On supported Android devices, the Display submenu includes an **Overlay
+background opacity** slider from 0% (transparent) to 100% (opaque), with a 50%
+default. It is available before a script is loaded and in either presentation
+mode. The text is unaffected. In overlay mode the header background is ten
+percentage points more opaque than the script background, capped at 100%.
+The preference is remembered and does not change the opaque background of
+conventional presentation.
 
 ## Android overlay controls
 

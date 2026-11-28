@@ -29,7 +29,10 @@ On desktop platforms, Auto Teleprompter remembers the directory from which you
 last successfully selected a script, so choosing another script should return
 you to the same location.
 
-<!-- Screenshot to add: images/script-tab.png -->
+The hamburger menu also offers **Load script**, **Display** and **Settings**
+before a script is selected. Display preferences can be configured in advance.
+
+<!-- Screenshot to add: images/home-menu.png -->
 
 ## 3. Open the teleprompter
 
@@ -37,7 +40,7 @@ After choosing a script, the teleprompter opens automatically. Allow microphone
 access and wait for required model downloads and preparation. Recognition starts
 when ready.
 
-Tap the running script to open the display menu. You can adjust the display to suit your camera position and
+Tap the hamburger icon and choose **Display**. You can adjust the display to suit your camera position and
 reading distance. Useful first adjustments are text size, spoken-text width and
 mirror mode if you are using a physical reflective teleprompter.
 
@@ -45,7 +48,7 @@ You can also enable **Show current word** if you want a subtle underline showing
 the application's current spoken-word position. This indicator is optional and
 is on by default.
 
-<!-- Screenshot to add: images/teleprompter-paused.png -->
+<!-- Screenshot to add: images/display-menu.png -->
 
 ## Microphones on Android
 
@@ -85,8 +88,9 @@ You do not need to maintain a predetermined speaking rate.
 
 ## 5. Pause when necessary
 
-While the teleprompter is running, tap the teleprompter display. This pauses
-speech following and opens the display menu. The menu remains open until dismissed.
+While the teleprompter is running, tap the hamburger icon in the upper left.
+This pauses speech following and opens the menu. The menu remains open until
+dismissed. Tapping the script alone does not pause recognition.
 
 ## 6. Reposition if necessary
 
@@ -94,16 +98,15 @@ While the teleprompter is running, swipe vertically on the script if you need to
 move to a different position. Speech recognition temporarily stops while you
 scroll.
 
-When scrolling settles, Auto Teleprompter selects a spoken word near the centre
-of the display, makes that the new speech-following position, and resumes
+When scrolling settles, Auto Teleprompter selects a spoken word near the reading row (30% from the top of the script viewport), makes that the new speech-following position, and resumes
 recognition automatically.
 
 For a larger move, swipe or flick through the running script before continuing.
 
 ## 7. Resume after a pause
 
-If you paused by opening the display menu, tap outside the menu to dismiss it
-and resume from the current script position.
+If you paused by opening the menu, tap outside it or use the main menu's back
+arrow to dismiss it and resume from the current script position.
 
 After swipe-to-reposition, no manual resume is required.
 

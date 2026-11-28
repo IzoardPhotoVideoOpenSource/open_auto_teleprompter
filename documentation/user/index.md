@@ -23,7 +23,7 @@ speech model has been installed.
 1. Choose a `.md` or `.txt` teleprompter script from the opening screen.
 2. Allow microphone access and any required model downloads.
 3. When recognition is ready, speak the script naturally.
-4. Tap the script to pause and reveal the display menu.
+4. Tap the hamburger icon to pause and open the menu; choose Display to adjust preferences.
 5. Dismiss the menu to resume, or swipe the running script to reposition.
 
 See [Getting started](getting-started.md) for a complete first run.
@@ -37,9 +37,11 @@ Headings and stage directions can also be displayed, but they are not treated
 as words that you are expected to speak. They are deliberately shown in a more
 subdued style than spoken text.
 
-Most controls are hidden while reading. The optional Android overlay activation
-control remains available on supported devices. Tapping the teleprompter pauses
-speech following and reveals the display menu.
+The stationary header provides menu access, microphone status and, in normal
+presentation, a script-position percentage. On supported Android devices the
+header also provides transparent overlay activation. Tap the hamburger icon
+to pause speech following and open the menu. Display preferences and Settings
+are available even before a script is selected.
 
 ## Current language support
 

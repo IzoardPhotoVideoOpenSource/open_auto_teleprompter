@@ -6,7 +6,7 @@ The teleprompter has two important operating states.
 
 ### Paused
 
-When paused, speech following is inactive, teleprompter controls are visible,
+While the menu is open, speech following is inactive,
 and you can change display settings. In conventional presentation the menu also
 provides access to another script and Settings. Dismiss the menu to resume.
 
@@ -20,15 +20,16 @@ on by default.
 
 ## Pausing a take
 
-Tap the teleprompter display while it is running. A tap pauses speech following
-and reveals the teleprompter controls.
+Tap the hamburger icon in the stationary header while the teleprompter is
+running. This pauses speech following and opens the menu. Tapping the script
+alone has no effect.
 
 A vertical swipe has a different purpose: it lets you reposition the script
 without leaving the immersive teleprompter view.
 
 ## Resuming
 
-Tap outside the display menu to dismiss it. Speech following resumes from the
+Tap outside the menu or use its main-menu back arrow to dismiss it. Speech following resumes from the
 current teleprompter position.
 
 ## Following your speech
@@ -42,7 +43,7 @@ adjusted by confirmed matches. The matcher remains authoritative for spoken
 position; the visual display never jumps straight to a newly recognised word.
 During sustained silence at the end of a spoken passage, it can scroll smoothly
 through a following non-spoken section, including blank lines, and stop at the
-next spoken passage near the centre of the screen.
+next spoken passage near the reading row.
 
 ## If you pause while speaking
 
@@ -61,7 +62,7 @@ cannot continue advancing the script while you reposition it. You can drag or
 flick through the text normally.
 
 When scrolling comes to rest, Auto Teleprompter selects a spoken word near the
-centre of the screen and makes that the new current word. The speech matcher is
+reading row (30% from the top of the script viewport) and makes that the new current word. The speech matcher is
 moved to the same position, so the visible text and recognition position remain
 synchronized.
 

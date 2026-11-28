@@ -8,8 +8,7 @@ that occur near the current script position.
 
 If the application has lost your position while running, swipe vertically to
 the correct part of the script. Speech recognition stops temporarily while you
-scroll, then resumes automatically from a spoken word near the centre of the
-display.
+scroll, then resumes automatically from a spoken word near the reading row.
 
 For a larger jump, flick through the running script.
 
@@ -42,8 +41,7 @@ unplugging while recording is not a supported Release 1 scenario.
 While the teleprompter is running, swipe vertically to the correct part of the
 script. Recognition temporarily stops while you scroll.
 
-When scrolling settles, Auto Teleprompter selects a spoken word near the centre
-of the display and synchronizes the speech matcher to that position before
+When scrolling settles, Auto Teleprompter selects a spoken word near the reading row and synchronizes the speech matcher to that position before
 recognition resumes automatically.
 
 For a large move through the script, flick vertically before resuming reading.
@@ -119,13 +117,20 @@ language are independent.
 
 ## The transparent overlay is unavailable or does not appear
 
-The overlay is optional and Android-only. The activation icon appears on
-supported devices once conventional recognition is running and the display menu
-is closed. If Android opens its special-access settings, allow **Display over
+The overlay is optional and Android-only. The activation icon appears in the
+normal presentation header on supported devices and becomes usable when
+recognition is ready and the menu is closed. If Android opens its special-access settings, allow **Display over
 other apps** for Auto Teleprompter, return to the app and try activation again.
 If the device or system policy does not support it, use conventional presentation.
 
 ## The camera or teleprompter cannot use the microphone
+
+A red microphone indicator or **No audio** status can indicate that microphone
+packets are missing or the input is delivering digital silence. This does not
+by itself identify the cause. Check microphone access in Android's privacy
+controls, connected devices and competing apps. When usable audio returns,
+recognition can recover without selecting the script again. If recognition has
+stopped, return to the app and follow any permission prompts.
 
 Disable audio capture in the camera app and ensure it releases the microphone.
 Some apps retain the microphone even when audio is disabled; such configurations

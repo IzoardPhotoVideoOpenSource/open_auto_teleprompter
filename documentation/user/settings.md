@@ -1,8 +1,8 @@
 # Settings
 
-Open Settings using the settings control on the script chooser or in the
-conventional teleprompter's display menu. Close the Android overlay before
-changing application settings.
+Open **Settings** from the hamburger menu in conventional presentation or on
+the initial screen, even without a loaded script. Return to conventional
+presentation before changing application settings in Android overlay mode.
 
 <!-- Screenshot to add: images/settings.png -->
 
@@ -43,7 +43,8 @@ teleprompter script and English speech recognition.
 ## Teleprompter display preferences
 
 Text size, spoken-text width, mirror mode and the optional **Show current
-word** indicator are adjusted from the paused teleprompter controls. These
+word** indicator are adjusted in the hamburger menu's **Display** submenu,
+with or without a loaded script. These
 choices are remembered so that you do not need to configure them again for
 every script.
 

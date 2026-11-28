@@ -11,8 +11,7 @@ and camera settings; Auto Teleprompter does not record video.
 The reference configuration tested during development is Blackmagic Camera on
 an Oppo Find X9 Pro (CPH2791), using the phone microphone for English speech
 following. The maintainer confirmed that the overlay was absent from recorded footage during
-both the initial experiment and a longer recording rehearsal. Portrait and both
-landscape directions, English and French speech following, and a release build
+both the initial experiment and a longer recording rehearsal. All four orientations, English and French speech following, and a release build
 were tested on the reference phone. Overlay operation was also exercised above
 OpenCine and the Android home screen. These are reference-device observations,
 not a guarantee of compatibility with other devices or camera apps.
@@ -33,9 +32,9 @@ short test recording before relying on a particular camera configuration.
 1. Open the camera app, disable audio capture, and choose the desired camera
    and recording settings.
 2. Return to Auto Teleprompter, choose a script and wait for recognition to
-   become ready. Close the display menu if it is open.
+   become ready. Dismiss the hamburger menu if it is open.
 3. Tap the **Start transparent overlay** icon (open-in-new symbol at the upper
-   right of the running script).
+   right of the stationary header).
 4. On first use, Android may open **Display over other apps** settings. Grant
    permission to Auto Teleprompter, return to the app and tap the activation
    icon again when recognition is running.
@@ -61,26 +60,32 @@ again afterwards. Check orientation and controls on your device before recording
 
 ## Adjust the display
 
-Tap the running script to pause and open the display menu. Adjust text size,
-spoken-text width, current-word indication, mirror mode and **Background
-opacity** as required. Opacity ranges from 0% (transparent background) to 100%
-(opaque background), default 50%. The text is not made transparent. Dismiss the
-menu to resume. The preference is remembered; normal presentation stays opaque.
+Tap the hamburger icon in the upper left to pause and open the menu, then
+choose **Display**. Adjust text size, spoken-text width, current-word indication,
+mirror mode and **Overlay background opacity** as required. Opacity ranges from
+0% (transparent background) to 100% (opaque background), default 50%. The text
+is not made transparent. The stationary header is ten percentage points more
+opaque than the script background, capped at 100%. Dismiss the menu to resume.
+The preference is remembered; normal presentation stays opaque.
 
 ## Access camera controls
 
-- Tap **Hide teleprompter** at the upper right. The full reading surface is
-  replaced by a small restore button. Recognition and microphone capture stop
-  before the button becomes usable.
+- Tap **Hide teleprompter** (crossed-out eye) in the upper-right header. The
+  full reading surface is replaced by a small floating eye button. Recognition
+  and microphone capture stop before the button becomes usable.
 - Use the camera controls, including starting or stopping a recording, while
   the overlay is hidden.
-- Tap the restore button to bring the script back at its retained position.
+- If the floating button obstructs a camera control, press and hold it until
+  haptic feedback (if enabled), then drag it to a convenient position. Releasing
+  after a long press does not restore or close the overlay. Its position is
+  remembered during this overlay session and adjusted when the phone rotates.
+- Briefly tap the eye button to restore the script at its retained position.
   Recognition resumes unless the display was intentionally paused.
-- Long-press the compact restore button to close the overlay completely.
-  Return to Auto Teleprompter to continue in conventional presentation.
-- Returning directly to Auto Teleprompter also closes the overlay and restores
-  the conventional reading surface. Locking the screen or revoking overlay
-  permission ends the overlay session.
+- Tap **Return to normal presentation** (full-screen icon) in the overlay header
+  to close the overlay and return to the conventional app. The Android
+  foreground-service notification also provides a **Stop overlay** action.
+- Returning directly to Auto Teleprompter also closes the overlay. Locking the
+  screen or revoking overlay permission ends the overlay session.
 
 Use a short rehearsal to ensure the camera does not appear to record the
 overlay itself and that your chosen audio workflow operates correctly.
