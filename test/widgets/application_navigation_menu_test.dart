@@ -7,16 +7,12 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   Widget buildMenu({
     bool showApplicationActions = true,
-    bool showOverlayAction = false,
-    bool overlayActionEnabled = false,
-    bool dismissBeforeOverlayAction = false,
     bool showOverlayOpacity = false,
     bool canDismiss = true,
     String errorMessage = '',
     VoidCallback? onDismiss,
     VoidCallback? onLoadScript,
     VoidCallback? onOpenSettings,
-    VoidCallback? onStartOverlay,
     VoidCallback? onSavePreferences,
     ValueChanged<TeleprompterDisplayPreferences>? onPreferencesChanged,
   }) {
@@ -31,18 +27,13 @@ void main() {
             menuLabel: AppLocalizations.of(context).applicationMenuTitle,
             displayLabel: 'Display',
             loadScriptLabel: 'Load script',
-            overlayLabel: 'Transparent overlay',
             showApplicationActions: showApplicationActions,
-            showOverlayAction: showOverlayAction,
-            overlayActionEnabled: overlayActionEnabled,
-            dismissBeforeOverlayAction: dismissBeforeOverlayAction,
             showOverlayOpacity: showOverlayOpacity,
             canDismiss: canDismiss,
             errorMessage: errorMessage,
             onDismiss: onDismiss ?? () {},
             onLoadScript: onLoadScript ?? () {},
             onOpenSettings: onOpenSettings ?? () {},
-            onStartOverlay: onStartOverlay ?? () {},
             onSavePreferences: onSavePreferences ?? () {},
             onPreferencesChanged: (value) {
               setState(() => preferences = value);
@@ -114,6 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('application-menu-load-script')), findsNothing);
     expect(find.byKey(const Key('application-menu-settings')), findsNothing);
+    expect(find.byKey(const Key('application-menu-overlay')), findsNothing);
     await tester.tap(find.byKey(const Key('application-menu-display')));
     await tester.pumpAndSettle();
     final opacity = find.byKey(const Key('overlay-background-opacity-slider'));
@@ -125,51 +117,6 @@ void main() {
     expect(find.text('Overlay background opacity: 50%'), findsOneWidget);
     expect(tester.getTopLeft(opacity).dy,
         lessThan(tester.getTopLeft(find.byType(SwitchListTile).first).dy));
-  });
-
-  testWidgets('overlay activation is gated by host readiness', (tester) async {
-    var starts = 0;
-    await tester.pumpWidget(buildMenu(
-      showOverlayAction: true,
-      onStartOverlay: () => starts++,
-    ));
-    await tester.pumpAndSettle();
-    final entry = find.byKey(const Key('application-menu-overlay'));
-    expect(tester.widget<ListTile>(entry).enabled, isFalse);
-    await tester.tap(entry);
-    expect(starts, 0);
-    await tester.pumpWidget(buildMenu(
-      showOverlayAction: true,
-      overlayActionEnabled: true,
-      onStartOverlay: () => starts++,
-    ));
-    await tester.pumpAndSettle();
-    await tester.tap(entry);
-    expect(starts, 1);
-  });
-
-  testWidgets('overlay activation waits for menu animation', (tester) async {
-    var starts = 0;
-    var dismissals = 0;
-    await tester.pumpWidget(buildMenu(
-      showOverlayAction: true,
-      overlayActionEnabled: true,
-      dismissBeforeOverlayAction: true,
-      onStartOverlay: () => starts++,
-      onDismiss: () => dismissals++,
-    ));
-    await tester.pumpAndSettle();
-    final panel = find.byKey(const Key('application-menu-panel'));
-    final start = tester.getTopLeft(panel).dx;
-    await tester.tap(find.byKey(const Key('application-menu-overlay')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 120));
-    expect(tester.getTopLeft(panel).dx, lessThan(start));
-    expect(starts, 0);
-    expect(dismissals, 0);
-    await tester.pumpAndSettle();
-    expect(starts, 1);
-    expect(dismissals, 0);
   });
 
   testWidgets('backdrop slides left before dismissal', (tester) async {

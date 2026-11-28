@@ -11,9 +11,6 @@ enum ApplicationMenuPage { main, display }
 class ApplicationNavigationMenu extends StatefulWidget {
   final TeleprompterDisplayPreferences preferences;
   final bool showApplicationActions;
-  final bool showOverlayAction;
-  final bool overlayActionEnabled;
-  final bool dismissBeforeOverlayAction;
   final bool showOverlayOpacity;
   final bool canDismiss;
   final String statusMessage;
@@ -21,11 +18,9 @@ class ApplicationNavigationMenu extends StatefulWidget {
   final String menuLabel;
   final String displayLabel;
   final String loadScriptLabel;
-  final String overlayLabel;
   final VoidCallback onDismiss;
   final VoidCallback onLoadScript;
   final VoidCallback onOpenSettings;
-  final VoidCallback onStartOverlay;
   final ValueChanged<TeleprompterDisplayPreferences> onPreferencesChanged;
   final VoidCallback onSavePreferences;
 
@@ -35,17 +30,12 @@ class ApplicationNavigationMenu extends StatefulWidget {
     required this.menuLabel,
     required this.displayLabel,
     required this.loadScriptLabel,
-    required this.overlayLabel,
     required this.onDismiss,
     required this.onLoadScript,
     required this.onOpenSettings,
-    required this.onStartOverlay,
     required this.onPreferencesChanged,
     required this.onSavePreferences,
     this.showApplicationActions = true,
-    this.showOverlayAction = false,
-    this.overlayActionEnabled = false,
-    this.dismissBeforeOverlayAction = false,
     this.showOverlayOpacity = false,
     this.canDismiss = true,
     this.statusMessage = '',
@@ -78,18 +68,14 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
     super.dispose();
   }
 
-  Future<void> _dismiss({bool activateOverlay = false}) async {
+  Future<void> _dismiss() async {
     if (!widget.canDismiss || _dismissing) {
       return;
     }
     setState(() => _dismissing = true);
     await _slideController.animateBack(0, curve: Curves.easeInCubic);
     if (mounted) {
-      if (activateOverlay) {
-        widget.onStartOverlay();
-      } else {
-        widget.onDismiss();
-      }
+      widget.onDismiss();
     }
   }
 
@@ -112,22 +98,6 @@ class _ApplicationNavigationMenuState extends State<ApplicationNavigationMenu>
       trailing: const Icon(Icons.chevron_right),
       onTap: () => setState(() => _page = ApplicationMenuPage.display),
     ),
-    if (widget.showOverlayAction)
-      ListTile(
-        key: const Key('application-menu-overlay'),
-        leading: const Icon(Icons.open_in_new),
-        title: Text(widget.overlayLabel),
-        enabled: widget.overlayActionEnabled,
-        onTap: widget.overlayActionEnabled
-            ? () {
-                if (widget.dismissBeforeOverlayAction) {
-                  _dismiss(activateOverlay: true);
-                } else {
-                  widget.onStartOverlay();
-                }
-              }
-            : null,
-      ),
     if (widget.showApplicationActions) ...[
       ListTile(
         key: const Key('application-menu-load-script'),

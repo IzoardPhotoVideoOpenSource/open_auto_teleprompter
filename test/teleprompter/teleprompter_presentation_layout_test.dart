@@ -5,6 +5,32 @@ import 'package:auto_teleprompter/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('normal activation is absent when unsupported and gated by readiness',
+      (tester) async {
+    var activations = 0;
+    Widget host({required bool supported, required bool enabled}) => MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: TeleprompterOverlayActivationButton(
+          supported: supported,
+          enabled: enabled,
+          onActivate: () => activations++,
+        ),
+      ),
+    );
+    final button = find.byKey(const Key('overlay-activate-button'));
+    await tester.pumpWidget(host(supported: false, enabled: false));
+    expect(button, findsNothing);
+    await tester.pumpWidget(host(supported: true, enabled: false));
+    expect(tester.widget<IconButton>(button).onPressed, isNull);
+    await tester.pumpWidget(host(supported: true, enabled: true));
+    expect(find.byTooltip('Start transparent overlay'), findsOneWidget);
+    await tester.tap(button);
+    expect(activations, 1);
+  });
+
   testWidgets('overlay header actions are distinct and disabled during transitions',
       (tester) async {
     var hides = 0;

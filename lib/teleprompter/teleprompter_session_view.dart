@@ -39,8 +39,6 @@ import 'teleprompter_velocity_controller.dart';
 //
 //
 // ============================================================================
-enum _OverlayLaunchIntent { none, afterRecognitionRestart }
-
 class TeleprompterSessionView extends StatefulWidget {
   final TeleprompterDocument teleprompterScriptDocument;
 
@@ -158,7 +156,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
   // Bound activation even if the native service never acknowledges startup.
   Timer? _overlayActivationTimeout;
-  _OverlayLaunchIntent _overlayLaunchIntent = _OverlayLaunchIntent.none;
 
   Future<void> _loadOverlayCapabilities() async {
     final revision = _activityVisibilityRevision;
@@ -260,22 +257,19 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
     if (!_appVisible) _handleAppHidden();
   }
 
-  void _requestOverlayFromMenu() {
-    if (!_controlsVisible || !_speechEngineReady || _manualRepositioning) return;
-    if (_overlaySupported && _appVisible &&
-        _presentationState == TeleprompterPresentationState.normal) {
-      _overlayLaunchIntent = _OverlayLaunchIntent.afterRecognitionRestart;
-    }
-    _dismissPresentationMenu();
-  }
+  bool get _canStartOverlay =>
+      _overlaySupported &&
+      _modelInstalled &&
+      _speechEngineReady &&
+      !_recognitionStarting &&
+      _recognitionRunning &&
+      !_controlsVisible &&
+      !_manualRepositioning &&
+      _presentationState == TeleprompterPresentationState.normal &&
+      _appVisible;
 
   Future<void> _startOverlayPresentation() async {
-    if (!_overlaySupported ||
-        _controlsVisible ||
-        !_recognitionRunning ||
-        _manualRepositioning ||
-        _presentationState != TeleprompterPresentationState.normal ||
-        !_appVisible) {
+    if (!_canStartOverlay) {
       return;
     }
     final languageCode = Localizations.localeOf(context).languageCode;
@@ -482,7 +476,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   @override
   void dispose() {
     _overlayActivationTimeout?.cancel();
-    _overlayLaunchIntent = _OverlayLaunchIntent.none;
     final disposingOverlay =
         _androidOverlay &&
         _presentationState != TeleprompterPresentationState.normal;
@@ -552,7 +545,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
 
     unawaited(WakelockPlus.disable());
     if (_presentationState == TeleprompterPresentationState.normal) {
-      _overlayLaunchIntent = _OverlayLaunchIntent.none;
       _resumeWhenStopped = false;
       _initialStartPending = false;
       _velocityController.stop();
@@ -930,8 +922,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   }
 
   void _openPresentationMenu() {
-    if (!_recognitionRunning || _manualRepositioning || _controlsVisible) return;
-    _overlayLaunchIntent = _OverlayLaunchIntent.none;
+    if (!_recognitionRunning || _manualRepositioning || _controlsVisible ||
+        (_presentationState != TeleprompterPresentationState.normal &&
+            _presentationState != TeleprompterPresentationState.overlayVisible)) {
+      return;
+    }
     _resumeWhenStopped = false;
     setState(() => _controlsVisible = true);
     unawaited(_pauseRecognition());
@@ -1138,10 +1133,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           _errorMessage = '';
 
         });
-        if (_overlayLaunchIntent == _OverlayLaunchIntent.afterRecognitionRestart) {
-          _overlayLaunchIntent = _OverlayLaunchIntent.none;
-          unawaited(_startOverlayPresentation());
-        }
 
       case SpeechEventType.stopped:
         _velocityController.stop();
@@ -1182,7 +1173,6 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
         }
 
       case SpeechEventType.failed:
-        _overlayLaunchIntent = _OverlayLaunchIntent.none;
         if (_presentationState.hasOverlay) {
           unawaited(_stopOverlayPresentation());
         }
@@ -1486,7 +1476,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   Widget build(BuildContext context) {
     final normalPresentation = !_presentationState.hasOverlay;
     final menuEnabled = _recognitionRunning && !_manualRepositioning &&
-        !_controlsVisible && _modelInstalled;
+        !_controlsVisible && _modelInstalled &&
+        (_presentationState == TeleprompterPresentationState.normal ||
+            _presentationState == TeleprompterPresentationState.overlayVisible);
     final status = TeleprompterRecognitionStatus.resolve(
       hasError: _errorMessage.isNotEmpty,
       paused: _controlsVisible || _manualRepositioning ||
@@ -1523,6 +1515,11 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
                                 wordCount: _teleprompterScriptDocument.wordCount,
                               ),
                         ),
+                      ),
+                      TeleprompterOverlayActivationButton(
+                        supported: _overlaySupported,
+                        enabled: _canStartOverlay,
+                        onActivate: () => unawaited(_startOverlayPresentation()),
                       ),
                     ],
                   )
@@ -1591,24 +1588,46 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
           ApplicationNavigationMenu(
             preferences: _displayPreferences,
             showApplicationActions: _presentationState == TeleprompterPresentationState.normal,
-            showOverlayAction: _overlaySupported && _presentationState == TeleprompterPresentationState.normal,
-            overlayActionEnabled: _speechEngineReady && !_recognitionStarting && _appVisible,
-            dismissBeforeOverlayAction: true,
             showOverlayOpacity: _overlaySupported,
             menuLabel: AppLocalizations.of(context).applicationMenuTitle,
             displayLabel: AppLocalizations.of(context).displayControlsTooltip,
             loadScriptLabel: AppLocalizations.of(context).openScriptButton,
-            overlayLabel: AppLocalizations.of(context).startOverlayTooltip,
             canDismiss: _speechEngineReady && !_recognitionStarting,
             errorMessage: _errorMessage,
             onDismiss: _dismissPresentationMenu,
             onLoadScript: widget.onChangeTeleprompterScript,
             onOpenSettings: widget.onOpenSettings,
-            onStartOverlay: _requestOverlayFromMenu,
             onPreferencesChanged: widget.onDisplayPreferencesChanged,
             onSavePreferences: widget.onSaveDisplayPreferences,
           ),
       ],
+    );
+  }
+}
+
+/// Normal presentation only: unsupported platforms have no activation control.
+class TeleprompterOverlayActivationButton extends StatelessWidget {
+  const TeleprompterOverlayActivationButton({
+    super.key,
+    required this.supported,
+    required this.enabled,
+    required this.onActivate,
+  });
+
+  final bool supported;
+  final bool enabled;
+  final VoidCallback onActivate;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!supported) {
+      return const SizedBox.shrink();
+    }
+    return IconButton(
+      key: const Key('overlay-activate-button'),
+      tooltip: AppLocalizations.of(context).startOverlayTooltip,
+      onPressed: enabled ? onActivate : null,
+      icon: const Icon(Icons.open_in_new),
     );
   }
 }
