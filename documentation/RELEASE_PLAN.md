@@ -4,7 +4,13 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-25
+**Last reviewed:** 2026-11-28
+
+## Release strategy (agreed 2026-11-28)
+
+Release 1.0.0 is the stable Android-only public release, introduced through a soft-launch video and supporting posts. Publish the signed, installable APK as a GitHub Release asset alongside source code; 1.0.x maintenance releases may follow. Android is feature complete following #41 (main af3cb1d), with final release gates still to complete, including Samsung release-build qualification, signing/update compatibility, licensing sign-off, release logging/privacy review and Android documentation. No beta designation or initial Google Play commitment.
+
+Release 1.1.0 targets introduction of iOS alongside Android. Physical iPhone qualification (#30), script location (#36) and a separate PiP feasibility experiment (#43) determine the supported iOS feature set. Seek use-case parity without assuming implementation parity or promising PiP. Do not delay Android publication for iOS; defer final iOS documentation until tested. Retain App Store/TestFlight distribution decision. Use the soft launch to invite Android feedback and expressions of interest in iOS. Full development-story video and wider promotion may follow. No publication without explicit maintainer approval.
 
 ## 1. Purpose and success criteria
 
@@ -33,7 +39,7 @@ Success requires:
 **Working feature inventory — to verify against release code and devices before publication:**
 - Speech-following teleprompter with smooth velocity-controlled scrolling.
 - Multi-lingual support
-- Cross platform support; state specific, tested platforms for initial launch, likely to be Android and iOS
+- Android support at initial launch; iOS is a subsequent release target, not a current feature
 - External microphone support via USB and Bluetooth; state specific tested models and likely support
 - Local speech recognition using sherpa-onnx, with Silero VAD as part of the following system.
 - Handling of technical terms/initialisms through contextual script-derived hotwords.
@@ -49,9 +55,7 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/41)
 
-Normal opaque presentation is the default on Android and iOS. Optional full-screen transparent Android presentation is a Release 1 blocker, subject to production hardening and device validation. Use a shared session and renderer; hide to a compact restore control for camera access. Camera apps must release the microphone when audio is disabled. Complete #42 before #41 application-level navigation, including capability-aware controls and persistent display preferences. No PiP or integrated camera recording in Release 1; preserve the unmerged #27 experiment. Do not claim iOS overlay support or universal camera compatibility.
-
-As of 25 November, overlay functionality, opacity, localisation, normal lifecycle and injected shutdown failures have been validated on the reference Oppo. User-guide overlay and privacy drafts are in place; final sustained recording, external microphone, French recognition, orientation, screen-lock and release-build qualification remain open. Review navigation and screenshots after #41 and complete the publication privacy review under #18. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
+Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to movable eye button and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Final Samsung release qualification remains under #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
 
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
@@ -78,7 +82,7 @@ Provide clear reproducible developer setup, `CONTRIBUTING.md`, issue reporting c
 
 ### Product demonstration — [#19](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/19)
 
-A short user-facing video (working target 4–6 minutes). Start with a camera/physical teleprompter demonstration and the voice-following benefit. Then show script loading, pacing/pauses, controls, display adjustment, installation and guide links. Produce a captioned 20–30 second excerpt usable on the README and for announcements. Capture at least one strong still photograph of the complete camera/teleprompter setup.
+Android 1.0 soft-launch video; duration to be decided during planning. Announce GitHub and APK, invite feedback and iOS interest. Multicamera brief: studio teleprompter setup filmed with Pocket 4P; demonstrate teleprompter over OpenCine on Pocket 4P and Note 20, filmed with Pocket 3. Available cameras: Canon R5 Mk II, Pocket 4P, Pocket 3 and Oppo. Confirm exact camera/host combinations and audio routing in shot planning. Start with a camera/physical teleprompter demonstration and the voice-following benefit. Then show script loading, pacing/pauses, controls, display adjustment, installation and guide links. Produce a captioned 20–30 second excerpt usable on the README and for announcements. Capture at least one strong still photograph of the complete camera/teleprompter setup.
 
 ### Development story — [#20](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/20)
 
@@ -98,13 +102,13 @@ For every channel, check current submission/self-promotion rules immediately bef
 
 ## 5. Post-release work — [#22](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/22)
 
-Prepare bug-report guidance and an issue triage approach; collect installation difficulties, device compatibility reports and tracking failures; update known limitations and the guide; review what merits a patch release or a subsequent roadmap issue. Avoid promising unsupported support response times.
+Before launch, establish a feedback entry point and means to express iOS interest. Prepare bug-report guidance and an issue triage approach; collect installation difficulties, device compatibility reports and tracking failures; update known limitations and the guide; review what merits a patch release or a subsequent roadmap issue. Avoid promising unsupported support response times.
 
 ## 6. Dependencies and recommended sequence
 
 1. **First:** resolve licensing/permissions (#14) and establish exact support/release distribution scope (#15).
 2. Build the reusable public-facing foundation: feature inventory and README (#16), guide and screenshots (#17), repository and contributor/privacy readiness (#18).
-3. Prepare the product demo (#19). The development-story video (#20) is valuable, but should not hold up a safe, usable release.
+3. Prepare the Android soft-launch product demo (#19); this can begin immediately in parallel with release preparation. The development-story video (#20) is valuable, but should not hold up a safe, usable release.
 4. Finalise launch announcements and audience-specific links (#21).
 5. With **explicit maintainer approval**, change repository visibility and publish the tagged release, documentation and approved announcements. No automatic publication is authorised by this plan.
 6. Maintain feedback/triage (#22).
@@ -139,6 +143,8 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-24 | Issue #40 device tests: English recognition passed on Oppo built-in, RØDE Wireless PRO USB, DJI Mic 2 USB and direct Bluetooth; French passed with RØDE USB (log verified) and both DJI paths (maintainer field tests). Scope evidence to Oppo Find X9 Pro Android 17, not all Android hardware. USB receiver disconnect/recovery is out of scope. | Validated; documentation on #40 branch, awaiting merge |
 
 | 2026-11-24 | Select optional Android transparent overlay (#42), normal opaque default on both platforms, capability-aware menu (#41); discontinue PiP (#27) for Release 1 | Agreed; production validation pending |
+
+| 2026-11-28 | Stable Android 1.0.0 via GitHub APK soft launch; iOS targets 1.1.0 with PiP experiment #43; no dependency on iOS for Android publication | Agreed; release preparation pending |
 
 ## 9. Working practices
 
