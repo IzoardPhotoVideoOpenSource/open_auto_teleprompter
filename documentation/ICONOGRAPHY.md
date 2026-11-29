@@ -1,7 +1,7 @@
 # AutoTeleprompter — visual identity and iconography
 
 Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44).
-Status: visual direction agreed 29 November 2026; reference preserved and candidate vector master created; approval, platform assets and device validation pending.
+Status: visual direction agreed 29 November 2026; reference preserved; vector master approved by maintainer; candidate monochrome variants created; platform assets and device validation pending.
 
 ## Purpose
 
@@ -33,7 +33,7 @@ The source image has white space surrounding a pre-rounded square. It is a visua
 
 The original PNG was preserved in commit `8b56827`. The maintainer verified the SHA-256 checksum before committing.
 
-The candidate editable vector master is `artwork/iconography/app-icon-master.svg` (commit `234fe58`). It reproduces the reference geometry using native SVG paths, rounded rectangles and gradients, with separate named background and foreground groups. The square canvas is full bleed, with no white margin or baked-in corner mask. The finish is intentionally flatter: raster glow and fine reflections have not been reproduced. A 512 × 512 render was generated successfully using CairoSVG and visually compared against the original. This is a candidate master, not a final launcher asset; mask safety, simplified variants and device appearance remain unverified. Keep the original PNG for comparison. Store editable source artwork, any variants, the generation script and its documented dependencies together or in the repository's established tooling locations. Record exact output locations, export dimensions and the generation command once implemented. Use deterministic local generation rather than adding an unnecessary runtime dependency. Commit required platform resources, not arbitrary build outputs.
+The candidate editable vector master is `artwork/iconography/app-icon-master.svg` (commit `234fe58`). It reproduces the reference geometry using native SVG paths, rounded rectangles and gradients, with separate named background and foreground groups. The square canvas is full bleed, with no white margin or baked-in corner mask. The finish is intentionally flatter: raster glow and fine reflections have not been reproduced. A 512 × 512 render was generated successfully using CairoSVG and visually compared against the original. The maintainer approved this master. It is not yet a final launcher asset; mask safety and device appearance remain unverified. Keep the original PNG for comparison. Store editable source artwork, any variants, the generation script and its documented dependencies together or in the repository's established tooling locations. Record exact output locations, export dimensions and the generation command once implemented. Use deterministic local generation rather than adding an unnecessary runtime dependency. Commit required platform resources, not arbitrary build outputs.
 
 ## Asset family and priorities
 
@@ -49,6 +49,19 @@ The candidate editable vector master is `artwork/iconography/app-icon-master.svg
 | Soft-launch video | Develop consistent title and closing graphics, with layout and animation decisions still open. |
 | In-app controls | Review navigation, transport, speech-following, display and overlay controls for clarity and consistency. Keep conventional platform icons unless there is a specific reason to change them. |
 
+## Platform audit and derived artwork
+
+The maintainer's 29 November 2026 local audit on the clean Issue 44 branch found five density-specific Android launcher PNGs, no adaptive or themed launcher definition, two uses of the system speech icon in OverlayService.java, and 15 existing iOS AppIcon PNGs referenced by Contents.json. No launcher_icons or native_splash configuration was found in pubspec.yaml. Preserve the existing launcher resource name, splash resources and overlay restore-eye icon.
+
+The candidate source variants are:
+
+- `artwork/iconography/app-icon-themed.svg`: white outline, two script lines, five-bar waveform and base; transparent background. System tint determines displayed colour.
+- `artwork/iconography/app-icon-notification.svg`: white outline, one script line and three-bar waveform, no base; transparent background.
+
+Neither candidate is wired into the app yet. Validate the notification silhouette at small sizes and the themed glyph under launcher masks before final acceptance.
+
+Generate the full-colour adaptive layers directly from the named groups in the approved master, rather than maintain duplicate SVG geometry. Android requires 108 dp layers and a central 66 dp safe zone (see [Android adaptive icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive)); centre and scale the foreground and themed glyph to fit the safe zone. Provide legacy launcher PNGs at 48, 72, 96, 144 and 192 px. Keep the existing iOS Contents.json and generate opaque RGB PNGs at the exact sizes listed there. Use a standalone, documented generation tool; no Flutter runtime dependency. Replace both system small-icon references in OverlayService.java only after the notification resource exists.
+
 ## Implementation and validation
 
 1. Preserve and verify the approved reference PNG (complete).
@@ -62,8 +75,8 @@ The candidate editable vector master is `artwork/iconography/app-icon-master.svg
 
 ## Open decisions
 
-- Exact vector geometry, final palette and degree of shading.
-- Simplified monochrome and notification variants.
+- Platform-specific scaling and any refinements required by device testing.
+- Approval and small-size validation of candidate monochrome and notification variants.
 - Wordmark typography, branding lockups and video graphics.
 - Artwork licensing/provenance notice, if needed.
 - Release 1 blocking status and final acceptance after device testing.
