@@ -58,12 +58,12 @@ def alpha_radius(image):
 
 
 def adaptive_mark(image):
-    """Fit the actual silhouette inside a 64 dp circle on the 108 dp layer."""
+    """Fit the actual silhouette inside a 63 dp circle on the 108 dp layer."""
     bounds = image.getchannel("A").getbbox()
     if not bounds:
         raise ValueError("Empty foreground")
     mark = image.crop(bounds)
-    scale = (RENDER_SIZE * 32 / 108) / alpha_radius(mark)
+    scale = (RENDER_SIZE * 31.5 / 108) / alpha_radius(mark)
     size = tuple(max(1, round(n * scale)) for n in mark.size)
     mark = mark.resize(size, RESAMPLE)
     canvas = Image.new("RGBA", (RENDER_SIZE, RENDER_SIZE))
