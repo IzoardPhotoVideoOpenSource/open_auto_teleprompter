@@ -9,7 +9,7 @@ Production planning for The Considered Video, tracked by [Issue #19](https://git
 | [Creative brief](CREATIVE_BRIEF.md) | Agreed baseline |
 | [Shooting configurations](SHOOTING_CONFIGURATIONS.md) | Agreed assignments; rehearsals pending |
 | [Narrative treatment](NARRATIVE_TREATMENT.md) | Agreed creative direction; dialogue pending |
-| PRESENTATION_SCRIPT.md | Next: teleprompter-compatible Markdown |
+| [Presentation script](PRESENTATION_SCRIPT.md) | First draft; nine independently loadable sequences |
 | SHOOTING_PLAN.md | Planned after script |
 | EDITING_PLAN.md | Planned |
 | LAUNCH_ASSETS.md | Planned |
