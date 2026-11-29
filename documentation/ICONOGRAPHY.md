@@ -1,7 +1,7 @@
 # AutoTeleprompter — visual identity and iconography
 
 Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44).
-Status: visual direction agreed 29 November 2026; production artwork, platform assets and device validation pending.
+Status: visual direction agreed 29 November 2026; reference preserved and candidate vector master created; approval, platform assets and device validation pending.
 
 ## Purpose
 
@@ -31,9 +31,9 @@ The original is a ChatGPT-generated RGB PNG, 1254 × 1254 pixels, 1,382,105 byte
 SHA-256: `c948e572d3bb0b0a280987c282e253133e2559e5f6c9af2e6cd24eb7833583e5`.
 The source image has white space surrounding a pre-rounded square. It is a visual reference, not a platform-ready icon; do not simply resize the entire image to each platform's icon dimensions.
 
-The original PNG is to be added separately; this commit records its expected identity, not its presence.
+The original PNG was preserved in commit `8b56827`. The maintainer verified the SHA-256 checksum before committing.
 
-Reconstruct a scalable, editable vector master (SVG), respecting the approved design while adapting geometry for small sizes. Keep the original PNG for comparison. Store editable source artwork, any variants, the generation script and its documented dependencies together or in the repository's established tooling locations. Record exact output locations, export dimensions and the generation command once implemented. Use deterministic local generation rather than adding an unnecessary runtime dependency. Commit required platform resources, not arbitrary build outputs.
+The candidate editable vector master is `artwork/iconography/app-icon-master.svg` (commit `234fe58`). It reproduces the reference geometry using native SVG paths, rounded rectangles and gradients, with separate named background and foreground groups. The square canvas is full bleed, with no white margin or baked-in corner mask. The finish is intentionally flatter: raster glow and fine reflections have not been reproduced. A 512 × 512 render was generated successfully using CairoSVG and visually compared against the original. This is a candidate master, not a final launcher asset; mask safety, simplified variants and device appearance remain unverified. Keep the original PNG for comparison. Store editable source artwork, any variants, the generation script and its documented dependencies together or in the repository's established tooling locations. Record exact output locations, export dimensions and the generation command once implemented. Use deterministic local generation rather than adding an unnecessary runtime dependency. Commit required platform resources, not arbitrary build outputs.
 
 ## Asset family and priorities
 
@@ -51,7 +51,7 @@ Reconstruct a scalable, editable vector master (SVG), respecting the approved de
 
 ## Implementation and validation
 
-1. Preserve and verify the approved reference PNG.
+1. Preserve and verify the approved reference PNG (complete).
 2. Inspect existing Android/iOS resource configuration, notification implementation and relevant in-app icons before editing.
 3. Build the vector master and simplified variants; compare against the reference at large and small sizes, including actual launcher masks.
 4. Generate and commit Android and iOS assets with a reproducible procedure. Verify platform requirements against current official documentation at implementation time.
