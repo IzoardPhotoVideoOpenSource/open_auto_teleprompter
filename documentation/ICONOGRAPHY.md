@@ -1,7 +1,7 @@
 # AutoTeleprompter — visual identity and iconography
 
 Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44).
-Status: visual direction agreed 29 November 2026; reference preserved; vector master approved by maintainer; candidate monochrome variants created; platform assets and device validation pending.
+Status: visual direction agreed 29 November 2026; reference preserved; vector master approved by maintainer; monochrome variants accepted for experimentation; generation tool committed; local output generation, integration and device validation pending.
 
 ## Purpose
 
@@ -58,9 +58,43 @@ The candidate source variants are:
 - `artwork/iconography/app-icon-themed.svg`: white outline, two script lines, five-bar waveform and base; transparent background. System tint determines displayed colour.
 - `artwork/iconography/app-icon-notification.svg`: white outline, one script line and three-bar waveform, no base; transparent background.
 
-Neither candidate is wired into the app yet. Validate the notification silhouette at small sizes and the themed glyph under launcher masks before final acceptance.
+The maintainer accepted the monochrome notification approach and agreed to experiment with an optional full-colour large notification icon and a cyan accent. Neither notification variant is wired into the app yet. Validate the notification silhouette at small sizes and the themed glyph under launcher masks before final acceptance.
 
 Generate the full-colour adaptive layers directly from the named groups in the approved master, rather than maintain duplicate SVG geometry. Android requires 108 dp layers and a central 66 dp safe zone (see [Android adaptive icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive)); centre and scale the foreground and themed glyph to fit the safe zone. Provide legacy launcher PNGs at 48, 72, 96, 144 and 192 px. Keep the existing iOS Contents.json and generate opaque RGB PNGs at the exact sizes listed there. Use a standalone, documented generation tool; no Flutter runtime dependency. Replace both system small-icon references in OverlayService.java only after the notification resource exists.
+
+## Reproducible generation
+
+Run the standalone Python 3.10+ generator from the repository root. It requires CairoSVG, Pillow and a system Cairo library, not a Flutter dependency. Direct Python dependency versions are recorded in `artwork/iconography/requirements.txt`. Rendering may differ slightly across versions of native Cairo; reproducibility here means regeneration from the same sources and settings, not a guarantee of identical bytes across operating systems.
+
+On macOS with Homebrew (install Cairo if it is not already installed):
+
+```sh
+brew install cairo
+mkdir -p BuildLogs
+python3 -m venv BuildLogs/iconography-venv
+source BuildLogs/iconography-venv/bin/activate
+export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib:${DYLD_FALLBACK_LIBRARY_PATH:-/usr/local/lib:/usr/lib}"
+python -m pip install -r artwork/iconography/requirements.txt
+python artwork/iconography/generate_icons.py > BuildLogs/issue-44-iconography-generation.log 2>&1
+```
+
+Default mode generates and validates 47 resources in `BuildLogs/issue-44-iconography-assets/`, mirroring repository-relative paths. It leaves tracked app assets untouched. Review `preview.png` within that directory: it shows approximate circle/rounded launcher masks, themed tint, and small/large notification icons. These are simulations, not device screenshots.
+
+After approval, rerun with `--install` to generate again and copy the validated resources into the working tree. Review and commit the resource changes separately. The generator itself never commits or pushes.
+
+| Destination | Output |
+| --- | --- |
+| Android `mipmap-{density}/ic_launcher.png` | 48 dp legacy launcher, full-colour RGB |
+| Android `drawable-{density}/ic_launcher_background.png` | 108 dp full-bleed RGB background |
+| Android `drawable-{density}/ic_launcher_foreground.png` | 108 dp transparent foreground |
+| Android `drawable-{density}/ic_launcher_monochrome.png` | 108 dp white alpha mask |
+| Android `mipmap-anydpi-v26/ic_launcher.xml` | Adaptive foreground/background |
+| Android `mipmap-anydpi-v33/ic_launcher.xml` | Adaptive icon plus themed layer |
+| Android `drawable-{density}/ic_notification_small.png` | 24 dp white alpha mask |
+| Android `drawable-{density}/ic_notification_large.png` | 64 dp optional full-colour RGB artwork |
+| Existing iOS AppIcon catalogue | 15 opaque RGB PNGs, generated from Contents.json sizes |
+
+Foreground and themed artwork are centred by their occupied bounds and fitted to a 63 dp diameter circle within the 66 dp safe zone, allowing for resampling. The script checks dimensions, alpha extrema, safe-zone radius (one-pixel sampling tolerance), PNG integrity and XML well-formedness. Android resource compilation and iOS asset catalogue compilation are separate validation steps. The notification artwork and accent will be wired into both existing notification builders after generated resources are installed. Do not change overlay lifecycle, notification actions or splash assets.
 
 ## Implementation and validation
 
