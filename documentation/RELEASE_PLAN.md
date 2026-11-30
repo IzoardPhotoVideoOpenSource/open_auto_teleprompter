@@ -4,7 +4,7 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-28
+**Last reviewed:** 2026-11-30
 
 ## Release strategy (agreed 2026-11-28)
 
@@ -57,6 +57,10 @@ These are **candidate claims**, not a final verified release feature list.
 
 Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to movable eye button and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Final Samsung release qualification remains under #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
 
+
+### First-launch permission readiness — [#46](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/46)
+
+All applicable Android permissions are mandatory at initial setup, before script selection. Overlay use remains optional, but its permission is required on supported devices. Actual OS grants determine readiness; Settings provides permission review and existing defensive recovery checks are retained. Oppo device acceptance passed, including clean installation, revocation and regrant, temporary microphone access, English/French presentation, overlay and notification appearance/Stop action (#44). The user guide documents Android's special-access settings navigation; demonstrate this in the detailed usage tutorial, rather than requiring additional implementation. Final branch checks, licensing review and merge approval remain outstanding. Operational microphone interruption recovery and alerts remain under #45.
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
