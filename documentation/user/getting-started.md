@@ -2,6 +2,19 @@
 
 This section takes you through a first teleprompter session.
 
+## Android compatibility
+
+The current application has an installation floor of Android 7.0 (API 24).
+This is not a guarantee of operation on every Android version from 7.0 onward.
+Transparent overlay presentation requires Android 11 or later and a device
+that supports the overlay. Android 13 and later require notification consent
+through Android's runtime permission mechanism. The current reference device
+with field-test evidence is the Oppo Find X9 Pro running Android 17; final
+Release 1 supported device and OS coverage is still being qualified.
+
+Installing the APK does not require developer tools or Android 17 solely
+because the application is built using the Android 17 SDK.
+
 ## 1. Prepare a script
 
 Auto Teleprompter can open Markdown (`.md`) and plain-text (`.txt`) files.
