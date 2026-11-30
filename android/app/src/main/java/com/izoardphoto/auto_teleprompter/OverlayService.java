@@ -255,7 +255,9 @@ public class OverlayService extends Service {
                 new Intent(this, OverlayService.class).setAction(STOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification notification = new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setLargeIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
+                .setColor(Color.rgb(8, 240, 244))
                 .setContentTitle(label(R.string.overlay_title))
                 .setContentText(label(R.string.overlay_session_active))
                 .setOngoing(true)
@@ -582,7 +584,9 @@ public class OverlayService extends Service {
             new Intent(this, OverlayService.class).setAction(STOP),
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification notification = new Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setLargeIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
+            .setColor(Color.rgb(8, 240, 244))
             .setContentTitle(label(R.string.overlay_title))
             .setContentText(label(presenting ? R.string.overlay_session_active : R.string.overlay_microphone_paused))
             .setOngoing(true)
