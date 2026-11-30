@@ -25,13 +25,19 @@ address.
 | --- | --- |
 | Microphone | Capture speech for local recognition. |
 | Internet | Download required model resources. |
-| Display over other apps | Optional transparent reading overlay; granted separately through Android settings. |
+| Display over other apps | Transparent reading overlay on supported devices; granted separately through Android settings. |
+| Notifications | Show the foreground overlay status notification and its Stop action; runtime consent is required on Android 13 and later. |
 | Foreground service and microphone foreground service | Keep microphone access associated with the explicitly activated, visible overlay while the normal application is in the background. |
 
-Normal opaque presentation does not require display-over-other-apps permission.
+All applicable runtime and special-access permissions must be granted during
+initial setup before the application can be used. This includes overlay permission
+on supported devices even when you intend to use normal opaque presentation.
+Internet and foreground-service permissions do not require separate runtime
+consent. You can review grants through **Settings → Permissions** or Android
+settings. Android may revoke temporary microphone access or reset permissions
+for unused applications. Missing required grants are checked on launch.
 The overlay service has a foreground-service notification; Android determines
-where it is shown. The app does not request an additional notification
-permission for this feature. Android may also show its own overlay notification.
+where it is shown. Android may also show its own overlay notification.
 
 ## When microphone capture stops
 
