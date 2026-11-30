@@ -47,8 +47,13 @@ RØDE Wireless PRO USB receiver, use **Merged** mode when working with one
 transmitter. On the tested Oppo, USB receivers and the DJI Mic 2 direct
 Bluetooth input were automatically selected when available. Behaviour on
 other Android devices may differ; external microphone support is not a
-blanket compatibility guarantee. Recovery after unexpected receiver
-unplugging while recording is not a supported Release 1 scenario.
+blanket compatibility guarantee. On the tested Oppo, recognition continued after disconnecting the RØDE USB
+receiver, and the DJI Mic 2 Bluetooth connection recovered after disconnection
+and reconnection. A USB receiver may remain selected when its wireless
+transmitter is switched off, leaving no speech to recognise. Reconnect or
+power on the microphone, and check speech following before recording. The
+microphone indicator reports audio health and speech, not the identity of
+the active input.
 
 ## The teleprompter is at the wrong part of the script
 
