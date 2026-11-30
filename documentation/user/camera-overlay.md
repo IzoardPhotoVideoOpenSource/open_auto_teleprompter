@@ -35,10 +35,7 @@ short test recording before relying on a particular camera configuration.
    become ready. Dismiss the hamburger menu if it is open.
 3. Tap the **Start transparent overlay** icon (open-in-new symbol at the upper
    right of the stationary header).
-4. On first use, Android may open **Display over other apps** settings. Grant
-   permission to Auto Teleprompter, return to the app and tap the activation
-   icon again when recognition is running.
-5. The normal app moves into the background and the overlay appears over the
+4. The normal app moves into the background and the overlay appears over the
    previously visible app. Read the script naturally.
 
 The overlay is a full-screen reading surface, not a movable or resizable window.
@@ -108,10 +105,15 @@ microphones are not implied to be overlay-qualified.
 
 ## Permissions and troubleshooting
 
-Only enable display-over-other-apps permission if you want the overlay. Android
-may show a system overlay notification with access to permission settings.
-You can revoke permission at any time; the app closes the overlay. See
-[Privacy and permissions](privacy.md) and [Troubleshooting](troubleshooting.md).
+Display-over-other-apps permission is mandatory during initial setup on devices
+that support the overlay, even if you intend to use conventional presentation.
+Notification permission is also required where Android requests it. Complete
+[permission setup](getting-started.md#before-your-first-session-permissions-android)
+before preparing a recording. The ongoing Auto Teleprompter notification provides
+a Stop action; Android may also show its own overlay notification.
+You can revoke permissions at any time in Android settings. Revoking overlay
+permission ends the overlay session. See [Privacy and permissions](privacy.md)
+and [Troubleshooting](troubleshooting.md).
 
 <!-- Screenshots to add after final navigation changes: overlay activation,
      visible camera overlay, opacity menu, compact restore button. -->
