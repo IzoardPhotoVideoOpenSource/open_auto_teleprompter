@@ -36,9 +36,8 @@ class ApplicationPermissions {
   static bool allGranted(Map<Permission, PermissionStatus> statuses) =>
       statuses.isNotEmpty && statuses.values.every((status) => status.isGranted);
 
-  Future<void> request(Permission permission) async {
-    await permission.request();
-  }
+  Future<PermissionStatus> request(Permission permission) =>
+      permission.request();
 
   Future<void> openSettings() async {
     if (!await openAppSettings()) {
