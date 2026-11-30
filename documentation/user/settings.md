@@ -67,6 +67,19 @@ application release. Users select a supported teleprompter-script language;
 the application chooses the corresponding model. Download URLs are not
 user-configurable.
 
+## Permissions (Android)
+
+Open **Settings → Permissions** to review the application's required permissions
+and their current grant status. The screen explains microphone, overlay,
+notification and Internet access, showing runtime permissions only where they
+apply to your device.
+
+Use **Allow** to restore a missing permission, or **Open device settings** to
+review grants directly in Android. Return to Auto Teleprompter after making
+changes. Android may restart the application when you revoke a permission;
+if a required grant is missing on launch, complete permission setup before
+continuing. See [Getting started](getting-started.md#before-your-first-session-permissions-android).
+
 ## About and licences
 
 Open **Settings → About Auto Teleprompter** for the application's copyright
