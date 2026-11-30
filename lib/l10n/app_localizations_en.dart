@@ -233,7 +233,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionsIntroduction =>
-      'AutoTeleprompter needs a couple of permissions to be able to operate.';
+      'AutoTeleprompter needs some permissions to be able to operate.';
 
   @override
   String get permissionMicrophoneTitle => 'Microphone access';

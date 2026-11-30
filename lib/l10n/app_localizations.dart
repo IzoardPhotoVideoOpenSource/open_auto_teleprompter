@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionsIntroduction.
   ///
   /// In en, this message translates to:
-  /// **'AutoTeleprompter needs a couple of permissions to be able to operate.'**
+  /// **'AutoTeleprompter needs some permissions to be able to operate.'**
   String get permissionsIntroduction;
 
   /// No description provided for @permissionMicrophoneTitle.
