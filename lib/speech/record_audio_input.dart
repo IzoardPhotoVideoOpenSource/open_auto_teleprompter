@@ -112,6 +112,7 @@ class RecordAudioInput implements AudioInput {
           sampleRate: requestedSampleRate,
           numChannels: requestedChannelCount,
           device: inputDevice,
+          audioRouteChange: AudioRouteChangeMode.follow,
         ),
       );
       _logger.fine(
