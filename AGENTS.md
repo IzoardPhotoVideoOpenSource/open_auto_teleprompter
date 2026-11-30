@@ -35,6 +35,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 ## Code and architecture conventions
 
 - Use idiomatic Dart and the existing repository patterns. Avoid introducing a framework or abstraction without a concrete need.
+- **Prioritise readiness for recording.** Obtain all applicable mandatory user-granted permissions during initial application setup, before script selection or recording preparation. Avoid permission requests during time-critical presentation activities. Retain defensive permission checks at the point of use. Do not introduce support for alternative permission configurations without an explicit design decision and a demonstrated user need.
 - Always use curly braces for Dart control-flow statement bodies (`if`, `else`, `for`, `while`, and `do`), including single-statement bodies and early `return`, `continue` or `break`. Check new and modified code for this convention before committing; do not suppress `curly_braces_in_flow_control_structures`.
 - **Prefer non-nullable variables, fields, parameters and return types by default.** Review a nullable declaration for avoidable initialization, ownership or lifecycle ambiguity, but preserve legitimate optional values and platform/API boundaries. A `null` check is a reason to inspect the contract, not inherently a defect.
 - Where absence or readiness is meaningful application state, prefer precise lifecycle or result types with valid initialized contents. Do not substitute misleading sentinels, arbitrary defaults, unchecked `!`, or unnecessary `late` declarations merely to eliminate `?`.
@@ -47,7 +48,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 ## Presentation architecture
 
-- Keep the normal opaque Flutter application as the cross-platform default, without requiring special overlay permissions.
+- Keep the normal opaque Flutter application as the cross-platform default. Distinguish platform-specific presentation capabilities from the agreed application-wide permission readiness policy; do not request overlay permissions on platforms or devices that do not support the overlay.
 - Offer additional native presentation hosts only where supported and explicitly selected. Keep platform capability checks and native window/lifecycle handling separate from shared teleprompter rendering, matching, scrolling and speech processing. Preserve a single session and microphone owner across presentation transitions.
 - Represent presentation lifecycle with explicit states; distinguish intentionally visible presentations, paused or hidden presentations and terminal shutdown. Release microphone capture and stop scrolling when genuinely hidden or closed; preserve intentional pauses and script position. Do not circumvent platform permission or audio arbitration rules.
 - Do not introduce duplicate renderers or substantial platform-specific functionality solely for feature parity. Record platform-specific decisions and verified compatibility in the relevant issue and documentation.
