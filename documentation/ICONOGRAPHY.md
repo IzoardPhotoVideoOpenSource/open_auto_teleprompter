@@ -1,7 +1,7 @@
 # AutoTeleprompter — visual identity and iconography
 
 Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44).
-Status: visual direction agreed 29 November 2026; reference preserved; vector master approved by maintainer; monochrome variants accepted for experimentation; existing Python generator suspended; trial of icons_launcher 3.1.0 configured; package generation and PNG metadata checks passed; generated resources committed; notification branding integrated; build and device validation pending.
+Status: launcher artwork accepted on Oppo CPH2791 (full colour, alternate shapes and themed icon); icons_launcher adopted; Android debug build and overlay startup validated. Notification visual and Stop-action validation transferred to first-launch permission setup (#46). iOS device validation, wider branding and provenance review remain pending.
 
 ## Purpose
 
@@ -33,7 +33,7 @@ The source image has white space surrounding a pre-rounded square. It is a visua
 
 The original PNG was preserved in commit `8b56827`. The maintainer verified the SHA-256 checksum before committing.
 
-The candidate editable vector master is `artwork/iconography/app-icon-master.svg` (commit `234fe58`). It reproduces the reference geometry using native SVG paths, rounded rectangles and gradients, with separate named background and foreground groups. The square canvas is full bleed, with no white margin or baked-in corner mask. The finish is intentionally flatter: raster glow and fine reflections have not been reproduced. A 512 × 512 render was generated successfully using CairoSVG and visually compared against the original. The maintainer approved this master. It is not yet a final launcher asset; mask safety and device appearance remain unverified. Keep the original PNG for comparison. Store editable source artwork, any variants, the generation script and its documented dependencies together or in the repository's established tooling locations. Record exact output locations, export dimensions and the generation command once implemented. Use deterministic local generation rather than adding an unnecessary runtime dependency. Commit required platform resources, not arbitrary build outputs.
+The candidate editable vector master is `artwork/iconography/app-icon-master.svg` (commit `234fe58`). It reproduces the reference geometry using native SVG paths, rounded rectangles and gradients, with separate named background and foreground groups. The square canvas is full bleed, with no white margin or baked-in corner mask. The finish is intentionally flatter: raster glow and fine reflections have not been reproduced. A 512 × 512 render was generated successfully using CairoSVG and visually compared against the original. The maintainer approved this master. The resulting launcher artwork was accepted by the maintainer on the Oppo, including alternative shapes and themed appearance. Keep the original PNG for comparison. Keep the editable source artwork, source PNG exports and pinned icons_launcher configuration in version control. Use deterministic local generation rather than adding an unnecessary runtime dependency. Commit required platform resources, not arbitrary build outputs.
 
 ## Asset family and priorities
 
@@ -58,60 +58,47 @@ The candidate source variants are:
 - `artwork/iconography/app-icon-themed.svg`: white outline, two script lines, five-bar waveform and base; transparent background. System tint determines displayed colour.
 - `artwork/iconography/app-icon-notification.svg`: white outline, one script line and three-bar waveform, no base; transparent background.
 
-The maintainer accepted the monochrome notification approach and agreed to experiment with an optional full-colour large notification icon and a cyan accent. Neither notification variant is wired into the app yet. Validate the notification silhouette at small sizes and the themed glyph under launcher masks before final acceptance.
+The maintainer approved the monochrome small notification icon, optional full-colour large icon and cyan accent. Both existing notification builders use `R.drawable.ic_notification`, `Icon.createWithResource(this, R.mipmap.ic_launcher)` and the master active-line cyan `#08F0F4`. Notification appearance is controlled by Android; verify it after permission setup in #46. No operational error alerts are implemented here; those are assessed in #45.
 
-Generate the full-colour adaptive layers directly from the named groups in the approved master, rather than maintain duplicate SVG geometry. Android requires 108 dp layers and a central 66 dp safe zone (see [Android adaptive icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive)); centre and scale the foreground and themed glyph to fit the safe zone. Provide legacy launcher PNGs at 48, 72, 96, 144 and 192 px. Keep the existing iOS Contents.json and generate opaque RGB PNGs at the exact sizes listed there. Use a standalone, documented generation tool; no Flutter runtime dependency. Replace both system small-icon references in OverlayService.java only after the notification resource exists.
+## Reproducible generation: icons_launcher
 
-## Preferred generation trial: icons_launcher
+Use [icons_launcher 3.1.0](https://pub.dev/packages/icons_launcher/versions/3.1.0), pinned as a development dependency in pubspec.yaml, with the root `icons_launcher.yaml` configuration. The approved SVG masters are the editable design sources. The five committed 1536 × 1536 PNG inputs in `artwork/iconography/exports/` are the generation inputs:
 
-Following a review of existing Flutter/Dart tools, the maintainer agreed to evaluate [icons_launcher 3.1.0](https://pub.dev/packages/icons_launcher/versions/3.1.0) before using bespoke platform-generation code. The exact version is pinned in dev_dependencies and configuration lives in the root `icons_launcher.yaml`. No additional runtime dependency is intended. The original SVG artwork remains authoritative.
+| File | Contents |
+| --- | --- |
+| app-icon.png | Opaque full-colour master |
+| background.png | Opaque gradient background group |
+| foreground.png | Transparent adaptive foreground |
+| themed.png | White alpha mask for themed launcher |
+| notification.png | White alpha mask for small notification |
 
-Five 1536 × 1536 PNG exports are required in `artwork/iconography/exports/`: `app-icon.png` (opaque full-colour master), `background.png` (opaque background group), `foreground.png` (transparent foreground group), `themed.png` (white alpha glyph), and `notification.png` (white alpha glyph). For the initial trial these were rendered from the approved master and committed variant geometry using CairoSVG 2.8.2 and Pillow 12.3.0 in the assistant environment. The adaptive foreground and themed mark are centred by occupied bounds and fitted to a 63 dp diameter circle on a 108 dp equivalent canvas. The maintainer will import the five exports into the repository. Future revisions can export from the SVGs using a standard SVG editor such as Inkscape, retaining the same geometry, transparency and padding; no platform-specific Python code is required.
+The initial PNG exports were rendered using CairoSVG and Pillow; these are not required project dependencies. Future artwork edits can be exported using a standard SVG editor such as Inkscape. Preserve transparency and padding: adaptive foreground and themed artwork were centred by occupied bounds and fitted to a 63 dp diameter circle on the 108 dp equivalent canvas, within Android's 66 dp safe zone. Do not include the baked-in corner mask or white margin from the reference PNG.
 
-On a clean issue branch, after the exports are present, run:
+On a clean issue branch from the repository root:
 
 ```sh
 flutter pub get
 dart run icons_launcher:create
 ```
 
-The package writes to the working tree directly, including the iOS asset catalogue. Review the diff, actual adaptive dimensions/padding and XML, notification resource name and alpha mask, iOS image dimensions/opacity and catalogue references, dependency lockfile, and any other changed files before accepting. No assumption is made that its generated resource names, filenames or catalogue structure match those of the suspended generator. The package's published implementation uses universal iOS entries and may leave obsolete files; review and remove only unreferenced obsolete icons if appropriate. Both Android notification builders now use the actual generated small-icon resource, `R.drawable.ic_notification`, and a cyan accent matching the master active line (`#08F0F4`). For the optional large icon, the trial uses `Icon.createWithResource(this, R.mipmap.ic_launcher)` via the platform's Icon overload, avoiding a duplicate bitmap and allowing the system to resolve the appropriate launcher drawable. Verify the adaptive drawable actually renders acceptably in the notification panel; if not, omit the optional large icon or use a dedicated bitmap. Review development dependency licensing in the normal release process.
-
-If the trial meets the requirements, delete `generate_icons.py` and `requirements.txt`, remove the superseded generation instructions below, and document the accepted workflow. Do not install or run the Python generator in parallel. Do not delete the SVG masters, reference PNG or five package input exports. Keep generated app resources and the resolved lockfile in version control. The maintainer ran the package successfully, verified the dimensions and alpha-channel properties of the Android and 16 iOS PNGs with macOS sips, removed four unreferenced iOS template PNGs, and committed the inputs, outputs and lockfile (`1f45058`). No existing dependency versions changed. Actual pixel-level mask appearance and platform compilation remain unverified. Notification wiring was committed separately (`8f79505`).
-
-## Suspended Python generation (fallback only, pending trial)
-
-Run the standalone Python 3.10+ generator from the repository root. It requires CairoSVG, Pillow and a system Cairo library, not a Flutter dependency. Direct Python dependency versions are recorded in `artwork/iconography/requirements.txt`. Rendering may differ slightly across versions of native Cairo; reproducibility here means regeneration from the same sources and settings, not a guarantee of identical bytes across operating systems.
-
-On macOS with Homebrew (install Cairo if it is not already installed):
-
-```sh
-brew install cairo
-mkdir -p BuildLogs
-python3 -m venv BuildLogs/iconography-venv
-source BuildLogs/iconography-venv/bin/activate
-export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib:${DYLD_FALLBACK_LIBRARY_PATH:-/usr/local/lib:/usr/lib}"
-python -m pip install -r artwork/iconography/requirements.txt
-python artwork/iconography/generate_icons.py > BuildLogs/issue-44-iconography-generation.log 2>&1
-```
-
-Default mode generates and validates 47 resources in `BuildLogs/issue-44-iconography-assets/`, mirroring repository-relative paths. It leaves tracked app assets untouched. Review `preview.png` within that directory: it shows approximate circle/rounded launcher masks, themed tint, and small/large notification icons. These are simulations, not device screenshots.
-
-After approval, rerun with `--install` to generate again and copy the validated resources into the working tree. Review and commit the resource changes separately. The generator itself never commits or pushes.
+The tool writes directly to tracked platform resource locations. Review the diff, image dimensions and alpha properties, resource XML and iOS catalogue before committing. Remove obsolete unreferenced icons only after inspecting Contents.json. Keep generated resources, source PNGs, configuration and lockfile in version control. No custom platform-generation script or Python environment is needed.
 
 | Destination | Output |
 | --- | --- |
-| Android `mipmap-{density}/ic_launcher.png` | 48 dp legacy launcher, full-colour RGB |
-| Android `drawable-{density}/ic_launcher_background.png` | 108 dp full-bleed RGB background |
-| Android `drawable-{density}/ic_launcher_foreground.png` | 108 dp transparent foreground |
-| Android `drawable-{density}/ic_launcher_monochrome.png` | 108 dp white alpha mask |
-| Android `mipmap-anydpi-v26/ic_launcher.xml` | Adaptive foreground/background |
-| Android `mipmap-anydpi-v33/ic_launcher.xml` | Adaptive icon plus themed layer |
-| Android `drawable-{density}/ic_notification_small.png` | 24 dp white alpha mask |
-| Android `drawable-{density}/ic_notification_large.png` | 64 dp optional full-colour RGB artwork |
-| Existing iOS AppIcon catalogue | 15 opaque RGB PNGs, generated from Contents.json sizes |
+| Android `mipmap-{density}/ic_launcher.png` | 48 dp opaque legacy icon |
+| Android `mipmap-{density}/ic_launcher_{background,foreground,monochrome}.png` | 108 dp adaptive layers |
+| Android `mipmap-anydpi-v26/ic_launcher.xml` | Adaptive and monochrome references |
+| Android `drawable-{density}/ic_notification.png` | 24 dp alpha-mask notification icon |
+| Android `android/app/src/main/ic_launcher-playstore.png` | Play Store artwork |
+| iOS `Runner/Assets.xcassets/AppIcon.appiconset/` | 16 opaque PNGs and universal Contents.json |
 
-Foreground and themed artwork are centred by their occupied bounds and fitted to a 63 dp diameter circle within the 66 dp safe zone, allowing for resampling. The script checks dimensions, alpha extrema, safe-zone radius (one-pixel sampling tolerance), PNG integrity and XML well-formedness. Android resource compilation and iOS asset catalogue compilation are separate validation steps. The notification artwork and accent will be wired into both existing notification builders after generated resources are installed. Do not change overlay lifecycle, notification actions or splash assets.
+The maintainer ran the package successfully, verified Android and iOS PNG dimensions and alpha-channel properties using macOS sips, removed four obsolete iOS template images and committed inputs, outputs and lockfile (`1f45058`). No existing package versions changed. Notification branding was committed in `8f79505`. The Android debug APK built and installed; the runtime log showed the overlay service starting and renderer attaching. The maintainer accepted normal launcher appearance, alternative shapes and themed icons. The bespoke Python generator and requirements were removed. Review development dependency licensing during normal release preparation.
+
+## Permissions and notification validation
+
+The first device test did not show the app's foreground service notification in the drawer. The manifest did not declare POST_NOTIFICATIONS. Android 13+ can run a foreground service without the notification runtime grant; visibility in the notification drawer is not assured. System overlay permission warnings are distinct and cannot be branded by the app.
+
+Maintainer decision 30 November 2026: offer and explain all applicable permissions during first-launch setup, not when the presenter is about to record. Implement and validate that workflow in #46, including notification permission and the notification appearance/Stop action. Do not gate overlay operation on optional notification permission. Preserve both notification icons and accent. Keep actual capture error alerts in #45. No new notification permission behaviour is implemented by this iconography branch.
 
 ## Implementation and validation
 
@@ -126,8 +113,7 @@ Foreground and themed artwork are centred by their occupied bounds and fitted to
 
 ## Open decisions
 
-- Platform-specific scaling and any refinements required by device testing.
-- Approval and small-size validation of candidate monochrome and notification variants.
+- Notification icon appearance and Stop action after first-launch permission setup (#46).
 - Wordmark typography, branding lockups and video graphics.
 - Artwork licensing/provenance notice, if needed.
 - Release 1 blocking status and final acceptance after device testing.
