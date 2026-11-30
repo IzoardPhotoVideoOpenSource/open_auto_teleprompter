@@ -96,6 +96,15 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
     }
   }
 
+  Future<void> _requestPermission(Permission permission) async {
+    // Android status checks cannot distinguish permanent denial from an
+    // ordinary denial. Only the request result supplies that distinction.
+    final result = await widget.permissions.request(permission);
+    if (mounted && (result.isPermanentlyDenied || result.isRestricted)) {
+      await widget.permissions.openSettings();
+    }
+  }
+
   Widget _permissionRow(
     Permission permission,
     String title,
@@ -134,7 +143,7 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
                   : () => unawaited(_refresh(
                       action: useSettings
                           ? widget.permissions.openSettings
-                          : () => widget.permissions.request(permission),
+                          : () => _requestPermission(permission),
                     )),
               child: Text(useSettings
                   ? strings.permissionOpenSettingsButton
