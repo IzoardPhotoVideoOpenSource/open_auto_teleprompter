@@ -106,6 +106,7 @@ public class MainActivity extends FlutterActivity {
             if ("capabilities".equals(call.method)) {
                 java.util.Map<String, Boolean> capabilities = new java.util.HashMap<>();
                 capabilities.put("overlay", supportsOverlay());
+                capabilities.put("notificationRuntime", Build.VERSION.SDK_INT >= 33);
                 capabilities.put("activityVisible", activityResumed);
                 result.success(capabilities);
             } else if ("requestHide".equals(call.method)) {
