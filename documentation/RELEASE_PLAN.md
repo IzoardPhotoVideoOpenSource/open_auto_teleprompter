@@ -119,7 +119,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 
 - [ ] Project licence selected and published; redistribution audit complete.
 - [ ] Third-party notices and model/source rights accounted for.
-- [ ] Supported and untested configurations clearly labelled.
+- [ ] Supported and untested configurations clearly labelled. Confirm the packaged Android minimum and target SDK, feature-specific runtime restrictions, and actual device/OS evidence; record compile-time SDK prerequisites separately in [Android build requirements](development/android-build-requirements.md). Do not equate installation eligibility or compile SDK with validated runtime support. Finalise the support matrix under #15.
 - [ ] Versioned installable release tested by a non-developer workflow.
 - [ ] Signed package and keys handled appropriately.
 - [ ] Install/model-download and first-run instructions tested.
