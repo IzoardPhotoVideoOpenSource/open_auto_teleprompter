@@ -91,8 +91,14 @@ field-tested on an **Oppo Find X9 Pro (CPH2791), Android 17**, for Release 1:
 Here, **Tested** refers to the specific device and configuration above, not
 to universal compatibility with every Android phone, receiver firmware or
 Bluetooth device. The French DJI results were practical field checks, not
-separately instrumented log reviews. USB disconnection/recovery while running
-is not a supported use case.
+separately instrumented log reviews. Further testing on the same Oppo demonstrated continued recognition when the
+RØDE USB receiver was disconnected, and recognition after reconnection.
+The DJI Mic 2 direct Bluetooth connection recovered automatically after the
+transmitter was switched off and back on. A brief pause during reconnection
+is possible. Android and the recording package manage the audio route;
+continuous return to the original USB input without a capture restart was
+not independently established. Check your microphone configuration before
+recording.
 
 If an external microphone does not work, verify that Android has connected it
 and that the microphone is powered and unmuted. See
