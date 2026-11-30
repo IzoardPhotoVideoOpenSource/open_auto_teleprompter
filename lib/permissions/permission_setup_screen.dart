@@ -72,8 +72,8 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
       if (!mounted) {
         return;
       }
-      final skipSetup = _initialCheck &&
-          ApplicationPermissions.allGranted(statuses);
+      final skipSetup =
+          _initialCheck && ApplicationPermissions.allGranted(statuses);
       setState(() {
         _statuses = statuses;
         _initialCheck = false;
@@ -131,7 +131,11 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
               Icon(granted ? Icons.check_circle_outline : Icons.info_outline),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(granted ? strings.permissionGranted : strings.permissionNotGranted),
+                child: Text(
+                  granted
+                      ? strings.permissionGranted
+                      : strings.permissionNotGranted,
+                ),
               ),
             ],
           ),
@@ -140,14 +144,18 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
               key: ValueKey(permission),
               onPressed: _busy
                   ? null
-                  : () => unawaited(_refresh(
-                      action: useSettings
-                          ? widget.permissions.openSettings
-                          : () => _requestPermission(permission),
-                    )),
-              child: Text(useSettings
-                  ? strings.permissionOpenSettingsButton
-                  : strings.permissionAllowButton),
+                  : () => unawaited(
+                      _refresh(
+                        action: useSettings
+                            ? widget.permissions.openSettings
+                            : () => _requestPermission(permission),
+                      ),
+                    ),
+              child: Text(
+                useSettings
+                    ? strings.permissionOpenSettingsButton
+                    : strings.permissionAllowButton,
+              ),
             ),
         ],
       ),
@@ -182,8 +190,10 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
               strings.permissionNotificationsTitle,
               strings.permissionNotificationsExplanation,
             ),
-            Text(strings.permissionInternetTitle,
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              strings.permissionInternetTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Text(strings.permissionInternetExplanation),
             const SizedBox(height: 24),
@@ -191,7 +201,9 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
             OutlinedButton(
               onPressed: _busy
                   ? null
-                  : () => unawaited(_refresh(action: widget.permissions.openSettings)),
+                  : () => unawaited(
+                      _refresh(action: widget.permissions.openSettings),
+                    ),
               child: Text(strings.permissionOpenSettingsButton),
             ),
             if (_checkFailed) ...[
@@ -231,7 +243,8 @@ class PermissionReadinessGate extends StatefulWidget {
   });
 
   @override
-  State<PermissionReadinessGate> createState() => _PermissionReadinessGateState();
+  State<PermissionReadinessGate> createState() =>
+      _PermissionReadinessGateState();
 }
 
 class _PermissionReadinessGateState extends State<PermissionReadinessGate> {

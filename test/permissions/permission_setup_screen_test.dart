@@ -44,7 +44,10 @@ class FakePermissions extends ApplicationPermissions {
 }
 
 void main() {
-  Widget app(FakePermissions permissions, {Locale locale = const Locale('en')}) {
+  Widget app(
+    FakePermissions permissions, {
+    Locale locale = const Locale('en'),
+  }) {
     return MaterialApp(
       locale: locale,
       localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
@@ -61,7 +64,9 @@ void main() {
 
   final continueButton = find.byKey(const Key('permissions-continue'));
 
-  testWidgets('denial blocks entry until every grant and explicit Continue', (tester) async {
+  testWidgets('denial blocks entry until every grant and explicit Continue', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final permissions = FakePermissions({
@@ -95,7 +100,9 @@ void main() {
     expect(find.text('Ready home'), findsOneWidget);
   });
 
-  testWidgets('revoked notification grant recovers through device settings', (tester) async {
+  testWidgets('revoked notification grant recovers through device settings', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final permissions = FakePermissions({
@@ -105,7 +112,9 @@ void main() {
     })..grantOnRequest = true;
     await tester.pumpWidget(app(permissions));
     await tester.pumpAndSettle();
-    final allowNotifications = find.byKey(const ValueKey(Permission.notification));
+    final allowNotifications = find.byKey(
+      const ValueKey(Permission.notification),
+    );
     await tester.tap(allowNotifications);
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
@@ -140,7 +149,9 @@ void main() {
     expect(find.text('Ready home'), findsOneWidget);
   });
 
-  testWidgets('already granted applicable permissions skip setup', (tester) async {
+  testWidgets('already granted applicable permissions skip setup', (
+    tester,
+  ) async {
     final permissions = FakePermissions({
       Permission.microphone: PermissionStatus.granted,
     });
@@ -163,20 +174,26 @@ void main() {
     expect(find.text('Ready home'), findsNothing);
   });
 
-  testWidgets('French setup omits inapplicable overlay and notification grants', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(800, 1400));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final permissions = FakePermissions({
-      Permission.microphone: PermissionStatus.denied,
-    });
-    await tester.pumpWidget(app(permissions, locale: const Locale('fr')));
-    await tester.pumpAndSettle();
-    expect(find.text('Autorisations d’AutoTeleprompter'), findsOneWidget);
-    expect(find.text('Accès au microphone'), findsOneWidget);
-    expect(find.text('Affichage par-dessus les autres applications'), findsNothing);
-    expect(find.text('Notifications'), findsNothing);
-    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
-  });
+  testWidgets(
+    'French setup omits inapplicable overlay and notification grants',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final permissions = FakePermissions({
+        Permission.microphone: PermissionStatus.denied,
+      });
+      await tester.pumpWidget(app(permissions, locale: const Locale('fr')));
+      await tester.pumpAndSettle();
+      expect(find.text('Autorisations d’AutoTeleprompter'), findsOneWidget);
+      expect(find.text('Accès au microphone'), findsOneWidget);
+      expect(
+        find.text('Affichage par-dessus les autres applications'),
+        findsNothing,
+      );
+      expect(find.text('Notifications'), findsNothing);
+      expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+    },
+  );
 
   testWidgets('return from device settings refreshes grants', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1400));

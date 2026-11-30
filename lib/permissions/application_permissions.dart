@@ -10,9 +10,8 @@ class ApplicationPermissions {
   static bool get appliesOnCurrentPlatform => Platform.isAndroid;
 
   Future<Map<Permission, PermissionStatus>> read() async {
-    final capabilities = await const MethodChannel(
-      'auto_teleprompter/overlay',
-    ).invokeMapMethod<String, bool>('capabilities');
+    final capabilities = await const MethodChannel('auto_teleprompter/overlay')
+        .invokeMapMethod<String, bool>('capabilities');
 
     // A failed capability query must not silently bypass a required grant.
     if (capabilities == null ||
@@ -34,7 +33,8 @@ class ApplicationPermissions {
   }
 
   static bool allGranted(Map<Permission, PermissionStatus> statuses) =>
-      statuses.isNotEmpty && statuses.values.every((status) => status.isGranted);
+      statuses.isNotEmpty &&
+      statuses.values.every((status) => status.isGranted);
 
   Future<PermissionStatus> request(Permission permission) =>
       permission.request();
