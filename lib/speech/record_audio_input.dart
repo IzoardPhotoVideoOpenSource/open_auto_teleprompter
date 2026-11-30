@@ -19,6 +19,9 @@ class RecordAudioInput implements AudioInput {
 
   final AudioRecorder _recorder = AudioRecorder();
   StreamSubscription<Uint8List>? _subscription;
+  StreamSubscription<RecordState>? _stateSubscription;
+  StreamSubscription<RecordStop>? _stopSubscription;
+  int _configChangeSequence = 0;
   AudioCaptureFormat _effectiveFormat = const AudioCaptureFormat(
     sampleRate: _preferredInputSampleRate,
     channelCount: 1,
@@ -63,9 +66,13 @@ class RecordAudioInput implements AudioInput {
       );
       var recordAdjustedConfig = false;
 
+      _observeRecorderDiagnostics();
+
       await _recorder.setOnConfigChanged((effectiveConfig) {
         if (!_active) return;
         recordAdjustedConfig = true;
+        final change = ++_configChangeSequence;
+        final device = effectiveConfig.device;
         _effectiveFormat = AudioCaptureFormat(
           sampleRate: effectiveConfig.sampleRate > 0
               ? effectiveConfig.sampleRate
@@ -79,8 +86,15 @@ class RecordAudioInput implements AudioInput {
           '|requested_sample_rate=$requestedSampleRate'
           '|requested_channel_count=$requestedChannelCount'
           '|sample_rate=${_effectiveFormat.sampleRate}'
-          '|channel_count=${_effectiveFormat.channelCount}',
+          '|channel_count=${_effectiveFormat.channelCount}'
+          '|config_change=$change'
+          '|device_mode=${device == null ? "platform_default" : "explicit"}'
+          '|device_type=${device?.type.name ?? "unknown"}'
+          '|device_id=${_audioLogValue(device?.id ?? "<none>")}'
+          '|device_label=${_audioLogValue(device?.label ?? "<none>")}',
         );
+        // Do not await the device enumeration or change capture in response.
+        unawaited(_logDevicesAfterConfigChange(change));
       });
 
       _logger.fine(
@@ -113,6 +127,9 @@ class RecordAudioInput implements AudioInput {
         },
         onError: (Object error, StackTrace stackTrace) {
           if (_active) onError(error, stackTrace);
+        },
+        onDone: () {
+          _logger.fine('TP_AUDIO|event=pcm_stream_done|active=$_active');
         },
       );
     } on AudioInputException {
@@ -163,7 +180,102 @@ class RecordAudioInput implements AudioInput {
       await stop();
     } finally {
       _disposed = true;
-      await _recorder.dispose();
+      try {
+        await _cancelDiagnosticSubscription(_stateSubscription);
+        await _cancelDiagnosticSubscription(_stopSubscription);
+      } finally {
+        await _recorder.dispose();
+      }
+    }
+  }
+
+  // Observe once per recorder lifetime, including intentional stop events.
+  // Diagnostic failures must not become capture failures.
+  void _observeRecorderDiagnostics() {
+    try {
+      _stateSubscription ??= _recorder.onStateChanged().listen(
+        (state) {
+          _logger.fine(
+            'TP_AUDIO|event=recorder_state|state=${state.name}|active=$_active',
+          );
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          _logDiagnosticError('recorder_state', error);
+        },
+      );
+    } catch (error) {
+      _logDiagnosticError('recorder_state', error);
+    }
+
+    try {
+      _stopSubscription ??= _recorder.onStopped().listen(
+        (stop) {
+          _logger.fine(
+            'TP_AUDIO|event=recorder_stopped|reason=${stop.reason.name}'
+            '|active=$_active'
+            '|error=${_audioLogValue(stop.error ?? "<none>")}',
+          );
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          _logDiagnosticError('recorder_stopped', error);
+        },
+      );
+    } catch (error) {
+      _logDiagnosticError('recorder_stopped', error);
+    }
+  }
+
+  Future<void> _cancelDiagnosticSubscription<T>(
+    StreamSubscription<T>? subscription,
+  ) async {
+    try {
+      await subscription?.cancel();
+    } catch (error) {
+      _logDiagnosticError('cancel_subscription', error);
+    }
+  }
+
+  void _logDiagnosticError(String source, Object error) {
+    _logger.fine(
+      'TP_AUDIO|event=recorder_diagnostic_failed|source=$source'
+      '|error=${_audioLogValue(error.toString())}',
+    );
+  }
+
+  Future<void> _logDevicesAfterConfigChange(int change) async {
+    try {
+      final devices = await _recorder.listInputDevices();
+      _logInputDevices(
+        devices,
+        context: '|source=config_changed|config_change=$change|active=$_active',
+      );
+    } catch (error) {
+      _logger.fine(
+        'TP_AUDIO|event=input_device_list_failed|source=config_changed'
+        '|config_change=$change|error=${_audioLogValue(error.toString())}',
+      );
+    }
+  }
+
+  void _logInputDevices(List<InputDevice> inputDevices, {String context = ''}) {
+    _logger.fine(
+      'TP_AUDIO'
+      '|event=input_devices'
+      '|count=${inputDevices.length}$context',
+    );
+
+    for (var index = 0; index < inputDevices.length; index++) {
+      final device = inputDevices[index];
+
+      _logger.fine(
+        'TP_AUDIO'
+        '|event=input_device'
+        '|index=$index'
+        '|type=${device.type.name}'
+        '|id=${_audioLogValue(device.id)}'
+        '|label=${_audioLogValue(device.label)}'
+        '|sample_rates=${device.sampleRates.join(",")}$context',
+      );
     }
   }
 
@@ -199,25 +311,7 @@ class RecordAudioInput implements AudioInput {
       return null;
     }
 
-    _logger.fine(
-      'TP_AUDIO'
-      '|event=input_devices'
-      '|count=${inputDevices.length}',
-    );
-
-    for (var index = 0; index < inputDevices.length; index++) {
-      final device = inputDevices[index];
-
-      _logger.fine(
-        'TP_AUDIO'
-        '|event=input_device'
-        '|index=$index'
-        '|type=${device.type.name}'
-        '|id=${_audioLogValue(device.id)}'
-        '|label=${_audioLogValue(device.label)}'
-        '|sample_rates=${device.sampleRates.join(",")}',
-      );
-    }
+    _logInputDevices(inputDevices);
 
     if (!Platform.isAndroid) {
       _logger.fine(
