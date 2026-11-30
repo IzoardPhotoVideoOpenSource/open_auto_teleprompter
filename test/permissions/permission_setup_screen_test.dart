@@ -10,6 +10,8 @@ class FakePermissions extends ApplicationPermissions {
   bool grantOnRequest = false;
   bool failCheck = false;
   int requests = 0;
+  int settingsOpened = 0;
+  bool permanentlyDeniedOnRequest = false;
 
   FakePermissions(this.statuses);
 
@@ -22,11 +24,22 @@ class FakePermissions extends ApplicationPermissions {
   }
 
   @override
-  Future<void> request(Permission permission) async {
+  Future<PermissionStatus> request(Permission permission) async {
     requests++;
     if (grantOnRequest) {
       statuses[permission] = PermissionStatus.granted;
     }
+    // Android reports ordinary denied on subsequent status checks even
+    // when the result of requesting is permanentlyDenied.
+    if (permanentlyDeniedOnRequest) {
+      return PermissionStatus.permanentlyDenied;
+    }
+    return statuses[permission] ?? PermissionStatus.denied;
+  }
+
+  @override
+  Future<void> openSettings() async {
+    settingsOpened++;
   }
 }
 
@@ -65,6 +78,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey(Permission.microphone)));
     await tester.pumpAndSettle();
     expect(permissions.requests, 1);
+    expect(permissions.settingsOpened, 0);
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
 
     permissions.grantOnRequest = true;
@@ -75,6 +89,51 @@ void main() {
     await tester.tap(find.byKey(const ValueKey(Permission.systemAlertWindow)));
     await tester.pumpAndSettle();
     expect(find.text('Ready home'), findsNothing);
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Ready home'), findsOneWidget);
+  });
+
+  testWidgets('revoked notification grant recovers through device settings', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final permissions = FakePermissions({
+      Permission.microphone: PermissionStatus.granted,
+      Permission.systemAlertWindow: PermissionStatus.granted,
+      Permission.notification: PermissionStatus.denied,
+    })..grantOnRequest = true;
+    await tester.pumpWidget(app(permissions));
+    await tester.pumpAndSettle();
+    final allowNotifications = find.byKey(const ValueKey(Permission.notification));
+    await tester.tap(allowNotifications);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
+
+    // A grant is revoked in system settings while setup remains open.
+    await tester.tap(find.text('Open device settings'));
+    await tester.pumpAndSettle();
+    expect(permissions.settingsOpened, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    permissions.statuses[Permission.notification] = PermissionStatus.denied;
+    permissions.grantOnRequest = false;
+    permissions.permanentlyDeniedOnRequest = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+
+    // The OS refuses the request without a dialog, so Allow opens settings.
+    await tester.tap(allowNotifications);
+    await tester.pumpAndSettle();
+    expect(permissions.requests, 2);
+    expect(permissions.settingsOpened, 2);
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+    expect(find.text('Ready home'), findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    permissions.statuses[Permission.notification] = PermissionStatus.granted;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
     await tester.tap(continueButton);
     await tester.pumpAndSettle();
