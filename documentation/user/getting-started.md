@@ -2,6 +2,32 @@
 
 This section takes you through a first teleprompter session.
 
+## Before your first session: permissions (Android)
+
+When you first open Auto Teleprompter, the permissions screen explains the
+access the application needs. All applicable permissions must be granted
+before you can continue to the script loading screen.
+
+- **Microphone access:** tap **Allow** and grant access for speech following.
+  Choose **While using the app** if you want the grant to remain available
+  for future sessions. If you choose **Only this time**, Android may revoke
+  the temporary grant when you stop using the app.
+- **Display over other apps:** on supported devices, tap **Allow**. Android
+  opens its special app access settings. Select Auto Teleprompter from the
+  application list, enable display over other apps, and return to the app.
+  The exact layout and wording of Android settings can vary by device.
+- **Notifications:** where Android requires consent, tap **Allow** and
+  grant access. This enables the overlay status notification and its Stop action.
+- **Internet access:** needed to download speech models. There is no separate
+  runtime permission dialog for Internet access.
+
+Once every applicable permission is marked **Granted**, tap **Continue**.
+Subsequent launches go directly to the normal opening screen if all required
+permissions remain granted. If a permission is revoked or expires, the
+permission screen may appear again. You can review permissions in
+[Settings](settings.md#permissions-android) or your device's settings.
+Set up and test the application before starting an important recording.
+
 ## 1. Prepare a script
 
 Auto Teleprompter can open Markdown (`.md`) and plain-text (`.txt`) files.
@@ -36,9 +62,8 @@ before a script is selected. Display preferences can be configured in advance.
 
 ## 3. Open the teleprompter
 
-After choosing a script, the teleprompter opens automatically. Allow microphone
-access and wait for required model downloads and preparation. Recognition starts
-when ready.
+After choosing a script, the teleprompter opens automatically. Wait for any
+required model downloads and preparation. Recognition starts when ready.
 
 Tap the hamburger icon and choose **Display**. You can adjust the display to suit your camera position and
 reading distance. Useful first adjustments are text size, spoken-text width and
@@ -119,5 +144,5 @@ After swipe-to-reposition, no manual resume is required.
 
 For a supported Android device, you can place the speech-following script over
 another camera app. See [Recording with a phone camera](camera-overlay.md) for
-permissions, microphone requirements and the hide/restore workflow. Normal opaque
-presentation does not require overlay permission.
+microphone requirements and the hide/restore workflow. Although using the overlay
+is optional, its permission is required during initial setup on supported devices.
