@@ -9,6 +9,7 @@ final release compatibility qualification is ongoing.
 ## Documentation
 
 - [User guide](documentation/user/index.md)
+- [Android build requirements (developers)](documentation/development/android-build-requirements.md)
 - [Recording with a phone camera (Android)](documentation/user/camera-overlay.md)
 - [Privacy and permissions](documentation/user/privacy.md)
 - [Speech models: developer preparation, runtime installation and verification](documentation/development/speech-model-preparation.md)
