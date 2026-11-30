@@ -1,7 +1,7 @@
 # AutoTeleprompter — visual identity and iconography
 
 Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44).
-Status: visual direction agreed 29 November 2026; reference preserved; vector master approved by maintainer; monochrome variants accepted for experimentation; generation tool committed; local output generation, integration and device validation pending.
+Status: visual direction agreed 29 November 2026; reference preserved; vector master approved by maintainer; monochrome variants accepted for experimentation; existing Python generator suspended; trial of icons_launcher 3.1.0 configured; local output generation, integration and device validation pending.
 
 ## Purpose
 
@@ -62,7 +62,24 @@ The maintainer accepted the monochrome notification approach and agreed to exper
 
 Generate the full-colour adaptive layers directly from the named groups in the approved master, rather than maintain duplicate SVG geometry. Android requires 108 dp layers and a central 66 dp safe zone (see [Android adaptive icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive)); centre and scale the foreground and themed glyph to fit the safe zone. Provide legacy launcher PNGs at 48, 72, 96, 144 and 192 px. Keep the existing iOS Contents.json and generate opaque RGB PNGs at the exact sizes listed there. Use a standalone, documented generation tool; no Flutter runtime dependency. Replace both system small-icon references in OverlayService.java only after the notification resource exists.
 
-## Reproducible generation
+## Preferred generation trial: icons_launcher
+
+Following a review of existing Flutter/Dart tools, the maintainer agreed to evaluate [icons_launcher 3.1.0](https://pub.dev/packages/icons_launcher/versions/3.1.0) before using bespoke platform-generation code. The exact version is pinned in dev_dependencies and configuration lives in the root `icons_launcher.yaml`. No additional runtime dependency is intended. The original SVG artwork remains authoritative.
+
+Five 1536 × 1536 PNG exports are required in `artwork/iconography/exports/`: `app-icon.png` (opaque full-colour master), `background.png` (opaque background group), `foreground.png` (transparent foreground group), `themed.png` (white alpha glyph), and `notification.png` (white alpha glyph). For the initial trial these were rendered from the approved master and committed variant geometry using CairoSVG 2.8.2 and Pillow 12.3.0 in the assistant environment. The adaptive foreground and themed mark are centred by occupied bounds and fitted to a 63 dp diameter circle on a 108 dp equivalent canvas. The maintainer will import the five exports into the repository. Future revisions can export from the SVGs using a standard SVG editor such as Inkscape, retaining the same geometry, transparency and padding; no platform-specific Python code is required.
+
+On a clean issue branch, after the exports are present, run:
+
+```sh
+flutter pub get
+dart run icons_launcher:create
+```
+
+The package writes to the working tree directly, including the iOS asset catalogue. Review the diff, actual adaptive dimensions/padding and XML, notification resource name and alpha mask, iOS image dimensions/opacity and catalogue references, dependency lockfile, and any other changed files before accepting. No assumption is made that its generated resource names, filenames or catalogue structure match those of the suspended generator. The package's published implementation uses universal iOS entries and may leave obsolete files; review and remove only unreferenced obsolete icons if appropriate. Confirm both Android notification builders use the actual generated small-icon resource; use an appropriate density-specific launcher bitmap (not an adaptive drawable) for the optional large icon and a cyan accent, subject to device appearance. Review development dependency licensing in the normal release process.
+
+If the trial meets the requirements, delete `generate_icons.py` and `requirements.txt`, remove the superseded generation instructions below, and document the accepted workflow. Do not install or run the Python generator in parallel. Do not delete the SVG masters, reference PNG or five package input exports. Keep generated app resources and the resolved lockfile in version control. The package has not yet been executed or validated against this project.
+
+## Suspended Python generation (fallback only, pending trial)
 
 Run the standalone Python 3.10+ generator from the repository root. It requires CairoSVG, Pillow and a system Cairo library, not a Flutter dependency. Direct Python dependency versions are recorded in `artwork/iconography/requirements.txt`. Rendering may differ slightly across versions of native Cairo; reproducibility here means regeneration from the same sources and settings, not a guarantee of identical bytes across operating systems.
 
