@@ -1,5 +1,19 @@
 # Troubleshooting
 
+## I cannot continue past the permissions screen (Android)
+
+All applicable permissions must be granted. Tap **Allow** for each missing
+permission. For display over other apps, select Auto Teleprompter in the
+Android settings that open and enable the permission, then return to the app.
+If a permission dialog is no longer offered, use **Open device settings** to
+restore the grant. Continue becomes available when every required grant is
+confirmed.
+
+If you revoke a permission in Android settings, Android may terminate and
+restart the application. If you granted microphone access using **Only this
+time**, the permission may expire when the app is no longer in use. Complete
+permission setup again if prompted. See [Getting started](getting-started.md#before-your-first-session-permissions-android).
+
 ## The teleprompter does not follow my speech
 
 Check that the teleprompter is running rather than paused, microphone permission
@@ -119,9 +133,11 @@ language are independent.
 
 The overlay is optional and Android-only. The activation icon appears in the
 normal presentation header on supported devices and becomes usable when
-recognition is ready and the menu is closed. If Android opens its special-access settings, allow **Display over
-other apps** for Auto Teleprompter, return to the app and try activation again.
-If the device or system policy does not support it, use conventional presentation.
+recognition is ready and the menu is closed. Check that all applicable permissions
+are granted in **Settings → Permissions**. If Android opens its special-access
+settings after a permission has been revoked, allow **Display over other apps**
+for Auto Teleprompter, return to the app and try activation again.
+If the device does not support the overlay, use conventional presentation.
 
 ## The camera or teleprompter cannot use the microphone
 
