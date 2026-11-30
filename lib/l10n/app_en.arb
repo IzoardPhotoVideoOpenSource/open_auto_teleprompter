@@ -90,7 +90,7 @@
   "currentWordIndicatorLabel": "Show current word",
   "currentWordIndicatorExplanation": "Underline the recognizer’s current word with a subtle marker.",
   "permissionsTitle": "AutoTeleprompter Permissions",
-  "permissionsIntroduction": "AutoTeleprompter needs a couple of permissions to be able to operate.",
+  "permissionsIntroduction": "AutoTeleprompter needs some permissions to be able to operate.",
   "permissionMicrophoneTitle": "Microphone access",
   "permissionMicrophoneExplanation": "Allows AutoTeleprompter to hear what you're saying so it can follow along.",
   "permissionOverlayTitle": "Display over other apps",
