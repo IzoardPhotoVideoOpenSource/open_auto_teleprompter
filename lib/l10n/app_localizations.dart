@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title.
   ///
   /// In en, this message translates to:
-  /// **'Auto Teleprompter'**
+  /// **'Open Auto Teleprompter'**
   String get appTitle;
 
   /// Tooltip for the Settings button.
@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTitle.
   ///
   /// In en, this message translates to:
-  /// **'About Auto Teleprompter'**
+  /// **'About Open Auto Teleprompter'**
   String get aboutTitle;
 
   /// No description provided for @projectLicenceDescription.
@@ -479,13 +479,13 @@ abstract class AppLocalizations {
   /// No description provided for @permissionsTitle.
   ///
   /// In en, this message translates to:
-  /// **'AutoTeleprompter Permissions'**
+  /// **'Open Auto Teleprompter Permissions'**
   String get permissionsTitle;
 
   /// No description provided for @permissionsIntroduction.
   ///
   /// In en, this message translates to:
-  /// **'AutoTeleprompter needs some permissions to be able to operate.'**
+  /// **'Open Auto Teleprompter needs some permissions to be able to operate.'**
   String get permissionsIntroduction;
 
   /// No description provided for @permissionMicrophoneTitle.
@@ -497,7 +497,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionMicrophoneExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Allows AutoTeleprompter to hear what you\'re saying so it can follow along.'**
+  /// **'Allows Open Auto Teleprompter to hear what you\'re saying so it can follow along.'**
   String get permissionMicrophoneExplanation;
 
   /// No description provided for @permissionOverlayTitle.
@@ -521,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionNotificationsExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Allows AutoTeleprompter to let you know if something goes wrong.'**
+  /// **'Allows Open Auto Teleprompter to let you know if something goes wrong.'**
   String get permissionNotificationsExplanation;
 
   /// No description provided for @permissionInternetTitle.

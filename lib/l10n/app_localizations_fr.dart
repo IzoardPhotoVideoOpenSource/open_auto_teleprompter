@@ -10,7 +10,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Téléprompteur automatique';
+  String get appTitle => 'Open Auto Teleprompter';
 
   @override
   String get settingsTooltip => 'Paramètres';
@@ -27,7 +27,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutSection => 'À propos';
 
   @override
-  String get aboutTitle => 'À propos du téléprompteur automatique';
+  String get aboutTitle => 'À propos d’Open Auto Teleprompter';
 
   @override
   String get projectLicenceDescription =>
@@ -231,18 +231,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Souligner discrètement le mot actuellement suivi par la reconnaissance vocale.';
 
   @override
-  String get permissionsTitle => 'Autorisations d’AutoTeleprompter';
+  String get permissionsTitle => 'Autorisations d’Open Auto Teleprompter';
 
   @override
   String get permissionsIntroduction =>
-      'AutoTeleprompter a besoin de quelques autorisations pour pouvoir fonctionner.';
+      'Open Auto Teleprompter a besoin de quelques autorisations pour pouvoir fonctionner.';
 
   @override
   String get permissionMicrophoneTitle => 'Accès au microphone';
 
   @override
   String get permissionMicrophoneExplanation =>
-      'Permet à AutoTeleprompter d’entendre ce que vous dites pour suivre votre lecture.';
+      'Permet à Open Auto Teleprompter d’entendre ce que vous dites pour suivre votre lecture.';
 
   @override
   String get permissionOverlayTitle =>
@@ -257,7 +257,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get permissionNotificationsExplanation =>
-      'Permet à AutoTeleprompter de vous avertir si quelque chose ne va pas.';
+      'Permet à Open Auto Teleprompter de vous avertir si quelque chose ne va pas.';
 
   @override
   String get permissionInternetTitle => 'Accès à Internet';
