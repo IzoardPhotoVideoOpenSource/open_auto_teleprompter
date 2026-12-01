@@ -1,4 +1,4 @@
-package com.izoardphoto.auto_teleprompter;
+package com.izoardphoto.openautoteleprompter;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

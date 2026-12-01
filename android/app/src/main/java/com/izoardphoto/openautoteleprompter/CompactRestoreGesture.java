@@ -1,4 +1,4 @@
-package com.izoardphoto.auto_teleprompter;
+package com.izoardphoto.openautoteleprompter;
 
 import android.os.Handler;
 import android.view.HapticFeedbackConstants;

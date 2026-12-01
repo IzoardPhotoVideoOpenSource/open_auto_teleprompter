@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.izoardphoto.auto_teleprompter"
+    namespace = "com.izoardphoto.openautoteleprompter"
 
     // permission_handler_android 14.1.1 requires API 37 at compile time.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.izoardphoto.auto_teleprompter"
+        applicationId = "com.izoardphoto.openautoteleprompter"
 
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
