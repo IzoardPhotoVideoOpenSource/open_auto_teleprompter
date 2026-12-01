@@ -1,6 +1,6 @@
 {
-    "name": "auto_teleprompter",
-    "short_name": "auto_teleprompter",
+    "name": "Open Auto Teleprompter",
+    "short_name": "Open Auto Teleprompter",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

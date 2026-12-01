@@ -12,6 +12,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleDisplayName</key>
+	<string>Open Auto Teleprompter</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -29,6 +31,6 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Auto Teleprompter uses the microphone to follow your speech.</string>
+    <string>Open Auto Teleprompter uses the microphone to follow your speech.</string>
 </dict>
 </plist>
