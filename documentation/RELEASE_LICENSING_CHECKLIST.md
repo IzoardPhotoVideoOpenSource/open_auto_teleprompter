@@ -1,7 +1,7 @@
 # Release licensing checklist
 
 Use this **proportionate, change-based** procedure for each public source or
-binary release of Auto Teleprompter. It covers licence permissions, required
+binary release of Open Auto Teleprompter. It covers licence permissions, required
 notices, and our GPL redistribution obligations; it is **not** the application
 build, dependency-upgrade, functional-test or security checklist.
 

@@ -1,4 +1,4 @@
-# AutoTeleprompter — visual identity and iconography
+# Open Auto Teleprompter — visual identity and iconography
 
 Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44).
 Status: launcher artwork accepted on Oppo CPH2791 (full colour, alternate shapes and themed icon); icons_launcher adopted; Android debug build and overlay startup validated. Notification visual and Stop-action validation transferred to first-launch permission setup (#46). iOS device validation, wider branding and provenance review remain pending.
@@ -44,7 +44,7 @@ The candidate editable vector master is `artwork/iconography/app-icon-master.svg
 | Android themed icon | Simplified monochrome silhouette/layer that survives system tinting; keep meaningful negative space. |
 | Android foreground-service notification icon | Separate, simple single-colour alpha-mask icon; check actual service notification and overlay lifecycle. Do not reuse the full-colour launcher bitmap. |
 | iOS AppIcon | Prepare required asset-catalog artwork; let the platform handle masking; validate on a device when available. |
-| Logo and typography | Combine the related mark with the AutoTeleprompter wordmark; typography and final lockups are not yet selected. |
+| Logo and typography | Combine the related mark with the Open Auto Teleprompter wordmark; typography and final lockups are not yet selected. |
 | GitHub and documentation | Derive suitable graphics from approved artwork; avoid duplicating unrelated visual styles. |
 | Soft-launch video | Develop consistent title and closing graphics, with layout and animation decisions still open. |
 | In-app controls | Review navigation, transport, speech-following, display and overlay controls for clarity and consistency. Keep conventional platform icons unless there is a specific reason to change them. |

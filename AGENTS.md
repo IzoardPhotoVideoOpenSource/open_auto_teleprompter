@@ -1,4 +1,4 @@
-# AGENTS.md — auto_teleprompter
+# AGENTS.md — Open Auto Teleprompter
 
 Guidance for AI coding assistants and human contributors working in this repository. Read this file and inspect the **current code and relevant GitHub issue** before proposing or making changes. Do not treat a previous conversation or an issue's proposed design as proof of the current implementation.
 

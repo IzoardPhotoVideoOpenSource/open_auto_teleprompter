@@ -86,7 +86,7 @@ class SherpaModelException implements Exception {
 //
 // Purpose:
 //   Downloads, verifies, installs and removes the Sherpa speech-recognition
-//   model used by Auto Teleprompter.
+//   model used by Open Auto Teleprompter.
 //
 //   Expected ONNX model digests are pinned in the application. A replacement
 //   download server cannot alter trusted checksums.
