@@ -3,7 +3,8 @@
 **Policy established:** 2026-12-01  
 **Tracker:** [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)  
 **Status:** Permanent production key verified; keystore and credential backup
-recovery inspection passed on 2026-12-01. Build integration and APK qualification pending.
+recovery inspection passed on 2026-12-01. Gradle signing implementation committed;
+local build validation and APK qualification pending.
 
 This policy applies to official Android APKs distributed directly through
 GitHub Releases. It is not a Google Play signing procedure and does not
@@ -95,11 +96,11 @@ keystore inspection; a different workstation/account and the specific
 offline backup tier have not been separately tested. Actual signing
 capability remains to be demonstrated by APK qualification.
 
-## Portable build interface — planned, not yet implemented
+## Portable build interface
 
 The signing mechanism must work on macOS, Linux and Windows without a
 dependency on a particular password manager. Use Gradle configuration with
-explicit externally supplied signing inputs. The planned interface is:
+explicit externally supplied signing inputs. The interface is:
 
 | Environment variable | Purpose |
 | --- | --- |
@@ -107,8 +108,7 @@ explicit externally supplied signing inputs. The planned interface is:
 | `OPEN_AUTOTELEPROMPTER_KEYSTORE_PASSWORD` | Password for the PKCS12 store and private key |
 | `OPEN_AUTOTELEPROMPTER_KEY_ALIAS` | Alias of the signing key; official value is `openautoteleprompter-release` |
 
-These names describe the intended contract; they are not yet supported by
-the current build. Supply the secret only for the required build invocation
+Supply the secret only for the required build invocation
 using an appropriate local secure credential mechanism. Do not persist it in
 shell startup files, command history, tracked Gradle properties or CI
 configuration. Avoid printing environment variables and clear temporary
@@ -122,11 +122,38 @@ can build and sign with their own compatible keystore and alias, but must not
 describe such binaries as official releases. Official release verification
 must independently check the permanent public fingerprint above.
 
-The existing `android/app/build.gradle.kts` still uses temporary debug
-signing for its release build type. Do not treat a successful
-`flutter build apk --release` at this checkpoint as production signing.
-Implementation and executable build instructions will be added under
-Issue #15 once the interface is validated.
+The [app Gradle configuration](../../android/app/build.gradle.kts) assigns
+a dedicated PKCS12 signing configuration to the release build type and
+removes temporary debug signing. A release-only validation task checks for
+missing inputs, an absolute readable keystore path and an accessible private
+key/certificate before release packaging. Android build tools perform the
+actual signing. Local validation of the task wiring and APK output is still
+required.
+
+From the project root, ordinary debug builds require no signing inputs:
+
+```sh
+flutter build apk --debug
+```
+
+For a signed build, supply the three environment variables in the build
+process environment using local secure tooling, then run:
+
+```sh
+flutter build apk --release
+```
+
+Do not enable Gradle configuration caching, build scans or verbose
+secret-bearing diagnostics for signing builds. Keep Gradle caches and
+intermediate build files private; clear temporary environment credentials
+when finished. Review build diagnostics before sharing.
+
+Validate with all signing inputs unset: debug must succeed and a release
+build must fail specifically because signing inputs are missing. Then test
+a nonexistent keystore, incorrect password and incorrect alias, followed by
+a valid production-signed build. A failed build can leave an older APK in
+the output directory; never distribute a stale artifact. Verify the actual
+new APK with `apksigner` and the established fingerprint before accepting it.
 
 ## Version and update policy
 

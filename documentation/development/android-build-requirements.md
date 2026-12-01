@@ -36,12 +36,12 @@ of the APK. End users do not need Flutter, Android Studio or an Android SDK.
 
 ## Release builds
 
-Ordinary debug builds do not require the official signing key. The permanent
-production key is established, but the Gradle release configuration still
-uses temporary debug signing at this checkpoint. Do not distribute that
-output as an official release. See [Android release signing and key
-custody](android-release-signing.md) for the agreed signing policy and
-remaining implementation and verification steps.
+Ordinary debug builds do not require the official signing key. The Gradle
+release build type now uses a dedicated PKCS12 signing configuration with
+explicit environment inputs and release-only validation. Local build
+validation and APK qualification remain outstanding. See
+[Android release signing and key custody](android-release-signing.md) for
+the build interface, signing policy and verification steps.
 
 ## Runtime and feature requirements
 
