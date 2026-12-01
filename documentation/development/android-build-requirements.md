@@ -34,6 +34,15 @@ flutter build apk --debug
 The API 37 requirement is for compilation, not for installation or normal use
 of the APK. End users do not need Flutter, Android Studio or an Android SDK.
 
+## Release builds
+
+Ordinary debug builds do not require the official signing key. The permanent
+production key is established, but the Gradle release configuration still
+uses temporary debug signing at this checkpoint. Do not distribute that
+output as an official release. See [Android release signing and key
+custody](android-release-signing.md) for the agreed signing policy and
+remaining implementation and verification steps.
+
 ## Runtime and feature requirements
 
 - The configured Android installation floor is API 24. This alone does not

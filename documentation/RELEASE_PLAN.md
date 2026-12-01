@@ -16,6 +16,12 @@ Release 1.1.0 targets introduction of iOS alongside Android. Physical iPhone qua
 
 The public-facing name is **Open Auto Teleprompter**, following the [dated preliminary name-conflict review in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7302580136). No exact matching trade mark was identified in the reported UK IPO, TMview, WIPO and USPTO searches; this is not formal legal clearance. The qualified name distinguishes the project from similar software. Use `com.izoardphoto.openautoteleprompter` for Android, Apple and Linux application identifiers, the Android Java namespace and namespaced platform channels; use `open_auto_teleprompter` for the Dart package and desktop executable identifiers where appropriate. The proposed release asset is `OpenAutoTeleprompter-1.0.0.apk`. Implement and validate naming changes on the #15 branch before production signing. Changing the Android application ID creates a separate installation with separate app-private data and permissions. Preserve historical experiment branches and evidence. Repository renaming is a separate administrative task; existing repository links remain valid until that decision is executed. iOS and desktop remain outside the supported Release 1.0 scope.
 
+### Android signing identity (agreed 2026-12-01)
+
+The permanent Android release key has been generated and verified by the maintainer. It uses a dedicated PKCS12 keystore, 4096-bit RSA key and self-signed SHA256withRSA certificate valid from 2026-12-01 to 2076-12-01. The maintainer confirms the final key is included in backups. See [Android release signing and key custody](development/android-release-signing.md) for the public SHA-256 certificate fingerprint, portable signing design and recovery/qualification requirements. Credential recovery independent of the original workstation and an actual backup restore test remain to be demonstrated.
+
+The production signing configuration is not yet implemented: the current Gradle release build type still uses debug signing. Replace this with explicit release credentials and fail closed. Preserve the permanent application ID and signing identity, increase the version code for updates, and test a production-signed fresh install followed by a same-key update before publication. Distribute the approved versioned APK with SHA-256 integrity information and corresponding tagged source through GitHub Releases; no automatic publication is authorised.
+
 ## 1. Purpose and success criteria
 
 Make Open Auto Teleprompter available as a credible, usable, discoverable open-source project. Serve two overlapping audiences:
@@ -129,7 +135,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 - [ ] Third-party notices and model/source rights accounted for.
 - [ ] Supported and untested configurations clearly labelled. Confirm the packaged Android minimum and target SDK, feature-specific runtime restrictions, and actual device/OS evidence; record compile-time SDK prerequisites separately in [Android build requirements](development/android-build-requirements.md). Do not equate installation eligibility or compile SDK with validated runtime support. Finalise the support matrix under #15.
 - [ ] Versioned installable release tested by a non-developer workflow.
-- [ ] Signed package and keys handled appropriately.
+- [ ] Signed package and keys handled appropriately. Production key created, inspected and backup inclusion confirmed; recovery, fail-closed signing implementation, APK signature verification and same-key device update qualification remain open. See [signing policy](development/android-release-signing.md).
 - [ ] Install/model-download and first-run instructions tested.
 - [ ] README and verified feature list complete.
 - [ ] Hosted user guide and screenshots complete.
@@ -153,6 +159,8 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-24 | Select optional Android transparent overlay (#42), normal opaque default on both platforms, capability-aware menu (#41); discontinue PiP (#27) for Release 1 | Agreed; production validation pending |
 
 | 2026-11-28 | Stable Android 1.0.0 via GitHub APK soft launch; iOS targets 1.1.0 with PiP experiment #43; no dependency on iOS for Android publication | Agreed; release preparation pending |
+
+| 2026-12-01 | Adopt permanent Android signing key and portable signing interface; preserve official signing identity across updates | Key verified and backup inclusion confirmed; implementation and qualification pending |
 
 ## 9. Working practices
 

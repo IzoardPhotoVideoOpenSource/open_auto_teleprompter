@@ -1,0 +1,167 @@
+# Android release signing and key custody
+
+**Policy established:** 2026-12-01  
+**Tracker:** [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)  
+**Status:** Permanent production key verified; backup inclusion confirmed by the
+maintainer. Build integration, recovery testing and APK qualification pending.
+
+This policy applies to official Android APKs distributed directly through
+GitHub Releases. It is not a Google Play signing procedure and does not
+establish iOS signing or distribution arrangements. See the
+[release plan](../RELEASE_PLAN.md) for the publication approval gates.
+
+## Permanent public signing identity
+
+| Property | Value |
+| --- | --- |
+| Product | Open Auto Teleprompter |
+| Android application ID | `com.izoardphoto.openautoteleprompter` |
+| Keystore format | PKCS12 |
+| Keystore filename | `openautoteleprompter-release.p12` |
+| Key alias | `openautoteleprompter-release` |
+| Entry type | PrivateKeyEntry |
+| Public key | 4096-bit RSA |
+| Certificate | Self-signed X.509 v3; chain length 1 |
+| Certificate signature algorithm | SHA256withRSA |
+| Valid from | 2026-12-01 14:45:52 UTC |
+| Valid until | 2076-12-01 14:45:52 UTC |
+| Certificate serial number | `1228a7c4b0896ffe` |
+
+Certificate subject and issuer:
+
+```text
+CN=Open Auto Teleprompter, OU=Open Source Development, O=Izoard Photo Video Open Source, L=Unknown, ST=Unknown, C=GB
+```
+
+Public certificate SHA-256 fingerprint:
+
+```text
+99:FF:CC:18:78:86:7C:04:09:2B:BE:DF:33:0E:7B:D6:8E:24:88:18:D1:14:B3:5C:02:D9:D7:51:FD:93:97:DC
+```
+
+The fingerprint identifies the public signing certificate, not an APK or a
+keystore file checksum. It can be published and used to verify the signer of
+official APKs. The private key and password must never be published.
+
+The maintainer verified the final key using `keytool -list -v`, successfully
+opening the PKCS12 keystore with the credential retrieved from the local
+password store. File access was restricted to the maintainer's account.
+The [verification checkpoint in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7314844245)
+records the evidence. This confirms the key's presence and certificate
+identity, not that Gradle has signed an APK with it.
+
+## Custody, backup and continuity
+
+- Keep the official private key and keystore outside the working tree, under
+  restricted filesystem access. Use a strong, randomly generated password
+  held in a secure password manager. The PKCS12 store and key use the same
+  credential.
+- Never commit or upload the keystore, password, credential files, recovery
+  records or machine-specific paths to GitHub, including private branches,
+  issues and release assets. Never print credentials in commands, logs or
+  shared diagnostic output. Ignore signing credential files and keystore
+  extensions defensively in Git; ignore rules do not protect already tracked
+  files.
+- Maintain regular protected backups of the final keystore, including an
+  independently stored offline copy. Protect backup access as carefully as
+  the original. The maintainer confirms backup inclusion on 2026-12-01.
+  Backup inclusion is not proof that the offline copy has been refreshed or
+  that recovery works.
+- Keep a secure, independently recoverable record of the password, separate
+  from the keystore backups. Recovery must not depend on a single workstation,
+  OS-specific keychain or personal account. Confirm an authorised successor
+  can obtain both assets securely if maintenance is transferred; never share
+  them through ordinary repository access.
+- Test recovery by restoring a protected copy to a private temporary location
+  outside the repository, opening it with the recovered credential, checking
+  the alias, entry type and SHA-256 certificate fingerprint, then removing the
+  temporary copy. Record the date and result without recording credentials or
+  private paths. Repeat after changes to backup arrangements.
+- Preserve this key for official updates. Loss of the key or its password
+  threatens continuity of direct-distribution updates; suspected compromise
+  requires an immediate publication hold and maintainer-led incident and
+  migration assessment. Do not regenerate or rotate the key casually.
+
+## Portable build interface — planned, not yet implemented
+
+The signing mechanism must work on macOS, Linux and Windows without a
+dependency on a particular password manager. Use Gradle configuration with
+explicit externally supplied signing inputs. The planned interface is:
+
+| Environment variable | Purpose |
+| --- | --- |
+| `OPEN_AUTOTELEPROMPTER_KEYSTORE` | Absolute path to the local PKCS12 keystore |
+| `OPEN_AUTOTELEPROMPTER_KEYSTORE_PASSWORD` | Password for the PKCS12 store and private key |
+| `OPEN_AUTOTELEPROMPTER_KEY_ALIAS` | Alias of the signing key; official value is `openautoteleprompter-release` |
+
+These names describe the intended contract; they are not yet supported by
+the current build. Supply the secret only for the required build invocation
+using an appropriate local secure credential mechanism. Do not persist it in
+shell startup files, command history, tracked Gradle properties or CI
+configuration. Avoid printing environment variables and clear temporary
+credentials after the build. A local macOS Keychain entry is an optional
+custody mechanism, not a build prerequisite.
+
+Release packaging must fail if the signing inputs are missing, incorrect or
+unusable. Do not silently fall back to debug signing or unsigned output.
+Debug builds must continue to work without release credentials. Contributors
+can build and sign with their own compatible keystore and alias, but must not
+describe such binaries as official releases. Official release verification
+must independently check the permanent public fingerprint above.
+
+The existing `android/app/build.gradle.kts` still uses temporary debug
+signing for its release build type. Do not treat a successful
+`flutter build apk --release` at this checkpoint as production signing.
+Implementation and executable build instructions will be added under
+Issue #15 once the interface is validated.
+
+## Version and update policy
+
+Preserve the official Android application ID and signing identity. Each
+successive distributed update must have a higher Android version code.
+Flutter's version name and build number supply Android's version name and
+version code respectively. Record the exact values in qualification and
+publication evidence.
+
+The planned first public release is stable Android 1.0.0. An unpublished
+production-signed qualification build followed by a higher-version-code
+build will establish same-key update behaviour before publication. Exact
+build numbers and version changes are to be confirmed during implementation.
+The renamed application's existing debug-signed installation must be removed
+before installing the first production-signed build if its certificate
+differs. Uninstalling removes app-private data and settings; retain any
+needed user data before doing so. The earlier application with the old
+application ID is a separate installation.
+
+## Release acceptance and publication
+
+Before authorising publication:
+
+- Confirm recoverability of the final key and credential.
+- Verify debug builds work without production credentials; check that release
+  builds fail without valid signing inputs and succeed with the official key.
+- Inspect the actual signed APK using Android SDK Build Tools
+  `apksigner verify --verbose --print-certs`. Compare the signer certificate
+  SHA-256 digest with the public fingerprint above (case and colon
+  formatting do not change the digest). Reject an unexpected signer or
+  failed signature verification.
+- Inspect the packaged application ID, version name, version code and
+  effective SDK requirements. Record the exact source commit and toolchain
+  used to build it.
+- Qualify a fresh production-signed installation and same-key, increasing
+  version-code update on the agreed Android devices, preserving settings,
+  model data and permission grants as applicable. Exercise the release
+  acceptance scenarios, including first-run setup, model acquisition,
+  speech-following, overlay and licence access.
+- Complete the [release licensing checklist](../RELEASE_LICENSING_CHECKLIST.md)
+  and privacy/logging review for the exact release candidate.
+- With explicit maintainer approval, publish the versioned APK
+  (planned name `OpenAutoTeleprompter-1.0.0.apk`), SHA-256 artifact checksum
+  and corresponding tagged source through GitHub Releases. Record the
+  signer fingerprint, source revision and build provenance. The APK checksum
+  is separate from the signer fingerprint. Do not imply byte-for-byte
+  reproducibility unless independently demonstrated.
+
+Recheck the final exact publication artifact under Issue #13 after all
+release blockers are completed. Key creation, a qualification APK or a
+successful device test does not itself authorise tagging or publication.

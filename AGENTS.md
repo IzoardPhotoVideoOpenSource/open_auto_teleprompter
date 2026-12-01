@@ -88,6 +88,14 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Avoid committing test logs, generated build outputs, secrets, machine-specific paths or unnecessary large binaries.
 - Documentation should distinguish the current implemented behaviour from proposed features. The main README may be incomplete; verify against code and tests.
 
+## Android production signing
+
+- The permanent Android release signing identity was established on 2026-12-01 under Issue #15. See [Android release signing and key custody](documentation/development/android-release-signing.md) for the public certificate fingerprint, custody policy, planned build interface and release acceptance gates.
+- Preserve the Android application ID and production signing key across updates. Never replace the key, alter the signing identity or publish a differently signed APK under the official release identity without explicit maintainer approval and an update-compatibility assessment.
+- Keep private keys, keystores, passwords and machine-specific paths outside the repository, including private branches, issues, build logs and release assets. The public certificate fingerprint is not secret. Maintain recoverable, independently protected backups of the keystore and credential; confirm recovery rather than relying on backup status alone.
+- Production release builds must require explicit valid signing credentials, with no fallback to debug signing or unsigned artifacts. Use a platform-independent build interface; local password-manager integration is optional maintainer tooling, not an application or build dependency. Ordinary debug builds must remain usable without production secrets. Contributors must use their own keys, not the official private key.
+- Verify the actual release APK signature, application ID, version and expected certificate fingerprint before distribution. Validate a same-key, increasing-version-code update on devices and record the exact released artifact and source revision. Key inspection alone is not release acceptance.
+
 ## Release licensing
 
 - Before every public source or binary release, follow

@@ -45,6 +45,13 @@ Then open `build/user-guide/index.html` directly in a browser.
 
 ## Documentation scope
 
-At this stage only the end-user guide is being maintained. Developer
-documentation will be added later, when the application architecture and
-dependencies are more stable.
+The end-user guide is the content published by the user-guide MkDocs
+configuration. Developer and release-maintainer documentation is maintained
+separately in this repository:
+
+- [Android build requirements and runtime compatibility](development/android-build-requirements.md)
+- [Android release signing and key custody](development/android-release-signing.md)
+- [Speech model preparation](development/speech-model-preparation.md)
+- [Public release plan](RELEASE_PLAN.md)
+
+The developer documents are not part of the end-user guide.
