@@ -1,16 +1,20 @@
-# Auto Teleprompter — Public Release 1.0 Plan
+# Open Auto Teleprompter — Public Release 1.0 Plan
 
 **Status:** Planning. This document is a working launch plan  
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-30
+**Last reviewed:** 2026-12-01
 
 ## Release strategy (agreed 2026-11-28)
 
 Release 1.0.0 is the stable Android-only public release, introduced through a soft-launch video and supporting posts. Publish the signed, installable APK as a GitHub Release asset alongside source code; 1.0.x maintenance releases may follow. Android is feature complete following #41 (main af3cb1d), with final release gates still to complete, including Samsung release-build qualification, signing/update compatibility, licensing sign-off, release logging/privacy review and Android documentation. No beta designation or initial Google Play commitment.
 
 Release 1.1.0 targets introduction of iOS alongside Android. Physical iPhone qualification (#30), script location (#36) and a separate PiP feasibility experiment (#43) determine the supported iOS feature set. Seek use-case parity without assuming implementation parity or promising PiP. Do not delay Android publication for iOS; defer final iOS documentation until tested. Retain App Store/TestFlight distribution decision. Use the soft launch to invite Android feedback and expressions of interest in iOS. Full development-story video and wider promotion may follow. No publication without explicit maintainer approval.
+
+### Product identity (agreed 2026-12-01)
+
+The public-facing name is **Open Auto Teleprompter**, following the [dated preliminary name-conflict review in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7302580136). No exact matching trade mark was identified in the reported UK IPO, TMview, WIPO and USPTO searches; this is not formal legal clearance. The qualified name distinguishes the project from similar software. Use `com.izoardphoto.openautoteleprompter` for Android, Apple and Linux application identifiers, the Android Java namespace and namespaced platform channels; use `open_auto_teleprompter` for the Dart package and desktop executable identifiers where appropriate. The proposed release asset is `OpenAutoTeleprompter-1.0.0.apk`. Implement and validate naming changes on the #15 branch before production signing. Changing the Android application ID creates a separate installation with separate app-private data and permissions. Preserve historical experiment branches and evidence. Repository renaming is a separate administrative task; existing repository links remain valid until that decision is executed. iOS and desktop remain outside the supported Release 1.0 scope.
 
 ## 1. Purpose and success criteria
 

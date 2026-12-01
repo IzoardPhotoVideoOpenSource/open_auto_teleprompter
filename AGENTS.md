@@ -10,6 +10,14 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Silero VAD is required for speech following and speech-engine preparation. The velocity-controlled follower uses VAD to stop at pauses and to advance through stage directions at confirmed passage boundaries; it must not gate recognizer audio or directly modify the confirmed matcher position.
 - Speech following uses velocity-controlled scrolling. Transport seeks and manual finger-scrolling have distinct interactions but share a word-positioning mechanism that synchronises the matcher and current-word indicator, aligning the selected word with the reading row. See GitHub Issues #7 and #9 for design and field-validation history.
 
+## Permanent project identity
+
+- The public-facing product name is **Open Auto Teleprompter** (including spaces and capitalisation). Use this name in application labels, localised UI, notifications, user documentation and release materials. Generic descriptions such as automatic teleprompter remain appropriate.
+- Use `com.izoardphoto.openautoteleprompter` for the Android application ID and our Java namespace, Apple application bundle identifiers, and Linux application ID. Use matching subordinate identifiers for test bundles and namespaced platform channels. The Dart package name is `open_auto_teleprompter`; desktop executable identifiers use the same underscore-separated form where appropriate.
+- Preserve the permanent application IDs and production signing identity across public updates. Changes require explicit maintainer approval and assessment of installation/update compatibility.
+- Do not rename internal classes or historical evidence solely for branding; preserve accurate historical identifiers in test records and experiment branches. The GitHub repository rename is a separate maintainer-approved administrative operation; do not assume it has happened or change live repository URLs prematurely.
+- See Issue #15 for the naming decision and dated preliminary name-conflict review. Platform identifiers alone do not establish platform support or authorise publication.
+
 ## Source of truth and scope
 
 1. Inspect the actual source files, tests, package configuration and relevant documentation before editing.
