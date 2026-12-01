@@ -19,7 +19,8 @@ The locked `permission_handler_android` 14.1.1 requires compile SDK 37 or
 later. The app uses `maxOf(flutter.compileSdkVersion, 37)` so that the
 dependency requirement is met without preventing a newer Flutter default.
 Minimum and target SDK remain supplied by Flutter; the successful Issue #46
-debug build's merged manifest confirms 24 and 36 respectively.
+debug build's merged manifest and both Issue #15 production APKs confirm
+24 and 36 respectively.
 
 Install Android SDK Platform 37 (or the higher platform selected by the
 current configuration) using Android Studio's SDK Manager. Use the project's
@@ -39,7 +40,8 @@ of the APK. End users do not need Flutter, Android Studio or an Android SDK.
 Ordinary debug builds do not require the official signing key. The Gradle
 release build type now uses a dedicated PKCS12 signing configuration with
 explicit environment inputs and release-only validation. Local signing validation passed;
-versioned device installation/update qualification remains outstanding. See
+versioned device installation/update qualification passed on both reference
+devices. See [qualification evidence](android-release-qualification.md) and
 [Android release signing and key custody](android-release-signing.md) for
 the build interface, signing policy and verification steps.
 
@@ -51,11 +53,12 @@ the build interface, signing policy and verification steps.
   is excluded on low-RAM devices by the current capability policy.
 - Explicit notification runtime consent applies on Android 13 (API 33) or
   later. On earlier versions there is no equivalent runtime permission dialog.
-- The reference device with established field-test evidence is the Oppo
-  Find X9 Pro (CPH2791), Android 17. The final Release 1 supported/tested
-  device and OS matrix remains subject to Issue #15, including the planned
-  Samsung release qualification. Do not infer support for all intervening
-  Android versions.
+- Production APKs include arm64-v8a, armeabi-v7a and x86_64 native code.
+  Only ARM64 was device-tested.
+- Reference devices: Oppo Find X9 Pro (CPH2791), Android 17/API 37, and
+  Samsung Galaxy Note 20 Ultra 5G (SM-N986B), Android 13/API 33. Both passed
+  fresh installation and in-place update qualification. Do not infer
+  support for all intervening Android versions or other architectures.
 
 See the [user guide](../user/getting-started.md) for runtime requirements and
 [tested overlay configurations](../user/camera-overlay.md).

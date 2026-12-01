@@ -8,7 +8,7 @@
 
 ## Release strategy (agreed 2026-11-28)
 
-Release 1.0.0 is the stable Android-only public release, introduced through a soft-launch video and supporting posts. Publish the signed, installable APK as a GitHub Release asset alongside source code; 1.0.x maintenance releases may follow. Android is feature complete following #41 (main af3cb1d), with final release gates still to complete, including Samsung release-build qualification, signing/update compatibility, licensing sign-off, release logging/privacy review and Android documentation. No beta designation or initial Google Play commitment.
+Release 1.0.0 is the stable Android-only public release, introduced through a soft-launch video and supporting posts. Publish the signed, installable APK as a GitHub Release asset alongside source code; 1.0.x maintenance releases may follow. Android is feature complete following #41 (main af3cb1d), with final release gates still to complete, including final candidate licensing sign-off, release logging/privacy review and Android documentation. Issue #15 production signing, Samsung/Oppo installation and update qualification passed on 2026-12-01; final publication-artifact checks remain. No beta designation or initial Google Play commitment.
 
 Release 1.1.0 targets introduction of iOS alongside Android. Physical iPhone qualification (#30), script location (#36) and a separate PiP feasibility experiment (#43) determine the supported iOS feature set. Seek use-case parity without assuming implementation parity or promising PiP. Do not delay Android publication for iOS; defer final iOS documentation until tested. Retain App Store/TestFlight distribution decision. Use the soft launch to invite Android feedback and expressions of interest in iOS. Full development-story video and wider promotion may follow. No publication without explicit maintainer approval.
 
@@ -33,8 +33,9 @@ routine development builds, or silently override the committed values.
 Coordinated platform builds from the same candidate revision may share
 the build number. Git commits identify development revisions.
 
-The signing test used `0.1.0+1`. Begin formal Android 1.0.0 qualification
-with `1.0.0+2`, then use `1.0.0+3` or a later candidate for update testing.
+The signing test used `0.1.0+1`. Formal Android 1.0.0 qualification used
+`1.0.0+2` for fresh installation and `1.0.0+3` for update testing;
+both passed on 2026-12-01. See [qualification evidence](development/android-release-qualification.md).
 Promote the exact accepted candidate binary without rebuilding it. The
 public release version remains 1.0.0 regardless of the accepted build number.
 Keep the full version, exact source revision and artifact checksum in
@@ -98,12 +99,12 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/41)
 
-Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to movable eye button and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Final Samsung release qualification remains under #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
+Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to movable eye button and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Samsung production overlay acceptance passed under #15; final exact publication artifact remains subject to #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
 
 
 ### First-launch permission readiness — [#46](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/46)
 
-All applicable Android permissions are mandatory at initial setup, before script selection. Overlay use remains optional, but its permission is required on supported devices. Actual OS grants determine readiness; Settings provides permission review and existing defensive recovery checks are retained. Oppo device acceptance passed, including clean installation, revocation and regrant, temporary microphone access, English/French presentation, overlay and notification appearance/Stop action (#44). The user guide documents Android's special-access settings navigation; demonstrate this in the detailed usage tutorial, rather than requiring additional implementation. Final branch checks, licensing review and merge approval remain outstanding. Operational microphone interruption recovery and alerts remain under #45.
+All applicable Android permissions are mandatory at initial setup, before script selection. Overlay use remains optional, but its permission is required on supported devices. Actual OS grants determine readiness; Settings provides permission review and existing defensive recovery checks are retained. Oppo device acceptance passed, including clean installation, revocation and regrant, temporary microphone access, English/French presentation, overlay and notification appearance/Stop action (#44). The user guide documents Android's special-access settings navigation; demonstrate this in the detailed usage tutorial, rather than requiring additional implementation. Issue #46 is closed; production first-launch acceptance also passed on both reference devices under #15. Operational microphone interruption recovery and alerts were addressed in closed Issue #45.
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
@@ -111,7 +112,7 @@ The project licence is **GPL-3.0-or-later**, with the project copyright notice `
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
-Decide what Release 1.0 promises (Android device/OS coverage; interface and recognition languages; microphone paths; tested versus experimental configurations). Produce a versioned, reproducible GitHub Release with a build users can install without setting up Flutter; establish APK signing/key custody and release tests. Document how required models are obtained, network requirements and first-run setup.
+Production signing, key recovery inspection, versioned candidate archiving, fresh installation and same-key updates are qualified on Oppo Android 17 and Samsung Android 13 (ARM64). Both devices passed 19 fresh-install and 15 update functional checks (68/68 combined); ordinary Android package-installer fresh installation and update passed on Samsung. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started.md). Maintainer documentation approval and issue closure remain; final publication artifact, tagged source and public release require separate #13 approval.
 
 ### README and feature summary — [#16](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/16)
 
@@ -166,10 +167,11 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 
 - [ ] Project licence selected and published; redistribution audit complete.
 - [ ] Third-party notices and model/source rights accounted for.
-- [ ] Supported and untested configurations clearly labelled. Confirm the packaged Android minimum and target SDK, feature-specific runtime restrictions, and actual device/OS evidence; record compile-time SDK prerequisites separately in [Android build requirements](development/android-build-requirements.md). Do not equate installation eligibility or compile SDK with validated runtime support. Finalise the support matrix under #15.
-- [ ] Versioned installable release tested by a non-developer workflow.
-- [ ] Signed package and keys handled appropriately. Production key created and inspected; backup recovery inspection passed. Fail-closed signing and initial production APK signature verification passed; formal candidate metadata, device installation/update qualification and final artifact checks remain open; retain independent backup continuity requirements. See [signing policy](development/android-release-signing.md).
-- [ ] Install/model-download and first-run instructions tested.
+- [ ] Approve the [supported/tested/untested matrix](development/android-release-qualification.md) and recheck claims against the final candidate. SDK and ABI evidence recorded; compile-time prerequisites are separate in [Android build requirements](development/android-build-requirements.md).
+- [x] Versioned production qualification APKs tested by a non-developer install/update workflow on Samsung.
+- [x] Production key creation, backup recovery inspection, fail-closed signing, candidate signature/metadata and device installation/update mechanism qualified. See [signing policy](development/android-release-signing.md).
+- [ ] Confirm key backup continuity and qualify the final exact publication APK, including signature, metadata, checksum, source revision, toolchain, installation/update and relevant regression checks; preserve and publish the exact accepted bytes.
+- [ ] Review [installation/update and first-run instructions](user/getting-started.md) against the tested workflow and final UI. Installation, first-run model acquisition and update tested on Samsung; wording and final guide review remain.
 - [ ] README and verified feature list complete.
 - [ ] Hosted user guide and screenshots complete.
 - [ ] Contributor guidance, privacy statement and repository audit complete.
@@ -196,6 +198,8 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-12-01 | Adopt permanent Android signing key and portable signing interface; preserve official signing identity across updates | Key verified and backup recovery inspection passed; signing mechanism accepted; device qualification pending |
 
 | 2026-12-01 | Adopt a single increasing production candidate build number across releases and platforms; promote exact accepted artifact | Agreed; first formal candidate 1.0.0+2 |
+
+| 2026-12-01 | Complete #15 production fresh-install and update qualification on both reference phones; verify consumer installer on Samsung | 68/68 device functional checks passed; consumer install/update accepted; documentation approval and final publication qualification remain |
 
 ## 9. Working practices
 

@@ -4,7 +4,9 @@
 **Tracker:** [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)  
 **Status:** Permanent production key verified; keystore and credential backup
 recovery inspection passed on 2026-12-01. Gradle signing implementation
-validated and accepted; versioned device installation/update qualification pending.
+validated and accepted; production installation/update qualification passed
+on the two reference devices. See [qualification evidence](android-release-qualification.md).
+Final publication-artifact checks remain under #13.
 
 This policy applies to official Android APKs distributed directly through
 GitHub Releases. It is not a Google Play signing procedure and does not
@@ -93,8 +95,8 @@ algorithm, key length and validity dates matched the original certificate.
 See the [recovery checkpoint in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315461673).
 Temporary copy cleanup was requested. This establishes backup retrieval and
 keystore inspection; a different workstation/account and the specific
-offline backup tier have not been separately tested. Actual signing
-capability remains to be demonstrated by APK qualification.
+offline backup tier have not been separately tested. Subsequent APK
+qualification demonstrated signing with the established production identity.
 
 ## Portable build interface
 
@@ -181,9 +183,10 @@ Allocate a new monotonically increasing build number only for distinct
 formal production candidates, not routine development builds. Never reset
 the build number for a new public version or platform. The initial signing
 test used `0.1.0+1`; the first formal Release 1.0.0 qualification candidate
-will use `1.0.0+2`, followed by `1.0.0+3` or a later increasing build for
-the update qualification. Both candidates remain unpublished until
-explicit approval of a final candidate.
+used `1.0.0+2`, followed by `1.0.0+3` for the update qualification.
+Both candidates passed their planned qualification and remain unpublished.
+See [qualification evidence](android-release-qualification.md). A later
+formal candidate must receive a new build number.
 
 Retain each candidate artifact using the archive procedure below, record its
 full version, exact source commit and SHA-256 file checksum, and verify its

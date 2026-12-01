@@ -51,6 +51,7 @@ separately in this repository:
 
 - [Android build requirements and runtime compatibility](development/android-build-requirements.md)
 - [Android release signing and key custody](development/android-release-signing.md)
+- [Android release qualification and compatibility evidence](development/android-release-qualification.md)
 - [Speech model preparation](development/speech-model-preparation.md)
 - [Public release plan](RELEASE_PLAN.md)
 
