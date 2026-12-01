@@ -2,8 +2,8 @@
 
 **Policy established:** 2026-12-01  
 **Tracker:** [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)  
-**Status:** Permanent production key verified; backup inclusion confirmed by the
-maintainer. Build integration, recovery testing and APK qualification pending.
+**Status:** Permanent production key verified; keystore and credential backup
+recovery inspection passed on 2026-12-01. Build integration and APK qualification pending.
 
 This policy applies to official Android APKs distributed directly through
 GitHub Releases. It is not a Google Play signing procedure and does not
@@ -82,6 +82,19 @@ identity, not that Gradle has signed an APK with it.
   requires an immediate publication hold and maintainer-led incident and
   migration assessment. Do not regenerate or rotate the key casually.
 
+### Recovery evidence (2026-12-01)
+
+The maintainer retrieved the backed-up password and restored the backed-up
+PKCS12 file to a restricted temporary location outside the repository.
+Inspection using the recovered credential succeeded. The alias, private key
+entry type, certificate serial number, SHA-1 and SHA-256 fingerprints,
+algorithm, key length and validity dates matched the original certificate.
+See the [recovery checkpoint in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315461673).
+Temporary copy cleanup was requested. This establishes backup retrieval and
+keystore inspection; a different workstation/account and the specific
+offline backup tier have not been separately tested. Actual signing
+capability remains to be demonstrated by APK qualification.
+
 ## Portable build interface — planned, not yet implemented
 
 The signing mechanism must work on macOS, Linux and Windows without a
@@ -137,7 +150,9 @@ application ID is a separate installation.
 
 Before authorising publication:
 
-- Confirm recoverability of the final key and credential.
+- Confirm recoverability of the final key and credential. Backup recovery
+  inspection passed on 2026-12-01; retain the independent-recovery policy
+  and review backup continuity before publication.
 - Verify debug builds work without production credentials; check that release
   builds fail without valid signing inputs and succeed with the official key.
 - Inspect the actual signed APK using Android SDK Build Tools
