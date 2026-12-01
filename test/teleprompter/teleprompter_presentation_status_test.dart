@@ -1,5 +1,5 @@
-import 'package:auto_teleprompter/l10n/app_localizations.dart';
-import 'package:auto_teleprompter/teleprompter/teleprompter_presentation_status.dart';
+import 'package:open_auto_teleprompter/l10n/app_localizations.dart';
+import 'package:open_auto_teleprompter/teleprompter/teleprompter_presentation_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

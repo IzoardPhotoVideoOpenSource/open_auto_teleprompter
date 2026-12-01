@@ -89,7 +89,7 @@ public class MainActivity extends FlutterActivity {
     public void configureFlutterEngine(@NonNull FlutterEngine engine) {
         super.configureFlutterEngine(engine);
         MethodChannel channel = new MethodChannel(
-            engine.getDartExecutor().getBinaryMessenger(), "auto_teleprompter/overlay");
+            engine.getDartExecutor().getBinaryMessenger(), "com.izoardphoto.openautoteleprompter/overlay");
         overlayEngine = engine;
         overlayChannel = channel;
         // Log actual normal FlutterView bounds when they change, without altering layout.

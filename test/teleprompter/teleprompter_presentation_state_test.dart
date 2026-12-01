@@ -1,4 +1,4 @@
-import 'package:auto_teleprompter/teleprompter/teleprompter_presentation_state.dart';
+import 'package:open_auto_teleprompter/teleprompter/teleprompter_presentation_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

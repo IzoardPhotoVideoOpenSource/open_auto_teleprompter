@@ -1,5 +1,5 @@
-import 'package:auto_teleprompter/models/teleprompter_document.dart';
-import 'package:auto_teleprompter/models/teleprompter_script_selection.dart';
+import 'package:open_auto_teleprompter/models/teleprompter_document.dart';
+import 'package:open_auto_teleprompter/models/teleprompter_script_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

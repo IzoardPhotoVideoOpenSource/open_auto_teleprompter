@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:auto_teleprompter/speech/audio_input.dart';
-import 'package:auto_teleprompter/speech/sherpa_speech_engine.dart';
-import 'package:auto_teleprompter/speech/speech_event.dart';
+import 'package:open_auto_teleprompter/speech/audio_input.dart';
+import 'package:open_auto_teleprompter/speech/sherpa_speech_engine.dart';
+import 'package:open_auto_teleprompter/speech/speech_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';

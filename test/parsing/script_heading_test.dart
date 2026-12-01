@@ -1,5 +1,5 @@
-import 'package:auto_teleprompter/models/script_line.dart';
-import 'package:auto_teleprompter/parsing/script_parser.dart';
+import 'package:open_auto_teleprompter/models/script_line.dart';
+import 'package:open_auto_teleprompter/parsing/script_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // ============================================================================

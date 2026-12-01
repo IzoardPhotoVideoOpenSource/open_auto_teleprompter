@@ -1,4 +1,4 @@
-import 'package:auto_teleprompter/matching/teleprompter_speech_gap_estimator.dart';
+import 'package:open_auto_teleprompter/matching/teleprompter_speech_gap_estimator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

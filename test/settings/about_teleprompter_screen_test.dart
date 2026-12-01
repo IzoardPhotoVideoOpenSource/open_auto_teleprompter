@@ -1,7 +1,7 @@
-import 'package:auto_teleprompter/l10n/app_localizations.dart';
-import 'package:auto_teleprompter/settings/about_teleprompter_screen.dart';
-import 'package:auto_teleprompter/settings/application_settings.dart';
-import 'package:auto_teleprompter/settings/settings_screen.dart';
+import 'package:open_auto_teleprompter/l10n/app_localizations.dart';
+import 'package:open_auto_teleprompter/settings/about_teleprompter_screen.dart';
+import 'package:open_auto_teleprompter/settings/application_settings.dart';
+import 'package:open_auto_teleprompter/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';

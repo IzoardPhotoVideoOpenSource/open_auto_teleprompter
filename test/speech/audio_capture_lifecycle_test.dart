@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:auto_teleprompter/speech/audio_capture_lifecycle.dart';
-import 'package:auto_teleprompter/speech/audio_input.dart';
+import 'package:open_auto_teleprompter/speech/audio_capture_lifecycle.dart';
+import 'package:open_auto_teleprompter/speech/audio_input.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FaultInput implements AudioInput {

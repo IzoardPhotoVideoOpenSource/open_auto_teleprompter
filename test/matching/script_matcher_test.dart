@@ -1,6 +1,6 @@
-import 'package:auto_teleprompter/matching/script_matcher.dart';
-import 'package:auto_teleprompter/models/teleprompter_document.dart';
-import 'package:auto_teleprompter/parsing/script_parser.dart';
+import 'package:open_auto_teleprompter/matching/script_matcher.dart';
+import 'package:open_auto_teleprompter/models/teleprompter_document.dart';
+import 'package:open_auto_teleprompter/parsing/script_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // ============================================================================

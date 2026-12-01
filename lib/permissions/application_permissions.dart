@@ -10,7 +10,7 @@ class ApplicationPermissions {
   static bool get appliesOnCurrentPlatform => Platform.isAndroid;
 
   Future<Map<Permission, PermissionStatus>> read() async {
-    final capabilities = await const MethodChannel('auto_teleprompter/overlay')
+    final capabilities = await const MethodChannel('com.izoardphoto.openautoteleprompter/overlay')
         .invokeMapMethod<String, bool>('capabilities');
 
     // A failed capability query must not silently bypass a required grant.
