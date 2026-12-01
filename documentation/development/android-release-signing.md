@@ -3,8 +3,8 @@
 **Policy established:** 2026-12-01  
 **Tracker:** [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)  
 **Status:** Permanent production key verified; keystore and credential backup
-recovery inspection passed on 2026-12-01. Gradle signing implementation committed;
-local build validation and APK qualification pending.
+recovery inspection passed on 2026-12-01. Gradle signing implementation
+validated and accepted; versioned device installation/update qualification pending.
 
 This policy applies to official Android APKs distributed directly through
 GitHub Releases. It is not a Google Play signing procedure and does not
@@ -127,8 +127,8 @@ a dedicated PKCS12 signing configuration to the release build type and
 removes temporary debug signing. A release-only validation task checks for
 missing inputs, an absolute readable keystore path and an accessible private
 key/certificate before release packaging. Android build tools perform the
-actual signing. Local validation of the task wiring and APK output is still
-required.
+actual signing. Local validation of the task wiring and APK output passed
+on 2026-12-01.
 
 From the project root, ordinary debug builds require no signing inputs:
 
@@ -155,6 +155,18 @@ a valid production-signed build. A failed build can leave an older APK in
 the output directory; never distribute a stale artifact. Verify the actual
 new APK with `apksigner` and the established fingerprint before accepting it.
 
+### Signing validation evidence (2026-12-01)
+
+The four negative release builds (missing credentials, nonexistent path,
+incorrect password and incorrect alias) failed at the intended validation
+task with exit code 1. A valid build using `0.1.0+1` produced a release APK;
+independent apksigner inspection verified a single 4096-bit RSA signer
+using APK Signature Scheme v2 and the expected certificate SHA-256
+fingerprint. The maintainer confirmed analyzer, unit tests and debug build
+without release credentials passed. See [signing validation](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315965586)
+and [regression acceptance](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7316011979).
+These results qualify the signing mechanism, not the final public APK.
+
 ## Version and update policy
 
 Preserve the official Android application ID and signing identity. Each
@@ -163,10 +175,21 @@ Flutter's version name and build number supply Android's version name and
 version code respectively. Record the exact values in qualification and
 publication evidence.
 
-The planned first public release is stable Android 1.0.0. An unpublished
-production-signed qualification build followed by a higher-version-code
-build will establish same-key update behaviour before publication. Exact
-build numbers and version changes are to be confirmed during implementation.
+Follow the project-wide versioning policy in [AGENTS.md](../../AGENTS.md).
+Set the intended public release version at the start of the release cycle.
+Allocate a new monotonically increasing build number only for distinct
+formal production candidates, not routine development builds. Never reset
+the build number for a new public version or platform. The initial signing
+test used `0.1.0+1`; the first formal Release 1.0.0 qualification candidate
+will use `1.0.0+2`, followed by `1.0.0+3` or a later increasing build for
+the update qualification. Both candidates remain unpublished until
+explicit approval of a final candidate.
+
+Retain each candidate artifact separately in private ignored build storage,
+record its full version, exact source commit and SHA-256 file checksum, and
+verify its signature and packaged metadata. Promote the exact accepted APK
+to the public release without rebuilding or changing the embedded version
+or build number. Public tag and asset names omit the build suffix.
 The renamed application's existing debug-signed installation must be removed
 before installing the first production-signed build if its certificate
 differs. Uninstalling removes app-private data and settings; retain any

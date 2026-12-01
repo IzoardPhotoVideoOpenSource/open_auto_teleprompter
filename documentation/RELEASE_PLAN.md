@@ -20,7 +20,27 @@ The public-facing name is **Open Auto Teleprompter**, following the [dated preli
 
 The permanent Android release key has been generated and verified by the maintainer. It uses a dedicated PKCS12 keystore, 4096-bit RSA key and self-signed SHA256withRSA certificate valid from 2026-12-01 to 2076-12-01. The maintainer confirms the final key is included in backups. See [Android release signing and key custody](development/android-release-signing.md) for the public SHA-256 certificate fingerprint, portable signing design and recovery/qualification requirements. On 2026-12-01 the maintainer successfully restored the backed-up keystore and opened it using the recovered backup password; the certificate identity matched. Recovery on a different workstation/account and the specific offline backup tier have not been separately tested.
 
-The production signing configuration now replaces temporary debug signing with explicit PKCS12 credentials and a release-only validation task. Local validation of fail-closed behaviour, debug builds and signed APK output remains outstanding. Preserve the permanent application ID and signing identity, increase the version code for updates, and test a production-signed fresh install followed by a same-key update before publication. Distribute the approved versioned APK with SHA-256 integrity information and corresponding tagged source through GitHub Releases; no automatic publication is authorised.
+The production signing configuration now replaces temporary debug signing with explicit PKCS12 credentials and a release-only validation task. Local validation of fail-closed behaviour, debug builds and signed APK output passed on 2026-12-01; see Issue #15 signing validation and regression acceptance checkpoints. Preserve the permanent application ID and signing identity, increase the version code for updates, and test a production-signed fresh install followed by a same-key update before publication. Distribute the approved versioned APK with SHA-256 integrity information and corresponding tagged source through GitHub Releases; no automatic publication is authorised.
+
+### Project-wide versioning (agreed 2026-12-01)
+
+Use the committed Flutter version `major.minor.patch+build` in
+`pubspec.yaml` as the single source of truth. The public version is set at
+the start of a release cycle; each distinct formal production candidate
+receives a new positive, monotonically increasing project-wide build number.
+Do not reset the number for a new release or platform, increment it for
+routine development builds, or silently override the committed values.
+Coordinated platform builds from the same candidate revision may share
+the build number. Git commits identify development revisions.
+
+The signing test used `0.1.0+1`. Begin formal Android 1.0.0 qualification
+with `1.0.0+2`, then use `1.0.0+3` or a later candidate for update testing.
+Promote the exact accepted candidate binary without rebuilding it. The
+public release version remains 1.0.0 regardless of the accepted build number.
+Keep the full version, exact source revision and artifact checksum in
+technical provenance; omit the build suffix from the public release name,
+tag and APK filename. Publication still requires explicit maintainer approval.
+See [AGENTS.md](../AGENTS.md) for permanent versioning rules.
 
 ## 1. Purpose and success criteria
 
@@ -135,7 +155,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 - [ ] Third-party notices and model/source rights accounted for.
 - [ ] Supported and untested configurations clearly labelled. Confirm the packaged Android minimum and target SDK, feature-specific runtime restrictions, and actual device/OS evidence; record compile-time SDK prerequisites separately in [Android build requirements](development/android-build-requirements.md). Do not equate installation eligibility or compile SDK with validated runtime support. Finalise the support matrix under #15.
 - [ ] Versioned installable release tested by a non-developer workflow.
-- [ ] Signed package and keys handled appropriately. Production key created and inspected; backup recovery inspection passed. Fail-closed signing implementation committed; local validation, APK signature verification and same-key device update qualification remain open; retain independent backup continuity requirements. See [signing policy](development/android-release-signing.md).
+- [ ] Signed package and keys handled appropriately. Production key created and inspected; backup recovery inspection passed. Fail-closed signing and initial production APK signature verification passed; formal candidate metadata, device installation/update qualification and final artifact checks remain open; retain independent backup continuity requirements. See [signing policy](development/android-release-signing.md).
 - [ ] Install/model-download and first-run instructions tested.
 - [ ] README and verified feature list complete.
 - [ ] Hosted user guide and screenshots complete.
@@ -160,7 +180,9 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 
 | 2026-11-28 | Stable Android 1.0.0 via GitHub APK soft launch; iOS targets 1.1.0 with PiP experiment #43; no dependency on iOS for Android publication | Agreed; release preparation pending |
 
-| 2026-12-01 | Adopt permanent Android signing key and portable signing interface; preserve official signing identity across updates | Key verified and backup recovery inspection passed; signing implementation committed; local validation and qualification pending |
+| 2026-12-01 | Adopt permanent Android signing key and portable signing interface; preserve official signing identity across updates | Key verified and backup recovery inspection passed; signing mechanism accepted; device qualification pending |
+
+| 2026-12-01 | Adopt a single increasing production candidate build number across releases and platforms; promote exact accepted artifact | Agreed; first formal candidate 1.0.0+2 |
 
 ## 9. Working practices
 

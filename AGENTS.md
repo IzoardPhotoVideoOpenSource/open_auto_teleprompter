@@ -88,6 +88,15 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - Avoid committing test logs, generated build outputs, secrets, machine-specific paths or unnecessary large binaries.
 - Documentation should distinguish the current implemented behaviour from proposed features. The main README may be incomplete; verify against code and tests.
 
+## Project-wide release versioning
+
+- Maintain one committed version in `pubspec.yaml`, in the form `major.minor.patch+build`. The public version identifies the intended release; the positive integer build number identifies a formal production candidate source revision. The Git commit identifies individual development revisions.
+- Set the intended public version at the start of a release cycle. Allocate a new, strictly increasing project-wide build number for each distinct production candidate, regardless of public version or platform. Never reset the counter, reuse an allocated candidate number for a different source revision, or regress it when switching release branches. Coordinate allocation with the maintainer.
+- Routine debug, profile, experimental and release-mode development builds inherit the version metadata but do not allocate a new build number. Do not automatically increment on every build. Commit version changes deliberately before producing the formal candidate. Coordinated builds for different platforms from the same candidate revision may share its number.
+- Use the committed version for production candidates; do not silently override it with build flags. Verify the packaged version metadata and record the exact source revision, platform/toolchain, signer where applicable and artifact checksum. Retain the candidate artifacts separately so later builds cannot overwrite the accepted binary.
+- Publish the exact accepted candidate binary without rebuilding or renumbering it. Public release names, Git tags (for example `v1.0.0`) and public APK filenames omit the build suffix; technical provenance records the full version including build number. Tag the corresponding source revision only with explicit maintainer approval.
+- A common monotonically increasing build sequence accommodates Android update ordering and future Apple platform builds. It does not imply support for any unqualified platform. See [release plan](documentation/RELEASE_PLAN.md) and [Android signing and qualification](documentation/development/android-release-signing.md).
+
 ## Android production signing
 
 - The permanent Android release signing identity was established on 2026-12-01 under Issue #15. See [Android release signing and key custody](documentation/development/android-release-signing.md) for the public certificate fingerprint, custody policy, build interface and release acceptance gates.

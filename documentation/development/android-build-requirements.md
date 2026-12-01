@@ -38,8 +38,8 @@ of the APK. End users do not need Flutter, Android Studio or an Android SDK.
 
 Ordinary debug builds do not require the official signing key. The Gradle
 release build type now uses a dedicated PKCS12 signing configuration with
-explicit environment inputs and release-only validation. Local build
-validation and APK qualification remain outstanding. See
+explicit environment inputs and release-only validation. Local signing validation passed;
+versioned device installation/update qualification remains outstanding. See
 [Android release signing and key custody](android-release-signing.md) for
 the build interface, signing policy and verification steps.
 
