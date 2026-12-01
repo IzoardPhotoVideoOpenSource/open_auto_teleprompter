@@ -34,7 +34,7 @@ current teleprompter position.
 
 ## Following your speech
 
-Auto Teleprompter does not use a fixed scrolling speed. It compares recognized
+Open Auto Teleprompter does not use a fixed scrolling speed. It compares recognized
 speech with the words in the loaded teleprompter script and advances its current
 position as matches are found.
 
@@ -49,7 +49,7 @@ next spoken passage near the reading row.
 
 You can stop speaking for as long as necessary. Scrolling normally stops
 when speech activity stops. At a stage-direction boundary, it may continue as
-far as the next spoken passage. When you resume, Auto Teleprompter continues
+far as the next spoken passage. When you resume, Open Auto Teleprompter continues
 matching your speech against the script.
 
 ## Repositioning while the teleprompter is running
@@ -61,7 +61,7 @@ As soon as you begin scrolling, speech recognition temporarily stops so that it
 cannot continue advancing the script while you reposition it. You can drag or
 flick through the text normally.
 
-When scrolling comes to rest, Auto Teleprompter selects a spoken word near the
+When scrolling comes to rest, Open Auto Teleprompter selects a spoken word near the
 reading row (30% from the top of the script viewport) and makes that the new current word. The speech matcher is
 moved to the same position, so the visible text and recognition position remain
 synchronized.

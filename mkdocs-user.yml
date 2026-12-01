@@ -1,5 +1,5 @@
-site_name: Auto Teleprompter User Guide
-site_description: User guide for Auto Teleprompter
+site_name: Open Auto Teleprompter User Guide
+site_description: User guide for Open Auto Teleprompter
 docs_dir: documentation/user
 site_dir: build/user-guide
 

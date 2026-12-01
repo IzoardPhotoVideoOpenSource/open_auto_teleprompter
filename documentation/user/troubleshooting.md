@@ -3,7 +3,7 @@
 ## I cannot continue past the permissions screen (Android)
 
 All applicable permissions must be granted. Tap **Allow** for each missing
-permission. For display over other apps, select Auto Teleprompter in the
+permission. For display over other apps, select Open Auto Teleprompter in the
 Android settings that open and enable the permission, then return to the app.
 If a permission dialog is no longer offered, use **Open device settings** to
 restore the grant. Continue becomes available when every required grant is
@@ -60,7 +60,7 @@ the active input.
 While the teleprompter is running, swipe vertically to the correct part of the
 script. Recognition temporarily stops while you scroll.
 
-When scrolling settles, Auto Teleprompter selects a spoken word near the reading row and synchronizes the speech matcher to that position before
+When scrolling settles, Open Auto Teleprompter selects a spoken word near the reading row and synchronizes the speech matcher to that position before
 recognition resumes automatically.
 
 For a large move through the script, flick vertically before resuming reading.
@@ -72,13 +72,13 @@ UTF-8 text.
 
 ## The script picker opens in an unexpected folder on desktop
 
-After a successful script selection, Auto Teleprompter remembers that script's
+After a successful script selection, Open Auto Teleprompter remembers that script's
 directory and uses it as the starting point next time. If no previous directory
 has been stored, the operating system chooses the initial location.
 
 ## Speech recognition is not ready the first time I use it
 
-Auto Teleprompter downloads both the speech-recognition and Silero
+Open Auto Teleprompter downloads both the speech-recognition and Silero
 voice-activity models when they are first needed. An Internet connection is
 required for this initial setup. Once installed and verified, speech following
 runs locally without sending microphone audio to the model download servers.
@@ -141,7 +141,7 @@ normal presentation header on supported devices and becomes usable when
 recognition is ready and the menu is closed. Check that all applicable permissions
 are granted in **Settings → Permissions**. If Android opens its special-access
 settings after a permission has been revoked, allow **Display over other apps**
-for Auto Teleprompter, return to the app and try activation again.
+for Open Auto Teleprompter, return to the app and try activation again.
 If the device does not support the overlay, use conventional presentation.
 
 ## The camera or teleprompter cannot use the microphone

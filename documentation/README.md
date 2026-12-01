@@ -1,4 +1,4 @@
-# Building the Auto Teleprompter User Guide
+# Building the Open Auto Teleprompter User Guide
 
 The user guide is authored in Markdown under `documentation/user/` and uses
 `mkdocs-user.yml`.

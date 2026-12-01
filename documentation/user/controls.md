@@ -34,7 +34,7 @@ Speech recognition temporarily stops as soon as manual scrolling begins, so the
 recognizer cannot continue advancing the script while you move it. You can drag
 or flick through the text normally.
 
-When scrolling settles, Auto Teleprompter selects a spoken word near the reading row
+When scrolling settles, Open Auto Teleprompter selects a spoken word near the reading row
 (30% from the top of the scrolling script viewport) and makes it the new current position. The speech matcher is
 moved to the same word, keeping the visible script and recognition position
 synchronized.

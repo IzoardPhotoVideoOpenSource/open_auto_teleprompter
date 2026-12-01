@@ -1,6 +1,6 @@
 # Preparing scripts
 
-Auto Teleprompter is designed so that scripts can be written in an ordinary
+Open Auto Teleprompter is designed so that scripts can be written in an ordinary
 text editor.
 
 Markdown can enhance a script, but Markdown is **not required**. A normal
@@ -9,7 +9,7 @@ Markdown can enhance a script, but Markdown is **not required**. A normal
 ## Recommended locations for teleprompter script files
 
 Keep your teleprompter scripts together in a dedicated folder, separate from
-temporary downloads. Auto Teleprompter opens Markdown (`.md`) and plain-text
+temporary downloads. Open Auto Teleprompter opens Markdown (`.md`) and plain-text
 (`.txt`) files through the operating system's file picker; it does not require
 a particular folder name or location.
 
@@ -109,7 +109,7 @@ teleprompter:
 ```markdown
 <!-- teleprompter-language: en-GB -->
 
-# Auto Teleprompter Demonstration
+# Open Auto Teleprompter Demonstration
 
 Hello, and welcome to this short demonstration.
 
@@ -133,7 +133,7 @@ Pause before the conclusion.
 
 ## Conclusion
 
-That is the basic idea behind Auto Teleprompter.
+That is the basic idea behind Open Auto Teleprompter.
 ```
 
 ## A useful principle

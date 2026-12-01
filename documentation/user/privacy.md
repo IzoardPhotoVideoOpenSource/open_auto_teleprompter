@@ -69,6 +69,6 @@ before sharing them in a support request or public issue.
 
 ## Other applications
 
-A camera app or external microphone recorder is separate from Auto Teleprompter.
+A camera app or external microphone recorder is separate from Open Auto Teleprompter.
 Its recording, storage, network and privacy behaviour is governed by that
-product. Auto Teleprompter does not control or combine its recordings.
+product. Open Auto Teleprompter does not control or combine its recordings.

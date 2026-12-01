@@ -4,7 +4,7 @@ This section takes you through a first teleprompter session.
 
 ## Before your first session: permissions (Android)
 
-When you first open Auto Teleprompter, the permissions screen explains the
+When you first open Open Auto Teleprompter, the permissions screen explains the
 access the application needs. All applicable permissions must be granted
 before you can continue to the script loading screen.
 
@@ -13,7 +13,7 @@ before you can continue to the script loading screen.
   for future sessions. If you choose **Only this time**, Android may revoke
   the temporary grant when you stop using the app.
 - **Display over other apps:** on supported devices, tap **Allow**. Android
-  opens its special app access settings. Select Auto Teleprompter from the
+  opens its special app access settings. Select Open Auto Teleprompter from the
   application list, enable display over other apps, and return to the app.
   The exact layout and wording of Android settings can vary by device.
 - **Notifications:** where Android requires consent, tap **Allow** and
@@ -30,7 +30,7 @@ Set up and test the application before starting an important recording.
 
 ## 1. Prepare a script
 
-Auto Teleprompter can open Markdown (`.md`) and plain-text (`.txt`) files.
+Open Auto Teleprompter can open Markdown (`.md`) and plain-text (`.txt`) files.
 
 A simple plain-text script is enough to get started:
 
@@ -51,7 +51,7 @@ Choose your teleprompter script from the opening screen. See
 [Recommended locations for teleprompter script files](preparing-scripts.md#recommended-locations-for-teleprompter-script-files)
 for suggested folders on each platform.
 
-On desktop platforms, Auto Teleprompter remembers the directory from which you
+On desktop platforms, Open Auto Teleprompter remembers the directory from which you
 last successfully selected a script, so choosing another script should return
 you to the same location.
 
@@ -77,7 +77,7 @@ is on by default.
 
 ## Microphones on Android
 
-Auto Teleprompter uses the phone's microphone by default and can select
+Open Auto Teleprompter uses the phone's microphone by default and can select
 certain connected external microphones. These configurations were successfully
 field-tested on an **Oppo Find X9 Pro (CPH2791), Android 17**, for Release 1:
 
@@ -129,7 +129,7 @@ While the teleprompter is running, swipe vertically on the script if you need to
 move to a different position. Speech recognition temporarily stops while you
 scroll.
 
-When scrolling settles, Auto Teleprompter selects a spoken word near the reading row (30% from the top of the script viewport), makes that the new speech-following position, and resumes
+When scrolling settles, Open Auto Teleprompter selects a spoken word near the reading row (30% from the top of the script viewport), makes that the new speech-following position, and resumes
 recognition automatically.
 
 For a larger move, swipe or flick through the running script before continuing.

@@ -1,6 +1,6 @@
-# Auto Teleprompter
+# Open Auto Teleprompter
 
-Auto Teleprompter is a speech-following teleprompter.
+Open Auto Teleprompter is a speech-following teleprompter.
 
 Instead of moving the script at a fixed speed, it listens to the words you
 speak and follows your position in the script. This lets you speak naturally,

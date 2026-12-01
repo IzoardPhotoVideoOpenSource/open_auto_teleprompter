@@ -18,7 +18,7 @@ The public-facing name is **Open Auto Teleprompter**, following the [dated preli
 
 ## 1. Purpose and success criteria
 
-Make Auto Teleprompter available as a credible, usable, discoverable open-source project. Serve two overlapping audiences:
+Make Open Auto Teleprompter available as a credible, usable, discoverable open-source project. Serve two overlapping audiences:
 
 1. **Presenters, videographers and other users:** understand the benefit, install the software, set it up, use it confidently, and report problems.
 2. **Flutter/Dart and speech-technology developers:** understand the architecture, reproduce a build, assess dependencies, contribute and learn from the project's engineering decisions.

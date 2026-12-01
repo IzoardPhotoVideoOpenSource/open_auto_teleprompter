@@ -1,10 +1,10 @@
 # Recording with a phone camera (Android)
 
-The optional transparent overlay lets you use Auto Teleprompter above a separate
+The optional transparent overlay lets you use Open Auto Teleprompter above a separate
 camera application, including when presenting to the phone's front-facing
 camera. You can see the camera preview through the script background while
 speech following continues. The camera application retains its own recording
-and camera settings; Auto Teleprompter does not record video.
+and camera settings; Open Auto Teleprompter does not record video.
 
 ## Compatibility and preparation
 
@@ -23,7 +23,7 @@ additional device restrictions apply (the current app excludes low-RAM devices).
 version or device.
 
 **The camera app must disable audio capture and actually release the microphone.**
-Auto Teleprompter needs microphone input for speech following. Muting recorded
+Open Auto Teleprompter needs microphone input for speech following. Muting recorded
 audio is not necessarily the same as releasing the microphone. Check with a
 short test recording before relying on a particular camera configuration.
 
@@ -31,7 +31,7 @@ short test recording before relying on a particular camera configuration.
 
 1. Open the camera app, disable audio capture, and choose the desired camera
    and recording settings.
-2. Return to Auto Teleprompter, choose a script and wait for recognition to
+2. Return to Open Auto Teleprompter, choose a script and wait for recognition to
    become ready. Dismiss the hamburger menu if it is open.
 3. Tap the **Start transparent overlay** icon (open-in-new symbol at the upper
    right of the stationary header).
@@ -81,7 +81,7 @@ The preference is remembered; normal presentation stays opaque.
 - Tap **Return to normal presentation** (full-screen icon) in the overlay header
   to close the overlay and return to the conventional app. The Android
   foreground-service notification also provides a **Stop overlay** action.
-- Returning directly to Auto Teleprompter also closes the overlay. Locking the
+- Returning directly to Open Auto Teleprompter also closes the overlay. Locking the
   screen or revoking overlay permission ends the overlay session.
 
 Use a short rehearsal to ensure the camera does not appear to record the
@@ -109,7 +109,7 @@ Display-over-other-apps permission is mandatory during initial setup on devices
 that support the overlay, even if you intend to use conventional presentation.
 Notification permission is also required where Android requests it. Complete
 [permission setup](getting-started.md#before-your-first-session-permissions-android)
-before preparing a recording. The ongoing Auto Teleprompter notification provides
+before preparing a recording. The ongoing Open Auto Teleprompter notification provides
 a Stop action; Android may also show its own overlay notification.
 You can revoke permissions at any time in Android settings. Revoking overlay
 permission ends the overlay session. See [Privacy and permissions](privacy.md)

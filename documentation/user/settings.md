@@ -14,7 +14,7 @@ The application interface can use:
 - **English**;
 - **Français**.
 
-With **System default**, Auto Teleprompter follows the operating-system language
+With **System default**, Open Auto Teleprompter follows the operating-system language
 when that language is supported by the application.
 
 Changing the application language changes menus, labels and other interface
@@ -75,14 +75,14 @@ notification and Internet access, showing runtime permissions only where they
 apply to your device.
 
 Use **Allow** to restore a missing permission, or **Open device settings** to
-review grants directly in Android. Return to Auto Teleprompter after making
+review grants directly in Android. Return to Open Auto Teleprompter after making
 changes. Android may restart the application when you revoke a permission;
 if a required grant is missing on launch, complete permission setup before
 continuing. See [Getting started](getting-started.md#before-your-first-session-permissions-android).
 
 ## About and licences
 
-Open **Settings → About Auto Teleprompter** for the application's copyright
+Open **Settings → About Open Auto Teleprompter** for the application's copyright
 and GPL-3.0-or-later licensing information. The About screen provides:
 
 - **Open-source licences:** Flutter's built-in list of package licences.
