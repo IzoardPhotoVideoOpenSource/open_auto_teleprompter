@@ -1,6 +1,81 @@
 # Getting started
 
-This section takes you through a first teleprompter session.
+This section takes you through installation and a first teleprompter session.
+
+## Android availability and compatibility
+
+Release 1.0 is for Android only. iOS is a target for Release 1.1, subject to
+device testing; desktop platforms are not supported in Release 1.0.
+
+| Requirement or configuration | Release 1.0 |
+| --- | --- |
+| Android installation requirement | Android 7.0 (API 24) or later; older versions cannot install the APK. |
+| Tested phones | Oppo Find X9 Pro (CPH2791), Android 17; Samsung Galaxy Note 20 Ultra 5G (SM-N986B), Android 13. Both are ARM64 devices. |
+| APK processor architectures | ARM64 (arm64-v8a), ARMv7 (armeabi-v7a) and x86-64 (x86_64) are included. Only ARM64 has been device-tested. |
+| Transparent camera overlay | Android 11 (API 30) or later, excluding low-RAM devices; tested on the two phones above. See [camera overlay](camera-overlay.md). |
+| Interface | English and French. |
+| Speech following | English (en-GB) and French (fr-FR), with separate model downloads. |
+
+The Android version and processor requirements describe installation
+eligibility, not a guarantee that every eligible device works. Other
+Android versions, devices and processor architectures remain untested.
+Camera and microphone compatibility also depend on the configuration;
+see the specific [microphone tests](#microphones-on-android).
+
+## Install Open Auto Teleprompter
+
+Release 1.0 is distributed as a signed Android APK through the project's
+[GitHub Releases](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases).
+Once the release is published, choose the official release and download
+`OpenAutoTeleprompter-1.0.0.apk` from its **Assets** section. Do not download
+the source-code ZIP or tar archive to install the app. You do not need
+Flutter, Android Studio, ADB or a computer.
+
+1. Download the APK on your Android phone, or transfer the downloaded file
+   to your phone's Downloads folder.
+2. Open the APK from your browser's downloads or your phone's file manager
+   (for example, My Files on Samsung).
+3. Android may warn you about installing apps from outside its usual app
+   store. Confirm you obtained the APK from the official GitHub release
+   before proceeding. If Android asks you to allow installation from this
+   source, open the offered settings and grant **Install unknown apps**
+   access to the browser or file manager you are using. Return to the
+   installer.
+4. Review the installation prompt and select **Install**. Open the app when
+   installation finishes and complete the permission setup below.
+5. If you enabled installation from an unknown source, you can turn that
+   permission off again in Android settings. It is not needed for normal
+   operation of Open Auto Teleprompter.
+
+Android's wording and security prompts vary by device. If your device or
+organisation prohibits installation from outside its approved store, do not
+circumvent that restriction. Download only from the official release;
+SHA-256 file integrity information will accompany the release.
+
+## Update an existing installation
+
+1. Finish your recording and stop the teleprompter, including any active
+   overlay.
+2. Download the newer official APK from GitHub Releases and open it as above.
+   Grant installation access to that source if Android requests it.
+3. Android should recognise the installed app and offer to update it.
+   Confirm the update; **do not uninstall the existing app first**.
+4. Open Open Auto Teleprompter and check that your settings and previously
+   downloaded speech models are still available. Test speech following
+   before an important recording.
+
+Updates signed with the same official key and carrying a higher internal
+version code preserve app data in the tested update process. Android may
+require permissions again if they were revoked or have expired. A future
+release may require a new or changed speech model. If Android refuses to
+update, check that the APK is the newer official release. A differently
+signed development or third-party build cannot normally be updated by the
+official APK. Uninstalling removes application-private settings and models;
+do not use uninstall/reinstall as the routine update procedure.
+
+The normal Android package installer was tested on the Samsung for both
+fresh installation and updating. The Oppo and Samsung were also tested
+with production-signed APK installation and update using development tools.
 
 ## Before your first session: permissions (Android)
 
@@ -51,10 +126,6 @@ Choose your teleprompter script from the opening screen. See
 [Recommended locations for teleprompter script files](preparing-scripts.md#recommended-locations-for-teleprompter-script-files)
 for suggested folders on each platform.
 
-On desktop platforms, Open Auto Teleprompter remembers the directory from which you
-last successfully selected a script, so choosing another script should return
-you to the same location.
-
 The hamburger menu also offers **Load script**, **Display** and **Settings**
 before a script is selected. Display preferences can be configured in advance.
 
@@ -64,6 +135,12 @@ before a script is selected. Display preferences can be configured in advance.
 
 After choosing a script, the teleprompter opens automatically. Wait for any
 required model downloads and preparation. Recognition starts when ready.
+An Internet connection and sufficient free storage are needed for the first
+use of each language. The approved English model download is about 44 MB;
+the French model download is about 129 MB (decimal MB, excluding the APK
+and other application storage). Once the required models are installed,
+speech following works locally without an Internet connection. Prepare
+both languages before going offline if you intend to use both.
 
 Tap the hamburger icon and choose **Display**. You can adjust the display to suit your camera position and
 reading distance. Useful first adjustments are text size, spoken-text width and

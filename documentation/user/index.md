@@ -20,13 +20,16 @@ speech model has been installed.
 
 ## Quick start
 
-1. Choose a `.md` or `.txt` teleprompter script from the opening screen.
-2. Allow microphone access and any required model downloads.
+1. [Install the official Android APK](getting-started.md#install-open-auto-teleprompter) and complete the first-launch permission setup.
+2. Choose a `.md` or `.txt` teleprompter script and allow any required model downloads.
 3. When recognition is ready, speak the script naturally.
 4. Tap the hamburger icon to pause and open the menu; choose Display to adjust preferences.
 5. Dismiss the menu to resume, or swipe the running script to reposition.
 
-See [Getting started](getting-started.md) for a complete first run.
+See [Getting started](getting-started.md) for a complete first run,
+[Android compatibility](getting-started.md#android-availability-and-compatibility)
+and [updates](getting-started.md#update-an-existing-installation). Release 1.0
+is Android-only; iOS and desktop are not supported in this release.
 
 ## How the display works
 
