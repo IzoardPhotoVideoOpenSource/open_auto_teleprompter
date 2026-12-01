@@ -42,6 +42,15 @@ technical provenance; omit the build suffix from the public release name,
 tag and APK filename. Publication still requires explicit maintainer approval.
 See [AGENTS.md](../AGENTS.md) for permanent versioning rules.
 
+For concurrent maintenance and feature releases, reserve candidate build
+numbers in the shared release tracker rather than incrementing a branch-local
+value blindly. Branch emergency fixes from the affected published tag, use
+the next globally unused build number and forward-port the fix to active
+development. Requalify any superseded candidate with a fresh higher build
+number before publication. For example, an internal 1.1.0+42 candidate can
+be followed by an emergency 1.0.1+43 release and then 1.1.0+44. This does
+not authorise a release or change the supported platform scope.
+
 ## 1. Purpose and success criteria
 
 Make Open Auto Teleprompter available as a credible, usable, discoverable open-source project. Serve two overlapping audiences:
