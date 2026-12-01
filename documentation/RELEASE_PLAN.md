@@ -39,7 +39,11 @@ Promote the exact accepted candidate binary without rebuilding it. The
 public release version remains 1.0.0 regardless of the accepted build number.
 Keep the full version, exact source revision and artifact checksum in
 technical provenance; omit the build suffix from the public release name,
-tag and APK filename. Publication still requires explicit maintainer approval.
+tag and APK filename. Retain verified candidates privately under
+`DevelopmentResources/ReleaseCandidates/<full-version>/`, already excluded
+by Git, with the original build's source revision, Flutter version and
+verified artifact checksum. Use the [candidate archive procedure](development/android-release-signing.md#retaining-production-candidates)
+for device qualification and final publication; back up accepted artifacts. Publication still requires explicit maintainer approval.
 See [AGENTS.md](../AGENTS.md) for permanent versioning rules.
 
 For concurrent maintenance and feature releases, reserve candidate build

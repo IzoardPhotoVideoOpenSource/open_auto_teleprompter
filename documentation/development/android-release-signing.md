@@ -185,9 +185,9 @@ will use `1.0.0+2`, followed by `1.0.0+3` or a later increasing build for
 the update qualification. Both candidates remain unpublished until
 explicit approval of a final candidate.
 
-Retain each candidate artifact separately in private ignored build storage,
-record its full version, exact source commit and SHA-256 file checksum, and
-verify its signature and packaged metadata. Promote the exact accepted APK
+Retain each candidate artifact using the archive procedure below, record its
+full version, exact source commit and SHA-256 file checksum, and verify its
+signature and packaged metadata. Promote the exact accepted APK
 to the public release without rebuilding or changing the embedded version
 or build number. Public tag and asset names omit the build suffix.
 The renamed application's existing debug-signed installation must be removed
@@ -195,6 +195,66 @@ before installing the first production-signed build if its certificate
 differs. Uninstalling removes app-private data and settings; retain any
 needed user data before doing so. The earlier application with the old
 application ID is a separate installation.
+
+## Retaining production candidates
+
+Keep verified production candidates under
+`DevelopmentResources/ReleaseCandidates/<full-version>/` at the repository
+root. The existing root `.gitignore` entry `/DevelopmentResources/` covers
+the entire archive; no additional ignore rule is needed. This archive is
+separate from transient Flutter `build/` output and ignored `BuildLogs/`
+diagnostic files. Git does not back up ignored files: retain and back up
+the archive privately, particularly the accepted publication artifact.
+Never include signing secrets or keystores in the archive.
+
+For Android, use the full version including the build number in the
+internal filename. For example:
+
+```text
+DevelopmentResources/
+  ReleaseCandidates/
+    1.0.0+2/
+      OpenAutoTeleprompter-1.0.0+2.apk
+      SHA256SUMS
+      SOURCE_COMMIT.txt
+      FLUTTER_VERSION.txt
+```
+
+Record the exact clean source commit and Flutter/toolchain information at
+build time. After successful packaging, inspect the APK signature and
+metadata and calculate its SHA-256 file checksum. Record this evidence in
+the release tracker together with the platform, build log reference, signer
+fingerprint and qualification status. Archive before any further build.
+Do not substitute the current branch HEAD for the build's source revision
+if documentation or other commits have been added since the build.
+
+Archive procedure (from the repository root; adapt shell commands to the
+maintainer's platform):
+
+1. Confirm that the candidate archive path is Git-ignored using
+   `git check-ignore`. Create a new version directory; stop if it already
+   exists. Never overwrite a retained candidate.
+2. Copy the exact verified APK from
+   `build/app/outputs/flutter-apk/app-release.apk` using the internal
+   versioned filename. Compute its SHA-256 checksum and compare it against
+   the previously recorded checksum of the verified build, not just a new
+   checksum generated from the copy.
+3. Store the verified checksum and relative APK filename in `SHA256SUMS`,
+   the original full Git commit in `SOURCE_COMMIT.txt` and Flutter version
+   information captured for the build in `FLUTTER_VERSION.txt`. Check the
+   archived checksum (for example, `shasum -a 256 -c SHA256SUMS` from
+   the candidate directory on macOS). If archiving fails, inspect the partial
+   directory before retrying; do not overwrite existing evidence.
+4. Use the retained APK for device qualification. Before publication,
+   recheck the archived checksum, signature and corresponding source
+   revision. Copy the exact accepted bytes to the public filename without
+   the build suffix; generate a checksum manifest with the public filename
+   and verify that the digest is unchanged. Do not rebuild or re-sign.
+
+For future coordinated releases, retain distinct platform-specific artifacts
+and their checksums in the candidate directory without overwriting existing
+files; extend the procedure as those platforms are qualified. No platform
+support or publication is authorised by this archive convention.
 
 ## Release acceptance and publication
 
