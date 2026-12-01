@@ -130,7 +130,7 @@ void main() {
     await tester.tap(find.byKey(const Key('settings-about')));
     await tester.pumpAndSettle();
 
-    expect(find.text('À propos du téléprompteur automatique'), findsOneWidget);
+    expect(find.text('À propos d’Open Auto Teleprompter'), findsOneWidget);
     expect(find.text('Licences open source'), findsOneWidget);
     expect(find.text('Remerciements aux projets tiers'), findsOneWidget);
   });

@@ -1,6 +1,6 @@
 # Third-party licences and acknowledgements
 
-Auto Teleprompter is Copyright (C) 2026 Rhys Lewis and is licensed under
+Open Auto Teleprompter is Copyright (C) 2026 Rhys Lewis and is licensed under
 [GPL-3.0-or-later](LICENSE). Third-party components retain their own copyright
 and licence terms; this document does not relicense them.
 
@@ -73,7 +73,7 @@ SOFTWARE.
 ## Silero VAD (MIT)
 
 [Silero VAD](https://github.com/snakers4/silero-vad) provides the voice activity
-detection model downloaded by Auto Teleprompter. The upstream project's
+detection model downloaded by Open Auto Teleprompter. The upstream project's
 licence and its model-weight licensing clarification identify MIT.
 
 MIT License

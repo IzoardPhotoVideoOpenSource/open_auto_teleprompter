@@ -1,6 +1,6 @@
 # Android build requirements and runtime compatibility
 
-This document distinguishes the Android SDK needed to build Auto Teleprompter
+This document distinguishes the Android SDK needed to build Open Auto Teleprompter
 from the Android versions on which the packaged application can be installed,
 the requirements of individual features and actual device validation.
 
