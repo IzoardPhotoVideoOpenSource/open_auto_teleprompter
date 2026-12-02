@@ -1,0 +1,6 @@
+/* Inline application controls should align with the surrounding text. */
+.md-typeset img.app-icon {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+}

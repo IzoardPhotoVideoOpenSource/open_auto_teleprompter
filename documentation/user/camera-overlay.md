@@ -16,7 +16,7 @@ See [Record audio separately](#record-audio-separately) for a convenient way to 
 
 1. Open the camera app, disable audio capture and choose your camera and recording settings.
 2. Return to Open Auto Teleprompter, open your script and allow speech recognition to become ready.
-3. Close the menu and tap ![Start transparent overlay](images/icons/open-in-new.svg){ width="24" } **Start transparent overlay** in the upper-right header.
+3. Close the menu and tap ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } **Start transparent overlay** in the upper-right header.
 4. The script appears above the camera app. Adjust your framing using the preview visible through the background and begin reading when ready.
 
 The overlay covers the screen and receives your touch gestures. Use the hide control to interact directly with the camera app.
@@ -29,7 +29,7 @@ During rotation the overlay briefly fades while the layout adjusts. Recognition 
 
 ## Adjust the display
 
-Tap the menu icon ![Menu](images/icons/menu.svg){ width="24" } and choose **Display settings**. Adjust font size and text width for comfortable reading. The **Overlay background opacity** slider helps you balance the script and the camera preview.
+Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } and choose **Display settings**. Adjust font size and text width for comfortable reading. The **Overlay background opacity** slider helps you balance the script and the camera preview.
 
 See [Controls](controls.md#background-opacity-android-overlay-only) for the opacity settings. Dismiss the menu when ready to continue.
 
@@ -37,7 +37,7 @@ See [Controls](controls.md#background-opacity-android-overlay-only) for the opac
 
 You can temporarily hide the script to adjust camera settings or start and stop a recording.
 
-1. Tap ![Hide teleprompter](images/icons/visibility-off.svg){ width="24" } **Hide teleprompter** in the upper-right header. The script is replaced by a small floating restore button. Speech recognition and microphone capture stop.
+1. Tap ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } **Hide teleprompter** in the upper-right header. The script is replaced by a small floating restore button. Speech recognition and microphone capture stop.
 2. Use the camera controls.
 3. Tap the floating button to restore the script at its previous position. Speech following resumes unless you left it paused.
 
@@ -45,7 +45,7 @@ If the floating button covers a camera control, press and hold it, then drag it 
 
 ### Finish the overlay session
 
-Tap ![Return to normal presentation](images/icons/fullscreen.svg){ width="24" } **Return to normal presentation** in the overlay header to return to the conventional teleprompter. You can also use **Stop overlay** in the Android notification. Returning directly to Open Auto Teleprompter, locking the screen or revoking overlay permission ends the overlay session.
+Tap ![Return to normal presentation](images/icons/fullscreen.svg){ .app-icon width="24" } **Return to normal presentation** in the overlay header to return to the conventional teleprompter. You can also use **Stop overlay** in the Android notification. Returning directly to Open Auto Teleprompter, locking the screen or revoking overlay permission ends the overlay session.
 
 ## Record audio separately
 
