@@ -419,8 +419,7 @@ public class OverlayService extends Service {
             background.setCornerRadius(dp(12));
             restoreButton.setBackground(new RippleDrawable(
                 ColorStateList.valueOf(0x40ffffff), background, null));
-            int iconInset = dp(4);
-            restoreButton.setPadding(iconInset, iconInset, iconInset, iconInset);
+            restoreButton.setPadding(0, 0, 0, 0);
             restoreButton.setContentDescription(label(R.string.overlay_restore_description));
             restoreButton.setEnabled(false);
             restoreButton.setImageAlpha(153);
