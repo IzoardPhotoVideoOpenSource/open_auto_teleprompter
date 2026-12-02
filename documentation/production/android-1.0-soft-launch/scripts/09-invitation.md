@@ -6,7 +6,7 @@ If you're an Android user who makes videos, I'd be interested to hear how you ge
 
 I'm particularly interested in how it works with your own cameras, phones, microphones and the sorts of scripts you actually use. If something doesn't work as you expect, that is useful feedback too.
 
-And if you're using an iPhone or an iPad, I haven't forgotten about you. I'm planning to bring Auto Teleprompter to iOS in a subsequent release. There is still some work and testing to do, so I'm not going to promise a date or exactly which features will be available yet.
+And if you're using an iPhone or an iPad, I haven't forgotten about you. I'm planning to bring Open Auto Teleprompter to iOS in a subsequent release. There is still some work and testing to do, so I'm not going to promise a date or exactly which features will be available yet.
 
 But do let me know if it's something you'd be interested in.
 

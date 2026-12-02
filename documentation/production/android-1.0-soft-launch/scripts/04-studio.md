@@ -12,6 +12,6 @@ I particularly like keeping the text reasonably narrow. It reduces the amount my
 
 For the sound I'm using my RØDE Wireless PRO system.
 
-Auto Teleprompter needs to hear me, but that doesn't mean it has to record the soundtrack to the video. Those are two separate jobs. In a setup like this, the phone can listen to me while I record the sound in the normal way.
+Open Auto Teleprompter needs to hear me, but that doesn't mean it has to record the soundtrack to the video. Those are two separate jobs. In a setup like this, the phone can listen to me while I record the sound in the normal way.
 
 That's a fairly familiar studio arrangement. But I don't always want to take all of this equipment with me.

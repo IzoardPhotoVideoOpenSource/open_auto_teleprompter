@@ -2,7 +2,7 @@
 
 # Getting started
 
-You don't need to learn a new way of writing scripts to use Auto Teleprompter.
+You don't need to learn a new way of writing scripts to use Open Auto Teleprompter.
 
 A plain text file is perfectly adequate. If you like working in Markdown, as I do, you can also use headings to organise your script and include stage directions that you don't want to read aloud.
 

@@ -10,4 +10,4 @@ With a teleprompter that scrolls at a predetermined speed, it's very easy to fin
 
 What I wanted was something that worked the other way round. I wanted to speak at whatever pace felt appropriate, and have the teleprompter follow me.
 
-So I created Auto Teleprompter. And that's what I've been using to present this video.
+So I created Open Auto Teleprompter. And that's what I've been using to present this video.

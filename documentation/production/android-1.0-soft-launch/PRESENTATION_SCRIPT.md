@@ -1,6 +1,6 @@
 # Presentation script — first draft
 
-Status: editorial draft for review, not approved for filming or publication. Each sequence is an independent UTF-8 Markdown teleprompter script with en-GB language metadata, headings and non-spoken stage blocks. Load the individual files, not this index. Numbering is the editorial running order, not the shooting order. No fixed duration. Keep detailed camera directions in the future shooting plan.
+Status: editorial draft for review, available for studio rehearsal; not approved for principal photography or publication. Each sequence is an independent UTF-8 Markdown teleprompter script with en-GB language metadata, headings and non-spoken stage blocks. Load the individual files, not this index. Numbering is the editorial running order, not the shooting order. No fixed duration. Keep detailed camera directions in the future shooting plan.
 
 | Sequence | File | Configuration |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ When I'm away from the studio, I often prefer a much smaller camera.
 
 Here I'm using my DJI Osmo Pocket camera, and my Android phone is positioned close to it, where I can read the script without looking too far away from the lens.
 
-The phone is also showing me a live view from the camera. Rather than having to choose between looking at that picture and reading the script, I can put Auto Teleprompter over the top of the preview.
+The phone is also showing me a live view from the camera. Rather than having to choose between looking at that picture and reading the script, I can put Open Auto Teleprompter over the top of the preview.
 
 I can see how I'm framed and still read the words as I present.
 

@@ -4,7 +4,7 @@
 
 Let me show you what is actually happening on the screen.
 
-Auto Teleprompter listens to what I'm saying and follows my progress through the script. The little underline shows where it thinks I am, and the text moves to keep the next words comfortably in view.
+Open Auto Teleprompter listens to what I'm saying and follows my progress through the script. The little underline shows where it thinks I am, and the text moves to keep the next words comfortably in view.
 
 I can take my time with a sentence like this, giving each idea a little space.
 
