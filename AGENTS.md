@@ -40,6 +40,19 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - The assistant's remote GitHub editing environment may lack Dart and Flutter. **Do not claim formatting, static checks or tests succeeded unless they actually ran.** The maintainer reports the results; the assistant corrects errors on the feature branch, or the maintainer may make simple fixes locally.
 - Do not overwrite unrelated changes, mistake a clean remote branch for the maintainer's unpushed edits, or commit ignored locally prepared models and logs.
 
+## Documentation conventions
+
+- Write for the intended reader: users learning to operate the application, developers understanding or maintaining it, and contributors reproducing technical work.
+- Explain the purpose of a feature, procedure or test before describing its implementation or results. Use natural technical prose, descriptive headings and tables where they make comparisons easier. Prefer readable paragraphs to compressed lists of clauses.
+- Describe what the application does and the conditions it needs to work. Include exclusions, cautions and limitations when they help the reader make a decision or avoid a problem; avoid repeated defensive qualifications.
+- Keep release-specific documents focused on the named release. Put roadmap decisions in the relevant planning issue. In compatibility documentation, distinguish general expectations and requirements from actual tested configurations, stating the distinction once and letting the results speak for themselves.
+- Keep permanent technical information in its authoritative document. Link to it from release-specific records and repeat only the information needed to understand those records.
+- Qualification documents explain the purpose, method, configurations and results of testing, with artifact identifiers and meaningful evidence where relevant. Detailed build diagnostics, experimental history, implementation discussions, outstanding tasks and approval checklists belong in the relevant GitHub issues. Record important practical limitations of a test without narrating the assistant/maintainer collaboration.
+- Use GitHub issues as the source of truth for issue status and acceptance tasks. Keep durable procedures (including signing, recovery, licensing and release procedures) in the appropriate technical documentation; link to them rather than maintaining parallel task checklists.
+- Use repository-relative Markdown links for local documents and files, and absolute URLs for GitHub issues, external resources and published downloads. Prefer standard Markdown that reads well in VS Code, GitHub and, for the user guide, MkDocs. Use headings or separate paragraphs instead of relying on invisible trailing spaces for line breaks; preserve intentional Markdown syntax.
+- Review documentation against the current code and test evidence. Check changed links and preview rendered documents where possible. Build the user guide with its existing MkDocs configuration when changing its content.
+- Use [Android release qualification and compatibility](documentation/development/android-release-qualification.md) as a reference example of the agreed explanatory style. Apply these conventions progressively when working on relevant documentation, not as an unrelated repository-wide rewrite.
+
 ## Code and architecture conventions
 
 - Use idiomatic Dart and the existing repository patterns. Avoid introducing a framework or abstraction without a concrete need.
