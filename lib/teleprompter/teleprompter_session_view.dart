@@ -149,7 +149,9 @@ class _TeleprompterSessionViewState extends State<TeleprompterSessionView> {
   int _activityVisibilityRevision = 0;
 
   // Optional Android overlay rendering surface for this session.
-  static const _overlayChannel = MethodChannel('com.izoardphoto.openautoteleprompter/overlay');
+  static const _overlayChannel = MethodChannel(
+    'com.izoardphoto.openautoteleprompter/overlay',
+  );
   // A replacement session may mount before the previous session is disposed.
   // Only the session that installed the current handler may remove it.
   static Object _overlayHandlerOwner = Object();

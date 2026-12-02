@@ -184,7 +184,10 @@ void main() {
       });
       await tester.pumpWidget(app(permissions, locale: const Locale('fr')));
       await tester.pumpAndSettle();
-      expect(find.text('Autorisations d’Open Auto Teleprompter'), findsOneWidget);
+      expect(
+        find.text('Autorisations d’Open Auto Teleprompter'),
+        findsOneWidget,
+      );
       expect(find.text('Accès au microphone'), findsOneWidget);
       expect(
         find.text('Affichage par-dessus les autres applications'),
