@@ -1,119 +1,62 @@
 # Recording with a phone camera (Android)
 
-The optional transparent overlay lets you use Open Auto Teleprompter above a separate
-camera application, including when presenting to the phone's front-facing
-camera. You can see the camera preview through the script background while
-speech following continues. The camera application retains its own recording
-and camera settings; Open Auto Teleprompter does not record video.
+The transparent overlay lets you read your script while viewing a camera preview on the same phone. This is particularly useful when recording yourself with the front-facing camera. The teleprompter follows your speech while the camera app handles the video recording.
 
 ## Compatibility and preparation
 
-The reference configuration tested during development is Blackmagic Camera on
-an Oppo Find X9 Pro (CPH2791), using the phone microphone for English speech
-following. The maintainer confirmed that the overlay was absent from recorded footage during
-both the initial experiment and a longer recording rehearsal. All four orientations, English and French speech following, and a release build
-were tested on the reference phone. Overlay operation was also exercised above
-OpenCine and the Android home screen. These are reference-device observations,
-not a guarantee of compatibility with other devices or camera apps.
+The overlay requires Android 11 or later, on a phone that Android does not classify as low-RAM. Grant display-over-other-apps permission during [initial setup](getting-started.md#before-your-first-session-permissions-android).
 
-The overlay is Android-only, on devices where the application and Android
-permit it. It is not available on iOS. Conventional opaque presentation remains
-the default. Android 11 (API 30) or later is required by the overlay host;
-additional device restrictions apply (the current app excludes low-RAM devices). This is not a guarantee of compatibility with every Android
-version or device.
+The camera app must release its microphone so Open Auto Teleprompter can listen to your speech. Look for an option to disable audio capture in the camera app. Muting the recorded sound alone may leave the microphone in use.
 
-**The camera app must disable audio capture and actually release the microphone.**
-Open Auto Teleprompter needs microphone input for speech following. Muting recorded
-audio is not necessarily the same as releasing the microphone. Check with a
-short test recording before relying on a particular camera configuration.
+The overlay has been tested with Blackmagic Camera and OpenCine on the Oppo Find X9 Pro. Blackmagic Camera recordings on this phone were checked to confirm that the script overlay did not appear in the recorded video. Test your chosen camera app with a short recording before using it for a take.
 
 ## Start the overlay
 
-1. Open the camera app, disable audio capture, and choose the desired camera
-   and recording settings.
-2. Return to Open Auto Teleprompter, choose a script and wait for recognition to
-   become ready. Dismiss the hamburger menu if it is open.
-3. Tap the **Start transparent overlay** icon (open-in-new symbol at the upper
-   right of the stationary header).
-4. The normal app moves into the background and the overlay appears over the
-   previously visible app. Read the script naturally.
+1. Open the camera app, disable audio capture and choose your camera and recording settings.
+2. Return to Open Auto Teleprompter, open your script and allow speech recognition to become ready.
+3. Close the menu and tap **Start transparent overlay** (the open-in-new icon in the upper-right header).
+4. The script appears above the camera app. Adjust your framing using the preview visible through the background and begin reading when ready.
 
-The overlay is a full-screen reading surface, not a movable or resizable window.
-It receives touch input while visible.
+The overlay covers the screen and receives your touch gestures. Use the hide control to interact directly with the camera app.
 
 ## Phone orientation
 
-The overlay responds to physical phone rotation independently of the app
-underneath it, including apps that remain in portrait. This allows the phone
-to be used as a teleprompter above a camera preview or a remote-camera
-controller. The script reflows between portrait and landscape using the same
-reading layout as conventional presentation. The overlay briefly fades almost
-completely out during a resize to avoid showing stretched text. Speech capture
-normally continues during rotation; hiding the overlay using its Hide control is a
-separate action that stops capture. If rotation interrupts manual scrolling,
-the gesture ends and recognition resumes, but the selected word may differ
-from the intended position. Finish the gesture before rotating, or reposition
-again afterwards. Check orientation and controls on your device before recording.
+Rotate your phone to suit the camera framing. The script reflows to match the phone's orientation, even if the camera app itself stays in portrait.
+
+During rotation the overlay briefly fades while the layout adjusts. Recognition normally continues. Finish any manual scrolling gesture before rotating, or reposition the script again afterwards if necessary.
 
 ## Adjust the display
 
-Tap the hamburger icon in the upper left to pause and open the menu, then
-choose **Display**. Adjust text size, spoken-text width, current-word indication,
-mirror mode and **Overlay background opacity** as required. Opacity ranges from
-0% (transparent background) to 100% (opaque background), default 50%. The text
-is not made transparent. The stationary header is ten percentage points more
-opaque than the script background, capped at 100%. Dismiss the menu to resume.
-The preference is remembered; normal presentation stays opaque.
+Open the menu and choose **Display settings**. Adjust font size and text width for comfortable reading. The **Overlay background opacity** slider helps you balance the script and the camera preview.
+
+See [Controls](controls.md#background-opacity-android-overlay-only) for the opacity settings. Dismiss the menu when ready to continue.
 
 ## Access camera controls
 
-- Tap **Hide teleprompter** (crossed-out eye) in the upper-right header. The
-  full reading surface is replaced by a small floating eye button. Recognition
-  and microphone capture stop before the button becomes usable.
-- Use the camera controls, including starting or stopping a recording, while
-  the overlay is hidden.
-- If the floating button obstructs a camera control, press and hold it until
-  haptic feedback (if enabled), then drag it to a convenient position. Releasing
-  after a long press does not restore or close the overlay. Its position is
-  remembered during this overlay session and adjusted when the phone rotates.
-- Briefly tap the eye button to restore the script at its retained position.
-  Recognition resumes unless the display was intentionally paused.
-- Tap **Return to normal presentation** (full-screen icon) in the overlay header
-  to close the overlay and return to the conventional app. The Android
-  foreground-service notification also provides a **Stop overlay** action.
-- Returning directly to Open Auto Teleprompter also closes the overlay. Locking the
-  screen or revoking overlay permission ends the overlay session.
+You can temporarily hide the script to adjust camera settings or start and stop a recording.
 
-Use a short rehearsal to ensure the camera does not appear to record the
-overlay itself and that your chosen audio workflow operates correctly.
+1. Tap **Hide teleprompter** (the crossed-out eye in the upper-right header). The script is replaced by a small floating restore button. Speech recognition and microphone capture stop.
+2. Use the camera controls.
+3. Tap the floating button to restore the script at its previous position. Speech following resumes unless you left it paused.
+
+If the floating button covers a camera control, press and hold it, then drag it to a convenient position. Release it to leave the button there. Its position is retained during the overlay session and adjusted when the phone rotates.
+
+### Finish the overlay session
+
+Tap **Return to normal presentation** in the overlay header to return to the conventional teleprompter. You can also use **Stop overlay** in the Android notification. Returning directly to Open Auto Teleprompter, locking the screen or revoking overlay permission ends the overlay session.
 
 ## Record audio separately
 
-Because the camera app must release the microphone, its video may be silent.
-A possible workflow is to record audio independently on a transmitter with
-onboard recording, such as RØDE Wireless PRO or DJI Mic 2, and synchronise the
-audio with the camera footage during editing. Enable onboard recording before
-the take and use a visible/audible sync reference suitable for the recordings
-(e.g. a visible clap). The teleprompter does not synchronise, save or combine
-these recordings. Check the transmitter's own instructions and verify the
-complete recording workflow before an important take.
+Since the camera app releases the microphone, arrange a separate audio recording if you need sound in your video. Wireless microphones with onboard recording, such as the RØDE Wireless PRO and DJI Mic 2, can provide a convenient workflow.
 
-The external microphone configurations listed in [Getting started](getting-started.md#microphones-on-android)
-were tested for conventional recognition. RØDE Wireless PRO connected by USB
-was also tested with the overlay, including hide and restore. Other external
-microphones are not implied to be overlay-qualified.
+Enable the transmitter's onboard recording before the take. Use a visible and audible sync reference, such as a clap, and synchronise the sound with the camera footage in your video editor.
+
+The RØDE Wireless PRO USB receiver has been tested with the overlay, including hiding and restoring it. See [Microphones on Android](getting-started.md#microphones-on-android) for other configurations tested in normal presentation. Rehearse your complete camera and audio setup before an important recording.
 
 ## Permissions and troubleshooting
 
-Display-over-other-apps permission is mandatory during initial setup on devices
-that support the overlay, even if you intend to use conventional presentation.
-Notification permission is also required where Android requests it. Complete
-[permission setup](getting-started.md#before-your-first-session-permissions-android)
-before preparing a recording. The ongoing Open Auto Teleprompter notification provides
-a Stop action; Android may also show its own overlay notification.
-You can revoke permissions at any time in Android settings. Revoking overlay
-permission ends the overlay session. See [Privacy and permissions](privacy.md)
-and [Troubleshooting](troubleshooting.md).
+Review microphone, display-over-other-apps and notification access in **Settings → Permissions**. The overlay notification provides a convenient way to stop an active session. Android may also display its own notification when an app is drawing over the screen.
 
-<!-- Screenshots to add after final navigation changes: overlay activation,
-     visible camera overlay, opacity menu, compact restore button. -->
+If the overlay does not appear or the camera cannot share the phone's microphone, see [Troubleshooting](troubleshooting.md#the-camera-or-teleprompter-cannot-use-the-microphone).
+
+<!-- Screenshots to add: overlay activation, visible camera overlay, opacity menu, compact restore button. -->

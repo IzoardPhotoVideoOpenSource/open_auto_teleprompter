@@ -1,95 +1,54 @@
 # Settings
 
-Open **Settings** from the hamburger menu in conventional presentation or on
-the initial screen, even without a loaded script. Return to conventional
-presentation before changing application settings in Android overlay mode.
+Open **Settings** from the menu in normal presentation, including before you load a script. When working with the transparent overlay, return to normal presentation to change application settings.
 
 <!-- Screenshot to add: images/settings.png -->
 
 ## Application language
 
-The application interface can use:
+Choose the language used for menus, buttons and messages.
 
-- **System default**;
-- **English**;
-- **Français**.
-
-With **System default**, Open Auto Teleprompter follows the operating-system language
-when that language is supported by the application.
-
-Changing the application language changes menus, labels and other interface
-text. It does **not** change the language of the teleprompter script.
+| Option | Interface language |
+| --- | --- |
+| System default | The phone's system language when supported by the app. |
+| English | English. |
+| Français | French. |
 
 ## Default teleprompter script language
 
-The default teleprompter script language is used when a script does not declare
-its own language. The current initial default is:
+Choose the language you normally read. The initial default is English (UK), `en-GB`. You can also select French (France), `fr-FR`.
 
-```text
-English (United Kingdom) — en-GB
-```
-
-A script can override the default with:
-
-```markdown
-<!-- teleprompter-language: en-GB -->
-```
+For individual scripts in another supported language, add a language declaration as described in [Preparing scripts](preparing-scripts.md#script-language). A declaration in the script takes precedence over the default.
 
 ## Application language and script language are independent
 
-For example, you can use a French application interface with an English
-teleprompter script and English speech recognition.
+Choose the interface language that is most comfortable for you, and the script language that matches your speech. For example, you can use French menus while reading an English script.
 
 ## Teleprompter display preferences
 
-Text size, spoken-text width, mirror mode and the optional **Show current
-word** indicator are adjusted in the hamburger menu's **Display** submenu,
-with or without a loaded script. These
-choices are remembered so that you do not need to configure them again for
-every script.
+The menu's **Display settings** lets you adjust font size, text width, mirror mode, the current-word underline and, where supported, overlay background opacity.
 
-**Show current word** adds a subtle underline beneath the application's current
-spoken-word position. It is on by default, and can be switched off.
-
-The Android overlay also remembers its background opacity separately from the
-normal opaque display. See [Controls](controls.md#background-opacity-android-overlay-only).
-
-
+These preferences are saved automatically and used for subsequent scripts. See [Controls](controls.md#display-controls) for guidance on choosing a comfortable reading layout.
 
 ## Speech-model downloads
 
-The application automatically downloads its approved speech-recognition and
-Silero VAD models when they are required and not already installed. Downloads
-need an Internet connection; recognition works offline after installation.
+Open Auto Teleprompter selects the speech-recognition model that corresponds to your script language, together with a voice-activity model that helps it respond to pauses.
 
-Model identities and download locations are fixed and tested as part of each
-application release. Users select a supported teleprompter-script language;
-the application chooses the corresponding model. Download URLs are not
-user-configurable.
+When a model is needed, tap **Download Speech Models** in the teleprompter. Once the required downloads have finished, you can read scripts in that language offline. For download sizes, see [Getting started](getting-started.md#3-open-the-teleprompter).
 
 ## Permissions (Android)
 
-Open **Settings → Permissions** to review the application's required permissions
-and their current grant status. The screen explains microphone, overlay,
-notification and Internet access, showing runtime permissions only where they
-apply to your device.
+Open **Settings → Permissions** to see the access required by the app and the current grant status.
 
-Use **Allow** to restore a missing permission, or **Open device settings** to
-review grants directly in Android. Return to Open Auto Teleprompter after making
-changes. Android may restart the application when you revoke a permission;
-if a required grant is missing on launch, complete permission setup before
-continuing. See [Getting started](getting-started.md#before-your-first-session-permissions-android).
+Tap **Allow** to grant missing permissions, or **Open device settings** to review them in Android. Return to Open Auto Teleprompter when finished.
+
+Android may restart the app after a permission is revoked. If the permission setup screen appears again, grant the required access and tap **Continue**. See [initial permission setup](getting-started.md#before-your-first-session-permissions-android).
 
 ## About and licences
 
-Open **Settings → About Open Auto Teleprompter** for the application's copyright
-and GPL-3.0-or-later licensing information. The About screen provides:
+Open **Settings → About Open Auto Teleprompter** for copyright and GPL-3.0-or-later licensing information.
 
-- **Open-source licences:** Flutter's built-in list of package licences.
-- **Third-party acknowledgements:** the supplementary notices for native
-  libraries and downloaded speech models, bundled with the application.
+- **Open-source licences** lists the licences of software packages used by the app.
+- **Third-party acknowledgements** provides supplementary notices for native libraries and speech models, including the ONNX Runtime notices.
 
-Both are available offline; viewing the licences does not require a speech
-model download or an Internet connection. The About navigation is available
-in English and French. The legal notice text itself is reproduced in its
-original language to preserve its wording.
+The information is available offline. The interface is available in English and French; legal notices retain their original wording.

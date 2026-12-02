@@ -1,102 +1,76 @@
 # Troubleshooting
 
+Start by checking the microphone indicator and whether the script is ready to read. The following sections explain common problems and how to resolve them.
+
+## I cannot install or update the app
+
+Open the official APK downloaded from GitHub Releases. Android may ask you to grant installation access to the browser or file manager that opened the APK. Follow the [installation instructions](getting-started.md#install-open-auto-teleprompter).
+
+For an update, use a newer official APK and keep your existing installation in place so your settings and downloaded models are retained. If Android refuses the update, check that the installed copy and the new APK are official builds. A differently signed development build may need to be removed first, which removes its saved application data.
+
 ## I cannot continue past the permissions screen (Android)
 
-All applicable permissions must be granted. Tap **Allow** for each missing
-permission. For display over other apps, select Open Auto Teleprompter in the
-Android settings that open and enable the permission, then return to the app.
-If a permission dialog is no longer offered, use **Open device settings** to
-restore the grant. Continue becomes available when every required grant is
-confirmed.
+Tap **Allow** for each missing permission. For display-over-other-apps access, select Open Auto Teleprompter in the Android settings that open, enable the permission and return to the app.
 
-If you revoke a permission in Android settings, Android may terminate and
-restart the application. If you granted microphone access using **Only this
-time**, the permission may expire when the app is no longer in use. Complete
-permission setup again if prompted. See [Getting started](getting-started.md#before-your-first-session-permissions-android).
+If Android no longer offers a permission dialog, use **Open device settings** to review the grant. **Continue** becomes available when every applicable permission is granted.
+
+Android may restart the app after you revoke a permission, and temporary microphone grants may expire. Complete the setup again if prompted.
+
+## The script will not open
+
+Check that the file is saved as UTF-8 text with a `.txt` or `.md` extension. If you transferred it from another device, check that the file is visible in your phone's file manager and can be opened there.
+
+Include some spoken text in your script. A file containing only headings, stage directions or comments has no words for the teleprompter to follow.
+
+## Speech recognition is not ready the first time I use it
+
+When the app needs speech models, tap **Download Speech Models** and wait for preparation to finish. The first download for each language requires an Internet connection and free storage.
+
+If a download fails, check your connection and available storage, then retry. The app checks downloaded model files for integrity. If the problem continues, note the error message when asking for help.
 
 ## The teleprompter does not follow my speech
 
-Check that the teleprompter is running rather than paused, microphone permission
-has been granted, the script language is supported, and you are speaking words
-that occur near the current script position.
+Close the menu to resume recognition. Check the microphone indicator, your microphone permission and the script language. Speak words from the passage currently on the screen.
 
-If the application has lost your position while running, swipe vertically to
-the correct part of the script. Speech recognition stops temporarily while you
-scroll, then resumes automatically from a spoken word near the reading row.
+If the teleprompter has lost your position, manually move to the passage you want to read.
 
-For a larger jump, flick through the running script.
+## The teleprompter is at the wrong part of the script
+
+Swipe vertically to the correct passage. Use a slow drag for small changes or flick to move further through the script.
+
+When scrolling settles, the app selects a spoken word near the reading row and resumes recognition automatically. Start speaking from that position.
 
 ## The teleprompter recognises speech but does not advance with a French script
 
-Check the script's declared language. A French Markdown script should contain:
+Choose French as your default script language, or add this declaration near the beginning of your French script:
 
 ```markdown
 <!-- teleprompter-language: fr-FR -->
 ```
 
-Without a declaration the app uses the default **script** language from
-Settings, which may be English (`en-GB`). Merely writing the script in French,
-changing the interface to French, or including French in the filename does not
-select the French recogniser. The French speech model must also be downloaded
-when first used.
+Download the French model if prompted. See [Script language](preparing-scripts.md#script-language) for how the app chooses the recogniser.
+
+## I changed the application language but speech recognition did not change
+
+The language of the menus and the language you speak are separate settings. Set the default script language in **Settings**, or declare the language in the script itself.
 
 ## My external microphone is not being used
 
-Check the receiver or transmitter is powered, connected and unmuted. For the
-RØDE Wireless PRO USB receiver, use **Merged** mode when working with one
-transmitter. On the tested Oppo, USB receivers and the DJI Mic 2 direct
-Bluetooth input were automatically selected when available. Behaviour on
-other Android devices may differ; external microphone support is not a
-blanket compatibility guarantee. On the tested Oppo, recognition continued after disconnecting the RØDE USB
-receiver, and the DJI Mic 2 Bluetooth connection recovered after disconnection
-and reconnection. A USB receiver may remain selected when its wireless
-transmitter is switched off, leaving no speech to recognise. Reconnect or
-power on the microphone, and check speech following before recording. The
-microphone indicator reports audio health and speech, not the identity of
-the active input.
+Check that the microphone and receiver are powered, connected and unmuted. For the RØDE Wireless PRO USB receiver, use **Merged** mode when working with a single transmitter.
 
-## The teleprompter is at the wrong part of the script
+Connect your microphone before opening the script, then read a few lines to check recognition. If you reconnect a microphone during a session, allow time for Android to update the audio route. A USB receiver may remain selected even when its wireless transmitter is switched off.
 
-While the teleprompter is running, swipe vertically to the correct part of the
-script. Recognition temporarily stops while you scroll.
-
-When scrolling settles, Open Auto Teleprompter selects a spoken word near the reading row and synchronizes the speech matcher to that position before
-recognition resumes automatically.
-
-For a large move through the script, flick vertically before resuming reading.
-
-## The script will not open
-
-Check that the file is a `.md` Markdown file or `.txt` text file and contains
-UTF-8 text.
-
-## The script picker opens in an unexpected folder on desktop
-
-After a successful script selection, Open Auto Teleprompter remembers that script's
-directory and uses it as the starting point next time. If no previous directory
-has been stored, the operating system chooses the initial location.
-
-## Speech recognition is not ready the first time I use it
-
-Open Auto Teleprompter downloads both the speech-recognition and Silero
-voice-activity models when they are first needed. An Internet connection is
-required for this initial setup. Once installed and verified, speech following
-runs locally without sending microphone audio to the model download servers.
-
-If a model download fails, check the Internet connection and retry. Model
-files are verified against release-pinned integrity checks. Their download
-locations are fixed in the application; if a model source has become unavailable,
-a new application release is needed to change it.
+The microphone indicator shows speech and audio status rather than the name of the selected microphone. If necessary, reconnect the microphone and restart the session. See [Microphones on Android](getting-started.md#microphones-on-android) for tested configurations.
 
 ## My heading or stage direction is being spoken
 
-Check the script syntax. A heading uses Markdown heading syntax:
+Use Markdown heading syntax with a space after the hash characters:
 
 ```markdown
 ## Section heading
 ```
 
-A stage direction uses a stage block:
+For stage directions, use a stage block:
 
 ```markdown
 :::stage
@@ -104,74 +78,48 @@ Pause and look at the camera.
 :::
 ```
 
-Ordinary paragraphs are treated as spoken text.
+The text outside these structures is treated as spoken words. See [Preparing scripts](preparing-scripts.md) for more examples.
 
 ## Blank lines create too much or too little space
 
-Blank lines in the source script deliberately control visual spacing. Edit the
-source script and add or remove blank lines until the layout is comfortable.
+Add or remove blank lines in the source script to adjust the visual spacing between passages. Open the revised script and check the layout.
 
 ## The text is too wide to read comfortably
 
-Pause the teleprompter and reduce the spoken-text width. A narrower column
-reduces the distance your eyes travel across each line.
+Open **Display settings** and reduce **Text width**. A narrower column reduces the distance your eyes travel across each line when presenting.
 
 ## I cannot see the current-word indicator
 
-The current-word indicator is optional and is on by default. Pause the
-teleprompter, open the display controls and enable **Show current word**.
-
-When enabled, the current word is marked with a subtle underline rather than a
-prominent background highlight.
+Open **Display settings** and enable **Show current word**. The current spoken word is marked with a subtle underline.
 
 ## Text appears backwards
 
-If you are reading the screen directly, disable **Mirror**. Enable Mirror only
-when the display is being viewed through reflective teleprompter glass.
-
-## I changed the application language but speech recognition did not change
-
-This is expected. The application-interface language and teleprompter-script
-language are independent.
+Open **Display settings** and turn off **Mirror text** when reading the screen directly. Turn it on when using reflective teleprompter glass.
 
 ## The transparent overlay is unavailable or does not appear
 
-The overlay is optional and Android-only. The activation icon appears in the
-normal presentation header on supported devices and becomes usable when
-recognition is ready and the menu is closed. Check that all applicable permissions
-are granted in **Settings → Permissions**. If Android opens its special-access
-settings after a permission has been revoked, allow **Display over other apps**
-for Open Auto Teleprompter, return to the app and try activation again.
-If the device does not support the overlay, use conventional presentation.
+The overlay requires Android 11 or later on a supported phone. Its activation control appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
+
+Review **Settings → Permissions**, enable **Display over other apps** if needed, and return to the app. If the phone does not offer the overlay, use normal presentation.
 
 ## The camera or teleprompter cannot use the microphone
 
-A red microphone indicator or **No audio** status can indicate that microphone
-packets are missing or the input is delivering digital silence. This does not
-by itself identify the cause. Check microphone access in Android's privacy
-controls, connected devices and competing apps. When usable audio returns,
-recognition can recover without selecting the script again. If recognition has
-stopped, return to the app and follow any permission prompts.
+A red microphone indicator or **No audio** status means usable microphone audio is unavailable or recognition has encountered an error. Check permissions, the connected microphone and other apps using audio.
 
-Disable audio capture in the camera app and ensure it releases the microphone.
-Some apps retain the microphone even when audio is disabled; such configurations
-are not supported. Hide the overlay to release its microphone, then restore it
-when ready. If necessary, close both apps and restart with camera audio disabled.
-Do not assume that an external microphone permits simultaneous audio capture by
-both apps. See [Recording with a phone camera](camera-overlay.md).
+Disable audio capture in your camera app and ensure that it releases the microphone. The teleprompter needs that microphone for speech following.
+
+Hide the overlay to release its microphone before using camera controls, then restore the script. When usable audio returns, recognition can recover in the existing session. If necessary, close both apps and restart with camera audio disabled.
+
+See [Recording with a phone camera](camera-overlay.md) for preparation and separate audio recording.
 
 ## The overlay disappears unexpectedly
 
-Locking the screen, revoking overlay permission or returning to the normal app
-can close the overlay. If the app cannot confirm microphone shutdown, it may
-terminate as a last resort. Reopen it, select the script and reposition as
-needed. If Android still indicates microphone use, check which app is using it
-in the system privacy controls. Report repeated unexpected closures.
+Locking the screen, revoking overlay permission or returning to normal presentation ends an overlay session. The app may also close if microphone shutdown cannot be confirmed.
+
+Reopen the app, select your script and reposition if needed. Use Android's privacy controls to check which app is using the microphone. Report repeated unexpected closures.
 
 ## A problem persists
 
-Record the platform, application version or build, what you expected, what
-actually happened, and the smallest script that reproduces the problem.
+Report the phone model, Android version, application version, what you were trying to do and what happened. A small example script and steps to reproduce the problem are particularly helpful.
 
-Diagnostic logs can contain script words, recognition results and device details.
-Review and redact them before sharing. See [Privacy and permissions](privacy.md).
+Use the project's [GitHub Issues](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues) to report problems. Review logs and sample scripts for sensitive information before sharing them, as explained in [Privacy and permissions](privacy.md#diagnostic-information).

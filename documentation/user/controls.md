@@ -1,95 +1,67 @@
 # Controls
 
-A stationary header sits above the scrolling script. The hamburger icon at
-the upper left opens the application menu. In conventional presentation the
-header also shows the confirmed script position as a percentage and microphone
-status. The microphone indicator is green when speech is detected, grey when
-quiet or paused, and red when audio is unavailable or recognition has failed.
+The header remains above the script as it scrolls. It gives you access to the menu, microphone status and, in normal presentation, your position in the script.
 
-On supported Android devices, the open-in-new icon enters transparent overlay
-mode. The overlay header instead has a compact microphone indicator and
-controls to hide the overlay or return to conventional presentation.
+## Microphone status
+
+The microphone indicator helps you check that speech is reaching the teleprompter.
+
+| Colour | Meaning |
+| --- | --- |
+| Green | Speech is being detected. |
+| Grey | The microphone is listening quietly, or recognition is paused or preparing. |
+| Red | Audio is unavailable or recognition has encountered an error. |
+
+The percentage in the normal presentation header shows your current position in the script. On phones that support the transparent overlay, the header also includes the **Start transparent overlay** control.
 
 <!-- Screenshots to add: images/teleprompter-running.png and images/application-menu.png -->
 
 ## Opening and dismissing the menu
 
-Tap the hamburger icon to pause recognition and open the menu. Choose
-**Display** to adjust presentation preferences. Use the back arrow to return
-from Display to the main menu; dismiss the main menu with its back arrow or
-by tapping outside it to resume recognition. Tapping the script alone does
-not open the menu.
+Tap the menu icon in the upper left to pause recognition. From here, choose **Display settings** to adjust the appearance of the teleprompter. In normal presentation you can also choose **Open Script** or **Settings**, including before loading a script.
 
-In conventional presentation, **Load script** and **Settings** are also
-available, including before a script has been loaded. In overlay mode only
-Display is available in the menu; return to conventional presentation to
-change scripts or application settings.
+Use the back arrow to return from Display settings to the main menu. Tap outside the menu or use the main menu's back arrow to close it and resume speech following.
+
+When using the transparent overlay, the menu provides display settings. Return to normal presentation to change scripts or application settings.
 
 ## Manual repositioning while running
 
-While the teleprompter is running, swipe vertically on the script to move to a
-different position.
+Swipe vertically on the script to move to another passage. You can drag slowly or flick to travel further. Speech following pauses during the gesture and automatically resumes at the new position when scrolling settles.
 
-Speech recognition temporarily stops as soon as manual scrolling begins, so the
-recognizer cannot continue advancing the script while you move it. You can drag
-or flick through the text normally.
-
-When scrolling settles, Open Auto Teleprompter selects a spoken word near the reading row
-(30% from the top of the scrolling script viewport) and makes it the new current position. The speech matcher is
-moved to the same word, keeping the visible script and recognition position
-synchronized.
-
-Speech recognition then resumes automatically. The header remains visible, with menu and overlay activation disabled during
-repositioning.
-
-For larger jumps, flick through the script while reading.
+The header remains visible. Its menu and overlay activation controls become available again after repositioning. See [Using the teleprompter](using-the-teleprompter.md#repositioning-while-the-teleprompter-is-running).
 
 ## Display controls
 
+Open **Display settings** from the menu to adjust the reading layout. The app remembers your preferences for subsequent sessions.
+
 ### Text size
 
-Changes the size of the teleprompter text.
+Use the **Font size** slider to make the words comfortable to read from your presenting position. The range is 20–72, with a default of 32.
 
 ### Text width
 
-Changes the width occupied by **spoken text**. A narrower text column can
-reduce eye movement when the device is close to the camera.
-
-Headings and stage directions retain the available display width so that narrow
-spoken text does not cause non-spoken material to consume unnecessary vertical
-space.
+Use **Text width** to adjust the spoken text column between 40% and 100% of the available width. A narrower column helps reduce visible eye movement when presenting to a camera. Headings and stage directions retain the available display width.
 
 ### Mirror
 
-Horizontally mirrors the teleprompter content for use with reflective
-teleprompter glass. The application controls themselves are not mirrored.
+Enable **Mirror text** when reading the script through reflective teleprompter glass. It reverses the script horizontally while leaving the application controls in their normal orientation.
 
 ### Show current word
 
-Enables an optional subtle underline beneath the current spoken word. This
-indicates the application's current logical position in the script without
-using a prominent background highlight.
-
-The indicator is on by default. It can be useful when checking speech tracking
-or confirming the new position after manually scrolling the script.
+Enable **Show current word** to display a subtle underline beneath the application's current spoken word. This helps you check your position, particularly after manually repositioning the script. The indicator is enabled by default.
 
 ### Background opacity (Android overlay only)
 
-On supported Android devices, the Display submenu includes an **Overlay
-background opacity** slider from 0% (transparent) to 100% (opaque), with a 50%
-default. It is available before a script is loaded and in either presentation
-mode. The text is unaffected. In overlay mode the header background is ten
-percentage points more opaque than the script background, capped at 100%.
-The preference is remembered and does not change the opaque background of
-conventional presentation.
+Use **Overlay background opacity** to balance the readability of the script with the visibility of the camera preview. The slider ranges from 0% (fully transparent background) to 100% (opaque), with a default of 50%.
+
+The text remains fully visible. The header background is ten percentage points more opaque than the script background, up to 100%, to keep the controls readable.
+
+On phones supporting the overlay, this setting is available even before opening a script. It is remembered for the next overlay session; normal presentation keeps its opaque background.
 
 ## Android overlay controls
 
-See [Recording with a phone camera](camera-overlay.md) for activation, hiding,
-restoring and closing the overlay.
+The overlay header provides controls to hide the script temporarily or return to normal presentation. See [Recording with a phone camera](camera-overlay.md#access-camera-controls) for the complete workflow.
 
 ## Smooth following
 
-As speech matching advances through the words, the script moves smoothly to
-keep the current position near the reading area. This visual movement is there
-to make the script comfortable to read, not to impose a speaking speed.
+As you speak, the scrolling speed adjusts to your reading pace. See [Following your speech](using-the-teleprompter.md#following-your-speech) for how the app moves through spoken passages and stage directions.
