@@ -1,20 +1,34 @@
-# Auto Teleprompter — Public Release 1.0 Plan
+# Open Auto Teleprompter — Public Release 1.0 Plan
 
 **Status:** Planning. This document is a working launch plan  
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-11-28
+**Last reviewed:** 2026-12-02
 
 ## Release strategy (agreed 2026-11-28)
 
-Release 1.0.0 is the stable Android-only public release, introduced through a soft-launch video and supporting posts. Publish the signed, installable APK as a GitHub Release asset alongside source code; 1.0.x maintenance releases may follow. Android is feature complete following #41 (main af3cb1d), with final release gates still to complete, including Samsung release-build qualification, signing/update compatibility, licensing sign-off, release logging/privacy review and Android documentation. No beta designation or initial Google Play commitment.
+Release 1.0.0 is the stable Android-only public release, introduced through a soft-launch video and supporting posts. Publish the signed, installable APK as a GitHub Release asset alongside source code; 1.0.x maintenance releases may follow. Android is feature complete following #41 (main af3cb1d), with final release gates still to complete, including final candidate licensing sign-off, release logging/privacy review and Android documentation. Issue #15 production signing, Samsung/Oppo installation and update qualification passed on 2026-12-01; final publication-artifact checks remain. No beta designation or initial Google Play commitment.
 
 Release 1.1.0 targets introduction of iOS alongside Android. Physical iPhone qualification (#30), script location (#36) and a separate PiP feasibility experiment (#43) determine the supported iOS feature set. Seek use-case parity without assuming implementation parity or promising PiP. Do not delay Android publication for iOS; defer final iOS documentation until tested. Retain App Store/TestFlight distribution decision. Use the soft launch to invite Android feedback and expressions of interest in iOS. Full development-story video and wider promotion may follow. No publication without explicit maintainer approval.
 
+### Product identity (agreed 2026-12-01)
+
+The public-facing name is **Open Auto Teleprompter**, following the [dated preliminary name-conflict review in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7302580136). No exact matching trade mark was identified in the reported UK IPO, TMview, WIPO and USPTO searches; this is not formal legal clearance. The qualified name distinguishes the project from similar software. Use `com.izoardphoto.openautoteleprompter` for Android, Apple and Linux application identifiers, the Android Java namespace and namespaced platform channels; use `open_auto_teleprompter` for the Dart package and desktop executable identifiers where appropriate. The proposed release asset is `OpenAutoTeleprompter-1.0.0.apk`. Implement and validate naming changes on the #15 branch before production signing. Changing the Android application ID creates a separate installation with separate app-private data and permissions. Preserve historical experiment branches and evidence. Repository renaming is a separate administrative task; existing repository links remain valid until that decision is executed. iOS and desktop remain outside the supported Release 1.0 scope.
+
+### Android signing and versioning
+
+Official APKs use the permanent Android signing identity. Each formal
+production candidate has a unique increasing build number. Publish the
+exact qualified APK with its SHA-256 checksum and corresponding tagged source.
+The procedures are described in [Android release signing](development/android-release-signing.md)
+and [project-wide release versioning](../AGENTS.md#project-wide-release-versioning).
+The Release 1.0 test results and candidate provenance are in
+[Android release qualification](development/android-release-qualification.md).
+
 ## 1. Purpose and success criteria
 
-Make Auto Teleprompter available as a credible, usable, discoverable open-source project. Serve two overlapping audiences:
+Make Open Auto Teleprompter available as a credible, usable, discoverable open-source project. Serve two overlapping audiences:
 
 1. **Presenters, videographers and other users:** understand the benefit, install the software, set it up, use it confidently, and report problems.
 2. **Flutter/Dart and speech-technology developers:** understand the architecture, reproduce a build, assess dependencies, contribute and learn from the project's engineering decisions.
@@ -55,8 +69,12 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/41)
 
-Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to movable eye button and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Final Samsung release qualification remains under #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
+Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to movable eye button and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Samsung production overlay acceptance passed under #15; final exact publication artifact remains subject to #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
 
+
+### First-launch permission readiness — [#46](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/46)
+
+All applicable Android permissions are mandatory at initial setup, before script selection. Overlay use remains optional, but its permission is required on supported devices. Actual OS grants determine readiness; Settings provides permission review and existing defensive recovery checks are retained. Oppo device acceptance passed, including clean installation, revocation and regrant, temporary microphone access, English/French presentation, overlay and notification appearance/Stop action (#44). The user guide documents Android's special-access settings navigation; demonstrate this in the detailed usage tutorial, rather than requiring additional implementation. Issue #46 is closed; production first-launch acceptance also passed on both reference devices under #15. Operational microphone interruption recovery and alerts were addressed in closed Issue #45.
 
 ### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
 
@@ -64,7 +82,7 @@ The project licence is **GPL-3.0-or-later**, with the project copyright notice `
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
-Decide what Release 1.0 promises (Android device/OS coverage; interface and recognition languages; microphone paths; tested versus experimental configurations). Produce a versioned, reproducible GitHub Release with a build users can install without setting up Flutter; establish APK signing/key custody and release tests. Document how required models are obtained, network requirements and first-run setup.
+Production signing, key recovery inspection, versioned candidate archiving, fresh installation and same-key updates are qualified on Oppo Android 17 and Samsung Android 13 (ARM64). Both devices passed 19 fresh-install and 15 update functional checks (68/68 combined); ordinary Android package-installer fresh installation and update passed on Samsung. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started.md). The release tracker records the remaining acceptance and publication tasks.
 
 ### README and feature summary — [#16](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/16)
 
@@ -115,19 +133,12 @@ Before launch, establish a feedback entry point and means to express iOS interes
 
 Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in their issues. Record changes to strategy here, and implementation detail in the corresponding issue.
 
-## 7. Release checklist
+## 7. Release acceptance
 
-- [ ] Project licence selected and published; redistribution audit complete.
-- [ ] Third-party notices and model/source rights accounted for.
-- [ ] Supported and untested configurations clearly labelled.
-- [ ] Versioned installable release tested by a non-developer workflow.
-- [ ] Signed package and keys handled appropriately.
-- [ ] Install/model-download and first-run instructions tested.
-- [ ] README and verified feature list complete.
-- [ ] Hosted user guide and screenshots complete.
-- [ ] Contributor guidance, privacy statement and repository audit complete.
-- [ ] Publication and announcement texts approved.
-- [ ] Maintainer explicitly approves public visibility and launch.
+[Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)
+tracks the release blockers, final candidate checks and publication approval.
+Use the linked issues for individual acceptance tasks and the
+[licensing procedure](RELEASE_LICENSING_CHECKLIST.md) for release licence review.
 
 ## 8. Decision log
 
@@ -145,6 +156,12 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 | 2026-11-24 | Select optional Android transparent overlay (#42), normal opaque default on both platforms, capability-aware menu (#41); discontinue PiP (#27) for Release 1 | Agreed; production validation pending |
 
 | 2026-11-28 | Stable Android 1.0.0 via GitHub APK soft launch; iOS targets 1.1.0 with PiP experiment #43; no dependency on iOS for Android publication | Agreed; release preparation pending |
+
+| 2026-12-01 | Adopt permanent Android signing key and portable signing interface; preserve official signing identity across updates | Key verified and backup recovery inspection passed; signing mechanism accepted; device qualification pending |
+
+| 2026-12-01 | Adopt a single increasing production candidate build number across releases and platforms; promote exact accepted artifact | Agreed; first formal candidate 1.0.0+2 |
+
+| 2026-12-01 | Complete #15 production fresh-install and update qualification on both reference phones; verify consumer installer on Samsung | 68/68 device functional checks passed; consumer install/update accepted; documentation approval and final publication qualification remain |
 
 ## 9. Working practices
 

@@ -1,67 +1,38 @@
-# Auto Teleprompter
+# Open Auto Teleprompter
 
-Auto Teleprompter is a speech-following teleprompter.
+Open Auto Teleprompter is a speech-following teleprompter. Read your script at your own pace: the text follows your words, allowing you to slow down, pause and continue naturally.
 
-Instead of moving the script at a fixed speed, it listens to the words you
-speak and follows your position in the script. This lets you speak naturally,
-pause when you need to, and change your pace without having to keep up with an
-automatic scroll rate.
-
-The application is intended for situations such as:
-
-- recording videos;
-- presenting to camera;
-- delivering a prepared talk;
-- working with a physical mirrored teleprompter;
-- recording with a separate camera app on the same supported Android phone, using the optional transparent overlay.
-
-Speech recognition is performed locally by the application after the required
-speech model has been installed.
+You can use your Android phone as a conventional teleprompter, place it behind reflective teleprompter glass, or display the script over a camera app when presenting to the phone's own camera. Once the required speech models have been downloaded, the entire teleprompter runs locally on your phone, so you don't need an internet connection while filming.
 
 ## Quick start
 
-1. Choose a `.md` or `.txt` teleprompter script from the opening screen.
-2. Allow microphone access and any required model downloads.
-3. When recognition is ready, speak the script naturally.
-4. Tap the hamburger icon to pause and open the menu; choose Display to adjust preferences.
-5. Dismiss the menu to resume, or swipe the running script to reposition.
+1. [Install Open Auto Teleprompter](getting-started.md#install-open-auto-teleprompter) and complete the permission setup.
+2. Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** and select a plain-text or Markdown script.
+3. Tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** if prompted.
+4. When the teleprompter is ready, read your script naturally.
+5. Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause and adjust the display, or swipe the script to move to another part of it.
 
-See [Getting started](getting-started.md) for a complete first run.
+[Getting started](getting-started.md) takes you through each step, including Android requirements, microphones and updates.
 
 ## How the display works
 
-Spoken text is displayed prominently. As you speak, the current position is
-highlighted and the script moves to keep your reading position comfortable.
+The spoken text scrolls smoothly as you read. An optional underline shows the current spoken word, while smaller headings and stage directions help you navigate the script and remember what to do during a take.
 
-Headings and stage directions can also be displayed, but they are not treated
-as words that you are expected to speak. They are deliberately shown in a more
-subdued style than spoken text.
-
-The stationary header provides menu access, microphone status and, in normal
-presentation, a script-position percentage. On supported Android devices the
-header also provides transparent overlay activation. Tap the hamburger icon
-to pause speech following and open the menu. Display preferences and Settings
-are available even before a script is selected.
+Adjust the text size and width to suit your reading distance and camera position. For a reflective teleprompter, enable **Mirror text** in the display settings.
 
 ## Current language support
 
-Speech following supports **English (United Kingdom, `en-GB`)** and **French
-(France, `fr-FR`)** teleprompter scripts. Each language requires its own
-speech-recognition model, which the application downloads when first needed.
-
-The application interface can be displayed in English or French; interface
-language and script-recognition language are independent.
-
-For tested Android microphone configurations and limitations, see
-[Getting started](getting-started.md#microphones-on-android).
+The interface and speech recognition support English and French. You can use either interface language with either script language. The app downloads the speech model for each language when you first need it.
 
 ## Next steps
 
-- [Getting started](getting-started.md)
-- [Preparing scripts](preparing-scripts.md)
-- [Using the teleprompter](using-the-teleprompter.md)
-- [Recording with a phone camera (Android)](camera-overlay.md)
-- [Controls](controls.md)
-- [Privacy and permissions](privacy.md)
-- [Settings](settings.md)
-- [Troubleshooting](troubleshooting.md)
+| I want to… | Read |
+| --- | --- |
+| Install the app and try my first script | [Getting started](getting-started.md) |
+| Write and format a script | [Preparing scripts](preparing-scripts.md) |
+| Practise reading, pausing and repositioning | [Using the teleprompter](using-the-teleprompter.md) |
+| Record with my phone's camera | [Recording with a phone camera](camera-overlay.md) |
+| Adjust the display or understand the indicators | [Controls](controls.md) |
+| Change languages or review permissions | [Settings](settings.md) |
+| Resolve a problem | [Troubleshooting](troubleshooting.md) |
+| Understand how my audio and scripts are handled | [Privacy and permissions](privacy.md) |

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title.
   ///
   /// In en, this message translates to:
-  /// **'Auto Teleprompter'**
+  /// **'Open Auto Teleprompter'**
   String get appTitle;
 
   /// Tooltip for the Settings button.
@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTitle.
   ///
   /// In en, this message translates to:
-  /// **'About Auto Teleprompter'**
+  /// **'About Open Auto Teleprompter'**
   String get aboutTitle;
 
   /// No description provided for @projectLicenceDescription.
@@ -475,6 +475,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Underline the recognizer’s current word with a subtle marker.'**
   String get currentWordIndicatorExplanation;
+
+  /// No description provided for @permissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Auto Teleprompter Permissions'**
+  String get permissionsTitle;
+
+  /// No description provided for @permissionsIntroduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Auto Teleprompter needs some permissions to be able to operate.'**
+  String get permissionsIntroduction;
+
+  /// No description provided for @permissionMicrophoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access'**
+  String get permissionMicrophoneTitle;
+
+  /// No description provided for @permissionMicrophoneExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows Open Auto Teleprompter to hear what you\'re saying so it can follow along.'**
+  String get permissionMicrophoneExplanation;
+
+  /// No description provided for @permissionOverlayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display over other apps'**
+  String get permissionOverlayTitle;
+
+  /// No description provided for @permissionOverlayExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows you to see a camera app through your text, so you can frame the shot while you\'re speaking.'**
+  String get permissionOverlayExplanation;
+
+  /// No description provided for @permissionNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permissionNotificationsTitle;
+
+  /// No description provided for @permissionNotificationsExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows Open Auto Teleprompter to let you know if something goes wrong.'**
+  String get permissionNotificationsExplanation;
+
+  /// No description provided for @permissionInternetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet access'**
+  String get permissionInternetTitle;
+
+  /// No description provided for @permissionInternetExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows speech models to be downloaded so that all processing is local, and you can record while offline.'**
+  String get permissionInternetExplanation;
+
+  /// No description provided for @permissionsClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can review all the permissions through your device\'s Settings.'**
+  String get permissionsClosing;
+
+  /// No description provided for @permissionsSettingsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get permissionsSettingsLabel;
+
+  /// No description provided for @permissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get permissionGranted;
+
+  /// No description provided for @permissionNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted'**
+  String get permissionNotGranted;
+
+  /// No description provided for @permissionAllowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get permissionAllowButton;
+
+  /// No description provided for @permissionOpenSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open device settings'**
+  String get permissionOpenSettingsButton;
+
+  /// No description provided for @permissionsContinueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get permissionsContinueButton;
+
+  /// No description provided for @permissionsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'All required permissions must be granted to continue.'**
+  String get permissionsRequired;
+
+  /// No description provided for @permissionsUnableToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to check permissions.'**
+  String get permissionsUnableToCheck;
+
+  /// No description provided for @permissionsRetryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get permissionsRetryButton;
+
+  /// No description provided for @permissionOverlayRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Display over other apps permission is required. Review permissions in Settings.'**
+  String get permissionOverlayRequired;
 }
 
 class _AppLocalizationsDelegate

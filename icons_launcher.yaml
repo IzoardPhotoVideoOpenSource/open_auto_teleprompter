@@ -1,0 +1,12 @@
+# Generated platform resources are reviewed before commit. See documentation/ICONOGRAPHY.md.
+icons_launcher:
+  image_path: "artwork/iconography/exports/app-icon.png"
+  platforms:
+    android:
+      enable: true
+      adaptive_background_image: "artwork/iconography/exports/background.png"
+      adaptive_foreground_image: "artwork/iconography/exports/foreground.png"
+      adaptive_monochrome_image: "artwork/iconography/exports/themed.png"
+      notification_image: "artwork/iconography/exports/notification.png"
+    ios:
+      enable: true

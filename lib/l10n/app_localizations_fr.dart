@@ -10,7 +10,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Téléprompteur automatique';
+  String get appTitle => 'Open Auto Teleprompter';
 
   @override
   String get settingsTooltip => 'Paramètres';
@@ -27,7 +27,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutSection => 'À propos';
 
   @override
-  String get aboutTitle => 'À propos du téléprompteur automatique';
+  String get aboutTitle => 'À propos d’Open Auto Teleprompter';
 
   @override
   String get projectLicenceDescription =>
@@ -229,4 +229,78 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get currentWordIndicatorExplanation =>
       'Souligner discrètement le mot actuellement suivi par la reconnaissance vocale.';
+
+  @override
+  String get permissionsTitle => 'Autorisations d’Open Auto Teleprompter';
+
+  @override
+  String get permissionsIntroduction =>
+      'Open Auto Teleprompter a besoin de quelques autorisations pour pouvoir fonctionner.';
+
+  @override
+  String get permissionMicrophoneTitle => 'Accès au microphone';
+
+  @override
+  String get permissionMicrophoneExplanation =>
+      'Permet à Open Auto Teleprompter d’entendre ce que vous dites pour suivre votre lecture.';
+
+  @override
+  String get permissionOverlayTitle =>
+      'Affichage par-dessus les autres applications';
+
+  @override
+  String get permissionOverlayExplanation =>
+      'Vous permet de voir une application de caméra à travers le texte afin de cadrer votre prise de vue pendant que vous parlez.';
+
+  @override
+  String get permissionNotificationsTitle => 'Notifications';
+
+  @override
+  String get permissionNotificationsExplanation =>
+      'Permet à Open Auto Teleprompter de vous avertir si quelque chose ne va pas.';
+
+  @override
+  String get permissionInternetTitle => 'Accès à Internet';
+
+  @override
+  String get permissionInternetExplanation =>
+      'Permet de télécharger les modèles de reconnaissance vocale afin que tout le traitement se fasse localement et que vous puissiez enregistrer hors connexion.';
+
+  @override
+  String get permissionsClosing =>
+      'Vous pouvez consulter toutes les autorisations dans les paramètres de votre appareil.';
+
+  @override
+  String get permissionsSettingsLabel => 'Autorisations';
+
+  @override
+  String get permissionGranted => 'Accordée';
+
+  @override
+  String get permissionNotGranted => 'Non accordée';
+
+  @override
+  String get permissionAllowButton => 'Autoriser';
+
+  @override
+  String get permissionOpenSettingsButton =>
+      'Ouvrir les paramètres de l’appareil';
+
+  @override
+  String get permissionsContinueButton => 'Continuer';
+
+  @override
+  String get permissionsRequired =>
+      'Toutes les autorisations requises doivent être accordées pour continuer.';
+
+  @override
+  String get permissionsUnableToCheck =>
+      'Impossible de vérifier les autorisations.';
+
+  @override
+  String get permissionsRetryButton => 'Réessayer';
+
+  @override
+  String get permissionOverlayRequired =>
+      'L’autorisation d’affichage par-dessus les autres applications est requise. Vérifiez les autorisations dans les paramètres.';
 }

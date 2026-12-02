@@ -1,4 +1,4 @@
-import 'package:auto_teleprompter/settings/teleprompter_display_settings.dart';
+import 'package:open_auto_teleprompter/settings/teleprompter_display_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';

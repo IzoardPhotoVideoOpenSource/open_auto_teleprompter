@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Auto Teleprompter",
+  "appTitle": "Open Auto Teleprompter",
   "@appTitle": {
     "description": "Application title."
   },
@@ -11,7 +11,7 @@
   "noTeleprompterScriptSelected": "No teleprompter script selected",
   "chooseTeleprompterScriptBeforeStarting": "Choose a teleprompter script before starting the teleprompter.",
   "aboutSection": "About",
-  "aboutTitle": "About Auto Teleprompter",
+  "aboutTitle": "About Open Auto Teleprompter",
   "projectLicenceDescription": "Free and open-source software licensed under GPL-3.0-or-later.",
   "openSourceLicences": "Open-source licences",
   "thirdPartyAcknowledgements": "Third-party acknowledgements",
@@ -88,5 +88,26 @@
   "mirrorTextLabel": "Mirror text",
   "mirrorTextExplanation": "Flip the teleprompter text horizontally for a reflective teleprompter.",
   "currentWordIndicatorLabel": "Show current word",
-  "currentWordIndicatorExplanation": "Underline the recognizer’s current word with a subtle marker."
+  "currentWordIndicatorExplanation": "Underline the recognizer’s current word with a subtle marker.",
+  "permissionsTitle": "Open Auto Teleprompter Permissions",
+  "permissionsIntroduction": "Open Auto Teleprompter needs some permissions to be able to operate.",
+  "permissionMicrophoneTitle": "Microphone access",
+  "permissionMicrophoneExplanation": "Allows Open Auto Teleprompter to hear what you're saying so it can follow along.",
+  "permissionOverlayTitle": "Display over other apps",
+  "permissionOverlayExplanation": "Allows you to see a camera app through your text, so you can frame the shot while you're speaking.",
+  "permissionNotificationsTitle": "Notifications",
+  "permissionNotificationsExplanation": "Allows Open Auto Teleprompter to let you know if something goes wrong.",
+  "permissionInternetTitle": "Internet access",
+  "permissionInternetExplanation": "Allows speech models to be downloaded so that all processing is local, and you can record while offline.",
+  "permissionsClosing": "You can review all the permissions through your device's Settings.",
+  "permissionsSettingsLabel": "Permissions",
+  "permissionGranted": "Granted",
+  "permissionNotGranted": "Not granted",
+  "permissionAllowButton": "Allow",
+  "permissionOpenSettingsButton": "Open device settings",
+  "permissionsContinueButton": "Continue",
+  "permissionsRequired": "All required permissions must be granted to continue.",
+  "permissionsUnableToCheck": "Unable to check permissions.",
+  "permissionsRetryButton": "Retry",
+  "permissionOverlayRequired": "Display over other apps permission is required. Review permissions in Settings."
 }

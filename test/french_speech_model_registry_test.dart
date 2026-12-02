@@ -1,5 +1,5 @@
-import 'package:auto_teleprompter/speech/teleprompter_speech_model_registry.dart';
-import 'package:auto_teleprompter/language/teleprompter_script_language.dart';
+import 'package:open_auto_teleprompter/speech/teleprompter_speech_model_registry.dart';
+import 'package:open_auto_teleprompter/language/teleprompter_script_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

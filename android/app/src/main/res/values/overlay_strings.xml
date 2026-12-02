@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="overlay_channel_name">Teleprompter overlay</string>
-    <string name="overlay_title">Teleprompter overlay</string>
+    <string name="overlay_channel_name">Open Auto Teleprompter overlay</string>
+    <string name="overlay_title">Open Auto Teleprompter</string>
     <string name="overlay_session_active">Overlay session active</string>
     <string name="overlay_microphone_paused">Microphone paused</string>
     <string name="overlay_stop">Stop</string>

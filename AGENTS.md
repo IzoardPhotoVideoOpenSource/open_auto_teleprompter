@@ -1,4 +1,4 @@
-# AGENTS.md — auto_teleprompter
+# AGENTS.md — Open Auto Teleprompter
 
 Guidance for AI coding assistants and human contributors working in this repository. Read this file and inspect the **current code and relevant GitHub issue** before proposing or making changes. Do not treat a previous conversation or an issue's proposed design as proof of the current implementation.
 
@@ -9,6 +9,14 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - The app has separate concerns for audio capture and speech recognition (`lib/speech/`), teleprompter-script parsing and matching (`lib/models/`, `lib/matching/`, and related files), and presentation/scrolling (`lib/teleprompter/`).
 - Silero VAD is required for speech following and speech-engine preparation. The velocity-controlled follower uses VAD to stop at pauses and to advance through stage directions at confirmed passage boundaries; it must not gate recognizer audio or directly modify the confirmed matcher position.
 - Speech following uses velocity-controlled scrolling. Transport seeks and manual finger-scrolling have distinct interactions but share a word-positioning mechanism that synchronises the matcher and current-word indicator, aligning the selected word with the reading row. See GitHub Issues #7 and #9 for design and field-validation history.
+
+## Permanent project identity
+
+- The public-facing product name is **Open Auto Teleprompter** (including spaces and capitalisation). Use this name in application labels, localised UI, notifications, user documentation and release materials. Generic descriptions such as automatic teleprompter remain appropriate.
+- Use `com.izoardphoto.openautoteleprompter` for the Android application ID and our Java namespace, Apple application bundle identifiers, and Linux application ID. Use matching subordinate identifiers for test bundles and namespaced platform channels. The Dart package name is `open_auto_teleprompter`; desktop executable identifiers use the same underscore-separated form where appropriate.
+- Preserve the permanent application IDs and production signing identity across public updates. Changes require explicit maintainer approval and assessment of installation/update compatibility.
+- Do not rename internal classes or historical evidence solely for branding; preserve accurate historical identifiers in test records and experiment branches. The GitHub repository rename is a separate maintainer-approved administrative operation; do not assume it has happened or change live repository URLs prematurely.
+- See Issue #15 for the naming decision and dated preliminary name-conflict review. Platform identifiers alone do not establish platform support or authorise publication.
 
 ## Source of truth and scope
 
@@ -32,9 +40,24 @@ Guidance for AI coding assistants and human contributors working in this reposit
 - The assistant's remote GitHub editing environment may lack Dart and Flutter. **Do not claim formatting, static checks or tests succeeded unless they actually ran.** The maintainer reports the results; the assistant corrects errors on the feature branch, or the maintainer may make simple fixes locally.
 - Do not overwrite unrelated changes, mistake a clean remote branch for the maintainer's unpushed edits, or commit ignored locally prepared models and logs.
 
+## Documentation conventions
+
+- Write for the intended reader: users learning to operate the application, developers understanding or maintaining it, and contributors reproducing technical work.
+- Explain the purpose of a feature, procedure or test before describing its implementation or results. Use natural technical prose, descriptive headings and tables where they make comparisons easier. Prefer readable paragraphs to compressed lists of clauses.
+- Describe what the application does and the conditions it needs to work. Include exclusions, cautions and limitations when they help the reader make a decision or avoid a problem; avoid repeated defensive qualifications.
+- Keep release-specific documents focused on the named release. Put roadmap decisions in the relevant planning issue. In compatibility documentation, distinguish general expectations and requirements from actual tested configurations, stating the distinction once and letting the results speak for themselves.
+- Keep permanent technical information in its authoritative document. Link to it from release-specific records and repeat only the information needed to understand those records.
+- Qualification documents explain the purpose, method, configurations and results of testing, with artifact identifiers and meaningful evidence where relevant. Detailed build diagnostics, experimental history, implementation discussions, outstanding tasks and approval checklists belong in the relevant GitHub issues. Record important practical limitations of a test without narrating the assistant/maintainer collaboration.
+- Use GitHub issues as the source of truth for issue status and acceptance tasks. Keep durable procedures (including signing, recovery, licensing and release procedures) in the appropriate technical documentation; link to them rather than maintaining parallel task checklists.
+- Use repository-relative Markdown links for local documents and files, and absolute URLs for GitHub issues, external resources and published downloads. Prefer standard Markdown that reads well in VS Code, GitHub and, for the user guide, MkDocs. Use headings or separate paragraphs instead of relying on invisible trailing spaces for line breaks; preserve intentional Markdown syntax.
+- In the user guide, illustrate on-screen controls with matching local Material Design icons where they help readers identify an action. Use the shared `.app-icon` style and descriptive alternative text; see [Application icons in the guide](documentation/README.md#application-icons-in-the-guide). Keep artwork and attribution current when controls change.
+- Review documentation against the current code and test evidence. Check changed links and preview rendered documents where possible. Build the user guide with its existing MkDocs configuration when changing its content.
+- Use [Android release qualification and compatibility](documentation/development/android-release-qualification.md) as a reference example of the agreed explanatory style. Apply these conventions progressively when working on relevant documentation, not as an unrelated repository-wide rewrite.
+
 ## Code and architecture conventions
 
 - Use idiomatic Dart and the existing repository patterns. Avoid introducing a framework or abstraction without a concrete need.
+- **Prioritise readiness for recording.** Obtain all applicable mandatory user-granted permissions during initial application setup, before script selection or recording preparation. Avoid permission requests during time-critical presentation activities. Retain defensive permission checks at the point of use. Do not introduce support for alternative permission configurations without an explicit design decision and a demonstrated user need.
 - Always use curly braces for Dart control-flow statement bodies (`if`, `else`, `for`, `while`, and `do`), including single-statement bodies and early `return`, `continue` or `break`. Check new and modified code for this convention before committing; do not suppress `curly_braces_in_flow_control_structures`.
 - **Prefer non-nullable variables, fields, parameters and return types by default.** Review a nullable declaration for avoidable initialization, ownership or lifecycle ambiguity, but preserve legitimate optional values and platform/API boundaries. A `null` check is a reason to inspect the contract, not inherently a defect.
 - Where absence or readiness is meaningful application state, prefer precise lifecycle or result types with valid initialized contents. Do not substitute misleading sentinels, arbitrary defaults, unchecked `!`, or unnecessary `late` declarations merely to eliminate `?`.
@@ -47,7 +70,7 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 ## Presentation architecture
 
-- Keep the normal opaque Flutter application as the cross-platform default, without requiring special overlay permissions.
+- Keep the normal opaque Flutter application as the cross-platform default. Distinguish platform-specific presentation capabilities from the agreed application-wide permission readiness policy; do not request overlay permissions on platforms or devices that do not support the overlay.
 - Offer additional native presentation hosts only where supported and explicitly selected. Keep platform capability checks and native window/lifecycle handling separate from shared teleprompter rendering, matching, scrolling and speech processing. Preserve a single session and microphone owner across presentation transitions.
 - Represent presentation lifecycle with explicit states; distinguish intentionally visible presentations, paused or hidden presentations and terminal shutdown. Release microphone capture and stop scrolling when genuinely hidden or closed; preserve intentional pauses and script position. Do not circumvent platform permission or audio arbitration rules.
 - Do not introduce duplicate renderers or substantial platform-specific functionality solely for feature parity. Record platform-specific decisions and verified compatibility in the relevant issue and documentation.
@@ -71,12 +94,31 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 ## Files, dependencies and distribution
 
+- **Distinguish build-time SDK requirements from runtime compatibility.** Maintain Android compile, target and minimum SDK versions as separate concerns. Increasing the compile SDK to satisfy a dependency must not automatically increase the minimum or target SDK. Review changes inherited from Flutter upgrades. Document build prerequisites, feature-specific runtime requirements and verified device compatibility separately. Do not equate installability with validated support. See [Android build requirements](documentation/development/android-build-requirements.md).
 - Respect `.gitignore`, existing model preparation scripts and model licensing. In particular, `assets/vad/silero_vad.onnx` is a locally prepared required model; **do not commit or redistribute it** without checking its licence and obtaining the maintainer's approval. See `assets/vad/README.md`.
 - Do not replace speech models, change hotword configuration or introduce new platform-specific audio handling without issue scope and evidence.
 - Treat speech-recognition and VAD models as **versioned, tested application dependencies**, not user-configurable providers. Approved model identities, source URLs, required files, checksums, recognition configuration and provenance belong in application code; changing the model or its source requires review, regression/device testing and an application release. Do not expose arbitrary model download URLs or model replacement in Advanced settings without an explicitly designed and validated extensibility feature.
 - Resolve the effective teleprompter-script language tag through an **explicit many-to-one language-to-model registry**. Several language tags (for example `en-GB` and `en-US`) may share one installed recogniser model. Do not infer download URLs or file names from language tags. Keep interface localisation independent from script-recognition language and reuse language-independent VAD.
 - Avoid committing test logs, generated build outputs, secrets, machine-specific paths or unnecessary large binaries.
 - Documentation should distinguish the current implemented behaviour from proposed features. The main README may be incomplete; verify against code and tests.
+
+## Project-wide release versioning
+
+- Maintain one committed version in `pubspec.yaml`, in the form `major.minor.patch+build`. The public version identifies the intended release; the positive integer build number identifies a formal production candidate source revision. The Git commit identifies individual development revisions.
+- Set the intended public version at the start of a release cycle. Allocate a new, strictly increasing project-wide build number for each distinct production candidate, regardless of public version or platform. Never reset the counter, reuse an allocated candidate number for a different source revision, or regress it when switching release branches. Coordinate allocation with the maintainer.
+- Maintain a shared allocation record in the relevant release tracker, including reserved build numbers on concurrent branches. For an emergency maintenance release, branch from the affected published tag, allocate the next globally unused build number, qualify the fix and publish only with maintainer approval. Forward-port the fix into active development branches without reverting their intended public versions; allocate a fresh higher build number for their next formal candidate. Do not publish a candidate whose build number is lower than or equal to a newer already-published build for the same platform/application identity. Rebuild and requalify it with a fresh number instead. Preserve the existing no-direct-main and maintainer-controlled merge policy.
+- Routine debug, profile, experimental and release-mode development builds inherit the version metadata but do not allocate a new build number. Do not automatically increment on every build. Commit version changes deliberately before producing the formal candidate. Coordinated builds for different platforms from the same candidate revision may share its number.
+- Use the committed version for production candidates; do not silently override it with build flags. Verify the packaged version metadata and record the exact source revision, platform/toolchain, signer where applicable and artifact checksum. Retain candidate artifacts separately under the Git-ignored `DevelopmentResources/ReleaseCandidates/<full-version>/` directory, with checksums and build provenance, so subsequent builds cannot overwrite them. Verify the archived bytes against the checksum of the inspected APK; never overwrite a retained candidate or regenerate its recorded source revision from a later branch HEAD. See the Android signing document for the archive procedure.
+- Publish the exact accepted candidate binary without rebuilding or renumbering it. Public release names, Git tags (for example `v1.0.0`) and public APK filenames omit the build suffix; technical provenance records the full version including build number. Tag the corresponding source revision only with explicit maintainer approval.
+- A common monotonically increasing build sequence accommodates Android update ordering and future Apple platform builds. It does not imply support for any unqualified platform. See [release plan](documentation/RELEASE_PLAN.md) and [Android signing and qualification](documentation/development/android-release-signing.md).
+
+## Android production signing
+
+- The permanent Android release signing identity was established on 2026-12-01 under Issue #15. See [Android release signing and key custody](documentation/development/android-release-signing.md) for the public certificate fingerprint, custody policy, build interface and release acceptance gates.
+- Preserve the Android application ID and production signing key across updates. Never replace the key, alter the signing identity or publish a differently signed APK under the official release identity without explicit maintainer approval and an update-compatibility assessment.
+- Keep private keys, keystores, passwords and machine-specific paths outside the repository, including private branches, issues, build logs and release assets. The public certificate fingerprint is not secret. Maintain recoverable, independently protected backups of the keystore and credential; confirm recovery rather than relying on backup status alone.
+- Production release builds must require explicit valid signing credentials, with no fallback to debug signing or unsigned artifacts. Use a platform-independent build interface; local password-manager integration is optional maintainer tooling, not an application or build dependency. Ordinary debug builds must remain usable without production secrets. Contributors must use their own keys, not the official private key.
+- Verify the actual release APK signature, application ID, version and expected certificate fingerprint before distribution. Validate a same-key, increasing-version-code update on devices and record the exact released artifact and source revision. Key inspection alone is not release acceptance.
 
 ## Release licensing
 

@@ -1,4 +1,4 @@
-package com.izoardphoto.auto_teleprompter;
+package com.izoardphoto.openautoteleprompter;
 
 /** Convert normalized reading-orientation coordinates to Android window axes. */
 final class CompactRestorePosition {

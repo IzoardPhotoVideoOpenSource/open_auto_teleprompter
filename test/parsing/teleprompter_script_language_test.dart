@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:auto_teleprompter/language/teleprompter_script_language_resolver.dart';
-import 'package:auto_teleprompter/parsing/script_parser.dart';
+import 'package:open_auto_teleprompter/language/teleprompter_script_language_resolver.dart';
+import 'package:open_auto_teleprompter/parsing/script_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../home/home_screen.dart';
 import '../l10n/app_localizations.dart';
+import '../permissions/application_permissions.dart';
+import '../permissions/permission_setup_screen.dart';
 import '../settings/application_settings.dart';
 import '../settings/teleprompter_display_settings.dart';
 
@@ -113,6 +115,12 @@ class _AutoTeleprompterAppState extends State<AutoTeleprompterApp> {
   // ==========================================================================
   @override
   Widget build(BuildContext context) {
+    final home = HomeScreen(
+      initialDisplayPreferences: widget.initialDisplayPreferences,
+      applicationLocalePreference: _applicationLocalePreference,
+      onApplicationLocalePreferenceChanged:
+          _handleApplicationLocalePreferenceChanged,
+    );
     return MaterialApp(
       locale: _applicationLocale,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -129,12 +137,9 @@ class _AutoTeleprompterAppState extends State<AutoTeleprompterApp> {
         colorSchemeSeed: Colors.blue,
         useMaterial3: true,
       ),
-      home: HomeScreen(
-        initialDisplayPreferences: widget.initialDisplayPreferences,
-        applicationLocalePreference: _applicationLocalePreference,
-        onApplicationLocalePreferenceChanged:
-            _handleApplicationLocalePreferenceChanged,
-      ),
+      home: ApplicationPermissions.appliesOnCurrentPlatform
+          ? PermissionReadinessGate(child: home)
+          : home,
     );
   }
 }

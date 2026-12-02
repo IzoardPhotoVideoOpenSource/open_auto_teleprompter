@@ -1,25 +1,20 @@
 # Preparing scripts
 
-Auto Teleprompter is designed so that scripts can be written in an ordinary
-text editor.
-
-Markdown can enhance a script, but Markdown is **not required**. A normal
-`.txt` file is a valid teleprompter script.
+Write your scripts in an ordinary text editor and save them as plain text (`.txt`) or Markdown (`.md`). A simple text file is all you need to start. Markdown adds useful structure, such as headings and stage directions, to help you find your way through a longer recording.
 
 ## Recommended locations for teleprompter script files
 
-Keep your teleprompter scripts together in a dedicated folder, separate from
-temporary downloads. Auto Teleprompter opens Markdown (`.md`) and plain-text
-(`.txt`) files through the operating system's file picker; it does not require
-a particular folder name or location.
+Keep your scripts together in a dedicated folder on your phone, such as:
 
-### Android
+```text
+Documents/teleprompter_scripts
+```
 
-`Documents/teleprompter_scripts`
+You can choose another folder if you prefer. Use ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** to browse to the file using Android's file picker. Save your files using UTF-8 encoding.
 
 ## Spoken text
 
-Ordinary text is spoken text:
+Write the words you intend to say as ordinary text:
 
 ```text
 This sentence is intended to be spoken.
@@ -27,16 +22,15 @@ This sentence is intended to be spoken.
 So is this one.
 ```
 
-The words in spoken text are used by the speech-following system.
+Open Auto Teleprompter uses these words to follow your speech.
 
 ## Paragraphs and spacing
 
-Blank lines create visual separation in the teleprompter. Add or remove blank
-lines to control the vertical separation that you want to see while reading.
+Blank lines create space between passages on the display. Use short paragraphs and add blank lines where you want a visual break.
 
 ## Headings
 
-Markdown headings can divide the script into sections:
+Divide your script into sections using Markdown headings. Begin a line with one to six hash characters followed by a space:
 
 ```markdown
 # Introduction
@@ -48,13 +42,11 @@ This is the opening paragraph.
 Now I will demonstrate the feature.
 ```
 
-The leading `#` characters are not shown in the teleprompter. Headings are
-visible but are **not spoken text**. They are displayed at **65% of the spoken
-text size** in a subdued italic style, with section spacing.
+Headings appear left-aligned in bold, subdued text at 65% of the spoken text size. The hash characters are removed, and the headings are skipped during speech matching.
 
 ## Stage directions
 
-Use a stage block for notes that you want to see but do not want to speak:
+Use a stage block for reminders to yourself during a recording:
 
 ```markdown
 :::stage
@@ -62,54 +54,44 @@ Pause. Look directly at the camera.
 :::
 ```
 
-Stage directions remain visible, are not included in speech matching, and are
-displayed at **65% of the spoken text size** in a subdued italic style. Use a
-`:::stage` block rather than square brackets: bracketed text on an ordinary
-line is treated as spoken text. An opening `:::stage` without a closing
-marker is treated as a stage direction through to the end of the file.
+The instructions appear centred in smaller, subdued italic text (65% of the spoken text size) and are skipped during speech matching. Close each block with `:::` on its own line, so the following text is treated as spoken words. Ordinary text in square brackets is treated as spoken text too.
 
 ## Script language
 
-A Markdown/HTML comment can declare the language of a teleprompter script:
+The app supports English (United Kingdom, `en-GB`) and French (France, `fr-FR`) scripts. You can specify the language near the beginning of the file:
 
 ```markdown
 <!-- teleprompter-language: en-GB -->
 ```
 
-The comment itself is not displayed. If no language is declared, Auto
-Teleprompter uses the default teleprompter script language selected in Settings.
-The current speech-following implementation supports **`en-GB`** (English,
-United Kingdom) and **`fr-FR`** (French, France). For example, begin a French
-Markdown script with:
+For French, use:
 
 ```markdown
 <!-- teleprompter-language: fr-FR -->
 ```
 
-The application does not infer the language from the words in your script or
-its filename. If a French script has no declaration while the default script
-language is English, the English recogniser will be used and may not follow
-the text. The interface language is independent of the script language.
+If you omit this declaration, the app uses the default teleprompter script language in [Settings](settings.md#default-teleprompter-script-language). The language of the menus is a separate preference. The app chooses the recognition model from the declared or default script language, so check that it matches what you intend to read.
 
-The appropriate speech-recognition model must be installed for each language.
-The application offers to download it when needed; this requires Internet
-access initially, but speech recognition then runs locally.
+The language declaration is hidden from the reading display. When opening a script in a language for the first time, download the requested speech model before recording.
 
 ## Invisible comments
 
-Single-line HTML comments can be used for notes that should not appear in the
-teleprompter:
+Use a single-line HTML comment for editing notes you want to keep in the source file but hide from the teleprompter:
 
 ```markdown
 <!-- Rewrite this paragraph before the final recording. -->
 ```
 
+Place comments outside stage-direction blocks.
+
 ## Example script
+
+Here is a short example that combines headings, spoken paragraphs, stage directions and a language declaration.
 
 ```markdown
 <!-- teleprompter-language: en-GB -->
 
-# Auto Teleprompter Demonstration
+# Open Auto Teleprompter Demonstration
 
 Hello, and welcome to this short demonstration.
 
@@ -133,11 +115,9 @@ Pause before the conclusion.
 
 ## Conclusion
 
-That is the basic idea behind Auto Teleprompter.
+That is the basic idea behind Open Auto Teleprompter.
 ```
 
-## A useful principle
+## Writing for the camera
 
-Keep the script easy to read aloud. Short paragraphs and deliberate visual
-breaks are generally easier to use on a teleprompter than large blocks of
-prose. Stage directions should be brief enough to understand at a glance.
+Keep the script easy to read aloud. Short paragraphs, deliberate visual breaks and brief stage directions are easier to understand at a glance. Try reading the script in the teleprompter and adjust the spacing until it feels comfortable.

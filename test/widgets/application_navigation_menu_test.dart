@@ -1,6 +1,6 @@
-import 'package:auto_teleprompter/l10n/app_localizations.dart';
-import 'package:auto_teleprompter/settings/teleprompter_display_settings.dart';
-import 'package:auto_teleprompter/widgets/application_navigation_menu.dart';
+import 'package:open_auto_teleprompter/l10n/app_localizations.dart';
+import 'package:open_auto_teleprompter/settings/teleprompter_display_settings.dart';
+import 'package:open_auto_teleprompter/widgets/application_navigation_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

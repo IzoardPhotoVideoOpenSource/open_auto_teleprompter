@@ -1,5 +1,5 @@
-import 'package:auto_teleprompter/parsing/script_parser.dart';
-import 'package:auto_teleprompter/speech/teleprompter_script_hotwords.dart';
+import 'package:open_auto_teleprompter/parsing/script_parser.dart';
+import 'package:open_auto_teleprompter/speech/teleprompter_script_hotwords.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

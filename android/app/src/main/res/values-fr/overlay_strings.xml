@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="overlay_channel_name">Superposition du téléprompteur</string>
-    <string name="overlay_title">Superposition du téléprompteur</string>
+    <string name="overlay_channel_name">Superposition d’Open Auto Teleprompter</string>
+    <string name="overlay_title">Open Auto Teleprompter</string>
     <string name="overlay_session_active">Session de superposition active</string>
     <string name="overlay_microphone_paused">Microphone en pause</string>
     <string name="overlay_stop">Arrêter</string>

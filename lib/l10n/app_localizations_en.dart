@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Auto Teleprompter';
+  String get appTitle => 'Open Auto Teleprompter';
 
   @override
   String get settingsTooltip => 'Settings';
@@ -26,7 +26,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSection => 'About';
 
   @override
-  String get aboutTitle => 'About Auto Teleprompter';
+  String get aboutTitle => 'About Open Auto Teleprompter';
 
   @override
   String get projectLicenceDescription =>
@@ -227,4 +227,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get currentWordIndicatorExplanation =>
       'Underline the recognizer’s current word with a subtle marker.';
+
+  @override
+  String get permissionsTitle => 'Open Auto Teleprompter Permissions';
+
+  @override
+  String get permissionsIntroduction =>
+      'Open Auto Teleprompter needs some permissions to be able to operate.';
+
+  @override
+  String get permissionMicrophoneTitle => 'Microphone access';
+
+  @override
+  String get permissionMicrophoneExplanation =>
+      'Allows Open Auto Teleprompter to hear what you\'re saying so it can follow along.';
+
+  @override
+  String get permissionOverlayTitle => 'Display over other apps';
+
+  @override
+  String get permissionOverlayExplanation =>
+      'Allows you to see a camera app through your text, so you can frame the shot while you\'re speaking.';
+
+  @override
+  String get permissionNotificationsTitle => 'Notifications';
+
+  @override
+  String get permissionNotificationsExplanation =>
+      'Allows Open Auto Teleprompter to let you know if something goes wrong.';
+
+  @override
+  String get permissionInternetTitle => 'Internet access';
+
+  @override
+  String get permissionInternetExplanation =>
+      'Allows speech models to be downloaded so that all processing is local, and you can record while offline.';
+
+  @override
+  String get permissionsClosing =>
+      'You can review all the permissions through your device\'s Settings.';
+
+  @override
+  String get permissionsSettingsLabel => 'Permissions';
+
+  @override
+  String get permissionGranted => 'Granted';
+
+  @override
+  String get permissionNotGranted => 'Not granted';
+
+  @override
+  String get permissionAllowButton => 'Allow';
+
+  @override
+  String get permissionOpenSettingsButton => 'Open device settings';
+
+  @override
+  String get permissionsContinueButton => 'Continue';
+
+  @override
+  String get permissionsRequired =>
+      'All required permissions must be granted to continue.';
+
+  @override
+  String get permissionsUnableToCheck => 'Unable to check permissions.';
+
+  @override
+  String get permissionsRetryButton => 'Retry';
+
+  @override
+  String get permissionOverlayRequired =>
+      'Display over other apps permission is required. Review permissions in Settings.';
 }

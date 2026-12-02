@@ -62,3 +62,10 @@ app.*.map.json
 # Generated build, test and runtime logs
 /ErrorLogs/
 /BuildLogs/
+
+# Android signing secrets (keep outside the working tree)
+key.properties
+*.p12
+*.pfx
+*.jks
+*.keystore

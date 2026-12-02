@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="1128" viewBox="59 68 1128 1128">
+  <title>Open Auto Teleprompter application icon</title>
+  <desc>Editable full-colour master reconstructed from the approved matte-glass reference, issue 44.</desc>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0.7" y2="1">
+      <stop stop-color="#0C144B"/><stop offset="0.55" stop-color="#080F3C"/><stop offset="1" stop-color="#021337"/>
+    </linearGradient>
+    <radialGradient id="blue" cx="0.12" cy="0.07" r="0.65">
+      <stop stop-color="#064C99"/><stop offset="1" stop-color="#064C99" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet" cx="0.87" cy="0.08" r="0.55">
+      <stop stop-color="#37108F"/><stop offset="1" stop-color="#37108F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet-low" cx="0.06" cy="0.74" r="0.4">
+      <stop stop-color="#301080"/><stop offset="1" stop-color="#301080" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frame" x1="0.15" y1="0" x2="0.65" y2="1">
+      <stop stop-color="#9CE3FF"/><stop offset="0.22" stop-color="#63B4F7"/><stop offset="0.65" stop-color="#438CD8"/><stop offset="1" stop-color="#2463B1"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#E2F8FF"/><stop offset="0.24" stop-color="#9AD7FF"/><stop offset="1" stop-color="#397EC4"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#102F56"/><stop offset="0.55" stop-color="#062645"/><stop offset="1" stop-color="#073B61"/>
+    </linearGradient>
+    <linearGradient id="script" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#79A6D5"/><stop offset="0.52" stop-color="#83ACD5"/><stop offset="1" stop-color="#6996C8"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#05D8F5" stop-opacity="0"/><stop offset="0.65" stop-color="#00DDF6"/><stop offset="1" stop-color="#81F5FC"/>
+    </linearGradient>
+    <linearGradient id="voice" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5F3FC"/>
+    </linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#08254A"/><stop offset="1" stop-color="#3A80CF"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0.2" y2="1">
+      <stop stop-color="#A1DFFF"/><stop offset="0.18" stop-color="#68B2F4"/><stop offset="1" stop-color="#2868B9"/>
+    </linearGradient>
+  </defs>
+  <g id="background">
+    <rect x="59" y="68" width="1128" height="1128" fill="url(#navy)"/>
+    <rect x="59" y="68" width="1128" height="1128" fill="url(#blue)"/>
+    <rect x="59" y="68" width="1128" height="1128" fill="url(#violet)"/>
+    <rect x="59" y="68" width="1128" height="1128" fill="url(#violet-low)"/>
+  </g>
+  <g id="foreground">
+    <g id="screen">
+      <path d="M283 268 H961 C1053 268 1120 360 1084 449 L910 903 H334 L160 449 C124 360 191 268 283 268Z" fill="url(#frame)" stroke="url(#rim)" stroke-width="5"/>
+      <path d="M283 301 H961 C1032 301 1082 372 1054 444 L876 899 H368 L190 444 C162 372 212 301 283 301Z" fill="url(#glass)"/>
+    </g>
+    <g id="script-lines" fill="url(#script)">
+      <rect x="338" y="362" width="568" height="39" rx="19.5"/>
+      <rect x="378" y="432" width="488" height="37" rx="18.5"/>
+      <rect id="active-line" x="323" y="505" width="598" height="44" rx="22" fill="#08F0F4"/>
+      <rect x="370" y="585" width="504" height="39" rx="19.5"/>
+    </g>
+    <g id="speech-arcs" fill="none" stroke="url(#arc)" stroke-width="14" stroke-linecap="round">
+      <path d="M317 656 Q346 745 435 761"/><path d="M927 656 Q898 745 809 761"/>
+    </g>
+    <g id="speech-waveform" fill="url(#voice)">
+      <rect x="463" y="726" width="22" height="51" rx="11"/>
+      <rect x="504" y="704" width="29" height="95" rx="14.5"/>
+      <rect x="556" y="684" width="30" height="133" rx="15"/>
+      <rect x="609" y="647" width="31" height="204" rx="15.5"/>
+      <rect x="663" y="684" width="30" height="133" rx="15"/>
+      <rect x="716" y="704" width="29" height="95" rx="14.5"/>
+      <rect x="764" y="726" width="22" height="51" rx="11"/>
+    </g>
+    <g id="screen-base">
+      <rect x="493" y="922" width="260" height="102" rx="24" fill="url(#foot)"/>
+      <rect x="259" y="885" width="726" height="73" rx="36.5" fill="url(#base)" stroke="url(#rim)" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadOverlayCapability() async {
     try {
       final capabilities = await const MethodChannel(
-        'auto_teleprompter/overlay',
+        'com.izoardphoto.openautoteleprompter/overlay',
       ).invokeMapMethod<String, bool>('capabilities');
       if (mounted) {
         setState(() => _overlaySupported = capabilities?['overlay'] == true);

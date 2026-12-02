@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:auto_teleprompter/home/home_screen.dart';
-import 'package:auto_teleprompter/l10n/app_localizations.dart';
-import 'package:auto_teleprompter/models/teleprompter_document.dart';
-import 'package:auto_teleprompter/scripts/script_loader.dart';
-import 'package:auto_teleprompter/settings/application_settings.dart';
-import 'package:auto_teleprompter/settings/settings_screen.dart';
-import 'package:auto_teleprompter/settings/teleprompter_display_settings.dart';
-import 'package:auto_teleprompter/teleprompter/teleprompter_session_view.dart';
+import 'package:open_auto_teleprompter/home/home_screen.dart';
+import 'package:open_auto_teleprompter/l10n/app_localizations.dart';
+import 'package:open_auto_teleprompter/models/teleprompter_document.dart';
+import 'package:open_auto_teleprompter/scripts/script_loader.dart';
+import 'package:open_auto_teleprompter/settings/application_settings.dart';
+import 'package:open_auto_teleprompter/settings/settings_screen.dart';
+import 'package:open_auto_teleprompter/settings/teleprompter_display_settings.dart';
+import 'package:open_auto_teleprompter/teleprompter/teleprompter_session_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';

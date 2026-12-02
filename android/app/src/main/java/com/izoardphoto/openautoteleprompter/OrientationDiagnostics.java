@@ -1,4 +1,4 @@
-package com.izoardphoto.auto_teleprompter;
+package com.izoardphoto.openautoteleprompter;
 
 import android.content.Context;
 import android.content.res.Configuration;

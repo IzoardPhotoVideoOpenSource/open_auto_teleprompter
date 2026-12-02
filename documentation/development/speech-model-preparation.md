@@ -1,7 +1,7 @@
 # Speech models: preparation, installation and verification
 
 This document explains how speech-model files are selected and prepared by
-maintainers, and how Auto Teleprompter installs and uses them at runtime. It
+maintainers, and how Open Auto Teleprompter installs and uses them at runtime. It
 describes the English implementation and controlled French testing in Issue #24.
 French is enabled on the issue branch for validation, **not yet approved for
 the public Release 1.0**.
@@ -79,7 +79,7 @@ enable `fr-FR` deliberately.
 
 ## Upstream procedure for BPE contextual hotwords
 
-The `bpe.vocab` export is **not an Auto Teleprompter invention**.
+The `bpe.vocab` export is **not an Open Auto Teleprompter invention**.
 It follows the sherpa-onnx procedure for using contextual hotwords with
 recognisers that use BPE tokenisation. The model's ordinary speech-recognition
 path uses the ONNX files and `tokens.txt`; the additional vocabulary lets

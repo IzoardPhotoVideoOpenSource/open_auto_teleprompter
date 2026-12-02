@@ -1,4 +1,4 @@
-# auto_teleprompter
+# Open Auto Teleprompter
 
 A Flutter application for speech-following teleprompting. Conventional opaque
 presentation is the default. An optional transparent overlay on supported Android
@@ -9,6 +9,7 @@ final release compatibility qualification is ongoing.
 ## Documentation
 
 - [User guide](documentation/user/index.md)
+- [Android build requirements (developers)](documentation/development/android-build-requirements.md)
 - [Recording with a phone camera (Android)](documentation/user/camera-overlay.md)
 - [Privacy and permissions](documentation/user/privacy.md)
 - [Speech models: developer preparation, runtime installation and verification](documentation/development/speech-model-preparation.md)
@@ -21,7 +22,7 @@ users do not need Python or any of the preparation scripts.
 
 ## Licence and third-party acknowledgements
 
-Auto Teleprompter is free and open-source software distributed under the
+Open Auto Teleprompter is free and open-source software distributed under the
 [GNU General Public License version 3 or later (GPL-3.0-or-later)](LICENSE).
 
 Copyright (C) 2026 Rhys Lewis.

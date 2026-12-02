@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:auto_teleprompter/speech/audio_input_health.dart';
+import 'package:open_auto_teleprompter/speech/audio_input_health.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

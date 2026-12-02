@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:auto_teleprompter/speech/sherpa_model_manager.dart';
-import 'package:auto_teleprompter/speech/teleprompter_vad_model_manager.dart';
+import 'package:open_auto_teleprompter/speech/sherpa_model_manager.dart';
+import 'package:open_auto_teleprompter/speech/teleprompter_vad_model_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

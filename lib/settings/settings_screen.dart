@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../language/teleprompter_script_language.dart';
 import '../language/teleprompter_script_language_localizations.dart';
 import '../l10n/app_localizations.dart';
+import '../permissions/application_permissions.dart';
+import '../permissions/permission_setup_screen.dart';
 import 'about_teleprompter_screen.dart';
 import 'application_settings.dart';
 import 'teleprompter_settings.dart';
@@ -368,6 +370,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
+                  ),
+                ],
+                if (ApplicationPermissions.appliesOnCurrentPlatform) ...[
+                  const SizedBox(height: 36),
+                  ListTile(
+                    key: const Key('settings-permissions'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.security),
+                    title: Text(localizations.permissionsSettingsLabel),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const PermissionSetupScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ],
                 const SizedBox(height: 36),

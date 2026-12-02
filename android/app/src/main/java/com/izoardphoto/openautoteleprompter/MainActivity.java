@@ -1,4 +1,4 @@
-package com.izoardphoto.auto_teleprompter;
+package com.izoardphoto.openautoteleprompter;
 
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -89,7 +89,7 @@ public class MainActivity extends FlutterActivity {
     public void configureFlutterEngine(@NonNull FlutterEngine engine) {
         super.configureFlutterEngine(engine);
         MethodChannel channel = new MethodChannel(
-            engine.getDartExecutor().getBinaryMessenger(), "auto_teleprompter/overlay");
+            engine.getDartExecutor().getBinaryMessenger(), "com.izoardphoto.openautoteleprompter/overlay");
         overlayEngine = engine;
         overlayChannel = channel;
         // Log actual normal FlutterView bounds when they change, without altering layout.
@@ -106,6 +106,7 @@ public class MainActivity extends FlutterActivity {
             if ("capabilities".equals(call.method)) {
                 java.util.Map<String, Boolean> capabilities = new java.util.HashMap<>();
                 capabilities.put("overlay", supportsOverlay());
+                capabilities.put("notificationRuntime", Build.VERSION.SDK_INT >= 33);
                 capabilities.put("activityVisible", activityResumed);
                 result.success(capabilities);
             } else if ("requestHide".equals(call.method)) {

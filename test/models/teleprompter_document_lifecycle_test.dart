@@ -1,6 +1,6 @@
-import 'package:auto_teleprompter/models/script_line.dart';
-import 'package:auto_teleprompter/models/teleprompter_document.dart';
-import 'package:auto_teleprompter/models/teleprompter_document_content.dart';
+import 'package:open_auto_teleprompter/models/script_line.dart';
+import 'package:open_auto_teleprompter/models/teleprompter_document.dart';
+import 'package:open_auto_teleprompter/models/teleprompter_document_content.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

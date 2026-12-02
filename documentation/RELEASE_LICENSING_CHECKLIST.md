@@ -1,7 +1,7 @@
 # Release licensing checklist
 
 Use this **proportionate, change-based** procedure for each public source or
-binary release of Auto Teleprompter. It covers licence permissions, required
+binary release of Open Auto Teleprompter. It covers licence permissions, required
 notices, and our GPL redistribution obligations; it is **not** the application
 build, dependency-upgrade, functional-test or security checklist.
 
@@ -29,7 +29,7 @@ it before distribution; ask upstream or seek qualified advice if necessary.
 
 ## Checklist for every release
 
-1. **Identify the candidate.** Record release version, candidate commit/tag,
+1. **Identify the candidate.** Record full release version including build number, candidate commit/tag,
    reviewer, date and distribution type (source, Android APK/AAB, iOS IPA).
    Note the previous released tag; for the first release, use the accepted
    baseline.
@@ -89,7 +89,7 @@ artefacts and Flutter notice viewer work. Keep large logs under ignored
 ### Concise release sign-off record
 
 ```text
-Release version / candidate commit or tag / date / reviewer:
+Release version + build number / candidate commit or tag / date / reviewer:
 Distribution: source, Android binary, iOS binary (specify):
 Comparison baseline:
 New or changed dependencies, assets, model resources:
