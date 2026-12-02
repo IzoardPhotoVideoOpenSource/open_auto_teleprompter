@@ -1,6 +1,6 @@
 # Settings
 
-Open **Settings** from the menu in normal presentation, including before you load a script. When working with the transparent overlay, return to normal presentation to change application settings.
+Open ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings** from the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } in normal presentation, including before you load a script. When working with the transparent overlay, return to normal presentation to change application settings.
 
 <!-- Screenshot to add: images/settings.png -->
 
@@ -26,7 +26,7 @@ Choose the interface language that is most comfortable for you, and the script l
 
 ## Teleprompter display preferences
 
-The menu's **Display settings** lets you adjust font size, text width, mirror mode, the current-word underline and, where supported, overlay background opacity.
+The menu's ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** lets you adjust font size, text width, mirror mode, the current-word underline and, where supported, overlay background opacity.
 
 These preferences are saved automatically and used for subsequent scripts. See [Controls](controls.md#display-controls) for guidance on choosing a comfortable reading layout.
 
@@ -34,11 +34,11 @@ These preferences are saved automatically and used for subsequent scripts. See [
 
 Open Auto Teleprompter selects the speech-recognition model that corresponds to your script language, together with a voice-activity model that helps it respond to pauses.
 
-When a model is needed, tap **Download Speech Models** in the teleprompter. Once the required downloads have finished, you can read scripts in that language offline. For download sizes, see [Getting started](getting-started.md#3-open-the-teleprompter).
+When a model is needed, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** in the teleprompter. Once the required downloads have finished, you can read scripts in that language offline. For download sizes, see [Getting started](getting-started.md#3-open-the-teleprompter).
 
 ## Permissions (Android)
 
-Open **Settings → Permissions** to see the access required by the app and the current grant status.
+Open **Settings**, then ![Permissions](images/icons/security.svg){ .app-icon width="24" } **Permissions** to see the access required by the app and the current grant status.
 
 Tap **Allow** to grant missing permissions, or **Open device settings** to review them in Android. Return to Open Auto Teleprompter when finished.
 
@@ -46,9 +46,9 @@ Android may restart the app after a permission is revoked. If the permission set
 
 ## About and licences
 
-Open **Settings → About Open Auto Teleprompter** for copyright and GPL-3.0-or-later licensing information.
+Open **Settings**, then ![About](images/icons/info-outline.svg){ .app-icon width="24" } **About Open Auto Teleprompter** for copyright and GPL-3.0-or-later licensing information.
 
-- **Open-source licences** lists the licences of software packages used by the app.
-- **Third-party acknowledgements** provides supplementary notices for native libraries and speech models, including the ONNX Runtime notices.
+- ![Open-source licences](images/icons/article-outlined.svg){ .app-icon width="24" } **Open-source licences** lists the licences of software packages used by the app.
+- ![About](images/icons/info-outline.svg){ .app-icon width="24" } **Third-party acknowledgements** provides supplementary notices for native libraries and speech models, including the ONNX Runtime notices.
 
 The information is available offline. The interface is available in English and French; legal notices retain their original wording.

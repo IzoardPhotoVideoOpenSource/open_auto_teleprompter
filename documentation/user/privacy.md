@@ -26,7 +26,7 @@ The download servers receive ordinary network request information, such as your 
 
 All applicable permissions must be granted during [initial setup](getting-started.md#before-your-first-session-permissions-android), including overlay permission on phones that support it. Android grants Internet and foreground-service permissions during installation.
 
-Review or change your grants in **Settings → Permissions** or your phone's settings. Android may expire temporary microphone access or reset permissions for unused apps.
+Review or change your grants in **Settings**, then ![Permissions](images/icons/security.svg){ .app-icon width="24" } **Permissions** or your phone's settings. Android may expire temporary microphone access or reset permissions for unused apps.
 
 ## When microphone capture stops
 

@@ -10,7 +10,7 @@ Keep your scripts together in a dedicated folder on your phone, such as:
 Documents/teleprompter_scripts
 ```
 
-You can choose another folder if you prefer. Use **Open Script** to browse to the file using Android's file picker. Save your files using UTF-8 encoding.
+You can choose another folder if you prefer. Use ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** to browse to the file using Android's file picker. Save your files using UTF-8 encoding.
 
 ## Spoken text
 

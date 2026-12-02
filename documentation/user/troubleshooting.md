@@ -24,7 +24,7 @@ Include some spoken text in your script. A file containing only headings, stage 
 
 ## Speech recognition is not ready the first time I use it
 
-When the app needs speech models, tap **Download Speech Models** and wait for preparation to finish. The first download for each language requires an Internet connection and free storage.
+When the app needs speech models, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** and wait for preparation to finish. The first download for each language requires an Internet connection and free storage.
 
 If a download fails, check your connection and available storage, then retry. The app checks downloaded model files for integrity. If the problem continues, note the error message when asking for help.
 
@@ -86,29 +86,29 @@ Add or remove blank lines in the source script to adjust the visual spacing betw
 
 ## The text is too wide to read comfortably
 
-Open **Display settings** and reduce **Text width**. A narrower column reduces the distance your eyes travel across each line when presenting.
+Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and reduce **Text width**. A narrower column reduces the distance your eyes travel across each line when presenting.
 
 ## I cannot see the current-word indicator
 
-Open **Display settings** and enable **Show current word**. The current spoken word is marked with a subtle underline.
+Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and enable **Show current word**. The current spoken word is marked with a subtle underline.
 
 ## Text appears backwards
 
-Open **Display settings** and turn off **Mirror text** when reading the screen directly. Turn it on when using reflective teleprompter glass.
+Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and turn off **Mirror text** when reading the screen directly. Turn it on when using reflective teleprompter glass.
 
 ## The transparent overlay is unavailable or does not appear
 
-The overlay requires Android 11 or later on a supported phone. Its activation control appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
+The overlay requires Android 11 or later on a supported phone. Its activation control ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
 
 Review **Settings → Permissions**, enable **Display over other apps** if needed, and return to the app. If the phone does not offer the overlay, use normal presentation.
 
 ## The camera or teleprompter cannot use the microphone
 
-A red microphone indicator or **No audio** status means usable microphone audio is unavailable or recognition has encountered an error. Check permissions, the connected microphone and other apps using audio.
+A red microphone indicator ![Microphone off](images/icons/mic-off.svg){ .app-icon width="24" } or **No audio** status means usable microphone audio is unavailable or recognition has encountered an error. Check permissions, the connected microphone and other apps using audio.
 
 Disable audio capture in your camera app and ensure that it releases the microphone. The teleprompter needs that microphone for speech following.
 
-Hide the overlay to release its microphone before using camera controls, then restore the script. When usable audio returns, recognition can recover in the existing session. If necessary, close both apps and restart with camera audio disabled.
+Hide the overlay ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } to release its microphone before using camera controls, then restore the script. When usable audio returns, recognition can recover in the existing session. If necessary, close both apps and restart with camera audio disabled.
 
 See [Recording with a phone camera](camera-overlay.md) for preparation and separate audio recording.
 

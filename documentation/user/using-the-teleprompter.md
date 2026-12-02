@@ -4,17 +4,17 @@ The teleprompter follows your place in the script so you can concentrate on pres
 
 ## Paused and running states
 
-When the menu is closed and the teleprompter is running, it listens to your speech and follows the script. Open the menu to pause speech following, adjust the display or, in normal presentation, choose another script or open Settings.
+When the menu is closed and the teleprompter is running, it listens to your speech and follows the script. Open the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause speech following, adjust the display or, in normal presentation, choose another script or open Settings.
 
 The optional current-word underline shows the application's position in the spoken text. You can turn it on or off in **Display settings**.
 
 ## Pausing a take
 
-Tap the menu icon in the upper left to pause recognition. This is useful when you want to adjust the display or take a break without the script moving. Simply tapping the script leaves speech following running.
+Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left to pause recognition. This is useful when you want to adjust the display or take a break without the script moving. Simply tapping the script leaves speech following running.
 
 ## Resuming
 
-Dismiss the menu by tapping outside it or using its back arrow. The teleprompter continues from its current position.
+Dismiss the menu by tapping outside it or using its back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" }. The teleprompter continues from its current position.
 
 ## Following your speech
 
@@ -40,10 +40,10 @@ Start reading from there. Recognition restarts automatically.
 
 In normal presentation, recognition stops when you switch to another app and resumes when you return, unless you left it paused.
 
-If you are using the transparent overlay, the teleprompter remains visible above the other app. Use its hide or return controls to manage microphone access and presentation. See [Recording with a phone camera](camera-overlay.md).
+If you are using the transparent overlay, the teleprompter remains visible above the other app. Use its hide ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } or return ![Return to normal presentation](images/icons/fullscreen.svg){ .app-icon width="24" } controls to manage microphone access and presentation. See [Recording with a phone camera](camera-overlay.md).
 
 ## Physical teleprompters
 
-For a teleprompter with reflective glass, open **Display settings** and enable **Mirror text**. This reverses the script for reading in the reflection while keeping the menu and controls in their normal orientation.
+For a teleprompter with reflective glass, open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and enable **Mirror text**. This reverses the script for reading in the reflection while keeping the menu and controls in their normal orientation.
 
 Adjust the font size and text width to suit the distance from the camera.

@@ -63,19 +63,19 @@ You can use Markdown to add headings, stage directions and language information.
 
 ## 2. Choose the script
 
-Tap **Open Script** on the opening screen and select your file. The teleprompter opens automatically.
+Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** on the opening screen and select your file. The teleprompter opens automatically.
 
-The menu in the upper left also provides **Open Script**, **Display settings** and **Settings**, so you can adjust your preferences before choosing a script.
+The menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left also provides ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script**, ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings**, so you can adjust your preferences before choosing a script.
 
 <!-- Screenshot to add: images/home-menu.png -->
 
 ## 3. Open the teleprompter
 
-When a required speech model is missing, the app displays a message and a **Download Speech Models** button. Tap the button and allow the download and preparation to finish. Recognition starts when ready.
+When a required speech model is missing, the app displays a message and a ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. Tap the button and allow the download and preparation to finish. Recognition starts when ready.
 
 You need an Internet connection and free storage for this initial preparation. The English recognition model is approximately 44 MB and the French model approximately 129 MB, in addition to the small voice-activity model and application storage. Once installed, the models allow you to use speech following offline.
 
-Open the menu and choose **Display settings**. Adjust the font size and text width until the script is comfortable to read. Enable **Mirror text** if you use reflective teleprompter glass. **Show current word** provides a subtle underline to help you see the application's current position.
+Open the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings**. Adjust the font size and text width until the script is comfortable to read. Enable **Mirror text** if you use reflective teleprompter glass. **Show current word** provides a subtle underline to help you see the application's current position.
 
 <!-- Screenshot to add: images/display-menu.png -->
 
@@ -106,7 +106,7 @@ Dismiss the menu and read your script naturally. The text follows your spoken wo
 
 ## 5. Pause when necessary
 
-To pause speech following and adjust the display, tap the menu icon in the upper left. If you simply need to pause while speaking, stop speaking for as long as you need.
+To pause speech following and adjust the display, tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left. If you simply need to pause while speaking, stop speaking for as long as you need.
 
 ## 6. Reposition if necessary
 
@@ -114,7 +114,7 @@ Swipe vertically to move to another part of the script. Recognition pauses while
 
 ## 7. Resume after a pause
 
-Tap outside the menu or use its back arrow to resume reading. See [Using the teleprompter](using-the-teleprompter.md) for more on pausing, repositioning and speech following.
+Tap outside the menu or use its back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" } to resume reading. See [Using the teleprompter](using-the-teleprompter.md) for more on pausing, repositioning and speech following.
 
 ## Recording with the same Android phone
 

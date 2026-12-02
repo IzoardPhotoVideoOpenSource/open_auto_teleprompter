@@ -6,21 +6,22 @@ The header remains above the script as it scrolls. It gives you access to the me
 
 The microphone indicator helps you check that speech is reaching the teleprompter.
 
-| Colour | Meaning |
-| --- | --- |
-| Green | Speech is being detected. |
-| Grey | The microphone is listening quietly, or recognition is paused or preparing. |
-| Red | Audio is unavailable or recognition has encountered an error. |
+| Symbol | Colour | Meaning |
+| --- | --- | --- |
+| ![Microphone](images/icons/mic.svg){ .app-icon width="24" } | Green | Speech is being detected. |
+| ![Microphone](images/icons/mic.svg){ .app-icon width="24" } | Grey | Listening, with no speech detected. |
+| ![Microphone off](images/icons/mic-off.svg){ .app-icon width="24" } | Grey | Recognition is paused or preparing. |
+| ![Microphone off](images/icons/mic-off.svg){ .app-icon width="24" } | Red | Audio is unavailable or recognition has encountered an error. |
 
-The percentage in the normal presentation header shows your current position in the script. On phones that support the transparent overlay, the header also includes the **Start transparent overlay** control.
+The percentage in the normal presentation header shows your current position in the script. On phones that support the transparent overlay, the header also includes the ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } **Start transparent overlay** control.
 
 <!-- Screenshots to add: images/teleprompter-running.png and images/application-menu.png -->
 
 ## Opening and dismissing the menu
 
-Tap the menu icon in the upper left to pause recognition. From here, choose **Display settings** to adjust the appearance of the teleprompter. In normal presentation you can also choose **Open Script** or **Settings**, including before loading a script.
+Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left to pause recognition. From here, choose ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** to adjust the appearance of the teleprompter. In normal presentation you can also choose ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** or ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings**, including before loading a script.
 
-Use the back arrow to return from Display settings to the main menu. Tap outside the menu or use the main menu's back arrow to close it and resume speech following.
+Use the back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" } to return from Display settings to the main menu. Tap outside the menu or use the main menu's back arrow to close it and resume speech following.
 
 When using the transparent overlay, the menu provides display settings. Return to normal presentation to change scripts or application settings.
 
@@ -32,7 +33,7 @@ The header remains visible. Its menu and overlay activation controls become avai
 
 ## Display controls
 
-Open **Display settings** from the menu to adjust the reading layout. The app remembers your preferences for subsequent sessions.
+Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** from the menu to adjust the reading layout. The app remembers your preferences for subsequent sessions.
 
 ### Text size
 
@@ -60,7 +61,7 @@ On phones supporting the overlay, this setting is available even before opening 
 
 ## Android overlay controls
 
-The overlay header provides controls to hide the script temporarily or return to normal presentation. See [Recording with a phone camera](camera-overlay.md#access-camera-controls) for the complete workflow.
+The overlay header provides controls to hide the script temporarily ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } or return to normal presentation ![Return to normal presentation](images/icons/fullscreen.svg){ .app-icon width="24" }. See [Recording with a phone camera](camera-overlay.md#access-camera-controls) for the complete workflow.
 
 ## Smooth following
 

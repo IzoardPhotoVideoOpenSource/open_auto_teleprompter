@@ -29,7 +29,7 @@ During rotation the overlay briefly fades while the layout adjusts. Recognition 
 
 ## Adjust the display
 
-Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } and choose **Display settings**. Adjust font size and text width for comfortable reading. The **Overlay background opacity** slider helps you balance the script and the camera preview.
+Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings**. Adjust font size and text width for comfortable reading. The **Overlay background opacity** slider helps you balance the script and the camera preview.
 
 See [Controls](controls.md#background-opacity-android-overlay-only) for the opacity settings. Dismiss the menu when ready to continue.
 

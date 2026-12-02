@@ -7,10 +7,10 @@ You can use your Android phone as a conventional teleprompter, place it behind r
 ## Quick start
 
 1. [Install Open Auto Teleprompter](getting-started.md#install-open-auto-teleprompter) and complete the permission setup.
-2. Tap **Open Script** and select a plain-text or Markdown script.
-3. Tap **Download Speech Models** if prompted.
+2. Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** and select a plain-text or Markdown script.
+3. Tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** if prompted.
 4. When the teleprompter is ready, read your script naturally.
-5. Tap the menu icon to pause and adjust the display, or swipe the script to move to another part of it.
+5. Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause and adjust the display, or swipe the script to move to another part of it.
 
 [Getting started](getting-started.md) takes you through each step, including Android requirements, microphones and updates.
 
