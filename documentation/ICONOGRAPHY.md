@@ -1,6 +1,6 @@
 # Open Auto Teleprompter — visual identity and iconography
 
-Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44).
+Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44) and the [compact overlay restore icon decision (#47)](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
 Status: launcher artwork accepted on Oppo CPH2791 (full colour, alternate shapes and themed icon); icons_launcher adopted; Android debug build and overlay startup validated. Notification visual and Stop-action validation transferred to first-launch permission setup (#46). iOS device validation, wider branding and provenance review remain pending.
 
 ## Purpose
@@ -47,11 +47,12 @@ The candidate editable vector master is `artwork/iconography/app-icon-master.svg
 | Logo and typography | Combine the related mark with the Open Auto Teleprompter wordmark; typography and final lockups are not yet selected. |
 | GitHub and documentation | Derive suitable graphics from approved artwork; avoid duplicating unrelated visual styles. |
 | Soft-launch video | Develop consistent title and closing graphics, with layout and animation decisions still open. |
+| Compact Android overlay restore button | Reuse the full-colour adaptive launcher icon so the floating control is recognisable as belonging to Open Auto Teleprompter. |
 | In-app controls | Review navigation, transport, speech-following, display and overlay controls for clarity and consistency. Keep conventional platform icons unless there is a specific reason to change them. |
 
 ## Platform audit and derived artwork
 
-The maintainer's 29 November 2026 local audit on the clean Issue 44 branch found five density-specific Android launcher PNGs, no adaptive or themed launcher definition, two uses of the system speech icon in OverlayService.java, and 15 existing iOS AppIcon PNGs referenced by Contents.json. No launcher_icons or native_splash configuration was found in pubspec.yaml. Preserve the existing launcher resource name, splash resources and overlay restore-eye icon.
+The maintainer's 29 November 2026 local audit on the clean Issue 44 branch found five density-specific Android launcher PNGs, no adaptive or themed launcher definition, two uses of the system speech icon in OverlayService.java, and 15 existing iOS AppIcon PNGs referenced by Contents.json. No launcher_icons or native_splash configuration was found in pubspec.yaml. Issue #44 preserved the existing launcher resource name, splash resources and the then-current overlay restore-eye icon. Issue #47 subsequently replaced the displayed eye with the launcher artwork.
 
 The candidate source variants are:
 
@@ -93,6 +94,14 @@ The tool writes directly to tracked platform resource locations. Review the diff
 | iOS `Runner/Assets.xcassets/AppIcon.appiconset/` | 16 opaque PNGs and universal Contents.json |
 
 The maintainer ran the package successfully, verified Android and iOS PNG dimensions and alpha-channel properties using macOS sips, removed four obsolete iOS template images and committed inputs, outputs and lockfile (`1f45058`). No existing package versions changed. Notification branding was committed in `8f79505`. The Android debug APK built and installed; the runtime log showed the overlay service starting and renderer attaching. The maintainer accepted normal launcher appearance, alternative shapes and themed icons. The bespoke Python generator and requirements were removed. Review development dependency licensing during normal release preparation.
+
+## Compact Android overlay restore button
+
+The floating restore button appears above another app while the teleprompter script is hidden. Unlike controls within the teleprompter itself, it benefits from an identifiable application mark. The maintainer accepted the existing full-colour launcher artwork in place of the eye on 2 December 2026, following the Issue #47 experiment on Oppo CPH2791 and Samsung SM-N986B.
+
+Use `R.mipmap.ic_launcher` without a monochrome tint, proportionally fitted to the entire existing 56 dp square button with zero padding. Retain the dark grey rounded background and ripple; reduce image opacity to 60% while the control is disabled and restore full opacity when it is ready. The adaptive icon mask can differ by device, leaving a small amount of the background visible at the corners. This was accepted for Release 1.0. Keep launcher and notification resources unchanged; preserve the button's accessibility description, gestures, dimensions, orientation and overlay lifecycle.
+
+See [Recording with a phone camera](user/camera-overlay.md#access-camera-controls) for the user workflow. Device evidence and acceptance are recorded in [issue #47](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
 
 ## Permissions and notification validation
 
