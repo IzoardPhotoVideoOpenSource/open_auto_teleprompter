@@ -411,18 +411,19 @@ public class OverlayService extends Service {
         detachRenderer();
         try {
             restoreButton = new ImageButton(overlayContext);
-            restoreButton.setImageResource(R.drawable.ic_overlay_restore_eye);
-            restoreButton.setScaleType(ImageView.ScaleType.CENTER);
-            restoreButton.setImageTintList(new ColorStateList(
-                new int[][] {new int[] {-android.R.attr.state_enabled}, new int[] {}},
-                new int[] {0xff999999, Color.WHITE}));
+            restoreButton.setImageResource(R.mipmap.ic_launcher);
+            restoreButton.setImageTintList(null);
+            restoreButton.setScaleType(ImageView.ScaleType.FIT_CENTER);
             GradientDrawable background = new GradientDrawable();
             background.setColor(0xff303030);
             background.setCornerRadius(dp(12));
             restoreButton.setBackground(new RippleDrawable(
                 ColorStateList.valueOf(0x40ffffff), background, null));
+            int iconInset = dp(4);
+            restoreButton.setPadding(iconInset, iconInset, iconInset, iconInset);
             restoreButton.setContentDescription(label(R.string.overlay_restore_description));
             restoreButton.setEnabled(false);
+            restoreButton.setImageAlpha(153);
             restoreButton.setOnClickListener(v -> expand());
             restoreGesture = new CompactRestoreGesture(restoreButton, handler,
                 ViewConfiguration.get(overlayContext).getScaledTouchSlop(),
@@ -453,6 +454,7 @@ public class OverlayService extends Service {
                     }
                     enterPhase(Phase.COMPACT);
                     restoreButton.setEnabled(true);
+                    restoreButton.setImageAlpha(255);
                     updateNotification(false);
                     Log.i(TAG, "event=compact_ready");
                 }
