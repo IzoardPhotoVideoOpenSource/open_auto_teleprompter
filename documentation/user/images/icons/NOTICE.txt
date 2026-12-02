@@ -1,0 +1,9 @@
+Google Material Design Icons — filled 24px SVGs
+Source: https://github.com/google/material-design-icons
+Source revision: 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7
+Licence: Apache License 2.0 (see LICENSE.txt in this directory).
+The SVG artwork is reproduced unchanged from:
+open-in-new.svg: src/action/open_in_new/materialicons/24px.svg
+visibility-off.svg: src/action/visibility_off/materialicons/24px.svg
+fullscreen.svg: src/navigation/fullscreen/materialicons/24px.svg
+menu.svg: src/navigation/menu/materialicons/24px.svg

@@ -56,3 +56,13 @@ separately in this repository:
 - [Public release plan](RELEASE_PLAN.md)
 
 Open the developer documents directly in VS Code's Markdown preview or on GitHub.
+
+## Application icons in the guide
+
+The guide uses local SVG copies of the filled Google Material Design Icons to match the corresponding Flutter controls. Use relative Markdown image links with descriptive alternative text, for example:
+
+```markdown
+![Hide teleprompter](images/icons/visibility-off.svg){ width="24" }
+```
+
+The icon files, source attribution and Apache 2.0 licence are in [user/images/icons](user/images/icons/NOTICE.txt). They are included with the guide for offline use. Keep icons consistent with the application when controls change.
