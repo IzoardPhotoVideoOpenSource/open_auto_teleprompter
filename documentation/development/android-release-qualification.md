@@ -8,9 +8,9 @@ or final publication-artifact acceptance is implied.
 
 ## Release 1.0 support matrix
 
-Release 1.0 is stable Android-only, distributed as an official signed APK
-through GitHub Releases. iOS is a Release 1.1 target subject to qualification.
-macOS, Linux, Windows and standalone studio devices are outside Release 1.0.
+Release 1.0 is stable Android-only release, distributed as an official signed APK through the GitHub **Releases** mechanism.
+
+As a general principle, this release should work with most relatively new Android phones, and with most external USB and Bluetooth microphones. The purpose of this section is to capture and track the scope of the _actual_ device testing performed up to the specified Evidence Date.
 
 | Area | Implemented / eligible | Tested and limitations |
 | --- | --- | --- |
@@ -25,16 +25,9 @@ macOS, Linux, Windows and standalone studio devices are outside Release 1.0.
 | Permissions | Microphone, applicable overlay and notification consent; Internet manifest permission | Mandatory initial readiness tested on both; notification consent from API 33. |
 | Distribution | Same official signer, increasing Android version code | ADB fresh install/update on both; normal Android installer fresh install/update on Samsung. GitHub download itself awaits publication. |
 
-See [installation and update instructions](../user/getting-started.md),
-[overlay configurations](../user/camera-overlay.md) and
-[build requirements](android-build-requirements.md). Installation eligibility
-is not a blanket support guarantee for all Android releases, devices or ABIs.
+### Microphone configurations actually tested
 
-### Microphone configurations
-
-Issue #40 evidence is specific to the Oppo Android 17 reference device.
-The later #15 English and French speech tests are functional acceptance,
-not a new instrumented matrix of individual input routes.
+The purpose of this section is to capture and track the scope of the _actual_ microphone testing performed up to the specified Evidence Date.
 
 | Input | Connection | English | French |
 | --- | --- | --- | --- |
@@ -43,22 +36,16 @@ not a new instrumented matrix of individual input routes.
 | DJI Mic 2 | USB receiver | Pass | Pass (maintainer field test) |
 | DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass (maintainer field test) |
 
-See [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40)
-and [Getting started](../user/getting-started.md#microphones-on-android).
-Later microphone interruption/recovery observations are separately scoped
-under #45 and in the user guide. No general USB/Bluetooth compatibility or
-continuous restoration of a particular route is inferred.
 
 ## Production signing and artifacts
+The permanent android application ID is `com.izoardphoto.openautoteleprompter`.
 
-The permanent application ID is `com.izoardphoto.openautoteleprompter`.
-Key custody and recovery inspection, the signing interface, four expected
-negative credential tests, credential-free debug build and positive signing
-test are recorded in [signing and key custody](android-release-signing.md).
-The signing test used `0.1.0+1` (build 1 consumed). Both formal candidates
-were built from clean source, verified with apksigner and aapt, and archived
-under the ignored `DevelopmentResources/ReleaseCandidates/` directory with
-SHA256SUMS, SOURCE_COMMIT.txt and FLUTTER_VERSION.txt.
+Two candidate releases were used to test the installation and update operations. Candidate 1.0.0+2 was used to test a fresh installation of the APK. Candidate 1.0.0+3 was used to test the update process, and to ensure that settings and downloaded speech models were not affected by the update. The two releases contained identical code.
+
+The releases were built from clean source, signed, verified with apksigner and aapt, and archived
+under the `DevelopmentResources/ReleaseCandidates/` directory, which is intentionally ignored in Git. It's purpose is to store APKs used for release testing. As well as the APK, each release is stored together with its checksum, Flutter details, and the git commit that represents the source code.
+
+Production APKs will be made available _outside_ the source tree using the GitHub Releases mechanism.
 
 | Property | Fresh-install candidate | Update candidate |
 | --- | --- | --- |
@@ -70,7 +57,7 @@ SHA256SUMS, SOURCE_COMMIT.txt and FLUTTER_VERSION.txt.
 | Evidence | [APK inspection](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7316595940) | [APK inspection](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7318945306) |
 
 Both APKs verified one RSA 4096 signer, APK Signature Scheme v2 and the
-expected certificate SHA-256 (not the APK hash):
+expected certificate SHA-256:
 `99ffcc1878867c04092bbedf330e7bd68e248818d114b35c02d9d751fd9397dc`.
 Both have minSdk 24, targetSdk 36, compileSdk 37 and the three ABIs above.
 Candidate 3 changes version allocation and intervening archive documentation
