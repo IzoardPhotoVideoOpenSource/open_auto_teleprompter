@@ -61,7 +61,7 @@ On phones supporting the overlay, this setting is available even before opening 
 
 ## Android overlay controls
 
-The overlay header provides controls to hide the script temporarily ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } or return to normal presentation ![Return to normal presentation](images/icons/fullscreen.svg){ .app-icon width="24" }. See [Recording with a phone camera](camera-overlay.md#access-camera-controls) for the complete workflow.
+The overlay header provides controls to hide the script temporarily ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } or return to normal presentation ![Return to normal presentation](images/icons/fullscreen.svg){ .app-icon width="24" }. While the script is hidden, tap the floating Open Auto Teleprompter app icon to restore it, or press and hold the icon to drag it out of the way. See [Recording with a phone camera](camera-overlay.md#access-camera-controls) for the complete workflow.
 
 ## Smooth following
 
