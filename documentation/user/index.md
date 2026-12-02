@@ -2,7 +2,7 @@
 
 Open Auto Teleprompter is a speech-following teleprompter. Read your script at your own pace: the text follows your words, allowing you to slow down, pause and continue naturally.
 
-You can use your Android phone as a conventional teleprompter, place it behind reflective teleprompter glass, or display the script over a camera app when presenting to the phone's own camera. Speech recognition runs on the phone once the required speech models have been downloaded.
+You can use your Android phone as a conventional teleprompter, place it behind reflective teleprompter glass, or display the script over a camera app when presenting to the phone's own camera. Once the required speech models have been downloaded, the entire teleprompter runs locally on your phone, so you don't need an internet connection while filming.
 
 ## Quick start
 

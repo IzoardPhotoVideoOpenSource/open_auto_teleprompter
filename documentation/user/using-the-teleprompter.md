@@ -1,6 +1,6 @@
 # Using the teleprompter
 
-The teleprompter follows your place in the script so you can concentrate on presenting. Once recognition is ready, read at a comfortable pace and pause whenever you need to.
+The teleprompter follows your place in the script so you can concentrate on presenting. Once recognition is ready, read at a comfortable pace and pause whenever you need to. The entire teleprompter runs locally once the speech models have been downloaded, so you don't need an internet connection while filming.
 
 ## Paused and running states
 
