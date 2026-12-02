@@ -10,6 +10,7 @@ Production planning for The Considered Video, tracked by [Issue #19](https://git
 | [Shooting configurations](SHOOTING_CONFIGURATIONS.md) | Agreed assignments; rehearsals pending |
 | [Narrative treatment](NARRATIVE_TREATMENT.md) | Agreed creative direction; dialogue pending |
 | [Presentation script](PRESENTATION_SCRIPT.md) | First draft; nine independently loadable sequences |
+| [Studio rehearsal](STUDIO_REHEARSAL.md) | 3 December test session; proposed setup and shot plan |
 | SHOOTING_PLAN.md | Planned after script |
 | EDITING_PLAN.md | Planned |
 | LAUNCH_ASSETS.md | Planned |
