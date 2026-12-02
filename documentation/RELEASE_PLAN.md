@@ -4,7 +4,7 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-12-01
+**Last reviewed:** 2026-12-02
 
 ## Release strategy (agreed 2026-11-28)
 
@@ -16,45 +16,15 @@ Release 1.1.0 targets introduction of iOS alongside Android. Physical iPhone qua
 
 The public-facing name is **Open Auto Teleprompter**, following the [dated preliminary name-conflict review in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7302580136). No exact matching trade mark was identified in the reported UK IPO, TMview, WIPO and USPTO searches; this is not formal legal clearance. The qualified name distinguishes the project from similar software. Use `com.izoardphoto.openautoteleprompter` for Android, Apple and Linux application identifiers, the Android Java namespace and namespaced platform channels; use `open_auto_teleprompter` for the Dart package and desktop executable identifiers where appropriate. The proposed release asset is `OpenAutoTeleprompter-1.0.0.apk`. Implement and validate naming changes on the #15 branch before production signing. Changing the Android application ID creates a separate installation with separate app-private data and permissions. Preserve historical experiment branches and evidence. Repository renaming is a separate administrative task; existing repository links remain valid until that decision is executed. iOS and desktop remain outside the supported Release 1.0 scope.
 
-### Android signing identity (agreed 2026-12-01)
+### Android signing and versioning
 
-The permanent Android release key has been generated and verified by the maintainer. It uses a dedicated PKCS12 keystore, 4096-bit RSA key and self-signed SHA256withRSA certificate valid from 2026-12-01 to 2076-12-01. The maintainer confirms the final key is included in backups. See [Android release signing and key custody](development/android-release-signing.md) for the public SHA-256 certificate fingerprint, portable signing design and recovery/qualification requirements. On 2026-12-01 the maintainer successfully restored the backed-up keystore and opened it using the recovered backup password; the certificate identity matched. Recovery on a different workstation/account and the specific offline backup tier have not been separately tested.
-
-The production signing configuration now replaces temporary debug signing with explicit PKCS12 credentials and a release-only validation task. Local validation of fail-closed behaviour, debug builds and signed APK output passed on 2026-12-01; see Issue #15 signing validation and regression acceptance checkpoints. Preserve the permanent application ID and signing identity, increase the version code for updates, and test a production-signed fresh install followed by a same-key update before publication. Distribute the approved versioned APK with SHA-256 integrity information and corresponding tagged source through GitHub Releases; no automatic publication is authorised.
-
-### Project-wide versioning (agreed 2026-12-01)
-
-Use the committed Flutter version `major.minor.patch+build` in
-`pubspec.yaml` as the single source of truth. The public version is set at
-the start of a release cycle; each distinct formal production candidate
-receives a new positive, monotonically increasing project-wide build number.
-Do not reset the number for a new release or platform, increment it for
-routine development builds, or silently override the committed values.
-Coordinated platform builds from the same candidate revision may share
-the build number. Git commits identify development revisions.
-
-The signing test used `0.1.0+1`. Formal Android 1.0.0 qualification used
-`1.0.0+2` for fresh installation and `1.0.0+3` for update testing;
-both passed on 2026-12-01. See [qualification evidence](development/android-release-qualification.md).
-Promote the exact accepted candidate binary without rebuilding it. The
-public release version remains 1.0.0 regardless of the accepted build number.
-Keep the full version, exact source revision and artifact checksum in
-technical provenance; omit the build suffix from the public release name,
-tag and APK filename. Retain verified candidates privately under
-`DevelopmentResources/ReleaseCandidates/<full-version>/`, already excluded
-by Git, with the original build's source revision, Flutter version and
-verified artifact checksum. Use the [candidate archive procedure](development/android-release-signing.md#retaining-production-candidates)
-for device qualification and final publication; back up accepted artifacts. Publication still requires explicit maintainer approval.
-See [AGENTS.md](../AGENTS.md) for permanent versioning rules.
-
-For concurrent maintenance and feature releases, reserve candidate build
-numbers in the shared release tracker rather than incrementing a branch-local
-value blindly. Branch emergency fixes from the affected published tag, use
-the next globally unused build number and forward-port the fix to active
-development. Requalify any superseded candidate with a fresh higher build
-number before publication. For example, an internal 1.1.0+42 candidate can
-be followed by an emergency 1.0.1+43 release and then 1.1.0+44. This does
-not authorise a release or change the supported platform scope.
+Official APKs use the permanent Android signing identity. Each formal
+production candidate has a unique increasing build number. Publish the
+exact qualified APK with its SHA-256 checksum and corresponding tagged source.
+The procedures are described in [Android release signing](development/android-release-signing.md)
+and [project-wide release versioning](../AGENTS.md#project-wide-release-versioning).
+The Release 1.0 test results and candidate provenance are in
+[Android release qualification](development/android-release-qualification.md).
 
 ## 1. Purpose and success criteria
 
@@ -112,7 +82,7 @@ The project licence is **GPL-3.0-or-later**, with the project copyright notice `
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
-Production signing, key recovery inspection, versioned candidate archiving, fresh installation and same-key updates are qualified on Oppo Android 17 and Samsung Android 13 (ARM64). Both devices passed 19 fresh-install and 15 update functional checks (68/68 combined); ordinary Android package-installer fresh installation and update passed on Samsung. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started.md). Maintainer documentation approval and issue closure remain; final publication artifact, tagged source and public release require separate #13 approval.
+Production signing, key recovery inspection, versioned candidate archiving, fresh installation and same-key updates are qualified on Oppo Android 17 and Samsung Android 13 (ARM64). Both devices passed 19 fresh-install and 15 update functional checks (68/68 combined); ordinary Android package-installer fresh installation and update passed on Samsung. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started.md). The release tracker records the remaining acceptance and publication tasks.
 
 ### README and feature summary — [#16](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/16)
 
@@ -163,20 +133,12 @@ Before launch, establish a feedback entry point and means to express iOS interes
 
 Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in their issues. Record changes to strategy here, and implementation detail in the corresponding issue.
 
-## 7. Release checklist
+## 7. Release acceptance
 
-- [ ] Project licence selected and published; redistribution audit complete.
-- [ ] Third-party notices and model/source rights accounted for.
-- [ ] Approve the [supported/tested/untested matrix](development/android-release-qualification.md) and recheck claims against the final candidate. SDK and ABI evidence recorded; compile-time prerequisites are separate in [Android build requirements](development/android-build-requirements.md).
-- [x] Versioned production qualification APKs tested by a non-developer install/update workflow on Samsung.
-- [x] Production key creation, backup recovery inspection, fail-closed signing, candidate signature/metadata and device installation/update mechanism qualified. See [signing policy](development/android-release-signing.md).
-- [ ] Confirm key backup continuity and qualify the final exact publication APK, including signature, metadata, checksum, source revision, toolchain, installation/update and relevant regression checks; preserve and publish the exact accepted bytes.
-- [ ] Review [installation/update and first-run instructions](user/getting-started.md) against the tested workflow and final UI. Installation, first-run model acquisition and update tested on Samsung; wording and final guide review remain.
-- [ ] README and verified feature list complete.
-- [ ] Hosted user guide and screenshots complete.
-- [ ] Contributor guidance, privacy statement and repository audit complete.
-- [ ] Publication and announcement texts approved.
-- [ ] Maintainer explicitly approves public visibility and launch.
+[Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)
+tracks the release blockers, final candidate checks and publication approval.
+Use the linked issues for individual acceptance tasks and the
+[licensing procedure](RELEASE_LICENSING_CHECKLIST.md) for release licence review.
 
 ## 8. Decision log
 

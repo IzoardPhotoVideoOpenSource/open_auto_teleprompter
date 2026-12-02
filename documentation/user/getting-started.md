@@ -4,78 +4,56 @@ This section takes you through installation and a first teleprompter session.
 
 ## Android availability and compatibility
 
-Release 1.0 is for Android only. iOS is a target for Release 1.1, subject to
-device testing; desktop platforms are not supported in Release 1.0.
+Release 1.0 is available for Android. It is designed to work with a wide
+range of Android phones and microphones. The table shows the application
+requirements and the phones used for release testing.
 
 | Requirement or configuration | Release 1.0 |
 | --- | --- |
-| Android installation requirement | Android 7.0 (API 24) or later; older versions cannot install the APK. |
-| Tested phones | Oppo Find X9 Pro (CPH2791), Android 17; Samsung Galaxy Note 20 Ultra 5G (SM-N986B), Android 13. Both are ARM64 devices. |
-| APK processor architectures | ARM64 (arm64-v8a), ARMv7 (armeabi-v7a) and x86-64 (x86_64) are included. Only ARM64 has been device-tested. |
-| Transparent camera overlay | Android 11 (API 30) or later, excluding low-RAM devices; tested on the two phones above. See [camera overlay](camera-overlay.md). |
-| Interface | English and French. |
-| Speech following | English (en-GB) and French (fr-FR), with separate model downloads. |
+| Android version | Android 7.0 (API 24) or later |
+| Processor architectures | ARM64, ARMv7 and x86-64 |
+| Tested phones (ARM64) | Oppo Find X9 Pro, Android 17; Samsung Galaxy Note 20 Ultra 5G, Android 13 |
+| Transparent camera overlay | Android 11 or later, excluding devices classified by Android as low-RAM; tested on both phones |
+| Interface and speech following | English and French, with separate speech model downloads |
 
-The Android version and processor requirements describe installation
-eligibility, not a guarantee that every eligible device works. Other
-Android versions, devices and processor architectures remain untested.
-Camera and microphone compatibility also depend on the configuration;
-see the specific [microphone tests](#microphones-on-android).
+See [Recording with a phone camera](camera-overlay.md) for overlay
+requirements and [Microphones on Android](#microphones-on-android) for
+tested audio configurations.
 
 ## Install Open Auto Teleprompter
 
-Release 1.0 is distributed as a signed Android APK through the project's
-[GitHub Releases](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases).
-Once the release is published, choose the official release and download
-`OpenAutoTeleprompter-1.0.0.apk` from its **Assets** section. Do not download
-the source-code ZIP or tar archive to install the app. You do not need
-Flutter, Android Studio, ADB or a computer.
+Download `OpenAutoTeleprompter-1.0.0.apk` from the **Assets** section of the
+project's [GitHub Releases](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases)
+page. The APK is the installation file for your Android phone.
 
-1. Download the APK on your Android phone, or transfer the downloaded file
-   to your phone's Downloads folder.
-2. Open the APK from your browser's downloads or your phone's file manager
-   (for example, My Files on Samsung).
-3. Android may warn you about installing apps from outside its usual app
-   store. Confirm you obtained the APK from the official GitHub release
-   before proceeding. If Android asks you to allow installation from this
-   source, open the offered settings and grant **Install unknown apps**
-   access to the browser or file manager you are using. Return to the
-   installer.
-4. Review the installation prompt and select **Install**. Open the app when
-   installation finishes and complete the permission setup below.
-5. If you enabled installation from an unknown source, you can turn that
-   permission off again in Android settings. It is not needed for normal
-   operation of Open Auto Teleprompter.
+1. Download the APK on your phone, or transfer it to your phone's Downloads folder.
+2. Open the APK using your browser's downloads or your phone's file manager.
+3. Android may ask you to allow installation from this source. Check that
+   the APK came from the official GitHub release, grant **Install unknown
+   apps** access to the browser or file manager when prompted, then return
+   to the installer.
+4. Tap **Install** and open the application when installation finishes.
+5. You can turn off installation access for the browser or file manager
+   again in Android settings.
 
-Android's wording and security prompts vary by device. If your device or
-organisation prohibits installation from outside its approved store, do not
-circumvent that restriction. Download only from the official release;
-SHA-256 file integrity information will accompany the release.
+The precise wording of the installation prompts varies between phones.
+Follow any security restrictions set by your organisation or device.
+The release also includes a SHA-256 checksum for verifying the downloaded file.
 
 ## Update an existing installation
 
-1. Finish your recording and stop the teleprompter, including any active
-   overlay.
-2. Download the newer official APK from GitHub Releases and open it as above.
-   Grant installation access to that source if Android requests it.
-3. Android should recognise the installed app and offer to update it.
-   Confirm the update; **do not uninstall the existing app first**.
-4. Open Open Auto Teleprompter and check that your settings and previously
-   downloaded speech models are still available. Test speech following
-   before an important recording.
+Finish your recording and stop the teleprompter, including any active
+overlay. Download the newer official APK from GitHub Releases and open it
+as described above. Android will offer to update the existing application.
 
-Updates signed with the same official key and carrying a higher internal
-version code preserve app data in the tested update process. Android may
-require permissions again if they were revoked or have expired. A future
-release may require a new or changed speech model. If Android refuses to
-update, check that the APK is the newer official release. A differently
-signed development or third-party build cannot normally be updated by the
-official APK. Uninstalling removes application-private settings and models;
-do not use uninstall/reinstall as the routine update procedure.
+Confirm the update and open Open Auto Teleprompter. Your settings,
+permissions and downloaded speech models should remain available. If a
+permission has expired or been revoked, Android may ask for it again.
 
-The normal Android package installer was tested on the Samsung for both
-fresh installation and updating. The Oppo and Samsung were also tested
-with production-signed APK installation and update using development tools.
+Keep the existing application installed when updating: uninstalling it
+removes its saved settings and downloaded models. If an update fails,
+check that you have downloaded the newer official APK. Development builds
+signed with a different key require a separate installation procedure.
 
 ## Before your first session: permissions (Android)
 
@@ -155,27 +133,21 @@ is on by default.
 ## Microphones on Android
 
 Open Auto Teleprompter uses the phone's microphone by default and can select
-certain connected external microphones. These configurations were successfully
-field-tested on an **Oppo Find X9 Pro (CPH2791), Android 17**, for Release 1:
+certain connected external microphones. The following configurations were tested on an **Oppo Find X9 Pro (CPH2791), Android 17**:
 
 | Input | Connection | English | French | Notes |
 | --- | --- | --- | --- | --- |
 | Oppo built-in microphone | Internal | Tested | Not separately tested | Default when no external input is selected. |
 | RØDE Wireless PRO | USB-C receiver | Tested | Tested | Receiver in **Merged** (dual-mono) mode; observed 48 kHz stereo capture. |
-| DJI Mic 2 | USB receiver | Tested | Tested | External USB input observed in Android logs. |
-| DJI Mic 2 | Direct Bluetooth transmitter | Tested | Tested | Bluetooth SCO input observed in Android logs during English testing; separate French field test reported by maintainer. |
+| DJI Mic 2 | USB receiver | Tested | Tested | USB receiver connected to the phone. |
+| DJI Mic 2 | Direct Bluetooth transmitter | Tested | Tested | Transmitter paired directly with the phone. |
 
-Here, **Tested** refers to the specific device and configuration above, not
-to universal compatibility with every Android phone, receiver firmware or
-Bluetooth device. The French DJI results were practical field checks, not
-separately instrumented log reviews. Further testing on the same Oppo demonstrated continued recognition when the
-RØDE USB receiver was disconnected, and recognition after reconnection.
-The DJI Mic 2 direct Bluetooth connection recovered automatically after the
-transmitter was switched off and back on. A brief pause during reconnection
-is possible. Android and the recording package manage the audio route;
-continuous return to the original USB input without a capture restart was
-not independently established. Check your microphone configuration before
-recording.
+Further testing on the Oppo demonstrated continued recognition when the
+RØDE USB receiver was disconnected and recognition after reconnection.
+The DJI Mic 2 direct Bluetooth connection recovered automatically after
+the transmitter was switched off and back on. A brief pause during
+reconnection is possible. Android manages audio routing, so check the
+selected microphone before recording, particularly after reconnecting it.
 
 If an external microphone does not work, verify that Android has connected it
 and that the microphone is powered and unmuted. See

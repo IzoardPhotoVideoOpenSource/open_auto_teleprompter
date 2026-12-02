@@ -29,7 +29,7 @@ speech model has been installed.
 See [Getting started](getting-started.md) for a complete first run,
 [Android compatibility](getting-started.md#android-availability-and-compatibility)
 and [updates](getting-started.md#update-an-existing-installation). Release 1.0
-is Android-only; iOS and desktop are not supported in this release.
+is available for Android.
 
 ## How the display works
 
@@ -55,7 +55,7 @@ speech-recognition model, which the application downloads when first needed.
 The application interface can be displayed in English or French; interface
 language and script-recognition language are independent.
 
-For tested Android microphone configurations and limitations, see
+For tested Android microphone configurations, see
 [Getting started](getting-started.md#microphones-on-android).
 
 ## Next steps

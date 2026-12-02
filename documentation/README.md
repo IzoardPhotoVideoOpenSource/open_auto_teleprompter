@@ -55,4 +55,4 @@ separately in this repository:
 - [Speech model preparation](development/speech-model-preparation.md)
 - [Public release plan](RELEASE_PLAN.md)
 
-The developer documents are not part of the end-user guide.
+Open the developer documents directly in VS Code's Markdown preview or on GitHub.
