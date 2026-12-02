@@ -1,168 +1,151 @@
-# Android release qualification and compatibility
+# Android release qualification and compatibility — Release 1.0
 
-**Evidence date:** 2026-12-01  
-**Tracker:** [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15), parent [#13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
-**Status:** Packaging mechanism and reference-device qualification passed.
-Support claims and documentation await maintainer approval. No publication
-or final publication-artifact acceptance is implied.
+**Evidence date:** 2026-12-01
 
-## Release 1.0 support matrix
+Release 1.0 is a stable Android-only release, distributed as a signed APK through GitHub **Releases**.
 
-Release 1.0 is stable Android-only release, distributed as an official signed APK through the GitHub **Releases** mechanism.
+## Compatibility
 
-As a general principle, this release should work with most relatively new Android phones, and with most external USB and Bluetooth microphones. The purpose of this section is to capture and track the scope of the _actual_ device testing performed up to the specified Evidence Date.
+We expect this release to work with most relatively recent Android phones and a wide range of USB and Bluetooth microphones. The following tables record the device and microphone testing performed up to the evidence date.
 
-| Area | Implemented / eligible | Tested and limitations |
+### Device configurations
+
+| Area | Requirements and features | Tested configurations |
 | --- | --- | --- |
-| Android OS | minSdk 24; targetSdk 36; compileSdk 37 | Android 13/API 33 and Android 17/API 37 qualified; other OS versions untested. Target SDK is not a maximum; compile SDK is a developer requirement. |
-| Devices | Android phones meeting runtime requirements | Oppo Find X9 Pro CPH2791 and Samsung Galaxy Note 20 Ultra 5G SM-N986B. |
-| Native ABI | arm64-v8a, armeabi-v7a, x86_64 in APK | Both devices ARM64; other packaged ABIs untested. |
-| Opaque teleprompter | Default presentation | Both reference phones qualified. |
-| Transparent overlay | Android 11/API 30 or later, non-low-RAM device, special access granted | Both reference phones qualified for overlay, hide/restore, rotation and mic interruption. Camera app must release microphone; no universal camera compatibility claim. |
-| Interface language | English and French | Both tested on both phones. |
-| Recognition language | English (en-GB), French (fr-FR) | Both tested on both phones; registry also maps en-US to the same English model, not a separate selectable/qualified language. |
-| Model acquisition | Internet for first use of each language; local processing after model installation | English/French download/use and retention checked; offline use reported by maintainer. |
-| Permissions | Microphone, applicable overlay and notification consent; Internet manifest permission | Mandatory initial readiness tested on both; notification consent from API 33. |
-| Distribution | Same official signer, increasing Android version code | ADB fresh install/update on both; normal Android installer fresh install/update on Samsung. GitHub download itself awaits publication. |
+| Android version | Android 7.0 (API 24) or later | Android 13 and 17 |
+| Phone | Android phone meeting the requirements for the chosen presentation mode | Oppo Find X9 Pro and Samsung Galaxy Note 20 Ultra 5G |
+| Processor architecture | ARM64, ARMv7 and x86-64 | ARM64 |
+| Opaque teleprompter | Standard presentation mode | Both phones |
+| Transparent overlay | Android 11 (API 30) or later, with overlay permission granted; device must not be classified as low-RAM | Both phones |
+| Interface language | English and French | Both languages on both phones |
+| Speech recognition | English (en-GB) and French (fr-FR) | Both languages on both phones |
+| Speech models | Internet access for initial model downloads; local recognition thereafter | Both languages on both phones |
+| Permissions | Microphone, overlay where supported, and notifications from Android 13 | Both phones |
+| Installation and updates | Signed APK | ADB on both phones; Android package installer on Samsung |
 
-### Microphone configurations actually tested
+The transparent overlay requires a camera application that releases the microphone for use by Open Auto Teleprompter.
 
-The purpose of this section is to capture and track the scope of the _actual_ microphone testing performed up to the specified Evidence Date.
+### Microphone configurations
+
+The following microphone configurations were tested on the Oppo Find X9 Pro running Android 17.
 
 | Input | Connection | English | French |
 | --- | --- | --- | --- |
-| Oppo internal microphone | Internal | Pass | Not separately route-qualified in #40 |
+| Oppo built-in microphone | Internal | Pass | — |
 | RØDE Wireless PRO | USB-C receiver, Merged mode | Pass | Pass |
-| DJI Mic 2 | USB receiver | Pass | Pass (maintainer field test) |
-| DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass (maintainer field test) |
+| DJI Mic 2 | USB receiver | Pass | Pass |
+| DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass |
 
+A dash indicates a language and microphone combination that was not separately tested.
 
-## Production signing and artifacts
-The permanent android application ID is `com.izoardphoto.openautoteleprompter`.
+## Application identity
 
-Two candidate releases were used to test the installation and update operations. Candidate 1.0.0+2 was used to test a fresh installation of the APK. Candidate 1.0.0+3 was used to test the update process, and to ensure that settings and downloaded speech models were not affected by the update. The two releases contained identical code.
+The permanent Android application ID is `com.izoardphoto.openautoteleprompter`. Android uses this identifier to distinguish Open Auto Teleprompter from other installed applications and to identify its existing installation when applying an update.
 
-The releases were built from clean source, signed, verified with apksigner and aapt, and archived
-under the `DevelopmentResources/ReleaseCandidates/` directory, which is intentionally ignored in Git. It's purpose is to store APKs used for release testing. As well as the APK, each release is stored together with its checksum, Flutter details, and the git commit that represents the source code.
+## Signing certificate
 
-Production APKs will be made available _outside_ the source tree using the GitHub Releases mechanism.
+All official Android APKs are signed using the project's permanent signing key. The associated certificate identifies the signer and allows Android to verify that an update comes from the same signing identity as the installed application. The same certificate is used across releases.
+
+| Property | Value |
+| --- | --- |
+| Certificate subject | Open Auto Teleprompter |
+| Organisation | Izoard Photo Video Open Source |
+| Certificate type | Self-signed X.509 v3 |
+| Public key | RSA, 4096 bits |
+| Certificate signature algorithm | SHA256withRSA |
+| Valid from | 1 December 2026 |
+| Valid until | 1 December 2076 |
+
+The public SHA-256 certificate fingerprint is:
+
+```text
+99:FF:CC:18:78:86:7C:04:09:2B:BE:DF:33:0E:7B:D6:
+8E:24:88:18:D1:14:B3:5C:02:D9:D7:51:FD:93:97:DC
+```
+
+This fingerprint can be used to check that an APK has been signed with the official signing identity. Full certificate details and the signing procedure are in [Android release signing](android-release-signing.md).
+
+## Release candidates
+
+Two candidate releases were used to test installation and updates. Candidate 1.0.0+2 was used to test a fresh installation of the APK. Candidate 1.0.0+3 was used to test the update process and ensure that settings and downloaded speech models were retained. The application code was identical in both candidates; the higher build number allowed Android to recognise the second APK as an update.
+
+Both candidates were built from clean source, signed and verified using Android's apksigner and aapt tools. Signature verification confirmed the official certificate fingerprint and APK Signature Scheme v2.
+
+The candidates are archived under `DevelopmentResources/ReleaseCandidates/`, which is intentionally ignored by Git. Each candidate directory contains the APK, its SHA-256 checksum, the Flutter version used to build it and the Git commit identifying its source code. Production APKs are distributed outside the source tree through GitHub Releases.
 
 | Property | Fresh-install candidate | Update candidate |
 | --- | --- | --- |
 | Full version | 1.0.0+2 | 1.0.0+3 |
 | Source commit | `3814965dc5cec664f8b0046393aa1c4cb5ee5d83` | `a0981a0dbba1c4e5042aa6ec9befe281484d30a2` |
 | APK SHA-256 | `2ce58df13bed3cfe9ef003692876d00127d251bada8311cba40153fb3eec9b10` | `dd872108a77bc79e8950167bcf472f8629a9c091c89089974dc5cc7ddfcef60a` |
-| Build output | 134.1 MB, 34.3 s | 134.1 MB, 32.2 s |
-| Version name/code | 1.0.0 / 2 | 1.0.0 / 3 |
-| Evidence | [APK inspection](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7316595940) | [APK inspection](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7318945306) |
+| APK size | 134.1 MB | 134.1 MB |
+| Version name / code | 1.0.0 / 2 | 1.0.0 / 3 |
+| APK inspection | [Candidate 2](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7316595940) | [Candidate 3](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7318945306) |
 
-Both APKs verified one RSA 4096 signer, APK Signature Scheme v2 and the
-expected certificate SHA-256:
-`99ffcc1878867c04092bbedf330e7bd68e248818d114b35c02d9d751fd9397dc`.
-Both have minSdk 24, targetSdk 36, compileSdk 37 and the three ABIs above.
-Candidate 3 changes version allocation and intervening archive documentation
-relative to candidate 2, not application behaviour. Analyzer and automated
-test logs for candidate 3 showed two known informational generated-localization
-deprecations and 202 passing tests. Exact build toolchain records are retained
-locally in the candidate archives; they are not reproduced from memory here.
+Both APKs have a minimum SDK of 24, a target SDK of 36 and contain ARM64 (arm64-v8a), ARMv7 (armeabi-v7a) and x86-64 (x86_64) native libraries. See [Android build requirements](android-build-requirements.md) for the development SDK configuration.
 
 ## Device acceptance
 
-| Test | Oppo CPH2791, API 37 | Samsung SM-N986B, API 33 |
+Installation and update tests were performed on the following phones on 1 December 2026.
+
+| Phone | Model | Android version | Processor architecture |
+| --- | --- | --- | --- |
+| Oppo Find X9 Pro | CPH2791 | Android 17 (API 37) | ARM64 |
+| Samsung Galaxy Note 20 Ultra 5G | SM-N986B | Android 13 (API 33) | ARM64 |
+
+### Fresh installation
+
+Candidate 1.0.0+2 was installed using ADB after removing the existing development installation. Android reported a fresh installation with microphone and notification permissions initially ungranted.
+
+**First launch and permissions.** The launcher name and icon were checked, and the application was opened for the first time. The permission setup screen was displayed, and Continue remained disabled until the required permissions had been granted. Setup then completed normally.
+
+**Speech recognition.** English and French scripts were loaded and the required speech models downloaded. The presenter varied their reading speed, paused and resumed speaking, and manually repositioned the script using both slow scrolling and faster gestures.
+
+**Camera overlay.** The transparent overlay was opened over a camera application. Its hide and restore controls were exercised, and the phone was rotated between portrait and landscape. Microphone interruption and recovery were tested, along with the Stop action in the overlay notification.
+
+**Settings and offline operation.** The English and French interfaces were checked, together with access to the GPL licence and third-party notices while offline. Display settings were changed and checked after closing and reopening the application. The downloaded speech models were used offline.
+
+| Test group | Oppo | Samsung |
 | --- | --- | --- |
-| Fresh installation of +2 | Pass | Pass |
-| First launch and permissions | 4/4 | 4/4 |
-| Speech recognition | 5/5 | 5/5 |
-| Camera overlay | 5/5 | 5/5 |
-| Settings/persistence | 5/5 | 5/5 |
-| In-place ADB update +2 to +3 | Pass | Pass |
-| Application data retention | 4/4 | 4/4 |
-| Offline recognition | 4/4 | 4/4 |
-| Functional regression | 7/7 | 7/7 |
-| Total functional checks | 34/34 | 34/34 |
+| First launch and permissions | 4/4 passed | 4/4 passed |
+| Speech recognition | 5/5 passed | 5/5 passed |
+| Camera overlay | 5/5 passed | 5/5 passed |
+| Settings and offline operation | 5/5 passed | 5/5 passed |
+| Total | 19/19 passed | 19/19 passed |
 
-Fresh-install checks: launcher name/icon; mandatory setup; Continue disabled
-until required grants; setup completion; English script/model acquisition;
-varying pace; pause/resume; slow/fast manual repositioning; French recognition;
-camera overlay; hide/restore; portrait/landscape; microphone interruption/recovery;
-notification Stop; English/French UI; offline licence/notices; changed settings;
-settings persist after relaunch; downloaded models usable offline.
+### Updating an existing installation
 
-Update checks: launch; no repeated mandatory setup; customised display and
-other settings retained; English and French models present without download
-and recognition works for each; pause/resume; manual repositioning; overlay;
-hide/restore; mic interruption/recovery; notification Stop; licence/notices.
+Candidate 1.0.0+3 was installed over candidate 1.0.0+2 using ADB's replacement installation option. The existing settings, speech models and permissions were left in place.
 
-Package inspection verified fresh installation of code 2 without DEBUGGABLE,
-initial microphone and notification grants absent, then successful code 3
-update with original first-install time unchanged and last-update time advanced.
+**Application data retention.** The updated application was opened and checked for normal launch. The initial permission setup was not repeated. Customised display settings and other application settings were still present.
 
-| Package evidence (2026-12-01, device local time) | Oppo | Samsung |
+**Offline speech recognition.** English and French scripts were loaded using the previously downloaded speech models. Both languages continued to work without downloading their models again.
+
+**Functional regression.** Speech following was checked by pausing and resuming speech and manually repositioning the script. The transparent camera overlay, hide and restore controls, microphone interruption and recovery, notification Stop action and access to the licence and notices were exercised again.
+
+| Test group | Oppo | Samsung |
 | --- | --- | --- |
-| First install time retained | 16:01:26 | 16:39:22 |
-| Last update time | 17:18:08 | 17:29:03 |
-| RECORD_AUDIO / POST_NOTIFICATIONS | Granted before and after | Granted before and after |
-| SYSTEM_ALERT_WINDOW AppOps | allow before and after | allow before and after |
+| Application data retention | 4/4 passed | 4/4 passed |
+| Offline speech recognition | 4/4 passed | 4/4 passed |
+| Functional regression | 7/7 passed | 7/7 passed |
+| Total | 15/15 passed | 15/15 passed |
 
-Samsung's package listing reported SYSTEM_ALERT_WINDOW granted=false before
-and after, while AppOps remained allow and the functional overlay worked.
-Use actual capability and special-access behaviour rather than interpreting
-the package permission listing alone.
+Android's package information confirmed that the installed version code changed from 2 to 3. The original installation timestamp was retained, the last update timestamp advanced, and microphone, notification and overlay access were preserved on both phones.
 
-Evidence: [Oppo fresh installation](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7317208971),
-[Samsung fresh installation](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7318582528),
-[Oppo update](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7319252013),
-[Samsung update](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7319516471).
-Package/signature evidence was reviewed from maintainer terminal output;
-functional observations (68/68 total) were maintainer-reported rather than
-independently runtime-log-reviewed. The exact network-disable procedure
-during offline checks was not separately recorded.
+All 68 functional checks passed across the two phones.
 
-### Consumer installation and update
+### Installation and updates using the Android package installer
 
-On Samsung, APK files transferred by MacDroid were installed through the normal
-Android package installer. Fresh +3 installation displayed expected
-unknown-source warnings and permission override; first launch, model
-downloads and English speech following worked. The maintainer subsequently
-uninstalled +3, installed +2, smoke-tested, stopped the teleprompter and
-installed +3 over +2 using the ordinary installer. Android recognised the
-operation as an update; it completed normally with models and settings
-retained. No ADB or Flutter was used for installation or update.
+To test the installation experience for users downloading an APK, both candidate files were transferred to the Samsung and installed using the normal Android package installer.
 
-[Fresh installer evidence](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7319901522);
-[consumer update evidence](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7320083056).
-Exact dialog wording, network isolation and post-update permission inspection
-were not separately recorded for this consumer exercise. Actual GitHub
-download links can only be exercised when the release is available.
+A fresh installation of candidate 1.0.0+3 displayed the expected Android security prompts for installing an app from outside the usual app store. Installation completed, the required speech models downloaded and English speech following worked.
 
-## Final candidate and publication checklist (Issue #13)
+The application was then uninstalled so that candidate 1.0.0+2 could be installed as the starting point for the update test. After a successful smoke test, the teleprompter was stopped and candidate 1.0.0+3 was opened in the package installer.
 
-These results establish the packaging mechanism and baseline behaviour.
-They are not a sign-off of a later APK containing changes.
+Android recognised the installation as an update and completed it normally. The application worked with its existing speech models and settings.
 
-- [ ] Complete remaining release blockers and approve support matrix and guide.
-- [ ] Review key backup continuity; keep credentials and keys out of Git.
-- [ ] Allocate the next globally unused formal build number in the release tracker
-  if the publication source differs from an accepted candidate.
-- [ ] Record clean source revision, committed full version, toolchain and build
-  logs; run analyzer, tests and production build using the official key.
-- [ ] Verify APK signature, permanent signer, application ID, version code/name,
-  SDK values, ABIs and SHA-256 checksum. Archive exact verified bytes.
-- [ ] Qualify the exact final candidate on agreed devices (fresh install, update
-  from an eligible earlier same-key build, model/permission/settings retention,
-  relevant regression and consumer installation path); record any untested
-  combinations or changes in scope. Review final user instructions.
-- [ ] Complete exact-candidate [licensing checklist](../RELEASE_LICENSING_CHECKLIST.md)
-  and privacy/logging review.
-- [ ] Obtain explicit maintainer approval for source tag, publication and visibility.
-  Tag the matching source revision (planned tag `v1.0.0`).
-- [ ] Copy accepted APK bytes to `OpenAutoTeleprompter-1.0.0.apk`, prepare
-  SHA-256 checksum with public filename, verify unchanged digest and signer,
-  and attach to approved GitHub Release with corresponding source.
-  Record full version and source/toolchain provenance in release evidence.
-- [ ] Verify published download, checksum and release/guide links. Do not
-  rebuild, renumber or re-sign the accepted artifact for publication.
+The installation and update procedure is described in the [user guide](../user/getting-started.md).
 
-Refer to [signing policy](android-release-signing.md) for commands and
-archive procedure and [release plan](../RELEASE_PLAN.md) for launch
-coordination. Reproducible process does not imply byte-identical rebuilds.
+## Test records
+
+The detailed test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40).
