@@ -16,4 +16,4 @@ Production planning for The Considered Video, tracked by [Issue #19](https://git
 
 Keep production documents version controlled; keep source footage, audio, Resolve projects, caches and intermediate renders outside Git. Only approved public-facing media or links should enter the repository. Assume committed material may become public.
 
-Issue #19 tracks decisions and acceptance; #20 covers the separate development story and #21 covers announcements. No release, video or announcement publication without explicit maintainer approval. Do not impose an arbitrary main-film duration. 
+Issue #19 tracks decisions and acceptance; #20 covers the separate development story and #21 covers announcements. No release, video or announcement publication without explicit maintainer approval. Do not impose an arbitrary main-film duration.
