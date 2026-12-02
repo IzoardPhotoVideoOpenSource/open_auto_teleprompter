@@ -1,30 +1,24 @@
 # Android build requirements and runtime compatibility
 
-This document distinguishes the Android SDK needed to build Open Auto Teleprompter
-from the Android versions on which the packaged application can be installed,
-the requirements of individual features and actual device validation.
+Open Auto Teleprompter uses three Android SDK settings to determine which APIs are available when building, which Android behaviour rules apply, and the earliest Android version on which the APK can be installed.
 
-## Current SDK configuration (Issue #46, 2026-11-30)
+## SDK configuration
 
-The source of truth is [android/app/build.gradle.kts](../../android/app/build.gradle.kts)
-and the effective SDK values supplied by the project's Flutter toolchain.
+The effective settings come from the Flutter SDK and [Android Gradle configuration](../../android/app/build.gradle.kts).
 
-| Setting | Effective value | Meaning |
+| Setting | Value | Purpose |
 | --- | --- | --- |
-| `compileSdk` | 37 (Android 17 API) | Compile-time API level; developers need the corresponding SDK platform installed. |
-| `targetSdk` | 36 (Android 16 API) | Targeted Android behaviour and compatibility rules, not a maximum supported OS version. |
-| `minSdk` | 24 (Android 7.0 API) | Android installation floor; not a claim of tested or supported operation on every version from this level. |
+| `compileSdk` | 37 (Android 17) | API level used to compile the application. |
+| `targetSdk` | 36 (Android 16) | Android behaviour and compatibility rules targeted by the application. |
+| `minSdk` | 24 (Android 7.0) | Earliest Android API level eligible to install the APK. |
 
-The locked `permission_handler_android` 14.1.1 requires compile SDK 37 or
-later. The app uses `maxOf(flutter.compileSdkVersion, 37)` so that the
-dependency requirement is met without preventing a newer Flutter default.
-Minimum and target SDK remain supplied by Flutter; the successful Issue #46
-debug build's merged manifest and both Issue #15 production APKs confirm
-24 and 36 respectively.
+The locked permission_handler_android 14.1.1 dependency requires compile SDK 37 or later. The Gradle configuration uses `maxOf(flutter.compileSdkVersion, 37)` to meet this requirement and accommodate a higher Flutter default. Flutter supplies the minimum and target SDK values.
 
-Install Android SDK Platform 37 (or the higher platform selected by the
-current configuration) using Android Studio's SDK Manager. Use the project's
-Flutter SDK and committed dependency lockfile. From the repository root:
+## Building on a development machine
+
+Install Android SDK Platform 37 (or the higher platform selected by the configuration) using Android Studio's SDK Manager. Use the project's Flutter SDK and committed dependency lockfile.
+
+From the repository root:
 
 ```sh
 flutter doctor -v
@@ -32,47 +26,20 @@ flutter pub get
 flutter build apk --debug
 ```
 
-The API 37 requirement is for compilation, not for installation or normal use
-of the APK. End users do not need Flutter, Android Studio or an Android SDK.
+For official release builds, follow [Android release signing and key custody](android-release-signing.md). This explains the signing inputs, artifact verification and archive procedure.
 
-## Release builds
+The Android SDK and Flutter tools are needed on the development machine. Users install the resulting APK directly on their phones.
 
-Ordinary debug builds do not require the official signing key. The Gradle
-release build type now uses a dedicated PKCS12 signing configuration with
-explicit environment inputs and release-only validation. Local signing validation passed;
-versioned device installation/update qualification passed on both reference
-devices. See [qualification evidence](android-release-qualification.md) and
-[Android release signing and key custody](android-release-signing.md) for
-the build interface, signing policy and verification steps.
+## Runtime requirements
 
-## Runtime and feature requirements
+The APK supports installation from Android 7.0 (API 24) and includes ARM64, ARMv7 and x86-64 native libraries.
 
-- The configured Android installation floor is API 24. This alone does not
-  establish a supported runtime range.
-- Transparent overlay presentation requires Android 11 (API 30) or later and
-  is excluded on low-RAM devices by the current capability policy.
-- Explicit notification runtime consent applies on Android 13 (API 33) or
-  later. On earlier versions there is no equivalent runtime permission dialog.
-- Production APKs include arm64-v8a, armeabi-v7a and x86_64 native code.
-  Only ARM64 was device-tested.
-- Reference devices: Oppo Find X9 Pro (CPH2791), Android 17/API 37, and
-  Samsung Galaxy Note 20 Ultra 5G (SM-N986B), Android 13/API 33. Both passed
-  fresh installation and in-place update qualification. Do not infer
-  support for all intervening Android versions or other architectures.
+The transparent overlay requires Android 11 (API 30) or later, on a device Android does not classify as low-RAM, with display-over-other-apps permission granted. Android 13 (API 33) and later also require notification runtime consent.
 
-See the [user guide](../user/getting-started.md) for runtime requirements and
-[tested overlay configurations](../user/camera-overlay.md).
+See [Android release qualification and compatibility](android-release-qualification.md) for the tested device, OS, processor and microphone configurations. The [user guide](../user/getting-started.md) explains installation and permission setup.
 
-## When dependencies or the Flutter SDK change
+## When dependencies or Flutter change
 
-Review compile, target and minimum SDK independently. Raise the compile SDK
-when required by a dependency, without automatically raising the target or
-minimum SDK. A target or minimum SDK change, including one inherited from a
-Flutter upgrade, requires deliberate compatibility review.
+Review compile, target and minimum SDK settings independently. An increase in the compile SDK to satisfy a dependency need not change the minimum or target SDK. Review the compatibility implications of changes to either runtime setting, including changes inherited from Flutter.
 
-Confirm effective minimum and target SDK in the merged manifest or packaged
-APK, validate the build and relevant runtime behaviour, and record the
-actual device/OS test evidence. Update this document and relevant user
-documentation when requirements change. Final release compatibility claims
-must agree with the packaged application and validated evidence, as required
-by the [release plan](../RELEASE_PLAN.md).
+After a change, check the effective SDK values in the merged manifest or packaged APK, validate the build and relevant runtime behaviour, and update the build requirements, user guide and qualification records as appropriate.
