@@ -1,0 +1,15 @@
+This is a plain text test script for Open Auto Teleprompter.
+
+The purpose of this script is to verify that the application can load and follow text without Markdown formatting.
+
+I will begin by reading at my normal speaking speed.
+
+Next, I will read more slowly, leaving deliberate pauses between sentences.
+
+Now I will increase my reading speed to check that the teleprompter follows me accurately.
+
+I will pause here for a few seconds before continuing.
+
+Finally, I will manually reposition the script and check that speech recognition resumes correctly.
+
+This completes the plain text script test.
