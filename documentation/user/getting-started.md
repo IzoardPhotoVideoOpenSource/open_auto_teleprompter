@@ -10,9 +10,11 @@ Release 1.0 is available for Android. It is designed to work with a wide range o
 | --- | --- |
 | Android version | Android 7.0 (API 24) or later |
 | Processor architectures | ARM64, ARMv7 and x86-64 |
-| Tested phones (ARM64) | Oppo Find X9 Pro, Android 17; Samsung Galaxy Note 20 Ultra 5G, Android 13 |
-| Transparent camera overlay | Android 11 or later, excluding devices classified by Android as low-RAM; tested on both phones |
+| Tested phones (ARM64) | Oppo Find X9 Pro, Android 17; Samsung Galaxy Note 20 Ultra 5G, Android 13; Samsung Galaxy Note 9, Android 10 |
+| Transparent camera overlay | Android 11 or later, excluding devices classified by Android as low-RAM; tested on the Oppo and Galaxy Note 20 Ultra 5G |
 | Interface and speech following | English and French, with separate speech model downloads |
+
+Conventional teleprompting, including English and French speech following, has been tested on all three phones. Android 7–9 meet the minimum installation requirement but have not been tested on physical devices. On the Galaxy Note 9 running Android 10, the transparent overlay is unavailable and its permission and controls are omitted.
 
 See [Recording with a phone camera](camera-overlay.md) for overlay requirements and [Microphones on Android](#microphones-on-android) for tested audio configurations.
 
@@ -65,9 +67,15 @@ You can use Markdown to add headings, stage directions and language information.
 
 Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** on the opening screen and select your file. The teleprompter opens automatically.
 
+If the Android file picker offers only **Recent** and **Downloads**, open its three-dot menu and choose **Show internal storage**. You can then select your phone's storage and browse to your script folder. This option was needed on the Galaxy Note 9 running Android 10; the wording and layout may differ on other phones.
+
+If you can see the storage location but its folders appear empty, see [Troubleshooting](troubleshooting.md#my-script-folders-appear-empty-in-the-file-picker).
+
 The menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left also provides ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script**, ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings**, so you can adjust your preferences before choosing a script.
 
 <!-- Screenshot to add: images/home-menu.png -->
+
+<!-- Screenshot to add: images/script-picker-internal-storage.png (Galaxy Note 9, Android 10, if helpful) -->
 
 ## 3. Open the teleprompter
 
@@ -118,4 +126,4 @@ Tap outside the menu or use its back arrow ![Back arrow](images/icons/arrow-back
 
 ## Recording with the same Android phone
 
-The transparent overlay lets you see a camera preview through the script while reading. Follow [Recording with a phone camera](camera-overlay.md) to prepare your camera and audio setup.
+On supported phones running Android 11 or later, the transparent overlay lets you see a camera preview through the script while reading. Follow [Recording with a phone camera](camera-overlay.md) to prepare your camera and audio setup.

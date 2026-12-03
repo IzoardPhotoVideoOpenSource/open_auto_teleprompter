@@ -22,6 +22,16 @@ Check that the file is saved as UTF-8 text with a `.txt` or `.md` extension. If 
 
 Include some spoken text in your script. A file containing only headings, stage directions or comments has no words for the teleprompter to follow.
 
+## I cannot see internal storage in the file picker
+
+If only **Recent** and **Downloads** are listed, open the file picker's three-dot menu and choose **Show internal storage**. Select the phone's storage to browse to your script folder. See [Choose the script](getting-started.md#2-choose-the-script).
+
+## My script folders appear empty in the file picker
+
+If your scripts are present in the phone's file manager but folders appear empty in the Android file picker, disconnect any software on your computer that mounts the phone's storage. Safely unmount the phone after any file transfers have finished, then reopen the script picker and try again. If the folders remain empty, restart the phone.
+
+This behaviour was observed on an Oppo Find X9 Pro while its storage was being accessed through MacDroid on a Mac. It also affected the Android system file picker when Open Auto Teleprompter was not running. The exact cause has not been established. Disconnecting MacDroid and restoring normal picker access allowed scripts to be selected and read successfully.
+
 ## Speech recognition is not ready the first time I use it
 
 When the app needs speech models, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** and wait for preparation to finish. The first download for each language requires an Internet connection and free storage.
@@ -98,7 +108,7 @@ Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Displa
 
 ## The transparent overlay is unavailable or does not appear
 
-The overlay requires Android 11 or later on a supported phone. Its activation control ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
+The overlay requires Android 11 or later on a phone that Android does not classify as low-RAM. On devices that do not meet these requirements, the overlay permission and controls are not shown. On supported phones, its activation control ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
 
 Review **Settings → Permissions**, enable **Display over other apps** if needed, and return to the app. If the phone does not offer the overlay, use normal presentation.
 
