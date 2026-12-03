@@ -1,6 +1,6 @@
 # Android release qualification and compatibility — Release 1.0
 
-**Evidence date:** 2026-12-01
+**Evidence date:** 2026-12-03
 
 Release 1.0 is a stable Android-only release, distributed as a signed APK through GitHub **Releases**.
 
@@ -12,16 +12,18 @@ We expect this release to work with most relatively recent Android phones and a 
 
 | Area | Requirements and features | Tested configurations |
 | --- | --- | --- |
-| Android version | Android 7.0 (API 24) or later | Android 13 and 17 |
-| Phone | Android phone meeting the requirements for the chosen presentation mode | Oppo Find X9 Pro and Samsung Galaxy Note 20 Ultra 5G |
+| Android version | Android 7.0 (API 24) or later | Android 10, 13 and 17 |
+| Phone | Android phone meeting the requirements for the chosen presentation mode | Oppo Find X9 Pro, Samsung Galaxy Note 20 Ultra 5G and Samsung Galaxy Note 9 |
 | Processor architecture | ARM64, ARMv7 and x86-64 | ARM64 |
-| Opaque teleprompter | Standard presentation mode | Both phones |
-| Transparent overlay | Android 11 (API 30) or later, with overlay permission granted; device must not be classified as low-RAM | Both phones |
-| Interface language | English and French | Both languages on both phones |
-| Speech recognition | English (en-GB) and French (fr-FR) | Both languages on both phones |
-| Speech models | Internet access for initial model downloads; local recognition thereafter | Both languages on both phones |
-| Permissions | Microphone, overlay where supported, and notifications from Android 13 | Both phones |
-| Installation and updates | Signed APK | ADB on both phones; Android package installer on Samsung |
+| Opaque teleprompter | Standard presentation mode | All three phones |
+| Transparent overlay | Android 11 (API 30) or later, with overlay permission granted; device must not be classified as low-RAM | Oppo and Galaxy Note 20 Ultra 5G; correctly unavailable on Galaxy Note 9 |
+| Interface language | English and French | Both languages on Oppo and Galaxy Note 20 Ultra 5G |
+| Speech recognition | English (en-GB) and French (fr-FR) | Both languages on all three phones |
+| Speech models | Internet access for initial model downloads; local recognition thereafter | Both languages on all three phones |
+| Permissions | Microphone, overlay where supported, and notifications from Android 13 | Applicable permissions on all three phones |
+| Installation and updates | Signed APK | Installation on all three phones; same-key updates via ADB on Oppo and Galaxy Note 20 Ultra 5G; Android package installer installation and update on Galaxy Note 20 Ultra 5G |
+
+Android 7–9 and processor architectures other than ARM64 have not been physically tested. The Note 9 evidence covers conventional presentation; external microphones were not tested on that phone.
 
 The transparent overlay requires a camera application that releases the microphone for use by Open Auto Teleprompter.
 
@@ -145,6 +147,25 @@ The application was then uninstalled so that candidate 1.0.0+2 could be installe
 Android recognised the installation as an update and completed it normally. The application worked with its existing speech models and settings.
 
 The installation and update procedure is described in the [user guide](../user/getting-started.md).
+
+### Additional acceptance on Android 10
+
+On 3 December 2026, the archived signed candidate 1.0.0+3 was installed on a Samsung Galaxy Note 9 (SM-N960F), running Android 10 (API 29), security patch 2023-02-01, with an ARM64 processor and nominal 6 GB RAM. The installed application ID, version name and code, minimum SDK and target SDK were verified against the candidate metadata above.
+
+This test extends physical-device evidence to an older Android version and exercises the application on a device without transparent overlay support. The overlay permission, activation controls and opacity setting were correctly omitted. Android 10 did not request notification runtime consent. The system document picker initially offered only Recent and Downloads; enabling **Show internal storage** in its overflow menu allowed scripts in internal storage to be selected.
+
+| Test group | Galaxy Note 9 |
+| --- | --- |
+| Installation and first launch | 7/7 passed |
+| Script selection | 6/6 passed |
+| Speech following and scrolling | 9/9 passed |
+| Display and settings | 8/8 passed |
+| Offline operation and stability | 6/6 passed |
+| Total | 36/36 passed |
+
+The checks included Markdown and plain-text script selection, cancellation and repeat selection, changes in reading speed, pauses, manual repositioning, non-spoken content, portrait and landscape operation, preference retention and offline relaunch. No defects were reported. A separate French-language follow-up confirmed model download, speech following, rotation and offline operation. These results are additional to the 68 installation and update checks reported for the original two phones; same-key updates were not separately reported for the Note 9.
+
+See the [36-check acceptance record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368156672) and [French-language follow-up](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368165940). The results apply to the archived +3 candidate, not a later post-#47 build. Final publication-artifact qualification remains under Issue #13.
 
 ## Test records
 

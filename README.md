@@ -3,8 +3,16 @@
 A Flutter application for speech-following teleprompting. Conventional opaque
 presentation is the default. An optional transparent overlay on supported Android
 devices lets presenters read above a separate camera app that releases its
-microphone when audio capture is disabled. The overlay is not available on iOS;
-final release compatibility qualification is ongoing.
+microphone when audio capture is disabled.
+
+Release 1.0 targets Android, with a minimum installation requirement of Android
+7.0 (API 24). Conventional teleprompting in English and French has been tested on
+the Oppo Find X9 Pro (Android 17), Samsung Galaxy Note 20 Ultra 5G (Android 13)
+and Samsung Galaxy Note 9 (Android 10). Android 7–9 have not been physically
+tested. The transparent overlay requires Android 11 or later on a device not
+classified by Android as low-RAM; it was tested on the Oppo and Galaxy Note 20
+Ultra 5G. Final publication-artifact qualification remains outstanding. iOS is
+outside the scope of Release 1.0.
 
 ## Documentation
 

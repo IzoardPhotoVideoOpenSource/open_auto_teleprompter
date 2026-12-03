@@ -4,7 +4,7 @@
 **Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
 **Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
-**Last reviewed:** 2026-12-02
+**Last reviewed:** 2026-12-03
 
 ## Release strategy (agreed 2026-11-28)
 
@@ -69,7 +69,7 @@ These are **candidate claims**, not a final verified release feature list.
 
 ### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/41)
 
-Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to movable eye button and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Samsung production overlay acceptance passed under #15; final exact publication artifact remains subject to #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
+Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to a movable floating application icon (accepted in #47) and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Samsung production overlay acceptance passed under #15; final exact publication artifact remains subject to #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
 
 
 ### First-launch permission readiness — [#46](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/46)
@@ -82,7 +82,9 @@ The project licence is **GPL-3.0-or-later**, with the project copyright notice `
 
 ### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
 
-Production signing, key recovery inspection, versioned candidate archiving, fresh installation and same-key updates are qualified on Oppo Android 17 and Samsung Android 13 (ARM64). Both devices passed 19 fresh-install and 15 update functional checks (68/68 combined); ordinary Android package-installer fresh installation and update passed on Samsung. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started.md). The release tracker records the remaining acceptance and publication tasks.
+Production signing, key recovery inspection, versioned candidate archiving, fresh installation and same-key updates are qualified on the Oppo Find X9 Pro (Android 17) and Samsung Galaxy Note 20 Ultra 5G (Android 13), both ARM64. Both devices passed 19 fresh-install and 15 update functional checks (68/68 combined); ordinary Android package-installer fresh installation and update passed on the Galaxy Note 20 Ultra 5G.
+
+Additional acceptance on 2026-12-03 used the archived signed 1.0.0+3 candidate on a Samsung Galaxy Note 9 (SM-N960F), Android 10/API 29, ARM64. All 36 applicable manual checks passed; English and French model acquisition, speech following, rotation and offline operation were validated. The transparent overlay is unavailable by design, and its permissions and controls were correctly omitted. External microphones were not tested on this device. Android 7–9 remain outside physical-device test evidence; the minimum installation SDK remains 24. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started.md). The release tracker records the remaining acceptance and publication tasks.
 
 ### README and feature summary — [#16](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/16)
 
@@ -91,6 +93,8 @@ Replace the placeholder root README. Lead with a plain-language benefit statemen
 ### User guide and screenshots — [#17](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/17)
 
 Reuse the existing guide in `documentation/user/`, `mkdocs-user.yml` and `documentation/SCREENSHOT_PLAN.md`. Review accuracy against the final UI, especially revised navigation/menu flows. Add consistent real screenshots, build and preview MkDocs, publish a web-accessible guide (GitHub Pages is a candidate) and verify links/mobile usability. Keep the local offline build available.
+
+The [2 December script-picker investigation](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/17#issuecomment-7354732901) reproduced empty Android system picker directories independently of the app during concurrent MacDroid storage access on the Oppo. After disconnecting MacDroid and restoring picker access, all nine soft-launch scripts loaded and followed speech successfully. The underlying mechanism was not established; no application change or new candidate was indicated. The guide explains safe unmounting, retrying and restarting the phone if necessary. Separate older-Android picker guidance explains enabling Show internal storage, validated on the Note 9.
 
 ### Contributor/privacy/repository readiness — [#18](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/18)
 
