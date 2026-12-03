@@ -1,8 +1,6 @@
 <!-- teleprompter-language: en-GB -->
-
 # Why I wanted a better teleprompter
-
-When I'm making a video for The Considered Video, I quite often work from a script. It helps me organise my thoughts, and it helps me explain things in a way that I hope makes sense.
+When I'm making a video for for my channel, I usually work from a script. It helps me organise my thoughts, and it helps me explain things in a way that I hope makes sense.
 
 But I don't want the finished video to sound as though I'm reading.
 
@@ -10,4 +8,4 @@ With a teleprompter that scrolls at a predetermined speed, it's very easy to fin
 
 What I wanted was something that worked the other way round. I wanted to speak at whatever pace felt appropriate, and have the teleprompter follow me.
 
-So I created Open Auto Teleprompter. And that's what I've been using to present this video.
+So I created Open Auto Teleprompter. I'm using it right now, to present this video.
