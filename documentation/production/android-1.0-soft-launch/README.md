@@ -2,6 +2,8 @@
 
 Production planning for The Considered Video, tracked by [Issue #19](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/19) under [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13). See [Release plan](../../RELEASE_PLAN.md) for release gates and publication approval.
 
+Use the project-wide [branding and editorial identity](../../BRANDING.md) for titles and promotional assets, alongside the approved [iconography](../../ICONOGRAPHY.md).
+
 ## Documents
 
 | Document | Status |

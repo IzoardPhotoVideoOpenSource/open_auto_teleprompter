@@ -3,6 +3,8 @@
 Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44) and the [compact overlay restore icon decision (#47)](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
 Status: launcher artwork accepted on Oppo CPH2791 (full colour, alternate shapes and themed icon); icons_launcher adopted; Android debug build and overlay startup validated. Notification visual and Stop-action validation transferred to first-launch permission setup (#46). iOS device validation, wider branding and provenance review remain pending.
 
+For the wider editorial identity, preferred typography and promotional palette established during Issue #19, see [Branding](BRANDING.md). This document remains the authority for the existing icon artwork and platform-specific assets.
+
 ## Purpose
 
 The identity should communicate two things: a teleprompter, and a teleprompter that follows the presenter's speech rather than scrolling only at a fixed rate. It should feel like a professional creative tool, remain recognisable at small sizes, and work across Android, iOS, documentation and video. It must not imply that separate teleprompter hardware or audio recording is required.
@@ -123,6 +125,6 @@ Maintainer decision 30 November 2026: offer and explain all applicable permissio
 ## Open decisions
 
 - Notification icon appearance and Stop action after first-launch permission setup (#46).
-- Wordmark typography, branding lockups and video graphics.
+- Formal wordmark lockups and remaining video graphics; preferred editorial typography and palette are recorded in [Branding](BRANDING.md).
 - Artwork licensing/provenance notice, if needed.
 - Release 1 blocking status and final acceptance after device testing.

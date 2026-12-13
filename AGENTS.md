@@ -42,6 +42,8 @@ Guidance for AI coding assistants and human contributors working in this reposit
 
 ## Documentation conventions
 
+- For public-facing promotional graphics, videos and editorial materials, follow [branding and editorial identity](documentation/BRANDING.md) and [visual identity and iconography](documentation/ICONOGRAPHY.md). Apply progressively where practical; do not change functional application typography or distribute font files solely for branding.
+
 - Write for the intended reader: users learning to operate the application, developers understanding or maintaining it, and contributors reproducing technical work.
 - Explain the purpose of a feature, procedure or test before describing its implementation or results. Use natural technical prose, descriptive headings and tables where they make comparisons easier. Prefer readable paragraphs to compressed lists of clauses.
 - Describe what the application does and the conditions it needs to work. Include exclusions, cautions and limitations when they help the reader make a decision or avoid a problem; avoid repeated defensive qualifications.
