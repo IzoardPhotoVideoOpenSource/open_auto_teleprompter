@@ -63,17 +63,15 @@ Use the finished opening title still.
 
 ## Chapters (provisional structure)
 
-| Time | Title |
-| --- | --- |
-| 00:00 | A free teleprompter that follows your voice |
-| TBD | Why I developed Open Auto Teleprompter |
-| TBD | How speech following works |
-| TBD | Using a traditional studio teleprompter |
-| TBD | A compact camera setup |
-| TBD | Filming with a single Android phone |
-| TBD | Getting started |
-| TBD | Downloading Open Auto Teleprompter |
-| TBD | Feedback and future development |
+ 00:00 Intro
+ 00:50 Why I developed Open Auto Teleprompter
+ 01:40 How speech following works
+ 03:10 Using a traditional studio teleprompter
+ 04:18 A compact camera setup
+ 06:00 Filming with a single Android phone
+ 07:58 Getting started
+ 09:03 Downloading Open Auto Teleprompter
+ 09:55 Feedback and future development
 
 Use actual final export timestamps relative to the beginning of the video, in ascending order; at least three chapters and each at least ten seconds. Merge or omit sections as needed. Do not paste TBD entries into YouTube.
 
