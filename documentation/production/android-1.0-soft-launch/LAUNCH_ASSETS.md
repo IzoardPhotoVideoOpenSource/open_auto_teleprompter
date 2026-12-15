@@ -104,9 +104,28 @@ Rhys
 
 English subtitles have been completed and verified in the DaVinci Resolve project. Export or retain the corresponding subtitle file for YouTube and check synchronisation after upload.
 
+## HDR delivery and SDR conversion
+
+The maintainer completed the film quality checks and approved the video on 15 December 2026. The YouTube SDR comparison used two uploads of the same HDR test sequence: `Trial HDR` (`Trial HDR.mp4`, default YouTube conversion) and `Trial HDR SDR` (`Trial HDR SDR.mkv`, with the original NBCUniversal conversion LUT attached). The maintainer judged the streamed SDR rendition with the LUT to be preferable. This is a practical visual assessment, not a measured colour accuracy test.
+
+For the full film, retain the Rec.2020 ST2084 HDR master and remux it into Matroska using MKVToolNix, attaching the unmodified `5-NBCU_PQ2SDR_DL_RESOLVE17-VRT_v1.2.cube` as `application/x-cube`. The attachment supplies YouTube with a custom HDR-to-SDR conversion hint; it is not baked into the HDR picture. The test used mkvmerge v104.0 and confirmed the attachment and HDR colour signalling without muxing errors or warnings.
+
+Example packaging command (substitute actual paths):
+
+```sh
+mkvmerge -o "Soft Launch HDR.mkv" \
+  --attachment-mime-type application/x-cube \
+  --attach-file "5-NBCU_PQ2SDR_DL_RESOLVE17-VRT_v1.2.cube" \
+  "Soft Launch HDR.mp4"
+mkvmerge -J "Soft Launch HDR.mkv"
+```
+
+Verify the final attachment and BT.2020/PQ signalling before uploading. See [YouTube HDR upload guidance](https://support.google.com/youtube/answer/7126552) and the [NBCUniversal LUT repository](https://github.com/digitaltvguy/NBCUniversal-UHD-HDR-SDR-Single-Master-Production-Workflow-Recommendation-LUTs).
+
 ## Outstanding
 
-- Final sound/export review, HDR/SDR comparison and final packaging, subtitle upload/playback check, and captioned 20–30 second excerpt.
+- Package and privately upload the full HDR film with the selected LUT; confirm YouTube processing and subtitle upload/playback. Source film quality checks are complete.
+- Produce the captioned 20–30 second excerpt.
 - Verify the public release, signed APK and source/guide links before making the video public. Replace guide link with published guide URL if available.
 - Confirm all described filming configurations against actual final footage and qualified workflows.
 - Record approved public video/excerpt URLs for README and #21 after publication. Coordinate release order under #13.
