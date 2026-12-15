@@ -6,10 +6,6 @@ Draft metadata for The Considered Video, 15 December 2026. Issue #19 owns the fi
 
 A Free Teleprompter That Follows Your Voice | Open Auto Teleprompter
 
-Alternatives:
-- A Free Voice-Following Teleprompter for Android
-- A Teleprompter That Follows You | Free and Open Source
-
 ## Description (publication draft)
 
 Open Auto Teleprompter is a free, open-source teleprompter for Android that follows your voice, allowing you to present naturally, change your pace and pause whenever you want.
@@ -18,7 +14,7 @@ Rather than adjusting your delivery to suit the scrolling speed of a conventiona
 
 I originally developed Open Auto Teleprompter for my own video production work, and I'm now making it freely available to other creators.
 
-In this video, I demonstrate how the application can be used in different filming situations, from a conventional studio teleprompter to more compact camera arrangements and filming directly on an Android phone.
+In this video, I'll demonstrate how the application can be used in different filming situations, from a conventional studio teleprompter to more compact camera arrangements and filming directly on an Android phone.
 
 Key features
 
@@ -63,7 +59,7 @@ Use #Teleprompter #OpenAutoTeleprompter #VideoProduction in the description. Opt
 
 ## Thumbnail
 
-Use the maintainer's finished opening title still (not a generated substitute). Keep the approved typefaces, cyan accent and studio rig image. Export a separate SDR sRGB JPEG or PNG, preferably 3840 × 2160 (16:9), proposed name OpenAutoTeleprompter-1.0-YouTube-Thumbnail.jpg. Apply a suitable HDR-to-SDR transform; do not merely retag PQ values as sRGB. Inspect small-size readability and colour. Still not yet supplied. Preserve approved reference as agreed; keep master exports outside Git unless explicitly selected for repository use.
+Use the finished opening title still.
 
 ## Chapters (provisional structure)
 
@@ -92,7 +88,7 @@ I'd be particularly interested to hear about your experiences with different pho
 
 If you're an iPhone or iPad user and would be interested in a future iOS version, please let me know here too.
 
-Thanks for watching!
+Thanks for watching! See you next time.
 
 Rhys
 
