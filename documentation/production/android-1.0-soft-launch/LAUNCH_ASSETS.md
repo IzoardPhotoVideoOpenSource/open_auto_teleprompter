@@ -1,12 +1,12 @@
 # Android 1.0 launch assets
 
-Draft metadata for The Considered Video, 15 December 2026. Issue #19 owns the film and excerpt; #21 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description and pinned comment assume that the official repository, signed APK and user guide have been published and their links verified. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
+Publication metadata for The Considered Video, 15 December 2026. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #19 owns the film and excerpt; #21 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description and pinned comment assume that the official repository, signed APK and user guide have been published and their links verified. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
 
 ## YouTube title
 
 A Free Teleprompter That Follows Your Voice | Open Auto Teleprompter
 
-## Description (publication draft)
+## Description (approved)
 
 Open Auto Teleprompter is a free, open-source teleprompter for Android that follows your voice, allowing you to present naturally, change your pace and pause whenever you want.
 
@@ -59,23 +59,25 @@ Use #Teleprompter #OpenAutoTeleprompter #VideoProduction in the description. Opt
 
 ## Thumbnail
 
-Use the finished opening title still.
+Use the approved [Soft Launch Thumbnail.png](Soft%20Launch%20Thumbnail.png), a dedicated YouTube thumbnail based on the opening title still with enlarged typography for readability.
 
-## Chapters (provisional structure)
+## Chapters
 
- 00:00 Intro
- 00:50 Why I developed Open Auto Teleprompter
- 01:40 How speech following works
- 03:10 Using a traditional studio teleprompter
- 04:18 A compact camera setup
- 06:00 Filming with a single Android phone
- 07:58 Getting started
- 09:03 Downloading Open Auto Teleprompter
- 09:55 Feedback and future development
+```text
+00:00 Intro
+00:50 Why I developed Open Auto Teleprompter
+01:40 How speech following works
+03:10 Using a traditional studio teleprompter
+04:18 A compact camera setup
+06:00 Filming with a single Android phone
+07:58 Getting started
+09:03 Downloading Open Auto Teleprompter
+09:55 Feedback and future development
+```
 
-Use actual final export timestamps relative to the beginning of the video, in ascending order; at least three chapters and each at least ten seconds. Merge or omit sections as needed. Do not paste TBD entries into YouTube.
+Chapter timings supplied by the maintainer; recheck against the final export if the edit changes.
 
-## Pinned comment (publication draft)
+## Pinned comment (approved)
 
 Open Auto Teleprompter is free and open-source software, developed to make scripted video presentations feel more natural.
 
@@ -98,9 +100,13 @@ Rhys
 - Allow embedding for README and announcements. Standard YouTube licence proposed for the film; the software's GPL licence does not automatically license the video.
 - Upload privately for final checks, including sound, captions, HDR and SDR playback, and thumbnail appearance. Do not publish or schedule without explicit approval.
 
+## Subtitles
+
+English subtitles have been completed and verified in the DaVinci Resolve project. Export or retain the corresponding subtitle file for YouTube and check synchronisation after upload.
+
 ## Outstanding
 
-- Final sound/export review, approved thumbnail, chapter times, captions and captioned 20–30 second excerpt.
+- Final sound/export review, HDR/SDR comparison and final packaging, subtitle upload/playback check, and captioned 20–30 second excerpt.
 - Verify the public release, signed APK and source/guide links before making the video public. Replace guide link with published guide URL if available.
 - Confirm all described filming configurations against actual final footage and qualified workflows.
 - Record approved public video/excerpt URLs for README and #21 after publication. Coordinate release order under #13.
