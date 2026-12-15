@@ -15,7 +15,7 @@ Use the project-wide [branding and editorial identity](../../BRANDING.md) for ti
 | [Studio rehearsal](STUDIO_REHEARSAL.md) | 3 December test session; proposed setup and shot plan |
 | SHOOTING_PLAN.md | Planned after script |
 | EDITING_PLAN.md | Planned |
-| LAUNCH_ASSETS.md | Planned |
+| [Launch assets](LAUNCH_ASSETS.md) | YouTube metadata draft; thumbnail, timestamps and approval pending |
 
 Keep production documents version controlled; keep source footage, audio, Resolve projects, caches and intermediate renders outside Git. Only approved public-facing media or links should enter the repository. Assume committed material may become public.
 
