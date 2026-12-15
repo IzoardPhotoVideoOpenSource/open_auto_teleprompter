@@ -43,6 +43,14 @@ OFFLINE=true mkdocs build -f mkdocs-user.yml --clean
 
 Then open `build/user-guide/index.html` directly in a browser.
 
+## Sample-script downloads
+
+The original sample scripts live in `user/downloads/sample-scripts/`.
+The local `hooks/sample_downloads.py` MkDocs hook treats the Markdown scripts
+as downloadable files rather than documentation pages. Both normal and offline
+builds preserve the original files under `downloads/sample-scripts/` in the
+site output. No separate packaging step is required.
+
 ## Documentation scope
 
 The end-user guide is the content published by the user-guide MkDocs

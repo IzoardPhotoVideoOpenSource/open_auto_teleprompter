@@ -51,7 +51,7 @@ Tap **Continue** when all applicable permissions are marked **Granted**. On subs
 
 ## 1. Prepare a script
 
-Write a short script in a text editor, then save it as a `.txt` or `.md` file on your phone. For example:
+Download a first reading script in English or French from [Sample scripts](sample-scripts.md), or write your own short script in a text editor and save it as a `.txt` or `.md` file on your phone. For example:
 
 ```text
 Welcome to this short demonstration.

@@ -17,6 +17,9 @@ plugins:
   - offline:
       enabled: !ENV [OFFLINE, false]
 
+hooks:
+  - documentation/hooks/sample_downloads.py
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -31,6 +34,7 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Preparing scripts: preparing-scripts.md
+  - Sample scripts: sample-scripts.md
   - Using the teleprompter: using-the-teleprompter.md
   - Recording with a phone camera (Android): camera-overlay.md
   - Controls: controls.md

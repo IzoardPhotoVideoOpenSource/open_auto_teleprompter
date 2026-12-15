@@ -2,6 +2,8 @@
 
 Write your scripts in an ordinary text editor and save them as plain text (`.txt`) or Markdown (`.md`). A simple text file is all you need to start. Markdown adds useful structure, such as headings and stage directions, to help you find your way through a longer recording.
 
+Download ready-to-read English and French examples from [Sample scripts](sample-scripts.md), including a Markdown presentation that demonstrates the supported formatting.
+
 ## Recommended locations for teleprompter script files
 
 Keep your scripts together in a dedicated folder on your phone, such as:
