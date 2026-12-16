@@ -304,3 +304,52 @@ and candidate licensing sign-off remain publication gates.
 
 Oppo qualification complete; no defect requiring an application change
 identified. Samsung Note 20 and Note 9 acceptance remain outstanding.
+
+### Samsung Galaxy Note 20 Ultra — publication candidate acceptance (2026-12-16)
+
+Maintainer: Rhys Lewis. Device SM-N986B, Android 13/API 33, wireless ADB
+for transfer and package inspection. Both archived +3 and +4 APKs were
+verified locally, transferred to Downloads and verified again using
+on-device SHA-256; both digests matched the candidate archive records.
+All installations used the ordinary Android package installer via My Files,
+not ADB install.
+
+After uninstalling the previous installation, the maintainer reported
+all eight +3 baseline checks passed: installation, permission setup,
+English/French model downloads and recognition, customised font size
+and overlay opacity, and settings persistence. The +4 consumer update
+retained the first installation time of 2026-12-16 17:36:10 and advanced
+the last update time to 17:41:02; versionCode increased from 3 to 4.
+VersionName 1.0.0, minSdk 24 and targetSdk 36 were unchanged.
+
+| Update acceptance group | Result |
+| --- | --- |
+| Consumer installation and data retention | 5/5 passed |
+| Offline English/French recognition and model retention | 3/3 passed |
+| Speech following, slow/fast swipe recovery, overlay, branded restore, rotation, notification Stop and opaque return | 9/9 passed |
+| Total | 17/17 passed |
+
+After uninstalling the updated application, a fresh +4 consumer installation
+was verified with versionCode 4 and matching first installation and last
+update timestamps of 2026-12-16 17:51:45 (all timestamps device-reported).
+
+| Fresh-install acceptance group | Result |
+| --- | --- |
+| Consumer installation, launcher and first-launch permissions | 6/6 passed |
+| English/plain-text and French/Markdown selection, models, picker, speech and swipe recovery | 7/7 passed |
+| Hamburger navigation, interface languages, display settings, rotation and persistence | 6/6 passed |
+| Transparent overlay, opacity, speech, branded restore/dragging, rotation, notification Stop and opaque return | 7/7 passed |
+| Offline recognition in both languages and model persistence | 3/3 passed |
+| Internal, external USB and Bluetooth microphone operation and external interruption/recovery | 5/5 passed |
+| Total | 34/34 passed |
+
+The maintainer clarified that the menu has no explicit Pause/Resume
+controls. The navigation check refers to hamburger navigation and
+automatic recognition suspension/resumption when the menu is opened
+and dismissed, not a transport button. External microphone models were
+not specified; evidence covers the reported USB and Bluetooth connection
+types, not the full Oppo microphone matrix. Application-wide privacy
+and licensing reviews were not repeated on this device.
+
+Note 20 qualification complete, including both consumer installation paths.
+No defects reported. Galaxy Note 9 qualification remains outstanding.
