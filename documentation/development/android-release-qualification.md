@@ -1,8 +1,8 @@
 # Android release qualification and compatibility — Release 1.0
 
-**Evidence date:** 2026-12-03
+**Evidence date:** 2026-12-16
 
-Release 1.0 is a stable Android-only release, distributed as a signed APK through GitHub **Releases**.
+Release 1.0 is a stable Android-only release, prepared for distribution as a signed APK through GitHub **Releases**. The accepted publication candidate is 1.0.0+4, built from `9b111c8fa862364f2e1db1a0f6397126a7ae367c`. All 162 applicable physical-device acceptance checks and 202 automated tests passed. The earlier +2 and +3 records below document the initial qualification of installation, updates and Android 10 compatibility. See [publication candidate build and artifact verification](#publication-candidate-1004-build-and-artifact-verification) for the exact artifact and subsequent acceptance evidence. Publication remains subject to the recorded release gates.
 
 ## Compatibility
 
@@ -17,13 +17,13 @@ We expect this release to work with most relatively recent Android phones and a 
 | Processor architecture | ARM64, ARMv7 and x86-64 | ARM64 |
 | Opaque teleprompter | Standard presentation mode | All three phones |
 | Transparent overlay | Android 11 (API 30) or later, with overlay permission granted; device must not be classified as low-RAM | Oppo and Galaxy Note 20 Ultra 5G; correctly unavailable on Galaxy Note 9 |
-| Interface language | English and French | Both languages on Oppo and Galaxy Note 20 Ultra 5G |
+| Interface language | English and French | Both languages on all three phones |
 | Speech recognition | English (en-GB) and French (fr-FR) | Both languages on all three phones |
 | Speech models | Internet access for initial model downloads; local recognition thereafter | Both languages on all three phones |
 | Permissions | Microphone, overlay where supported, and notifications from Android 13 | Applicable permissions on all three phones |
-| Installation and updates | Signed APK | Installation on all three phones; same-key updates via ADB on Oppo and Galaxy Note 20 Ultra 5G; Android package installer installation and update on Galaxy Note 20 Ultra 5G |
+| Installation and updates | Signed APK | Fresh installation and same-key +3 to +4 updates on all three phones; ADB on Oppo and consumer package installer on both Samsung phones |
 
-Android 7–9 and processor architectures other than ARM64 have not been physically tested. The Note 9 evidence covers conventional presentation; external microphones were not tested on that phone.
+Android 7–9 and processor architectures other than ARM64 have not been physically tested. The Note 9 evidence covers conventional presentation. Internal and external USB microphone operation and recovery passed on +4; Bluetooth microphones were not separately tested on that phone.
 
 The transparent overlay requires a camera application that releases the microphone for use by Open Auto Teleprompter.
 
@@ -38,7 +38,7 @@ The following microphone configurations were tested on the Oppo Find X9 Pro runn
 | DJI Mic 2 | USB receiver | Pass | Pass |
 | DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass |
 
-A dash indicates a language and microphone combination that was not separately tested.
+A dash indicates a language and microphone combination that was not separately tested in the named-model matrix. The final +4 tests also confirmed internal, USB and Bluetooth microphone operation and interruption recovery on the Galaxy Note 20 Ultra, and internal and USB microphone operation and interruption recovery on the Galaxy Note 9. The external microphone models were not specified for those Samsung tests.
 
 ## Application identity
 
@@ -69,7 +69,7 @@ This fingerprint can be used to check that an APK has been signed with the offic
 
 ## Release candidates
 
-Two candidate releases were used to test installation and updates. Candidate 1.0.0+2 was used to test a fresh installation of the APK. Candidate 1.0.0+3 was used to test the update process and ensure that settings and downloaded speech models were retained. The application code was identical in both candidates; the higher build number allowed Android to recognise the second APK as an update.
+The earlier two candidate releases were used to test installation and updates. Candidate 1.0.0+2 was used to test a fresh installation of the APK. Candidate 1.0.0+3 was used to test the update process and ensure that settings and downloaded speech models were retained. The application code was identical in both candidates; the higher build number allowed Android to recognise the second APK as an update.
 
 Both candidates were built from clean source, signed and verified using Android's apksigner and aapt tools. Signature verification confirmed the official certificate fingerprint and APK Signature Scheme v2.
 
@@ -165,11 +165,11 @@ This test extends physical-device evidence to an older Android version and exerc
 
 The checks included Markdown and plain-text script selection, cancellation and repeat selection, changes in reading speed, pauses, manual repositioning, non-spoken content, portrait and landscape operation, preference retention and offline relaunch. No defects were reported. A separate French-language follow-up confirmed model download, speech following, rotation and offline operation. These results are additional to the 68 installation and update checks reported for the original two phones; same-key updates were not separately reported for the Note 9.
 
-See the [36-check acceptance record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368156672) and [French-language follow-up](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368165940). The results apply to the archived +3 candidate, not a later post-#47 build. Final publication-artifact qualification remains under Issue #13.
+See the [36-check acceptance record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368156672) and [French-language follow-up](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368165940). The results apply to the archived +3 candidate, not a later post-#47 build. The subsequent +4 publication-artifact qualification is recorded below and under [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13).
 
 ## Test records
 
-The detailed test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40).
+The detailed initial test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15); final production candidate evidence is in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40).
 
 ## Pre-production privacy and logging validation — 2026-12-16 (Issue #18)
 
