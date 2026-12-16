@@ -1,6 +1,6 @@
 # Android 1.0 launch assets
 
-Publication metadata for The Considered Video, 15 December 2026. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #19 owns the film and excerpt; #21 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description and pinned comment assume that the official repository, signed APK and user guide have been published and their links verified. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
+Publication metadata for The Considered Video, 15 December 2026. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #19 owns the film and excerpt; #21 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description assumes that the official repository, signed APK and user guide have been published and their links verified. The pinned comment refers readers to the links in the description and can be added while the video is unlisted. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
 
 ## YouTube title
 
@@ -81,8 +81,7 @@ Chapter timings supplied by the maintainer; recheck against the final export if 
 
 Open Auto Teleprompter is free and open-source software, developed to make scripted video presentations feel more natural.
 
-You can download the Android application here:
-https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases
+You'll find links to download the application, access the user guide and explore the source code in the video description.
 
 I'd be particularly interested to hear about your experiences with different phones, cameras, microphones and teleprompter setups.
 
