@@ -231,3 +231,76 @@ approval remain tracked in [Issue #13](https://github.com/IzoardPhotoVideoOpenSo
 Use only the archived APK for qualification and eventual distribution. The
 intended source tag must identify the original build commit above, not a later
 documentation commit.
+
+### Oppo Find X9 Pro — publication candidate acceptance (2026-12-16)
+
+Maintainer: Rhys Lewis. Device CPH2791, connected via wireless ADB;
+Android 17/API 37 is the established device configuration from #18.
+The exact archived +3 APK was installed after removing the earlier #18
+development build. Both speech models, required permissions, customised
+font size and overlay opacity were established before the update.
+
+The archived +4 checksum was verified and ADB replacement installation
+succeeded. Package metadata confirmed versionCode 3 → 4, unchanged
+versionName 1.0.0, minSdk 24 and targetSdk 36. First installation time
+remained 2026-12-16 15:48:43; last update time advanced from 15:48:43
+to 15:53:16 (device-reported times).
+
+| Update acceptance group | Result |
+| --- | --- |
+| Application data and settings retention | 4/4 passed |
+| Offline English/French model retention and recognition | 5/5 passed |
+| Speech, swipe repositioning, overlay, branded restore icon, rotation, notification Stop and offline licences | 10/10 passed |
+| Total | 19/19 passed |
+
+The maintainer subsequently reported successful fresh installation of the
+same archived +4 APK and all applicable functional checks.
+
+| Fresh-install acceptance group | Result |
+| --- | --- |
+| Installation, launcher and mandatory first-launch permissions | 8/8 passed |
+| English/French plain-text and Markdown selection, model downloads, consecutive selection and cancellation | 8/8 passed |
+| Speech following, pace, pauses, stage directions and slow/fast swipe repositioning with automatic recovery | 10/10 passed |
+| Hamburger navigation, interface languages, font size, text width, mirror, current word, rotation and persistence | 8/8 passed |
+| Transparent camera overlay, opacity, speech following, branded hide/restore, dragging, rotation, opaque return and notification Stop | 9/9 passed |
+| Offline recognition, model persistence, GPL, supplementary notices and current artwork attribution | 6/6 passed |
+| Total applicable checks | 49/49 passed |
+
+The obsolete transport-control test is excluded, not marked passed;
+manual repositioning uses swipes. There is no selectable display theme.
+Pause/resume is governed by speech, menu interaction and scrolling.
+Use the current guide rather than historical transport-control callouts
+for subsequent acceptance tests.
+
+External microphone qualification: maintainer reported all requested
+checks passed for RØDE Wireless PRO USB-C (Merged mode), DJI Mic 2 USB
+and DJI Mic 2 direct Bluetooth, including English/French, normal and
+overlay presentation, microphone status, interruption/recovery without
+reloading or restarting, and Blackmagic Camera microphone contention.
+Internal microphone operation passed functional acceptance. No individual
+interruption timing measurements or exhaustive permutations are claimed.
+
+Twenty distinct documentation views were captured on the Oppo, including
+first-launch permissions, model download, menu/display settings, French
+script, mirrored text, About and camera overlay states. Original PNGs
+are retained locally in UserGuideScreenshots/Oppo/ for review and
+integration under #17. The settings language dropdown is intentionally
+open. No screenshot assets are committed by this qualification change.
+
+### Change-based privacy and licensing decision — 2026-12-16
+
+The GitHub comparison of the accepted #18 tested source
+`b2a51ec33893aa71eaecfa08a70881d118c1b0d5` with the +4 build source
+`9b111c8fa862364f2e1db1a0f6397126a7ae367c` shows only this qualification
+document and the pubspec version increment from 1.0.0+3 to 1.0.0+4.
+No dependency, model, artwork, notice, logging or application behaviour
+changes are present. The maintainer approved carrying forward the #18
+privacy/logging acceptance rather than repeating logcat inspection on
++4. Runtime log inspection and R8 evidence are from the earlier signed
+development build, not a new +4 inspection. Exact +4 offline licence
+and artwork notice access passed on Oppo. Apply the same change-based
+licensing policy; final GPL corresponding-source distribution arrangements
+and candidate licensing sign-off remain publication gates.
+
+Oppo qualification complete; no defect requiring an application change
+identified. Samsung Note 20 and Note 9 acceptance remain outstanding.
