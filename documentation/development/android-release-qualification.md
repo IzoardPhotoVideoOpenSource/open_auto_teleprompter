@@ -526,9 +526,13 @@ The repository remains private.
 | weather-fr.md | 3147 | `271bd9d40542db6ea57e906e492df877c4177462f93900a8bde10a95efa17e9b` |
 
 All six assets have uploaded state. GitHub's APK digest and exact byte
-count match the accepted artifact. Supplementary asset digests above are
-the remote metadata; complete local-to-remote digest comparison and
-post-creation tag absence check remain to be confirmed by the maintainer.
+count match the accepted artifact. On 16 December 2026 the maintainer
+confirmed that the five supplementary asset SHA-256 digests from local
+staging also match the remote metadata above. The post-creation
+`git ls-remote --tags origin refs/tags/v1.0.0` check returned no output,
+confirming the final tag is absent. **Draft asset integrity: 6/6 PASS.**
+The draft is prepared; no public download or corresponding-source
+availability check has yet been performed.
 
 Intended public release URL (assuming repository name remains unchanged):
 https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/tag/v1.0.0
