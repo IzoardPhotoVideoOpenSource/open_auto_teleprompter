@@ -6,14 +6,15 @@ The Oppo Find X9 Pro is the primary documentation device. Galaxy Note 9
 screenshots illustrate older Android permission and file-selection behaviour.
 See [release qualification](development/android-release-qualification.md).
 
-## Originals and publication copies
+## Authoritative screenshot collection
 
-The maintainer's local `UserGuideScreenshots/` collection contains 24 PNGs
-(20 Oppo and four Galaxy Note 9), according to the inventory supplied during
-#17 on 16 December 2026. Retain the originals unchanged and outside tracked
-documentation. Copy only reviewed images to `documentation/user/images/`.
-The inventory below proposes placement; it does not establish that the images
-have been visually reviewed or incorporated in the guide.
+The 24 screenshots (20 Oppo and four Galaxy Note 9) are tracked in
+`documentation/user/images/` from commit `44a1808`. This is the single
+authoritative collection. The temporary `UserGuideScreenshots/` capture
+directory was removed after the asset commit was pushed. The Note 9 picker
+navigation screenshot was redacted before its first commit to remove a
+personal account address. The redacted PNG was verified by SHA-256.
+All 24 files are non-empty and have unique filenames.
 
 Use the actual on-screen wording and controls. Prefer consistent display
 settings and native-resolution images; use responsive display sizing rather
@@ -26,10 +27,9 @@ when a cross-reference is sufficient.
 
 ## Oppo Find X9 Pro
 
-The source directory is `UserGuideScreenshots/Oppo/`. Keep the filenames
-below for reviewed publication copies.
+The following filenames are relative to `documentation/user/images/`.
 
-| Original filename | Proposed guide page | Purpose |
+| Filename | Guide page | Purpose |
 | --- | --- | --- |
 | first-launch-permissions.png | Getting started | Initial permissions |
 | overlay-permission-settings.png | Getting started | Android overlay special access |
@@ -38,12 +38,12 @@ below for reviewed publication copies.
 | home-menu.png | Getting started | Menu before script selection |
 | model-download.png | Getting started | Speech-model preparation |
 | script-loaded.png | Getting started | Script opened |
-| teleprompter-running.png | Controls / Getting started | Reading display and microphone status |
+| teleprompter-running.png | Controls | Reading display and microphone status |
 | application-menu.png | Controls | Menu while presenting |
 | display-menu.png | Controls | Display adjustment |
 | teleprompter-mirrored.png | Controls | Mirror mode |
-| settings.png | Settings | Application and script language preferences |
-| teleprompter-french.png | Settings | French-language example; confirm actual UI and script language |
+| settings.png | Settings | Application language selection |
+| teleprompter-french.png | Settings | French script with English interface |
 | about.png | Settings | About and licences |
 | overlay-activation.png | Recording with a phone camera | Starting the overlay |
 | camera-overlay.png | Recording with a phone camera | Script over camera preview |
@@ -54,15 +54,15 @@ below for reviewed publication copies.
 
 ## Samsung Galaxy Note 9
 
-The source directory is `UserGuideScreenshots/GalaxyNote9/`. Prefix the
-publication filenames with `note9-` to distinguish them from the Oppo images.
+The `note9-` prefix distinguishes these images from equivalent Oppo views.
+All four appear in Getting started.
 
-| Original filename | Publication filename | Proposed purpose |
-| --- | --- | --- |
-| first-launch-permissions.png | note9-first-launch-permissions.png | Initial permissions on Android 10 |
-| first-launch-permissions-complete.png | note9-first-launch-permissions-complete.png | Completion without overlay or runtime notification consent |
-| script-picker-open-from.png | note9-script-picker-open-from.png | Top-level picker navigation |
-| script-picker-internal-storage.png | note9-script-picker-internal-storage.png | Folder containing selectable script files |
+| Filename | Purpose |
+| --- | --- |
+| note9-first-launch-permissions.png | Initial permissions on Android 10 |
+| note9-first-launch-permissions-complete.png | Completion without overlay or runtime notification consent |
+| note9-script-picker-open-from.png | Top-level picker navigation (redacted) |
+| note9-script-picker-internal-storage.png | Folder containing selectable script files |
 
 The Note 9 picker images are a navigation pair. Neither should be captioned
 as showing the **Show internal storage** menu option: the maintainer reports
@@ -71,15 +71,16 @@ Keep the previously verified conditional instruction for enabling internal
 storage when available, separate from the illustrated steps. Do not document
 the Note 9's tile/list-view limitation.
 
-Use the two permissions images as an optional comparison if they make the
-capability-dependent setup clearer without duplicating the primary workflow.
+The two permissions images illustrate capability-dependent setup alongside
+the primary Oppo workflow.
 
 ## Integration and review
 
-Replace obsolete screenshot placeholders with reviewed image references
-where the images help the reader complete the relevant action. Confirm that
-the hamburger navigation, current-word indicator and floating restore icon
-match the final application; do not use historical transport-control callouts.
+All 24 screenshots are referenced once in the four guide pages above.
+Use responsive portrait groups (maximum 300 CSS pixels per portrait image),
+a wider landscape image, captions and links to the native-resolution PNGs.
+The layout uses Markdown image links within HTML figures processed by
+MkDocs' `md_in_html` extension and shared stylesheet.
 Build both standard and offline MkDocs variants in strict mode. Review image
 readability, sizing, captions and navigation on desktop and mobile before
 acceptance. Do not deploy the guide or change repository visibility without
