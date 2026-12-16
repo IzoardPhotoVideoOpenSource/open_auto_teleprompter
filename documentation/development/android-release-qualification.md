@@ -2,7 +2,7 @@
 
 **Evidence date:** 2026-12-16
 
-Release 1.0 is a stable Android-only release, prepared for distribution as a signed APK through GitHub **Releases**. The accepted publication candidate is 1.0.0+4, built from `9b111c8fa862364f2e1db1a0f6397126a7ae367c`. All 162 applicable physical-device acceptance checks and 202 automated tests passed. The earlier +2 and +3 records below document the initial qualification of installation, updates and Android 10 compatibility. See [publication candidate build and artifact verification](#publication-candidate-1004-build-and-artifact-verification) for the exact artifact and subsequent acceptance evidence. Publication remains subject to the recorded release gates.
+Release 1.0 is a stable Android-only release, prepared for distribution as a signed APK through GitHub **Releases**. The accepted publication candidate is 1.0.0+4, built from `9b111c8fa862364f2e1db1a0f6397126a7ae367c`. All 162 applicable physical-device acceptance checks and 202 automated tests passed. The earlier +2 and +3 records below document the initial qualification of installation, updates and Android 10 compatibility. See the publication candidate build and artifact verification section for the exact artifact and subsequent acceptance evidence. Publication remains subject to the recorded release gates.
 
 ## Compatibility
 
