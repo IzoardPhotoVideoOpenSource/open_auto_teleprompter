@@ -149,3 +149,42 @@ The installation and update procedure is described in the [user guide](../user/g
 ## Test records
 
 The detailed test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40).
+
+## Pre-production privacy and logging validation — 2026-12-16 (Issue #18)
+
+The maintainer accepted the application-specific privacy, logging and licensing
+review following targeted release-mode testing on the Oppo Find X9 Pro
+(CPH2791, Android 17/API 37). The signed development APK was built from clean
+revision `b2a51ec33893aa71eaecfa08a70881d118c1b0d5`, inheriting version
+1.0.0+3. This was not a formal production candidate; the archived +2 and +3
+APKs were not replaced.
+
+- Analyzer: only established upstream Flutter deprecation diagnostics;
+  automated tests and strict online/offline user-guide builds passed.
+- Release build succeeded; fresh R8 mapping reports and effective configuration
+  confirmed inclusion of the rules removing Android Log.v/d/i calls.
+- Installed package: versionName 1.0.0, versionCode 3, minSdk 24, targetSdk 36;
+  DEBUGGABLE and ALLOW_BACKUP absent from package flags.
+- Maintainer reported all targeted tests passed after a clean installation:
+  English/plain-text and French/Markdown scripts, model downloads, speech
+  following and pause/resume, manual repositioning, overlay hide/restore and
+  rotation, external microphone interruption/recovery, offline recognition,
+  settings/model persistence, offline GPL and third-party notices, updated
+  artwork attribution and Material/Cupertino licence entries.
+- Production logcat review found no recognised speech, script content,
+  script-derived hotwords, sensitive script paths, application-owned Dart
+  diagnostics, routine overlay/orientation diagnostics, recogniser configuration
+  dumps or fatal application errors in the captured session. Flutter's Impeller
+  startup message and a Sherpa circular-buffer expansion warning (reported by
+  the library as no data loss) were non-sensitive; no corrective action required.
+  Raw device logs remain private and are not release assets.
+- Application source review identified model downloads as the only implemented
+  network requests and no application-managed persistent audio or transcript
+  storage. See the user privacy statement and dated licensing audit addendum.
+
+Scope: targeted source and runtime evidence, not an exhaustive dependency or
+network traffic audit. Exact final candidate signature/checksum, qualification
+and licensing sign-off remain under #13. Contributor guidance and public
+repository/history/assets/secrets review remain open under #18 before
+publication. Maintainer accepted the application-specific work on 16 December
+2026; merge to main is a separate maintainer action.
