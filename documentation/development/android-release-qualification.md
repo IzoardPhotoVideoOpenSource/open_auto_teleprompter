@@ -473,3 +473,26 @@ distribution: GPL-3.0-or-later source and signed Android APK.
   publication. Approval explicitly received 2026-12-16. This is licensing
   acceptance only, not permission to create a tag, publish the release,
   or change repository visibility.
+
+### Signing-key backup continuity — 2026-12-16
+
+Maintainer Rhys Lewis confirmed that the permanent signing-key arrangements,
+including independently protected backups and credential recovery arrangements,
+remain unchanged since the successful 1 December 2026 recovery inspection
+under #15. See [the recovery test record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315461673)
+and [signing and key custody policy](android-release-signing.md).
+
+The exact production +4 APK signature was verified against the permanent
+certificate fingerprint as recorded above, and same-key updates passed on
+all three qualification devices. Backup continuity is accepted based on
+the maintainer's confirmation and the existing recovery evidence; no new
+backup restoration or recovery inspection was performed. Repeat the
+recovery inspection if arrangements change, as required by the custody
+policy. Private keys, passwords and recovery details remain outside Git.
+
+**Signing-key continuity: PASS.** Technical production-candidate
+qualification, privacy/logging acceptance and conditional licensing
+acceptance are complete. Draft release preparation, corresponding-source
+distribution verification, user documentation and repository readiness,
+and explicit tag/publication/visibility approvals remain separate gates.
+The original production artifact and source revision are unchanged.
