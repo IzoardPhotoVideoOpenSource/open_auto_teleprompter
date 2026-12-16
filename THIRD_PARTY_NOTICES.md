@@ -328,13 +328,18 @@ whose upstream licences identify Apache-2.0. Apache-2.0 is available in
 Flutter's licences viewer; source projects retain their own credits. We rely on the upstream distribution's declared licensing and notices for
 2.0.3; any documented new or changed notice obligations will be reviewed.
 
-## Flutter starter launcher icons
+## Project launcher and notification artwork
 
-The five `android/app/src/main/res/mipmap-*/ic_launcher.png` icons are
-unchanged Flutter project-template images. Their file contents match the
-[Flutter tool's official Android app template](https://github.com/flutter/flutter/tree/stable/packages/flutter_tools/templates/app/android.tmpl/app/src/main/res)
-for each density. The Flutter SDK's licence terms and attributions are
-available through the built-in licence registry.
+The Android launcher, adaptive and themed icons and foreground-service
+notification artwork are project-specific resources introduced under Issue #44.
+The compact overlay restore control reuses the launcher artwork (Issue #47).
+The approved editable SVG masters and generated resources derive from a
+ChatGPT-generated visual reference dated 29 November 2026. The source artwork,
+generation procedure and provenance are recorded in
+[documentation/ICONOGRAPHY.md](documentation/ICONOGRAPHY.md).
+These launcher resources replace the earlier Flutter starter launcher icons.
+Flutter SDK licence terms and attributions remain available through the
+built-in licence registry.
 
 ## Audit scope
 
