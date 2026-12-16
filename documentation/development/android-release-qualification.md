@@ -440,3 +440,36 @@ Key backup continuity, final licensing and corresponding-source
 distribution approval, user guide/support claims, repository readiness
 and explicit tag/publication/visibility approval remain separate gates.
 No rebuild, tag or publication is authorised by this acceptance record.
+
+### Release licensing sign-off — 2026-12-16
+
+Reviewer and approving maintainer: Rhys Lewis.
+Release 1.0.0+4; source revision `9b111c8fa862364f2e1db1a0f6397126a7ae367c`;
+distribution: GPL-3.0-or-later source and signed Android APK.
+
+- Comparison baseline: accepted #18 release-mode source
+  `b2a51ec33893aa71eaecfa08a70881d118c1b0d5`. Actual comparison shows
+  only qualification documentation and the committed version increment.
+  No changed dependencies, native libraries, model resources, artwork or
+  notice assets. Carry forward the published licence sources and obligations
+  reviewed in #14, #37 and #18, as reconciled in the licensing audit.
+- Notice access: exact +4 offline GPL, supplementary third-party notices
+  and current artwork attribution passed on Oppo. Flutter licence registry
+  evidence from #18 is carried forward. No repeat audit required under
+  the change-based release licensing checklist.
+- Exceptions: no new concrete licensing incompatibility or missing
+  mandatory notice identified. Previously documented upstream notice
+  provenance limitations remain unchanged and are governed by the
+  accepted audit policy.
+- Distribution condition: before public binary distribution, make the
+  matching corresponding source available through GitHub at the exact
+  production source revision, with required licence/notice files, build
+  instructions, dependency definitions, model preparation information and
+  any additional information required under the GPL distribution method.
+  Verify public access and completeness of corresponding source and notices
+  alongside the APK. Private signing credentials remain private.
+- Maintainer decision: **APPROVED**, conditional on implementing and
+  verifying the corresponding-source distribution arrangements before
+  publication. Approval explicitly received 2026-12-16. This is licensing
+  acceptance only, not permission to create a tag, publish the release,
+  or change repository visibility.
