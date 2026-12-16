@@ -24,7 +24,7 @@ Include some spoken text in your script. A file containing only headings, stage 
 
 ## I cannot see internal storage in the file picker
 
-If only **Recent** and **Downloads** are listed, open the file picker's three-dot menu and choose **Show internal storage**. Select the phone's storage to browse to your script folder. See [Choose the script](getting-started.md#2-choose-the-script).
+If only **Recent** and **Downloads** are listed, open the file picker's three-dot menu and choose **Show internal storage**. Select the phone's storage to browse to your script folder. See [Finding scripts in the file picker](getting-started.md#finding-scripts-in-the-file-picker).
 
 ## My script folders appear empty in the file picker
 
