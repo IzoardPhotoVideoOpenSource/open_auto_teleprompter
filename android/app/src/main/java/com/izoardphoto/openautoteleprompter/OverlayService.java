@@ -28,7 +28,6 @@ import android.os.Looper;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.ViewConfiguration;
 import android.view.WindowInsets;
@@ -74,7 +73,7 @@ public class OverlayService extends Service {
     private static final long TRANSITION_TIMEOUT_MS = 10000;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable transitionTimeout = () -> {
-        Log.w(TAG, "event=transition_timeout|phase=" + phase);
+        ProductionLog.w(TAG, "event=transition_timeout|phase=" + phase);
         if (phase == Phase.STOPPING) {
             failClosed("shutdown_timeout");
         } else {
@@ -85,7 +84,7 @@ public class OverlayService extends Service {
         @Override public void run() {
             if (phase == Phase.STOPPING) return;
             if (!permissionsAvailable()) {
-                Log.w(TAG, "event=permission_lost");
+                ProductionLog.w(TAG, "event=permission_lost");
                 requestHide();
                 return;
             }
@@ -167,7 +166,7 @@ public class OverlayService extends Service {
             running.requestHide();
             return true;
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=return_request_failed", error);
+            ProductionLog.e(TAG, "event=return_request_failed", error);
             return false;
         }
     }
@@ -214,7 +213,7 @@ public class OverlayService extends Service {
                 // Disable restoration synchronously before destroying the engine.
                 running.beginShutdown();
                 running.acknowledgeShutdown();
-                Log.i(TAG, "event=engine_cleanup_from_compact");
+                ProductionLog.i(TAG, "event=engine_cleanup_from_compact");
             } else if (!running.shutdownAcknowledged) {
                 running.failClosed("engine_destroyed_before_release");
                 return;
@@ -293,14 +292,14 @@ public class OverlayService extends Service {
             orientation.start();
             enterPhase(Phase.READY);
             handler.post(permissionCheck);
-            Log.i(TAG, "event=service_ready");
+            ProductionLog.i(TAG, "event=service_ready");
             if (host == null) {
                 requestHide();
             } else {
                 host.overlayServiceReady();
             }
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=start_failed", error);
+            ProductionLog.e(TAG, "event=start_failed", error);
             requestHide();
         }
         return START_NOT_STICKY;
@@ -348,7 +347,7 @@ public class OverlayService extends Service {
             });
             flutterView.addOnFirstFrameRenderedListener(new FlutterUiDisplayListener() {
                 @Override public void onFlutterUiDisplayed() {
-                    Log.i(TAG, "event=first_flutter_frame");
+                    ProductionLog.i(TAG, "event=first_flutter_frame");
                     OrientationDiagnostics.log("overlay_flutter", "first_frame",
                         overlayContext, flutterView);
                 }
@@ -372,10 +371,10 @@ public class OverlayService extends Service {
             // The Activity is stopped, but the separate presentation is visible.
             // Flutter's inactive (no focus) state still permits frames.
             existingEngine.getLifecycleChannel().appIsResumed();
-            Log.i(TAG, "event=flutter_attached");
+            ProductionLog.i(TAG, "event=flutter_attached");
             return true;
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=renderer_attach_failed", error);
+            ProductionLog.e(TAG, "event=renderer_attach_failed", error);
             detachRenderer();
             return false;
         }
@@ -388,7 +387,7 @@ public class OverlayService extends Service {
                 flutterView.detachFromFlutterEngine();
                 if (sessionEngine != null) sessionEngine.getLifecycleChannel().appIsPaused();
             } catch (RuntimeException error) {
-                Log.e(TAG, "event=renderer_detach_failed", error);
+                ProductionLog.e(TAG, "event=renderer_detach_failed", error);
             }
         }
         if (attached) {
@@ -396,7 +395,7 @@ public class OverlayService extends Service {
             try {
                 windows.removeViewImmediate(panel);
             } catch (RuntimeException error) {
-                Log.e(TAG, "event=window_remove_failed", error);
+                ProductionLog.e(TAG, "event=window_remove_failed", error);
             }
         }
         flutterView = null;
@@ -455,7 +454,7 @@ public class OverlayService extends Service {
                     restoreButton.setEnabled(true);
                     restoreButton.setImageAlpha(255);
                     updateNotification(false);
-                    Log.i(TAG, "event=compact_ready");
+                    ProductionLog.i(TAG, "event=compact_ready");
                 }
                 @Override public void error(String code, String message, Object details) {
                     requestHide();
@@ -463,7 +462,7 @@ public class OverlayService extends Service {
                 @Override public void notImplemented() { requestHide(); }
             });
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=collapse_failed", error);
+            ProductionLog.e(TAG, "event=collapse_failed", error);
             requestHide();
         }
     }
@@ -515,7 +514,7 @@ public class OverlayService extends Service {
         try {
             windows.updateViewLayout(restoreButton, params);
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=compact_move_failed", error);
+            ProductionLog.e(TAG, "event=compact_move_failed", error);
             requestHide();
         }
     }
@@ -530,7 +529,7 @@ public class OverlayService extends Service {
         try {
             windows.updateViewLayout(restoreButton, params);
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=compact_orientation_failed", error);
+            ProductionLog.e(TAG, "event=compact_orientation_failed", error);
             requestHide();
         }
     }
@@ -552,7 +551,7 @@ public class OverlayService extends Service {
             try {
                 windows.removeViewImmediate(restoreButton);
             } catch (RuntimeException error) {
-                Log.e(TAG, "event=compact_remove_failed", error);
+                ProductionLog.e(TAG, "event=compact_remove_failed", error);
             }
         }
         restoreButton = null;
@@ -571,7 +570,7 @@ public class OverlayService extends Service {
                 if (phase != Phase.EXPANDING) return;
                 enterPhase(Phase.VISIBLE);
                 updateNotification(Boolean.TRUE.equals(result));
-                Log.i(TAG, "event=restored");
+                ProductionLog.i(TAG, "event=restored");
             }
             @Override public void error(String code, String message, Object details) {
                 requestHide();
@@ -602,7 +601,7 @@ public class OverlayService extends Service {
     // recorder has released its native microphone. Terminate only our own
     // process as a last resort; the OS then releases its audio resources.
     private void failClosed(String reason) {
-        Log.e(TAG, "event=fail_closed|reason=" + reason);
+        ProductionLog.e(TAG, "event=fail_closed|reason=" + reason);
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 
@@ -613,13 +612,13 @@ public class OverlayService extends Service {
         handler.removeCallbacks(permissionCheck);
         removeCompact();
         detachRenderer();
-        Log.i(TAG, "event=hidden");
+        ProductionLog.i(TAG, "event=hidden");
     }
 
     private void acknowledgeShutdown() {
         shutdownAcknowledged = true;
         handler.removeCallbacks(transitionTimeout);
-        Log.i(TAG, "event=shutdown_acknowledged");
+        ProductionLog.i(TAG, "event=shutdown_acknowledged");
         stopSelf();
     }
 
@@ -636,7 +635,8 @@ public class OverlayService extends Service {
                 }
                 @Override public void error(String code, String message, Object details) {
                     if (sessionDisposing) return;
-                    Log.e(TAG, "event=stop_failed|code=" + code);
+                    ProductionLog.e(TAG, "event=stop_failed");
+                    ProductionLog.i(TAG, "event=stop_failed_detail|code=" + code);
                     failClosed("shutdown_error");
                 }
                 @Override public void notImplemented() {
@@ -672,7 +672,7 @@ public class OverlayService extends Service {
             try {
                 unregisterReceiver(screenReceiver);
             } catch (IllegalArgumentException error) {
-                Log.w(TAG, "event=receiver_unregister_failed", error);
+                ProductionLog.w(TAG, "event=receiver_unregister_failed", error);
             }
         }
         if (running == this) running = null;
@@ -680,7 +680,7 @@ public class OverlayService extends Service {
         windows = null;
         overlayContext = null;
         stopForeground(STOP_FOREGROUND_REMOVE);
-        Log.i(TAG, "event=stopped");
+        ProductionLog.i(TAG, "event=stopped");
         super.onDestroy();
     }
 }
