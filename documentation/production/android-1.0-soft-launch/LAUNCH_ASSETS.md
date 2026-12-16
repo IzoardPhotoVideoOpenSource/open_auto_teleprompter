@@ -77,7 +77,7 @@ Use the approved [Soft Launch Thumbnail.png](Soft%20Launch%20Thumbnail.png), a d
 
 Chapter timings supplied by the maintainer; recheck against the final export if the edit changes.
 
-## Pinned comment (approved)
+## Pinned comment (approved and in place)
 
 Open Auto Teleprompter is free and open-source software, developed to make scripted video presentations feel more natural.
 
@@ -123,7 +123,7 @@ Verify the final attachment and BT.2020/PQ signalling before uploading. See [You
 
 ## Final YouTube delivery
 
-On 16 December 2026 the maintainer confirmed that the full film upload and YouTube processing were complete, HDR was delivered to capable devices, and SDR playback was verified. The title, description, tags, hashtags, chapter markers, thumbnail and subtitles were confirmed correctly configured. Chapters appear immediately before the hashtags in the description. The film is assigned to both The Considered Video and Open Auto Teleprompter playlists. Public release approval and final link verification remain separate from this delivery acceptance.
+On 16 December 2026 the maintainer confirmed that the full film upload and YouTube processing were complete, HDR was delivered to capable devices, and SDR playback was verified. The title, description, tags, hashtags, chapter markers, thumbnail and subtitles were confirmed correctly configured. Chapters appear immediately before the hashtags in the description. The film is assigned to both The Considered Video and Open Auto Teleprompter playlists. The maintainer also confirmed on 16 December 2026 that the approved comment has been posted and pinned while the video is unlisted. Public release approval and final link verification remain separate from this delivery acceptance.
 
 ## Outstanding
 - Produce the captioned 20–30 second excerpt.
