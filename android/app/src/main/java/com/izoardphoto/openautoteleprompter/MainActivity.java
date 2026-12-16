@@ -8,6 +8,7 @@ import android.provider.Settings;
 import androidx.annotation.NonNull;
 import io.flutter.embedding.android.FlutterActivity;
 import io.flutter.embedding.android.FlutterView;
+import android.util.Log;
 import io.flutter.embedding.engine.FlutterEngine;
 import io.flutter.plugin.common.MethodChannel;
 
@@ -24,7 +25,7 @@ public class MainActivity extends FlutterActivity {
 
     private void reportActivityVisibility(boolean visible) {
         if (overlayChannel != null) overlayChannel.invokeMethod("activityVisible", visible);
-        ProductionLog.i("TP_OVERLAY", "event=activity_visibility|visible=" + visible);
+        Log.i("TP_OVERLAY", "event=activity_visibility|visible=" + visible);
     }
 
     @Override public void onConfigurationChanged(@NonNull Configuration configuration) {
@@ -72,7 +73,7 @@ public class MainActivity extends FlutterActivity {
         if (original != null && overlayEngine != null) {
             original.attachToFlutterEngine(overlayEngine);
             OrientationDiagnostics.log("activity", "renderer_restored", this, original);
-            ProductionLog.i("TP_OVERLAY", "event=activity_renderer_restored");
+            Log.i("TP_OVERLAY", "event=activity_renderer_restored");
         }
         activityViewDetached = false;
     }
@@ -120,7 +121,7 @@ public class MainActivity extends FlutterActivity {
                 OverlayService.completeSessionDisposalFor(this, Boolean.TRUE.equals(call.arguments));
                 result.success(null);
             } else if ("failClosed".equals(call.method)) {
-                ProductionLog.e("TP_OVERLAY", "event=fail_closed|reason=audio_release_unconfirmed");
+                Log.e("TP_OVERLAY", "event=fail_closed|reason=audio_release_unconfirmed");
                 android.os.Process.killProcess(android.os.Process.myPid());
             } else if ("start".equals(call.method)) {
                 if (!supportsOverlay() || !activityResumed || OverlayService.hasSession()) {

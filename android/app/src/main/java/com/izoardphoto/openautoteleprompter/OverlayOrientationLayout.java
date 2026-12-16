@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.SurfaceTexture;
 import android.view.TextureView;
 import android.view.MotionEvent;
+import android.util.Log;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
@@ -67,7 +68,7 @@ final class OverlayOrientationLayout extends ViewGroup {
         content.setAlpha(0.01f);
         removeCallbacks(resizeTimeout);
         postDelayed(resizeTimeout, 500);
-        ProductionLog.i("TP_ORIENTATION", "host=adapter_layout|event=resize_begin");
+        Log.i("TP_ORIENTATION", "host=adapter_layout|event=resize_begin");
     }
 
     private void finishResize(String reason) {
@@ -76,7 +77,7 @@ final class OverlayOrientationLayout extends ViewGroup {
         layoutReady = false;
         removeCallbacks(resizeTimeout);
         content.setAlpha(1f);
-        ProductionLog.i("TP_ORIENTATION", "host=adapter_layout|event=resize_reveal|reason=" + reason);
+        Log.i("TP_ORIENTATION", "host=adapter_layout|event=resize_reveal|reason=" + reason);
     }
 
     private void clearLastTouch() {
@@ -95,7 +96,7 @@ final class OverlayOrientationLayout extends ViewGroup {
         try {
             // Dispatch through the original child transform before it changes.
             super.dispatchTouchEvent(cancellation);
-            ProductionLog.i("TP_ORIENTATION", "host=adapter_layout|event=touch_cancelled_for_rotation");
+            Log.i("TP_ORIENTATION", "host=adapter_layout|event=touch_cancelled_for_rotation");
         } finally {
             cancellation.recycle();
         }
@@ -160,7 +161,7 @@ final class OverlayOrientationLayout extends ViewGroup {
         content.setTranslationY((height - contentHeight) / 2f);
         content.setRotation(quarterTurns * 90f);
         if (resizing) layoutReady = true;
-        ProductionLog.i("TP_ORIENTATION", "host=adapter_layout|window=" + width + "x" + height +
+        Log.i("TP_ORIENTATION", "host=adapter_layout|window=" + width + "x" + height +
             "|content=" + contentWidth + "x" + contentHeight +
             "|relative_deg=" + quarterTurns * 90);
     }

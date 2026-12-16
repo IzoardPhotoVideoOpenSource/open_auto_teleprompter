@@ -48,13 +48,11 @@ android {
         }
     }
 
-    buildFeatures {
-        buildConfig = true
-    }
-
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+            // Strip development-only Android logging during release optimisation.
+            proguardFiles("proguard-rules.pro")
         }
     }
 }

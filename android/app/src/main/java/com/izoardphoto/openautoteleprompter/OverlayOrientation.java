@@ -4,6 +4,7 @@ import android.content.Context;
 import android.hardware.display.DisplayManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.Display;
 import android.view.OrientationEventListener;
 import android.view.Surface;
@@ -84,7 +85,7 @@ final class OverlayOrientation {
         if (next == relativeTurns && systemTurns == previousDisplayTurns) return;
         previousDisplayTurns = systemTurns;
         relativeTurns = next;
-        ProductionLog.i("TP_ORIENTATION", "host=adapter|physical_deg=" + physicalTurns * 90 +
+        Log.i("TP_ORIENTATION", "host=adapter|physical_deg=" + physicalTurns * 90 +
             "|display_deg=" + systemTurns * 90 + "|relative_deg=" + next * 90);
         changed.run();
     }

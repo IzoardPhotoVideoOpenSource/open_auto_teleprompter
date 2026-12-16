@@ -3,6 +3,7 @@ package com.izoardphoto.openautoteleprompter;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.hardware.display.DisplayManager;
+import android.util.Log;
 import android.view.Display;
 import android.view.Surface;
 import android.view.View;
@@ -27,7 +28,7 @@ final class OrientationDiagnostics {
             case Surface.ROTATION_270: degrees = 270; break;
             default: degrees = -1;
         }
-        ProductionLog.i("TP_ORIENTATION", "host=" + host + "|event=" + event +
+        Log.i("TP_ORIENTATION", "host=" + host + "|event=" + event +
             "|rotation_deg=" + degrees +
             "|config_orientation=" + config.orientation +
             "|config_width_dp=" + config.screenWidthDp +
