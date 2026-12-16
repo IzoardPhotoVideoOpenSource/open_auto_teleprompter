@@ -102,7 +102,7 @@ Rhys
 
 ## Subtitles
 
-English subtitles have been completed and verified in the DaVinci Resolve project. Export or retain the corresponding subtitle file for YouTube and check synchronisation after upload.
+English subtitles have been completed and verified in the DaVinci Resolve project. The maintainer confirmed the YouTube subtitles are correctly set up on 16 December 2026.
 
 ## HDR delivery and SDR conversion
 
@@ -122,9 +122,11 @@ mkvmerge -J "Soft Launch HDR.mkv"
 
 Verify the final attachment and BT.2020/PQ signalling before uploading. See [YouTube HDR upload guidance](https://support.google.com/youtube/answer/7126552) and the [NBCUniversal LUT repository](https://github.com/digitaltvguy/NBCUniversal-UHD-HDR-SDR-Single-Master-Production-Workflow-Recommendation-LUTs).
 
-## Outstanding
+## Final YouTube delivery
 
-- Package and privately upload the full HDR film with the selected LUT; confirm YouTube processing and subtitle upload/playback. Source film quality checks are complete.
+On 16 December 2026 the maintainer confirmed that the full film upload and YouTube processing were complete, HDR was delivered to capable devices, and SDR playback was verified. The title, description, tags, hashtags, chapter markers, thumbnail and subtitles were confirmed correctly configured. Chapters appear immediately before the hashtags in the description. The film is assigned to both The Considered Video and Open Auto Teleprompter playlists. Public release approval and final link verification remain separate from this delivery acceptance.
+
+## Outstanding
 - Produce the captioned 20–30 second excerpt.
 - Verify the public release, signed APK and source/guide links before making the video public. Replace guide link with published guide URL if available.
 - Confirm all described filming configurations against actual final footage and qualified workflows.
