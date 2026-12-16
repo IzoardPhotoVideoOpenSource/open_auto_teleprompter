@@ -353,3 +353,90 @@ and licensing reviews were not repeated on this device.
 
 Note 20 qualification complete, including both consumer installation paths.
 No defects reported. Galaxy Note 9 qualification remains outstanding.
+
+### Samsung Galaxy Note 9 — publication candidate acceptance (2026-12-16)
+
+Maintainer: Rhys Lewis. Device SM-N960F, Android 10/API 29, USB ADB
+for transfer and inspection. Both archived +3 and +4 APKs passed SHA-256
+verification locally and after transfer to Downloads on the device.
+Installations used the ordinary Android package installer via My Files.
+
+All nine archived +3 baseline checks passed, including a fresh consumer
+installation, microphone permission, correct omission of overlay and runtime
+notification permissions, both speech models, recognition, customised font
+size and text width, and settings persistence.
+
+The +4 consumer update retained first installation time
+2026-12-16 20:02:30 and advanced last update time to 20:09:32.
+VersionCode increased from 3 to 4; versionName 1.0.0, minSdk 24 and
+targetSdk 36 remained unchanged.
+
+| Update acceptance group | Result |
+| --- | --- |
+| Consumer installation and data retention | 5/5 passed |
+| Offline recognition and model retention | 3/3 passed |
+| Speech following, slow/fast swipes, recovery, navigation and rotation | 5/5 passed |
+| Android 10 capability exclusions | 2/2 passed |
+| Total | 15/15 passed |
+
+The French offline check was initially unconfirmed in the submitted
+checklist; the maintainer subsequently confirmed successful French speech
+following in aeroplane mode without another model download. All 15
+checks therefore passed.
+
+After uninstalling the updated app, a fresh +4 consumer installation
+was confirmed with matching first installation and last update times of
+2026-12-16 20:17:04 and versionCode 4. All times are device-reported.
+
+| Fresh-install acceptance group | Result |
+| --- | --- |
+| Consumer installation, launcher and capability-aware first-launch permissions | 6/6 passed |
+| English/plain-text and French/Markdown selection, models, picker, speech and swipe recovery | 8/8 passed |
+| Navigation, interface languages, display settings, rotation, persistence and overlay exclusions | 8/8 passed |
+| Offline recognition in both languages and model persistence | 3/3 passed |
+| Internal/USB microphone operation and interruption/recovery | 3/3 passed |
+| Total | 28/28 passed |
+
+Internal storage navigation in the older Android file picker passed;
+the maintainer confirmed capture of the requested documentation screenshot
+in the separate GalaxyNote9 screenshot collection for #17. External USB
+microphone model was not specified. Bluetooth microphone and transparent
+overlay operation were not tested on this device; overlay is intentionally
+unavailable on Android 10. Runtime notification permission is correctly
+omitted. No defects reported.
+
+### Final physical device qualification summary — 2026-12-16
+
+All three agreed devices passed the applicable fresh-install and update
+checks using the exact archived publication candidate 1.0.0+4
+(source `9b111c8fa862364f2e1db1a0f6397126a7ae367c`, APK SHA-256
+`1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff`).
+
+| Device | Android / API | Update | Fresh install | Installation path |
+| --- | --- | --- | --- | --- |
+| Oppo Find X9 Pro | 17 / 37 | 19/19 | 49/49 | ADB |
+| Galaxy Note 20 Ultra | 13 / 33 | 17/17 | 34/34 | Consumer package installer |
+| Galaxy Note 9 | 10 / 29 | 15/15 | 28/28 | Consumer package installer |
+| Total | | 51/51 | 111/111 | |
+
+All 162 applicable functional checks passed (excluding baseline preparation,
+separate Oppo external microphone checks and documentation captures).
+The 202 automated tests also passed at the original build revision.
+Twenty Oppo documentation views and one Note 9 file-picker view were
+reported captured; screenshot selection, privacy review and integration
+remain under #17.
+
+**Publication candidate device qualification: PASS.** Conventional
+presentation, English/French recognition, settings and model retention,
+offline operation and swipe-based repositioning passed on all three
+devices. Transparent overlay and branded restore control passed on
+Oppo and Note 20; capability exclusions passed on Note 9.
+These results do not establish testing on every supported Android
+version, ABI, device or microphone combination. No application defect
+requiring a rebuild was identified.
+
+The #18 privacy/logging evidence is carried forward as recorded above.
+Key backup continuity, final licensing and corresponding-source
+distribution approval, user guide/support claims, repository readiness
+and explicit tag/publication/visibility approval remain separate gates.
+No rebuild, tag or publication is authorised by this acceptance record.
