@@ -167,7 +167,8 @@ public class OverlayService extends Service {
             running.requestHide();
             return true;
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=return_request_failed", error);
+            Log.e(TAG, "event=return_request_failed");
+            Log.d(TAG, "event=return_request_failed", error);
             return false;
         }
     }
@@ -300,7 +301,8 @@ public class OverlayService extends Service {
                 host.overlayServiceReady();
             }
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=start_failed", error);
+            Log.e(TAG, "event=start_failed");
+            Log.d(TAG, "event=start_failed", error);
             requestHide();
         }
         return START_NOT_STICKY;
@@ -375,7 +377,8 @@ public class OverlayService extends Service {
             Log.i(TAG, "event=flutter_attached");
             return true;
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=renderer_attach_failed", error);
+            Log.e(TAG, "event=renderer_attach_failed");
+            Log.d(TAG, "event=renderer_attach_failed", error);
             detachRenderer();
             return false;
         }
@@ -388,7 +391,8 @@ public class OverlayService extends Service {
                 flutterView.detachFromFlutterEngine();
                 if (sessionEngine != null) sessionEngine.getLifecycleChannel().appIsPaused();
             } catch (RuntimeException error) {
-                Log.e(TAG, "event=renderer_detach_failed", error);
+                Log.e(TAG, "event=renderer_detach_failed");
+                Log.d(TAG, "event=renderer_detach_failed", error);
             }
         }
         if (attached) {
@@ -396,7 +400,8 @@ public class OverlayService extends Service {
             try {
                 windows.removeViewImmediate(panel);
             } catch (RuntimeException error) {
-                Log.e(TAG, "event=window_remove_failed", error);
+                Log.e(TAG, "event=window_remove_failed");
+                Log.d(TAG, "event=window_remove_failed", error);
             }
         }
         flutterView = null;
@@ -463,7 +468,8 @@ public class OverlayService extends Service {
                 @Override public void notImplemented() { requestHide(); }
             });
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=collapse_failed", error);
+            Log.e(TAG, "event=collapse_failed");
+            Log.d(TAG, "event=collapse_failed", error);
             requestHide();
         }
     }
@@ -515,7 +521,8 @@ public class OverlayService extends Service {
         try {
             windows.updateViewLayout(restoreButton, params);
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=compact_move_failed", error);
+            Log.e(TAG, "event=compact_move_failed");
+            Log.d(TAG, "event=compact_move_failed", error);
             requestHide();
         }
     }
@@ -530,7 +537,8 @@ public class OverlayService extends Service {
         try {
             windows.updateViewLayout(restoreButton, params);
         } catch (RuntimeException error) {
-            Log.e(TAG, "event=compact_orientation_failed", error);
+            Log.e(TAG, "event=compact_orientation_failed");
+            Log.d(TAG, "event=compact_orientation_failed", error);
             requestHide();
         }
     }
@@ -552,7 +560,8 @@ public class OverlayService extends Service {
             try {
                 windows.removeViewImmediate(restoreButton);
             } catch (RuntimeException error) {
-                Log.e(TAG, "event=compact_remove_failed", error);
+                Log.e(TAG, "event=compact_remove_failed");
+                Log.d(TAG, "event=compact_remove_failed", error);
             }
         }
         restoreButton = null;
@@ -636,7 +645,8 @@ public class OverlayService extends Service {
                 }
                 @Override public void error(String code, String message, Object details) {
                     if (sessionDisposing) return;
-                    Log.e(TAG, "event=stop_failed|code=" + code);
+                    Log.e(TAG, "event=stop_failed");
+                    Log.d(TAG, "event=stop_failed_detail|code=" + code);
                     failClosed("shutdown_error");
                 }
                 @Override public void notImplemented() {
@@ -672,7 +682,8 @@ public class OverlayService extends Service {
             try {
                 unregisterReceiver(screenReceiver);
             } catch (IllegalArgumentException error) {
-                Log.w(TAG, "event=receiver_unregister_failed", error);
+                Log.w(TAG, "event=receiver_unregister_failed");
+                Log.d(TAG, "event=receiver_unregister_failed", error);
             }
         }
         if (running == this) running = null;

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 import 'package:logging/logging.dart';
 
@@ -782,6 +783,7 @@ class SherpaSpeechEngine implements SpeechEngine {
       ),
       tokens: modelFiles.tokens,
       numThreads: 2,
+      debug: !kReleaseMode,
       modelType: model.modelType,
       modelingUnit: model.modelingUnit,
       bpeVocab: bpeVocabPath,

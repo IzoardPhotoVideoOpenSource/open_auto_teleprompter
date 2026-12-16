@@ -170,3 +170,398 @@ See the [36-check acceptance record](https://github.com/IzoardPhotoVideoOpenSour
 ## Test records
 
 The detailed test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40).
+
+## Pre-production privacy and logging validation — 2026-12-16 (Issue #18)
+
+The maintainer accepted the application-specific privacy, logging and licensing
+review following targeted release-mode testing on the Oppo Find X9 Pro
+(CPH2791, Android 17/API 37). The signed development APK was built from clean
+revision `b2a51ec33893aa71eaecfa08a70881d118c1b0d5`, inheriting version
+1.0.0+3. This was not a formal production candidate; the archived +2 and +3
+APKs were not replaced.
+
+- Analyzer: only established upstream Flutter deprecation diagnostics;
+  automated tests and strict online/offline user-guide builds passed.
+- Release build succeeded; fresh R8 mapping reports and effective configuration
+  confirmed inclusion of the rules removing Android Log.v/d/i calls.
+- Installed package: versionName 1.0.0, versionCode 3, minSdk 24, targetSdk 36;
+  DEBUGGABLE and ALLOW_BACKUP absent from package flags.
+- Maintainer reported all targeted tests passed after a clean installation:
+  English/plain-text and French/Markdown scripts, model downloads, speech
+  following and pause/resume, manual repositioning, overlay hide/restore and
+  rotation, external microphone interruption/recovery, offline recognition,
+  settings/model persistence, offline GPL and third-party notices, updated
+  artwork attribution and Material/Cupertino licence entries.
+- Production logcat review found no recognised speech, script content,
+  script-derived hotwords, sensitive script paths, application-owned Dart
+  diagnostics, routine overlay/orientation diagnostics, recogniser configuration
+  dumps or fatal application errors in the captured session. Flutter's Impeller
+  startup message and a Sherpa circular-buffer expansion warning (reported by
+  the library as no data loss) were non-sensitive; no corrective action required.
+  Raw device logs remain private and are not release assets.
+- Application source review identified model downloads as the only implemented
+  network requests and no application-managed persistent audio or transcript
+  storage. See the user privacy statement and dated licensing audit addendum.
+
+Scope: targeted source and runtime evidence, not an exhaustive dependency or
+network traffic audit. Exact final candidate signature/checksum, qualification
+and licensing sign-off remain under #13. Contributor guidance and public
+repository/history/assets/secrets review remain open under #18 before
+publication. Maintainer accepted the application-specific work on 16 December
+2026; merge to main is a separate maintainer action.
+
+## Publication candidate 1.0.0+4 — build and artifact verification
+
+On 16 December 2026, the formal publication candidate was built from clean
+source revision `9b111c8fa862364f2e1db1a0f6397126a7ae367c` on
+`issue-13-release-1.0-preparation`, incorporating the accepted #47 and #18
+application changes. The maintainer reported successful formatting (86 files,
+no changes), analysis (two established informational localisation deprecations,
+no errors or warnings), all 202 automated tests and the signed release build.
+
+| Property | Verified candidate |
+| --- | --- |
+| Full version | 1.0.0+4 |
+| Source commit | `9b111c8fa862364f2e1db1a0f6397126a7ae367c` |
+| Flutter / Dart | 3.50.1 stable / 3.14.0 |
+| Flutter framework / engine revision | `ae9b586f34` / `4d35714800` |
+| Flutter engine hash | `51379e6df48ea8ee7205623b90fe66491cad8df3` |
+| APK filename | `OpenAutoTeleprompter-1.0.0+4.apk` |
+| APK SHA-256 | `1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff` |
+| APK size (Flutter report) | 134.0 MB |
+| Application ID | `com.izoardphoto.openautoteleprompter` |
+| Version name / code | 1.0.0 / 4 |
+| Minimum / target / compile SDK | 24 / 36 / 37 |
+| Native ABIs | arm64-v8a, armeabi-v7a, x86_64 |
+| Signature | Verified APK Signature Scheme v2; one RSA 4096-bit signer; permanent certificate SHA-256 matches the fingerprint above |
+| Archive | `DevelopmentResources/ReleaseCandidates/1.0.0+4/` |
+
+The maintainer verified the original APK and archived copy against the same
+SHA-256 digest. The archive contains `SHA256SUMS`, `SOURCE_COMMIT.txt` and
+`FLUTTER_VERSION.txt` alongside the APK, with restricted file permissions.
+The two provenance text files were reconstructed after the build from the
+reported pre-build source and toolchain evidence and checked against the
+unchanged clean checkout and matching Flutter version; the APK was not rebuilt.
+The historical +2 and +3 archives remain unchanged and both passed checksum
+verification on 16 December.
+
+This establishes build and artifact identity, not device acceptance. Exact +4
+fresh-install and update qualification on the three agreed devices, key backup
+continuity confirmation, final licensing/privacy sign-off and publication
+approval remain tracked in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13).
+Use only the archived APK for qualification and eventual distribution. The
+intended source tag must identify the original build commit above, not a later
+documentation commit.
+
+### Oppo Find X9 Pro — publication candidate acceptance (2026-12-16)
+
+Maintainer: Rhys Lewis. Device CPH2791, connected via wireless ADB;
+Android 17/API 37 is the established device configuration from #18.
+The exact archived +3 APK was installed after removing the earlier #18
+development build. Both speech models, required permissions, customised
+font size and overlay opacity were established before the update.
+
+The archived +4 checksum was verified and ADB replacement installation
+succeeded. Package metadata confirmed versionCode 3 → 4, unchanged
+versionName 1.0.0, minSdk 24 and targetSdk 36. First installation time
+remained 2026-12-16 15:48:43; last update time advanced from 15:48:43
+to 15:53:16 (device-reported times).
+
+| Update acceptance group | Result |
+| --- | --- |
+| Application data and settings retention | 4/4 passed |
+| Offline English/French model retention and recognition | 5/5 passed |
+| Speech, swipe repositioning, overlay, branded restore icon, rotation, notification Stop and offline licences | 10/10 passed |
+| Total | 19/19 passed |
+
+The maintainer subsequently reported successful fresh installation of the
+same archived +4 APK and all applicable functional checks.
+
+| Fresh-install acceptance group | Result |
+| --- | --- |
+| Installation, launcher and mandatory first-launch permissions | 8/8 passed |
+| English/French plain-text and Markdown selection, model downloads, consecutive selection and cancellation | 8/8 passed |
+| Speech following, pace, pauses, stage directions and slow/fast swipe repositioning with automatic recovery | 10/10 passed |
+| Hamburger navigation, interface languages, font size, text width, mirror, current word, rotation and persistence | 8/8 passed |
+| Transparent camera overlay, opacity, speech following, branded hide/restore, dragging, rotation, opaque return and notification Stop | 9/9 passed |
+| Offline recognition, model persistence, GPL, supplementary notices and current artwork attribution | 6/6 passed |
+| Total applicable checks | 49/49 passed |
+
+The obsolete transport-control test is excluded, not marked passed;
+manual repositioning uses swipes. There is no selectable display theme.
+Pause/resume is governed by speech, menu interaction and scrolling.
+Use the current guide rather than historical transport-control callouts
+for subsequent acceptance tests.
+
+External microphone qualification: maintainer reported all requested
+checks passed for RØDE Wireless PRO USB-C (Merged mode), DJI Mic 2 USB
+and DJI Mic 2 direct Bluetooth, including English/French, normal and
+overlay presentation, microphone status, interruption/recovery without
+reloading or restarting, and Blackmagic Camera microphone contention.
+Internal microphone operation passed functional acceptance. No individual
+interruption timing measurements or exhaustive permutations are claimed.
+
+Twenty distinct documentation views were captured on the Oppo, including
+first-launch permissions, model download, menu/display settings, French
+script, mirrored text, About and camera overlay states. Original PNGs
+are retained locally in UserGuideScreenshots/Oppo/ for review and
+integration under #17. The settings language dropdown is intentionally
+open. No screenshot assets are committed by this qualification change.
+
+### Change-based privacy and licensing decision — 2026-12-16
+
+The GitHub comparison of the accepted #18 tested source
+`b2a51ec33893aa71eaecfa08a70881d118c1b0d5` with the +4 build source
+`9b111c8fa862364f2e1db1a0f6397126a7ae367c` shows only this qualification
+document and the pubspec version increment from 1.0.0+3 to 1.0.0+4.
+No dependency, model, artwork, notice, logging or application behaviour
+changes are present. The maintainer approved carrying forward the #18
+privacy/logging acceptance rather than repeating logcat inspection on
++4. Runtime log inspection and R8 evidence are from the earlier signed
+development build, not a new +4 inspection. Exact +4 offline licence
+and artwork notice access passed on Oppo. Apply the same change-based
+licensing policy; final GPL corresponding-source distribution arrangements
+and candidate licensing sign-off remain publication gates.
+
+Oppo qualification complete; no defect requiring an application change
+identified. Samsung Note 20 and Note 9 acceptance remain outstanding.
+
+### Samsung Galaxy Note 20 Ultra — publication candidate acceptance (2026-12-16)
+
+Maintainer: Rhys Lewis. Device SM-N986B, Android 13/API 33, wireless ADB
+for transfer and package inspection. Both archived +3 and +4 APKs were
+verified locally, transferred to Downloads and verified again using
+on-device SHA-256; both digests matched the candidate archive records.
+All installations used the ordinary Android package installer via My Files,
+not ADB install.
+
+After uninstalling the previous installation, the maintainer reported
+all eight +3 baseline checks passed: installation, permission setup,
+English/French model downloads and recognition, customised font size
+and overlay opacity, and settings persistence. The +4 consumer update
+retained the first installation time of 2026-12-16 17:36:10 and advanced
+the last update time to 17:41:02; versionCode increased from 3 to 4.
+VersionName 1.0.0, minSdk 24 and targetSdk 36 were unchanged.
+
+| Update acceptance group | Result |
+| --- | --- |
+| Consumer installation and data retention | 5/5 passed |
+| Offline English/French recognition and model retention | 3/3 passed |
+| Speech following, slow/fast swipe recovery, overlay, branded restore, rotation, notification Stop and opaque return | 9/9 passed |
+| Total | 17/17 passed |
+
+After uninstalling the updated application, a fresh +4 consumer installation
+was verified with versionCode 4 and matching first installation and last
+update timestamps of 2026-12-16 17:51:45 (all timestamps device-reported).
+
+| Fresh-install acceptance group | Result |
+| --- | --- |
+| Consumer installation, launcher and first-launch permissions | 6/6 passed |
+| English/plain-text and French/Markdown selection, models, picker, speech and swipe recovery | 7/7 passed |
+| Hamburger navigation, interface languages, display settings, rotation and persistence | 6/6 passed |
+| Transparent overlay, opacity, speech, branded restore/dragging, rotation, notification Stop and opaque return | 7/7 passed |
+| Offline recognition in both languages and model persistence | 3/3 passed |
+| Internal, external USB and Bluetooth microphone operation and external interruption/recovery | 5/5 passed |
+| Total | 34/34 passed |
+
+The maintainer clarified that the menu has no explicit Pause/Resume
+controls. The navigation check refers to hamburger navigation and
+automatic recognition suspension/resumption when the menu is opened
+and dismissed, not a transport button. External microphone models were
+not specified; evidence covers the reported USB and Bluetooth connection
+types, not the full Oppo microphone matrix. Application-wide privacy
+and licensing reviews were not repeated on this device.
+
+Note 20 qualification complete, including both consumer installation paths.
+No defects reported. Galaxy Note 9 qualification remains outstanding.
+
+### Samsung Galaxy Note 9 — publication candidate acceptance (2026-12-16)
+
+Maintainer: Rhys Lewis. Device SM-N960F, Android 10/API 29, USB ADB
+for transfer and inspection. Both archived +3 and +4 APKs passed SHA-256
+verification locally and after transfer to Downloads on the device.
+Installations used the ordinary Android package installer via My Files.
+
+All nine archived +3 baseline checks passed, including a fresh consumer
+installation, microphone permission, correct omission of overlay and runtime
+notification permissions, both speech models, recognition, customised font
+size and text width, and settings persistence.
+
+The +4 consumer update retained first installation time
+2026-12-16 20:02:30 and advanced last update time to 20:09:32.
+VersionCode increased from 3 to 4; versionName 1.0.0, minSdk 24 and
+targetSdk 36 remained unchanged.
+
+| Update acceptance group | Result |
+| --- | --- |
+| Consumer installation and data retention | 5/5 passed |
+| Offline recognition and model retention | 3/3 passed |
+| Speech following, slow/fast swipes, recovery, navigation and rotation | 5/5 passed |
+| Android 10 capability exclusions | 2/2 passed |
+| Total | 15/15 passed |
+
+The French offline check was initially unconfirmed in the submitted
+checklist; the maintainer subsequently confirmed successful French speech
+following in aeroplane mode without another model download. All 15
+checks therefore passed.
+
+After uninstalling the updated app, a fresh +4 consumer installation
+was confirmed with matching first installation and last update times of
+2026-12-16 20:17:04 and versionCode 4. All times are device-reported.
+
+| Fresh-install acceptance group | Result |
+| --- | --- |
+| Consumer installation, launcher and capability-aware first-launch permissions | 6/6 passed |
+| English/plain-text and French/Markdown selection, models, picker, speech and swipe recovery | 8/8 passed |
+| Navigation, interface languages, display settings, rotation, persistence and overlay exclusions | 8/8 passed |
+| Offline recognition in both languages and model persistence | 3/3 passed |
+| Internal/USB microphone operation and interruption/recovery | 3/3 passed |
+| Total | 28/28 passed |
+
+Internal storage navigation in the older Android file picker passed;
+the maintainer confirmed capture of the requested documentation screenshot
+in the separate GalaxyNote9 screenshot collection for #17. External USB
+microphone model was not specified. Bluetooth microphone and transparent
+overlay operation were not tested on this device; overlay is intentionally
+unavailable on Android 10. Runtime notification permission is correctly
+omitted. No defects reported.
+
+### Final physical device qualification summary — 2026-12-16
+
+All three agreed devices passed the applicable fresh-install and update
+checks using the exact archived publication candidate 1.0.0+4
+(source `9b111c8fa862364f2e1db1a0f6397126a7ae367c`, APK SHA-256
+`1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff`).
+
+| Device | Android / API | Update | Fresh install | Installation path |
+| --- | --- | --- | --- | --- |
+| Oppo Find X9 Pro | 17 / 37 | 19/19 | 49/49 | ADB |
+| Galaxy Note 20 Ultra | 13 / 33 | 17/17 | 34/34 | Consumer package installer |
+| Galaxy Note 9 | 10 / 29 | 15/15 | 28/28 | Consumer package installer |
+| Total | | 51/51 | 111/111 | |
+
+All 162 applicable functional checks passed (excluding baseline preparation,
+separate Oppo external microphone checks and documentation captures).
+The 202 automated tests also passed at the original build revision.
+Twenty Oppo documentation views and one Note 9 file-picker view were
+reported captured; screenshot selection, privacy review and integration
+remain under #17.
+
+**Publication candidate device qualification: PASS.** Conventional
+presentation, English/French recognition, settings and model retention,
+offline operation and swipe-based repositioning passed on all three
+devices. Transparent overlay and branded restore control passed on
+Oppo and Note 20; capability exclusions passed on Note 9.
+These results do not establish testing on every supported Android
+version, ABI, device or microphone combination. No application defect
+requiring a rebuild was identified.
+
+The #18 privacy/logging evidence is carried forward as recorded above.
+Key backup continuity, final licensing and corresponding-source
+distribution approval, user guide/support claims, repository readiness
+and explicit tag/publication/visibility approval remain separate gates.
+No rebuild, tag or publication is authorised by this acceptance record.
+
+### Release licensing sign-off — 2026-12-16
+
+Reviewer and approving maintainer: Rhys Lewis.
+Release 1.0.0+4; source revision `9b111c8fa862364f2e1db1a0f6397126a7ae367c`;
+distribution: GPL-3.0-or-later source and signed Android APK.
+
+- Comparison baseline: accepted #18 release-mode source
+  `b2a51ec33893aa71eaecfa08a70881d118c1b0d5`. Actual comparison shows
+  only qualification documentation and the committed version increment.
+  No changed dependencies, native libraries, model resources, artwork or
+  notice assets. Carry forward the published licence sources and obligations
+  reviewed in #14, #37 and #18, as reconciled in the licensing audit.
+- Notice access: exact +4 offline GPL, supplementary third-party notices
+  and current artwork attribution passed on Oppo. Flutter licence registry
+  evidence from #18 is carried forward. No repeat audit required under
+  the change-based release licensing checklist.
+- Exceptions: no new concrete licensing incompatibility or missing
+  mandatory notice identified. Previously documented upstream notice
+  provenance limitations remain unchanged and are governed by the
+  accepted audit policy.
+- Distribution condition: before public binary distribution, make the
+  matching corresponding source available through GitHub at the exact
+  production source revision, with required licence/notice files, build
+  instructions, dependency definitions, model preparation information and
+  any additional information required under the GPL distribution method.
+  Verify public access and completeness of corresponding source and notices
+  alongside the APK. Private signing credentials remain private.
+- Maintainer decision: **APPROVED**, conditional on implementing and
+  verifying the corresponding-source distribution arrangements before
+  publication. Approval explicitly received 2026-12-16. This is licensing
+  acceptance only, not permission to create a tag, publish the release,
+  or change repository visibility.
+
+### Signing-key backup continuity — 2026-12-16
+
+Maintainer Rhys Lewis confirmed that the permanent signing-key arrangements,
+including independently protected backups and credential recovery arrangements,
+remain unchanged since the successful 1 December 2026 recovery inspection
+under #15. See [the recovery test record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315461673)
+and [signing and key custody policy](android-release-signing.md).
+
+The exact production +4 APK signature was verified against the permanent
+certificate fingerprint as recorded above, and same-key updates passed on
+all three qualification devices. Backup continuity is accepted based on
+the maintainer's confirmation and the existing recovery evidence; no new
+backup restoration or recovery inspection was performed. Repeat the
+recovery inspection if arrangements change, as required by the custody
+policy. Private keys, passwords and recovery details remain outside Git.
+
+**Signing-key continuity: PASS.** Technical production-candidate
+qualification, privacy/logging acceptance and conditional licensing
+acceptance are complete. Draft release preparation, corresponding-source
+distribution verification, user documentation and repository readiness,
+and explicit tag/publication/visibility approvals remain separate gates.
+The original production artifact and source revision are unchanged.
+
+### Draft release preparation — 2026-12-16
+
+The maintainer staged the six distribution assets under Git-ignored
+`DevelopmentResources/ReleaseStaging/1.0.0/`. The archived +4 APK was
+copied without rebuilding or re-signing, with the public filename
+`OpenAutoTeleprompter-1.0.0.apk`; both source archive and renamed copy
+passed SHA-256 verification. SHA256SUMS references the public APK filename.
+Four individual sample scripts were extracted directly from accepted #17
+revision `b5a16236043ba1ba8488ea5b36238a4296c530b6` (no ZIP).
+The draft release notes are retained locally as RELEASE_NOTES.md, not
+uploaded as an additional asset.
+
+Using authenticated GitHub CLI, the maintainer created the draft
+[Open Auto Teleprompter 1.0.0 — Android](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/tag/untagged-12837baa037da0905511)
+(release ID 485451820). CLI output and repository API inspection confirm
+draft status, stable rather than prerelease, intended tag v1.0.0 and
+targetCommitish `9b111c8fa862364f2e1db1a0f6397126a7ae367c`.
+The repository remains private.
+
+| Uploaded asset | Bytes | GitHub SHA-256 |
+| --- | ---: | --- |
+| OpenAutoTeleprompter-1.0.0.apk | 134032287 | `1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff` |
+| SHA256SUMS | 97 | `b58fbe3b4f4d46611b32240adfae09b27530fe4578df88b9cd49d6e1d8e2a92a` |
+| first-reading-en.txt | 717 | `6e7868ad046262b66236c47edde765f953ec2aff231f37c497cf8c0eb4d0d9e8` |
+| first-reading-fr.txt | 821 | `16a28704e7a422c9289f28890ce46d885dbf1854793cc5e5ecc043cd325e49b4` |
+| weather-en.md | 2656 | `9874fbe19db928de2c8bd92d4de2b81aff182ca3beec7d18a4611f6e51071df5` |
+| weather-fr.md | 3147 | `271bd9d40542db6ea57e906e492df877c4177462f93900a8bde10a95efa17e9b` |
+
+All six assets have uploaded state. GitHub's APK digest and exact byte
+count match the accepted artifact. On 16 December 2026 the maintainer
+confirmed that the five supplementary asset SHA-256 digests from local
+staging also match the remote metadata above. The post-creation
+`git ls-remote --tags origin refs/tags/v1.0.0` check returned no output,
+confirming the final tag is absent. **Draft asset integrity: 6/6 PASS.**
+The draft is prepared; no public download or corresponding-source
+availability check has yet been performed.
+
+Intended public release URL (assuming repository name remains unchanged):
+https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/tag/v1.0.0
+
+Intended direct APK URL:
+https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/download/v1.0.0/OpenAutoTeleprompter-1.0.0.apk
+
+The draft's untagged URLs are not public distribution links. Final guide,
+README and launch links, corresponding-source verification, repository
+readiness review and explicit tag/publication/visibility approval remain
+outstanding. No rebuild or publication authorised.
