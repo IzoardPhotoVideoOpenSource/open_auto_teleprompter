@@ -188,3 +188,46 @@ and licensing sign-off remain under #13. Contributor guidance and public
 repository/history/assets/secrets review remain open under #18 before
 publication. Maintainer accepted the application-specific work on 16 December
 2026; merge to main is a separate maintainer action.
+
+## Publication candidate 1.0.0+4 — build and artifact verification
+
+On 16 December 2026, the formal publication candidate was built from clean
+source revision `9b111c8fa862364f2e1db1a0f6397126a7ae367c` on
+`issue-13-release-1.0-preparation`, incorporating the accepted #47 and #18
+application changes. The maintainer reported successful formatting (86 files,
+no changes), analysis (two established informational localisation deprecations,
+no errors or warnings), all 202 automated tests and the signed release build.
+
+| Property | Verified candidate |
+| --- | --- |
+| Full version | 1.0.0+4 |
+| Source commit | `9b111c8fa862364f2e1db1a0f6397126a7ae367c` |
+| Flutter / Dart | 3.50.1 stable / 3.14.0 |
+| Flutter framework / engine revision | `ae9b586f34` / `4d35714800` |
+| Flutter engine hash | `51379e6df48ea8ee7205623b90fe66491cad8df3` |
+| APK filename | `OpenAutoTeleprompter-1.0.0+4.apk` |
+| APK SHA-256 | `1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff` |
+| APK size (Flutter report) | 134.0 MB |
+| Application ID | `com.izoardphoto.openautoteleprompter` |
+| Version name / code | 1.0.0 / 4 |
+| Minimum / target / compile SDK | 24 / 36 / 37 |
+| Native ABIs | arm64-v8a, armeabi-v7a, x86_64 |
+| Signature | Verified APK Signature Scheme v2; one RSA 4096-bit signer; permanent certificate SHA-256 matches the fingerprint above |
+| Archive | `DevelopmentResources/ReleaseCandidates/1.0.0+4/` |
+
+The maintainer verified the original APK and archived copy against the same
+SHA-256 digest. The archive contains `SHA256SUMS`, `SOURCE_COMMIT.txt` and
+`FLUTTER_VERSION.txt` alongside the APK, with restricted file permissions.
+The two provenance text files were reconstructed after the build from the
+reported pre-build source and toolchain evidence and checked against the
+unchanged clean checkout and matching Flutter version; the APK was not rebuilt.
+The historical +2 and +3 archives remain unchanged and both passed checksum
+verification on 16 December.
+
+This establishes build and artifact identity, not device acceptance. Exact +4
+fresh-install and update qualification on the three agreed devices, key backup
+continuity confirmation, final licensing/privacy sign-off and publication
+approval remain tracked in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13).
+Use only the archived APK for qualification and eventual distribution. The
+intended source tag must identify the original build commit above, not a later
+documentation commit.
