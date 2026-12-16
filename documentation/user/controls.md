@@ -15,7 +15,16 @@ The microphone indicator helps you check that speech is reaching the teleprompte
 
 The percentage in the normal presentation header shows your current position in the script. On phones that support the transparent overlay, the header also includes the ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } **Start transparent overlay** control.
 
-<!-- Screenshots to add: images/teleprompter-running.png and images/application-menu.png -->
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Reading display with current word underline, stage directions and header indicators](images/teleprompter-running.png)](images/teleprompter-running.png)
+
+<figcaption>The header shows microphone status and script progress. The underline indicates the current spoken word.</figcaption>
+</figure>
+
+</div>
 
 ## Opening and dismissing the menu
 
@@ -24,6 +33,17 @@ Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the 
 Use the back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" } to return from Display settings to the main menu. Tap outside the menu or use the main menu's back arrow to close it and resume speech following.
 
 When using the transparent overlay, the menu provides display settings. Return to normal presentation to change scripts or application settings.
+
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Application menu open above the loaded script](images/application-menu.png)](images/application-menu.png)
+
+<figcaption>The main menu pauses speech following while you choose an action.</figcaption>
+</figure>
+
+</div>
 
 ## Manual repositioning while running
 
@@ -34,6 +54,17 @@ The header remains visible. Its menu and overlay activation controls become avai
 ## Display controls
 
 Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** from the menu to adjust the reading layout. The app remembers your preferences for subsequent sessions.
+
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Display settings showing font size, text width, mirror and current word controls](images/display-menu.png)](images/display-menu.png)
+
+<figcaption>Example display settings. The slider values shown are customised, not defaults.</figcaption>
+</figure>
+
+</div>
 
 ### Text size
 
@@ -46,6 +77,17 @@ Use **Text width** to adjust the spoken text column between 40% and 100% of the 
 ### Mirror
 
 Enable **Mirror text** when reading the script through reflective teleprompter glass. It reverses the script horizontally while leaving the application controls in their normal orientation.
+
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Mirrored script with normally oriented application controls](images/teleprompter-mirrored.png)](images/teleprompter-mirrored.png)
+
+<figcaption>Mirror text reverses the script for reflective teleprompter glass.</figcaption>
+</figure>
+
+</div>
 
 ### Show current word
 
