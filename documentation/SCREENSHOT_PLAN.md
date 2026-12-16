@@ -35,7 +35,7 @@ The following filenames are relative to `documentation/user/images/`.
 | overlay-permission-settings.png | Getting started | Android overlay special access |
 | first-launch-permissions-complete.png | Getting started | Permissions complete |
 | home-screen.png | Getting started | Opening screen |
-| home-menu.png | Getting started | Menu before script selection |
+| home-menu.png | Retained, not displayed | Menu before script selection; redundant in the first-use walkthrough |
 | model-download.png | Getting started | Speech-model preparation |
 | script-loaded.png | Getting started | Script opened |
 | teleprompter-running.png | Controls | Reading display and microphone status |
@@ -55,12 +55,12 @@ The following filenames are relative to `documentation/user/images/`.
 ## Samsung Galaxy Note 9
 
 The `note9-` prefix distinguishes these images from equivalent Oppo views.
-All four appear in Getting started.
+Three appear in the separate earlier-Android section of Getting started; the fourth is retained as a reference image.
 
 | Filename | Purpose |
 | --- | --- |
 | note9-first-launch-permissions.png | Initial permissions on Android 10 |
-| note9-first-launch-permissions-complete.png | Completion without overlay or runtime notification consent |
+| note9-first-launch-permissions-complete.png | Completion without overlay or runtime notification consent (retained, not displayed) |
 | note9-script-picker-open-from.png | Top-level picker navigation (redacted) |
 | note9-script-picker-internal-storage.png | Folder containing selectable script files |
 
@@ -71,12 +71,17 @@ Keep the previously verified conditional instruction for enabling internal
 storage when available, separate from the illustrated steps. Do not document
 the Note 9's tile/list-view limitation.
 
-The two permissions images illustrate capability-dependent setup alongside
-the primary Oppo workflow.
+The Android 10 initial permissions screenshot illustrates capability-dependent
+setup in the separate earlier-Android section. The primary first-use
+walkthrough uses only Oppo screenshots, in procedural order. The older
+Android instructions are expressed in terms of operating-system versions
+rather than a particular phone.
 
 ## Integration and review
 
-All 24 screenshots are referenced once in the four guide pages above.
+Twenty-two of the 24 screenshots are referenced once in the four guide
+pages above. Retain the two unused images in the authoritative collection;
+include images in the guide only when they explain a step or feature.
 Use responsive portrait groups (maximum 300 CSS pixels per portrait image),
 a wider landscape image, captions and links to the native-resolution PNGs.
 The layout uses Markdown image links within HTML figures processed by
