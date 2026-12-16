@@ -698,3 +698,41 @@ need to be repeated as a licensing audit for every release.
 
 The operative procedure is now the shorter
 [RELEASE_LICENSING_CHECKLIST.md](RELEASE_LICENSING_CHECKLIST.md).
+
+## 21. Release 1.0 pre-production reconciliation (Issue #18, 2026-12-16)
+
+The dependency changes since the Issue #37 lockfile baseline (`05ecc5d7`)
+were compared against the actual committed lockfiles:
+
+- Issue #38 (`639464ce`): added material_ui 1.11.1 and cupertino_ui 1.1.7.
+  Their BSD-3-Clause licence declarations were reviewed in Issue #38.
+- Issue #44 (`1f45058c`): added the development-only icons_launcher 3.1.0
+  and its transitive dependencies archive 4.7.1, image 4.13.1, posix 6.5.4
+  and universal_io 2.3.1. These are icon generation tooling, not application
+  runtime requirements.
+- Issue #46 (`9bbf604d`): added permission_handler 13.0.2 and its platform
+  packages Android 14.1.1, Apple 9.6.5, HTML 0.1.4+1, platform interface
+  4.4.1 and Windows 0.2.4. The Issue #46 completion record confirms review
+  of distributor MIT licence files and generated Flutter notices.
+
+No existing resolved packages were upgraded or removed in these changes.
+The lockfile at archived candidate +3 (`a0981a0d`) and the Issue #18
+starting revision (`8fbc2b30`) has the same Git blob SHA
+`2585888d7477b1ab3566f8c5df064e4634cf9d6a`.
+No new dependency was introduced by the Issue #18 application changes.
+Carry forward the previously reviewed speech models, native libraries
+and notices under the change-based policy in sections 19–20.
+
+The historical Flutter starter launcher icon findings in sections 11–14
+have been superseded by the project-specific artwork introduced under
+Issue #44 and reused for the compact overlay restore button under Issue
+#47. See [ICONOGRAPHY.md](ICONOGRAPHY.md) for the approved source artwork,
+ChatGPT-generated reference provenance and generation process.
+The bundled THIRD_PARTY_NOTICES.md has been corrected on the Issue #18
+branch. No new independent restore-button artwork was introduced.
+
+This is a source-level reconciliation, not approval of a final APK.
+Confirm the updated offline notices and Material/Cupertino licence entries
+in the release-mode validation, and record exact-candidate licensing and
+GPL corresponding-source distribution sign-off under Issue #13 before
+publication.
