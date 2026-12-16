@@ -496,3 +496,47 @@ acceptance are complete. Draft release preparation, corresponding-source
 distribution verification, user documentation and repository readiness,
 and explicit tag/publication/visibility approvals remain separate gates.
 The original production artifact and source revision are unchanged.
+
+### Draft release preparation — 2026-12-16
+
+The maintainer staged the six distribution assets under Git-ignored
+`DevelopmentResources/ReleaseStaging/1.0.0/`. The archived +4 APK was
+copied without rebuilding or re-signing, with the public filename
+`OpenAutoTeleprompter-1.0.0.apk`; both source archive and renamed copy
+passed SHA-256 verification. SHA256SUMS references the public APK filename.
+Four individual sample scripts were extracted directly from accepted #17
+revision `b5a16236043ba1ba8488ea5b36238a4296c530b6` (no ZIP).
+The draft release notes are retained locally as RELEASE_NOTES.md, not
+uploaded as an additional asset.
+
+Using authenticated GitHub CLI, the maintainer created the draft
+[Open Auto Teleprompter 1.0.0 — Android](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/tag/untagged-12837baa037da0905511)
+(release ID 485451820). CLI output and repository API inspection confirm
+draft status, stable rather than prerelease, intended tag v1.0.0 and
+targetCommitish `9b111c8fa862364f2e1db1a0f6397126a7ae367c`.
+The repository remains private.
+
+| Uploaded asset | Bytes | GitHub SHA-256 |
+| --- | ---: | --- |
+| OpenAutoTeleprompter-1.0.0.apk | 134032287 | `1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff` |
+| SHA256SUMS | 97 | `b58fbe3b4f4d46611b32240adfae09b27530fe4578df88b9cd49d6e1d8e2a92a` |
+| first-reading-en.txt | 717 | `6e7868ad046262b66236c47edde765f953ec2aff231f37c497cf8c0eb4d0d9e8` |
+| first-reading-fr.txt | 821 | `16a28704e7a422c9289f28890ce46d885dbf1854793cc5e5ecc043cd325e49b4` |
+| weather-en.md | 2656 | `9874fbe19db928de2c8bd92d4de2b81aff182ca3beec7d18a4611f6e51071df5` |
+| weather-fr.md | 3147 | `271bd9d40542db6ea57e906e492df877c4177462f93900a8bde10a95efa17e9b` |
+
+All six assets have uploaded state. GitHub's APK digest and exact byte
+count match the accepted artifact. Supplementary asset digests above are
+the remote metadata; complete local-to-remote digest comparison and
+post-creation tag absence check remain to be confirmed by the maintainer.
+
+Intended public release URL (assuming repository name remains unchanged):
+https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/tag/v1.0.0
+
+Intended direct APK URL:
+https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/download/v1.0.0/OpenAutoTeleprompter-1.0.0.apk
+
+The draft's untagged URLs are not public distribution links. Final guide,
+README and launch links, corresponding-source verification, repository
+readiness review and explicit tag/publication/visibility approval remain
+outstanding. No rebuild or publication authorised.
