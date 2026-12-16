@@ -14,7 +14,7 @@ Release 1.0 is available for Android. It is designed to work with a wide range o
 | Transparent camera overlay | Android 11 or later, excluding devices classified by Android as low-RAM; tested on the Oppo and Galaxy Note 20 Ultra 5G |
 | Interface and speech following | English and French, with separate speech model downloads |
 
-Conventional teleprompting, including English and French speech following, has been tested on all three phones. Android 7–9 meet the minimum installation requirement but have not been tested on physical devices. On the Galaxy Note 9 running Android 10, the transparent overlay is unavailable and its permission and controls are omitted.
+The signed Release 1.0 publication candidate (1.0.0+4) passed fresh installation, same-key updates and conventional teleprompting, including English and French speech following, on all three phones. Android 7–9 meet the minimum installation requirement but have not been tested on physical devices. On the Galaxy Note 9 running Android 10, the transparent overlay is unavailable and its permission and controls are omitted.
 
 See [Recording with a phone camera](camera-overlay.md) for overlay requirements and [Microphones on Android](#microphones-on-android) for tested audio configurations.
 
@@ -40,7 +40,7 @@ Keep the existing application installed when updating: uninstalling it removes i
 
 ## Before your first session: permissions (Android)
 
-The first time you open the app, the permissions screen explains the access needed for speech following and camera overlay operation.
+The first time you open the app, the permissions screen explains the access needed for speech following and camera overlay operation. The screenshots below show the setup before and after granting permissions on a phone that supports the transparent overlay.
 
 - **Microphone access:** tap **Allow** and choose **While using the app**. Android also offers **Only this time** on some phones, which grants temporary access.
 - **Display over other apps:** on phones that support the overlay, tap **Allow**. In the Android settings that open, select Open Auto Teleprompter, enable the permission and return to the app.
@@ -48,6 +48,55 @@ The first time you open the app, the permissions screen explains the access need
 - **Internet access:** used to download the speech models; Android grants this as part of installation.
 
 Tap **Continue** when all applicable permissions are marked **Granted**. On subsequent launches, the app goes directly to the opening screen while these permissions remain available. You can review them in [Settings](settings.md#permissions-android).
+
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Initial permission screen on the Oppo, with microphone, overlay and notifications not granted](images/first-launch-permissions.png)](images/first-launch-permissions.png)
+
+<figcaption>Before granting permissions.</figcaption>
+</figure>
+
+<figure markdown="1">
+
+[![Permission setup completed on the Oppo](images/first-launch-permissions-complete.png)](images/first-launch-permissions-complete.png)
+
+<figcaption>All applicable permissions granted; Continue is available.</figcaption>
+</figure>
+
+</div>
+
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Android settings for permission to display over other apps](images/overlay-permission-settings.png)](images/overlay-permission-settings.png)
+
+<figcaption>Enable display over other apps in Android settings, then return to the teleprompter.</figcaption>
+</figure>
+
+</div>
+
+On Android 10, the Galaxy Note 9 does not support the overlay and does not request runtime notification permission. Only the applicable user-granted permission is required.
+
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Initial permission setup on the Galaxy Note 9](images/note9-first-launch-permissions.png)](images/note9-first-launch-permissions.png)
+
+<figcaption>Android 10: microphone access is required.</figcaption>
+</figure>
+
+<figure markdown="1">
+
+[![Completed permission setup on the Galaxy Note 9](images/note9-first-launch-permissions-complete.png)](images/note9-first-launch-permissions-complete.png)
+
+<figcaption>Android 10: ready to continue after granting microphone access.</figcaption>
+</figure>
+
+</div>
 
 ## 1. Prepare a script
 
@@ -67,15 +116,47 @@ You can use Markdown to add headings, stage directions and language information.
 
 Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** on the opening screen and select your file. The teleprompter opens automatically.
 
+The menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left also provides ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script**, ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings**, so you can adjust your preferences before choosing a script.
+
+<div class="guide-screenshots" markdown="1">
+
+<figure markdown="1">
+
+[![Open Auto Teleprompter opening screen](images/home-screen.png)](images/home-screen.png)
+
+<figcaption>Open a script from the opening screen.</figcaption>
+</figure>
+
+<figure markdown="1">
+
+[![Opening screen with the application menu expanded](images/home-menu.png)](images/home-menu.png)
+
+<figcaption>The menu also gives access to display and application settings.</figcaption>
+</figure>
+
+</div>
+
 If the Android file picker offers only **Recent** and **Downloads**, open its three-dot menu and choose **Show internal storage**. You can then select your phone's storage and browse to your script folder. This option was needed on the Galaxy Note 9 running Android 10; the wording and layout may differ on other phones.
 
 If you can see the storage location but its folders appear empty, see [Troubleshooting](troubleshooting.md#my-script-folders-appear-empty-in-the-file-picker).
 
-The menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left also provides ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script**, ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings**, so you can adjust your preferences before choosing a script.
+<div class="guide-screenshots" markdown="1">
 
-<!-- Screenshot to add: images/home-menu.png -->
+<figure markdown="1">
 
-<!-- Screenshot to add: images/script-picker-internal-storage.png (Galaxy Note 9, Android 10, if helpful) -->
+[![Android 10 Open from navigation drawer](images/note9-script-picker-open-from.png)](images/note9-script-picker-open-from.png)
+
+<figcaption>Choose the storage location in the file picker's navigation drawer.</figcaption>
+</figure>
+
+<figure markdown="1">
+
+[![Script folder in the Android 10 document picker](images/note9-script-picker-internal-storage.png)](images/note9-script-picker-internal-storage.png)
+
+<figcaption>Browse to the folder containing your Markdown or plain-text script, then select it.</figcaption>
+</figure>
+
+</div>
 
 ## 3. Open the teleprompter
 
@@ -83,9 +164,25 @@ When a required speech model is missing, the app displays a message and a ![Down
 
 You need an Internet connection and free storage for this initial preparation. The English recognition model is approximately 44 MB and the French model approximately 129 MB, in addition to the small voice-activity model and application storage. Once installed, the models allow you to use speech following offline.
 
-Open the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings**. Adjust the font size and text width until the script is comfortable to read. Enable **Mirror text** if you use reflective teleprompter glass. **Show current word** provides a subtle underline to help you see the application's current position.
+<div class="guide-screenshots" markdown="1">
 
-<!-- Screenshot to add: images/display-menu.png -->
+<figure markdown="1">
+
+[![Speech model download progress in the teleprompter](images/model-download.png)](images/model-download.png)
+
+<figcaption>Wait for the required speech models to download and prepare.</figcaption>
+</figure>
+
+<figure markdown="1">
+
+[![A loaded example script in the teleprompter](images/script-loaded.png)](images/script-loaded.png)
+
+<figcaption>Once the script is ready, you can begin reading.</figcaption>
+</figure>
+
+</div>
+
+Open the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings**. Adjust the font size and text width until the script is comfortable to read. Enable **Mirror text** if you use reflective teleprompter glass. **Show current word** provides a subtle underline to help you see the application's current position. See [Display controls](controls.md#display-controls) for an illustrated reference.
 
 ## Microphones on Android
 
@@ -100,7 +197,7 @@ The following configurations were tested on an Oppo Find X9 Pro (CPH2791), Andro
 | DJI Mic 2 | USB receiver | Pass | Pass |
 | DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass |
 
-A dash indicates a combination that was not separately tested.
+A dash indicates a combination that was not separately tested in this named-microphone matrix. The final release tests also confirmed internal, USB and Bluetooth microphone operation and recovery on the Galaxy Note 20 Ultra, and internal and USB microphone operation and recovery on the Galaxy Note 9. The specific external microphone models were not recorded for these Samsung tests; Bluetooth microphones were not separately tested on the Note 9.
 
 In further tests on the Oppo, speech recognition continued after disconnecting the RØDE USB receiver and worked after reconnecting it. The DJI Mic 2 Bluetooth connection recovered after switching the transmitter off and on. Allow a moment for reconnection, and check the microphone before recording. Android manages audio routing, and a connected receiver may remain selected when its transmitter is switched off.
 
@@ -110,7 +207,7 @@ See [Troubleshooting](troubleshooting.md#my-external-microphone-is-not-being-use
 
 Dismiss the menu and read your script naturally. The text follows your spoken words, adjusting to your pace. If the current-word indicator is enabled, the underline shows your position.
 
-<!-- Screenshot to add: images/teleprompter-running.png -->
+See [Microphone status](controls.md#microphone-status) for an illustration of the reading display and its indicators.
 
 ## 5. Pause when necessary
 
