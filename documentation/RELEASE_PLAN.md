@@ -92,7 +92,7 @@ Replace the placeholder root README. Lead with a plain-language benefit statemen
 
 ### User guide and screenshots — [#17](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/17)
 
-Reuse the existing guide in `documentation/user/`, `mkdocs-user.yml` and `documentation/SCREENSHOT_PLAN.md`. Review accuracy against the final UI, especially revised navigation/menu flows. Add consistent real screenshots, build and preview MkDocs, publish a web-accessible guide (GitHub Pages is a candidate) and verify links/mobile usability. Keep the local offline build available.
+Reuse the existing guide in `documentation/user/` and `documentation/SCREENSHOT_PLAN.md`. Zensical is the supported generator (`zensical.toml` and `documentation/tools/build_user_guide.py`), following the accepted online evaluation under #17. Review accuracy against the final UI, build and preview the guide, qualify the offline variant, publish a web-accessible guide (GitHub Pages) after approval and verify links/mobile usability.
 
 The [2 December script-picker investigation](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/17#issuecomment-7354732901) reproduced empty Android system picker directories independently of the app during concurrent MacDroid storage access on the Oppo. After disconnecting MacDroid and restoring picker access, all nine soft-launch scripts loaded and followed speech successfully. The underlying mechanism was not established; no application change or new candidate was indicated. The guide explains safe unmounting, retrying and restarting the phone if necessary. Separate older-Android picker guidance explains enabling Show internal storage, validated on the Note 9.
 
@@ -151,6 +151,7 @@ Use the linked issues for individual acceptance tasks and the
 | 2026-11-19 | Manage the launch with master issue #13, linked issues #14–#22 and this plan | Agreed |
 | 2026-11-19 | Treat licensing, usable distribution and honest support/documentation as release gates; videos as enhancements | Working plan |
 | 2026-11-19 | Use the existing MkDocs user guide as a starting point rather than rewriting it from scratch | Working plan |
+| 2026-12-17 | Adopt Zensical 0.1.6 with the Classic theme after successful online evaluation; preserve existing guide content and downloads | Accepted; offline qualification pending |
 | 2026-11-19 | Platform coverage, model redistribution evidence, package signing and public launch date | Open |
 | 2026-11-19 | Consider a GitHub milestone named “Public Release 1.0”; connector cannot create milestones | Optional manual setup |
 | 2026-11-22 | License original project code under `GPL-3.0-or-later`; use `Copyright (C) 2026 Rhys Lewis` | Agreed |
