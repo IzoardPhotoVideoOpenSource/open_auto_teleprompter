@@ -1,116 +1,79 @@
 # Building the Open Auto Teleprompter User Guide
 
-The user guide is authored in Markdown under `documentation/user/` and uses
-`mkdocs-user.yml`.
+The guide is authored in Markdown under `documentation/user/` and uses
+Zensical with the Classic theme. The native configuration is `zensical.toml`.
+Issue #17's online evaluation of Zensical 0.1.6 passed strict building,
+download integrity and maintainer browser review. The maintainer chose to
+adopt Zensical on 17 December 2026. Offline acceptance remains to be completed.
 
 ## One-time setup on macOS
 
-From the project root:
+Use Python 3.11 or later. For example, from the repository root on a Mac
+with Homebrew Python 3.13:
 
 ```bash
-python3 -m venv .venv-docs
-source .venv-docs/bin/activate
-python -m pip install --upgrade pip
+/opt/homebrew/bin/python3.13 -m venv build/zensical-venv
+source build/zensical-venv/bin/activate
 python -m pip install -r documentation/requirements.txt
+zensical --version
 ```
 
-The virtual environment is local tooling only and should not be committed.
+Use the appropriate Python executable on other systems. The environment and
+all generated output are under the ignored `build/` directory. No MkDocs
+installation is required. The previous local `.venv-docs/` environment is
+also ignored and can be retained temporarily or removed when no longer needed.
 
-## Preview while editing
+## Build and preview the normal static site
+
+From the repository root:
 
 ```bash
-source .venv-docs/bin/activate
-mkdocs serve -f mkdocs-user.yml
+source build/zensical-venv/bin/activate
+python documentation/tools/build_user_guide.py
+python -m http.server 8001 --bind 127.0.0.1 --directory build/user-guide
 ```
 
-MkDocs will print the local URL to open in a browser.
-
-## Build the normal static site
-
-```bash
-source .venv-docs/bin/activate
-mkdocs build -f mkdocs-user.yml
-```
-
-Output is written to `build/user-guide/`.
+Open http://127.0.0.1:8001/ in a browser. Stop the server with Ctrl-C.
+Re-run the build after editing the source. The wrapper runs a clean, strict
+Zensical build and verifies the sample downloads before replacing the previous
+generated website. Always use this wrapper rather than invoking
+`zensical build` or `zensical serve` directly on the source tree, because
+raw Markdown downloads need the additional asset handling described below.
 
 ## Build the offline version
 
 ```bash
-source .venv-docs/bin/activate
-OFFLINE=true mkdocs build -f mkdocs-user.yml --clean
+source build/zensical-venv/bin/activate
+python documentation/tools/build_user_guide.py --offline
+open build/user-guide-offline/index.html
 ```
 
-Then open `build/user-guide/index.html` directly in a browser.
+The separate offline build enables native offline search, file-system links
+and privacy asset localisation. It may need Internet access at build time
+for the worker shim. Verify navigation, search, images and sample downloads
+with networking disabled and a fresh browser session. Review any bundled
+external asset's provenance and licensing before distribution. Offline
+acceptance remains pending; do not distribute it until these checks pass.
 
 ## Sample-script downloads
 
-The original sample scripts live in `user/downloads/sample-scripts/`.
-The local `hooks/sample_downloads.py` MkDocs hook treats the Markdown scripts
-as downloadable files rather than documentation pages. Both normal and offline
-builds preserve the original files under `downloads/sample-scripts/` in the
-site output. No separate packaging step is required.
+The authoritative sample scripts remain in `user/downloads/sample-scripts/`.
+Zensical does not run custom MkDocs hooks. The supported build wrapper stages
+the guide in `build/zensical-work/`, temporarily treats the two Markdown
+scripts as non-Markdown assets, and restores the original download names
+in the generated site. All four downloads are checked byte-for-byte against
+their source files, with SHA-256 checksums printed, and the rendered download
+links are verified. No source file is modified by building the guide.
 
-## Zensical evaluation (Issue #17)
+## Publishing
 
-Evaluate Zensical alongside the existing MkDocs build before deciding whether
-to migrate. No production deployment or repository visibility change is part
-of this experiment. Use Python 3.11 or newer and a separate environment under
-the ignored `build/` directory. From the repository root:
-
-```bash
-python3 -m venv build/zensical-venv
-source build/zensical-venv/bin/activate
-python -m pip install "zensical==0.1.6" "PyYAML==6.0.3"
-zensical --version
-python documentation/tools/evaluate_zensical.py
-```
-
-The evaluation script derives a separate configuration from `mkdocs-user.yml`,
-uses the Classic theme and builds a temporary copy of the existing guide.
-It does not modify the MkDocs environment, guide source, screenshots or original
-sample scripts. The temporary copy avoids rendering downloadable Markdown
-scripts as pages; after the build the script restores the original download
-filenames, checks the rendered download links and compares all four assets
-byte-for-byte with their sources.
-
-Preview the actual completed static site, including its processed downloads:
-
-```bash
-python -m http.server 8001 --bind 127.0.0.1 \
-  --directory build/zensical-evaluation/online/site
-```
-
-Open http://127.0.0.1:8001/ in a browser. Stop the server with Ctrl-C.
-To evaluate the file-system build separately:
-
-```bash
-python documentation/tools/evaluate_zensical.py --offline
-open build/zensical-evaluation/offline/site/index.html
-```
-
-The offline build enables native offline search and the privacy plugin to
-localise external browser assets. It may need an Internet connection during
-the build to retrieve the worker shim. Verify offline search and navigation
-with the network disabled and a fresh browser session; the existence of the
-build alone does not establish offline operation. Review any bundled external
-asset's provenance and licensing before adoption or distribution.
-
-Compare both variants with the established MkDocs guide: strict build status,
-navigation and search, responsive images and full-resolution links, inline
-icons, internal links and anchors, and the four exact sample downloads. Check
-desktop and mobile layouts, and test the offline variant directly from the
-file system. The evaluation outputs and environment remain Git-ignored.
-The existing MkDocs commands remain the supported build method until the
-maintainer accepts the results.
-
-References: [migration](https://zensical.org/docs/compatibility/mkdocs/migration/),
-[plugin compatibility](https://zensical.org/docs/compatibility/mkdocs/plugins/),
-[offline usage](https://zensical.org/docs/setup/offline/).
+The normal static output can be hosted on GitHub Pages. Establish the permanent
+site URL and deployment procedure separately, before publication. Do not deploy
+or change repository visibility without explicit maintainer approval.
 
 ## Documentation scope
 
-The end-user guide is the content published by the user-guide MkDocs
+The end-user guide is the content published by the user-guide Zensical
 configuration. Developer and release-maintainer documentation is maintained
 separately in this repository:
 
