@@ -4,7 +4,10 @@ The guide is authored in Markdown under `documentation/user/` and uses
 Zensical with the Classic theme. The native configuration is `zensical.toml`.
 Issue #17's online evaluation of Zensical 0.1.6 passed strict building,
 download integrity and maintainer browser review. The maintainer chose to
-adopt Zensical on 17 December 2026. Offline acceptance remains to be completed.
+adopt Zensical on 17 December 2026. The permanent native-TOML build passed
+strict validation and all four sample-file integrity checks. The maintainer
+also accepted the offline guide, including navigation and search with
+networking disabled, on 17 December 2026.
 
 ## One-time setup on macOS
 
@@ -51,19 +54,31 @@ open build/user-guide-offline/index.html
 The separate offline build enables native offline search, file-system links
 and privacy asset localisation. It may need Internet access at build time
 for the worker shim. Verify navigation, search, images and sample downloads
-with networking disabled and a fresh browser session. Review any bundled
-external asset's provenance and licensing before distribution. Offline
-acceptance remains pending; do not distribute it until these checks pass.
+with networking disabled and a fresh browser session. The maintainer confirmed offline navigation and search on 17 December 2026.
+Review any bundled external asset's provenance and licensing before distribution;
+functional acceptance does not replace redistribution checks.
 
 ## Sample-script downloads
 
 The authoritative sample scripts remain in `user/downloads/sample-scripts/`.
-Zensical does not run custom MkDocs hooks. The supported build wrapper stages
+Zensical 0.1.6 treats Markdown as documentation pages and has no documented
+native option to copy selected Markdown files unchanged as static assets.
+It does not run custom MkDocs hooks. The supported build wrapper stages
 the guide in `build/zensical-work/`, temporarily treats the two Markdown
 scripts as non-Markdown assets, and restores the original download names
 in the generated site. All four downloads are checked byte-for-byte against
 their source files, with SHA-256 checksums printed, and the rendered download
 links are verified. No source file is modified by building the guide.
+
+The rendered links use the standard HTML `download` attribute, without custom
+JavaScript. Browser behaviour can differ between HTTP(S) and local `file://`
+URLs because of origin restrictions and download handling. During acceptance,
+the online downloads worked and the offline links opened the raw script text.
+The maintainer accepted this behaviour: offline readers already have the
+original files in the generated guide's `downloads/sample-scripts/` directory
+and can copy them directly or use their browser's save function. No additional
+JavaScript, archive or offline-only download workaround is required. Revisit
+the staging workaround if Zensical introduces native raw Markdown asset support.
 
 ## Publishing
 
