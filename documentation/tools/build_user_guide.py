@@ -38,7 +38,7 @@ class DownloadLinks(HTMLParser):
 def build(offline):
     variant = "offline" if offline else "online"
     work = ROOT / "build/zensical-work" / variant
-    output = ROOT / ("build/user-guide-offline" if offline else "build/user-guide")
+    destination = ROOT / ("build/user-guide-offline" if offline else "build/user-guide")
     docs = work / "docs"
     site = work / "site"
     work.mkdir(parents=True, exist_ok=True)
@@ -130,10 +130,10 @@ def build(offline):
 
     # Replace the previous generated guide only after the new build and
     # all download checks have succeeded. Nothing outside build/ is changed.
-    if output.exists():
-        shutil.rmtree(output)
-    site.rename(output)
-    print(f"{variant.capitalize()} user guide: {output}")
+    if destination.exists():
+        shutil.rmtree(destination)
+    site.rename(destination)
+    print(f"{variant.capitalize()} user guide: {destination}")
     if offline:
         print("Open index.html directly and test with networking disabled.")
     else:
