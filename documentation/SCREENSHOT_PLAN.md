@@ -85,8 +85,9 @@ include images in the guide only when they explain a step or feature.
 Use responsive portrait groups (maximum 300 CSS pixels per portrait image),
 a wider landscape image, captions and links to the native-resolution PNGs.
 The layout uses Markdown image links within HTML figures processed by
-MkDocs' `md_in_html` extension and shared stylesheet.
-Build both standard and offline MkDocs variants in strict mode. Review image
+Zensical's `md_in_html` extension and shared stylesheet.
+Build both standard and offline Zensical variants in strict mode using the
+supported guide build wrapper. Review image
 readability, sizing, captions and navigation on desktop and mobile before
 acceptance. Do not deploy the guide or change repository visibility without
 explicit maintainer approval.
