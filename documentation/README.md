@@ -9,29 +9,98 @@ strict validation and all four sample-file integrity checks. The maintainer
 also accepted the offline guide, including navigation and search with
 networking disabled, on 17 December 2026.
 
-## One-time setup on macOS
+## One-time development environment setup
 
-Use Python 3.11 or later. For example, from the repository root on a Mac
-with Homebrew Python 3.13:
+Use Python 3.11 or later. Python 3.13 is the version used for development
+and validation on macOS. Create a dedicated virtual environment called
+`.venv` in the repository root. It contains the local Python interpreter
+configuration, installed packages and commands. The directory is ignored
+by Git and must be created separately on each development machine.
+
+The project shares `documentation/requirements.txt`, which pins Zensical,
+rather than the installed virtual environment. Keeping `.venv` outside
+`build/` means it survives removal of generated output, including
+`flutter clean`. No MkDocs installation is required.
+
+### macOS and Linux
+
+From the repository root, create the environment using an appropriate
+Python installation. For example, on an Apple Silicon Mac with Homebrew
+Python 3.13:
 
 ```bash
-/opt/homebrew/bin/python3.13 -m venv build/zensical-venv
-source build/zensical-venv/bin/activate
+/opt/homebrew/bin/python3.13 -m venv .venv
+source .venv/bin/activate
+python --version
 python -m pip install -r documentation/requirements.txt
 zensical --version
 ```
 
-Use the appropriate Python executable on other systems. The environment and
-all generated output are under the ignored `build/` directory. No MkDocs
-installation is required. The previous local `.venv-docs/` environment is
-also ignored and can be retained temporarily or removed when no longer needed.
+On other macOS or Linux installations, substitute the path or command
+for your chosen Python 3.11-or-later interpreter, for example
+`python3.13 -m venv .venv`.
+
+If `.venv` already exists for a different Python version or project,
+rename it or remove it when no longer needed and create a fresh
+environment. Do not create a new environment over an existing one:
+old executable links and packages can remain. Earlier documentation
+environments under `build/zensical-venv/` or `.venv-docs/` can be
+removed when no longer needed.
+
+### Other development systems
+
+Use an appropriate Python installation for your operating system. For
+example, on Windows with Python 3.13 and the Python launcher, the
+equivalent setup in PowerShell is:
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip install -r documentation/requirements.txt
+.\.venv\Scripts\zensical.exe --version
+```
+
+The documentation build and browser acceptance described here have
+been validated on macOS. On other systems, use the corresponding
+virtual-environment executable paths and open the generated site
+in your browser.
+
+### Using the environment
+
+In a new macOS or Linux terminal, activate the environment with
+`source .venv/bin/activate`, or run the interpreter directly, without
+activation:
+
+```bash
+.venv/bin/python documentation/tools/build_user_guide.py
+```
+
+On Windows, the corresponding executable is
+`.venv\Scripts\python.exe`. Direct invocation uses the intended
+interpreter regardless of the shell's current Python selection.
+
+### Optional VS Code integration
+
+If you use VS Code, install the Microsoft Python extension
+(`ms-python.python`) and enable it in the workspace. Open a Python
+file, run **Python: Select Interpreter** from the Command Palette
+and select the interpreter in the repository's `.venv` directory
+(`.venv/bin/python` on macOS/Linux). With terminal auto-activation
+enabled, new VS Code integrated terminals automatically use this
+environment. Check with `python --version` and `zensical --version`.
+
+If activation is disabled, set `python-envs.terminal.autoActivationType`
+to `command` in VS Code's Python Environments settings, or enable
+`python.terminal.activateEnvironment` for older Python extensions.
+Automatic activation applies to VS Code terminals; an external shell
+still needs explicit activation or direct interpreter invocation.
 
 ## Build and preview the normal static site
 
 From the repository root:
 
 ```bash
-source build/zensical-venv/bin/activate
+source .venv/bin/activate
 python documentation/tools/build_user_guide.py
 python -m http.server 8001 --bind 127.0.0.1 --directory build/user-guide
 ```
@@ -46,7 +115,7 @@ raw Markdown downloads need the additional asset handling described below.
 ## Build the offline version
 
 ```bash
-source build/zensical-venv/bin/activate
+source .venv/bin/activate
 python documentation/tools/build_user_guide.py --offline
 open build/user-guide-offline/index.html
 ```
