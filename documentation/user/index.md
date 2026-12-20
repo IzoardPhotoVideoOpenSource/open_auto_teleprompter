@@ -1,28 +1,25 @@
 # Open Auto Teleprompter
 
-Open Auto Teleprompter is a speech-following teleprompter. Read your script at your own pace: the text follows your words, allowing you to slow down, pause and continue naturally.
+Open Auto Teleprompter is a speech-following teleprompter. You can deliver your script at your own pace, while Open Auto Teleprompter follows your words. Text scrolls smoothly as you speak. You can speed up, slow down and even pause, without needing to interact with it. It runs on a variety of devices, and though the first release is specifically for Android, support for other operating systems is planned. The iOS version is at an advanced stage in development and will be the next supported environment.
 
-You can use your Android phone as a conventional teleprompter, place it behind reflective teleprompter glass, or display the script over a camera app when presenting to the phone's own camera. Once the required speech models have been downloaded, the entire teleprompter runs locally on your phone, so you don't need an internet connection while filming.
+You can use Open Auto Teleprompter on its own, placed in your eyeline, or with a conventional studio reflective teleprompter. You can also run it over the top of a suitable camera app, so that you can see your script and the camera's view at the same time. You can use this mode when presenting to the device's own camera, or when using the device as a remote control to another camera.
+
+Open Auto Teleprompter uses freely available speech models, which are downloaded to your device. After that, all operations are completely local. You don't need a network connection while filming and none of your spoken material leaves your device.
 
 ## Quick start
 
 1. [Install Open Auto Teleprompter](getting-started.md#install-open-auto-teleprompter) and complete the permission setup.
-2. Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** and select a plain-text or Markdown script.
+2. Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** and select a plain-text or Markdown script. [Sample scripts](sample-scripts.md) are available.
 3. Tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** if prompted.
 4. When the teleprompter is ready, read your script naturally.
-5. Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause and adjust the display, or swipe the script to move to another part of it.
+5. Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause and adjust the display settings.
+6. Swipe the script to reposition it.
 
-[Getting started](getting-started.md) takes you through each step, including Android requirements, microphones and updates.
-
-## How the display works
-
-The spoken text scrolls smoothly as you read. An optional underline shows the current spoken word, while smaller headings and stage directions help you navigate the script and remember what to do during a take.
-
-Adjust the text size and width to suit your reading distance and camera position. For a reflective teleprompter, enable **Mirror text** in the display settings.
+[Getting started](getting-started.md) takes you through each step, including installation requirements, microphones and updates.
 
 ## Current language support
 
-The interface and speech recognition support English and French. You can use either interface language with either script language. The app downloads the speech model for each language when you first need it.
+Open Auto Teleprompter currently supports English and French. You can separately set the language used by the app to display its screens, and the default language assumed for scripts. Individual scripts written in markdown can also specify the language they are written in. So, for example, you can run the app in English, but deliver scripts in French if you need to. Open Auto Teleprompter downloads the appropriate speech model the first time a language is used.
 
 ## Next steps
 
