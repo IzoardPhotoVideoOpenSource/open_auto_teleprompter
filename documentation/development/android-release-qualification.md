@@ -29,16 +29,18 @@ The transparent overlay requires a camera application that releases the micropho
 
 ### Microphone configurations
 
-The following microphone configurations were tested on the Oppo Find X9 Pro running Android 17.
+The following microphone configurations were tested on the Oppo Find X9 Pro running Android 17 during release development and qualification.
 
 | Input | Connection | English | French |
 | --- | --- | --- | --- |
-| Oppo built-in microphone | Internal | Pass | — |
+| Oppo built-in microphone | Internal | Pass | Pass |
 | RØDE Wireless PRO | USB-C receiver, Merged mode | Pass | Pass |
 | DJI Mic 2 | USB receiver | Pass | Pass |
 | DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass |
 
-A dash indicates a language and microphone combination that was not separately tested in the named-model matrix. The final +4 tests also confirmed internal, USB and Bluetooth microphone operation and interruption recovery on the Galaxy Note 20 Ultra, and internal and USB microphone operation and interruption recovery on the Galaxy Note 9. The external microphone models were not specified for those Samsung tests.
+English and French testing with the built-in microphone preceded the dedicated external microphone tests. The French built-in microphone result is recorded in [Issue #24](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/24), including the 20 November 2026 review of `issue-24-french-smoke-test.log` on the Oppo CPH2791: French recognition and script following passed using 16 kHz mono capture. The built-in English regression log in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40#issuecomment-7124866068) covered English only; the combined matrix includes the earlier French evidence as well.
+
+The final +4 tests also confirmed internal, USB and Bluetooth microphone operation and interruption recovery on the Galaxy Note 20 Ultra, and internal and USB microphone operation and interruption recovery on the Galaxy Note 9. The external microphone models were not specified for those Samsung tests.
 
 ## Application identity
 

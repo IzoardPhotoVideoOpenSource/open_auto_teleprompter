@@ -24,12 +24,12 @@ The following configurations were tested on an Oppo Find X9 Pro (CPH2791), Andro
 
 | Input | Connection | English | French |
 | --- | --- | --- | --- |
-| Oppo built-in microphone | Internal | Pass | — |
+| Oppo built-in microphone | Internal | Pass | Pass |
 | RØDE Wireless PRO | USB-C receiver in Merged mode | Pass | Pass |
 | DJI Mic 2 | USB receiver | Pass | Pass |
 | DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass |
 
-A dash indicates a combination that was not separately tested in this named-microphone matrix. The final release tests also confirmed internal, USB and Bluetooth microphone operation and recovery on the Galaxy Note 20 Ultra, and internal and USB microphone operation and recovery on the Galaxy Note 9. The specific external microphone models were not recorded for these Samsung tests; Bluetooth microphones were not separately tested on the Note 9.
+The final release tests also confirmed internal, USB and Bluetooth microphone operation and recovery on the Galaxy Note 20 Ultra, and internal and USB microphone operation and recovery on the Galaxy Note 9. The specific external microphone models were not recorded for these Samsung tests; Bluetooth microphones were not separately tested on the Note 9.
 
 In further tests on the Oppo, speech recognition continued after disconnecting the RØDE USB receiver and worked after reconnecting it. The DJI Mic 2 Bluetooth connection recovered after switching the transmitter off and on.
 
