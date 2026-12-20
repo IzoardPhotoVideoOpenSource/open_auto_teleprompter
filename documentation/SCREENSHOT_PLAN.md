@@ -31,13 +31,13 @@ The following filenames are relative to `documentation/user/images/`.
 
 | Filename | Guide page | Purpose |
 | --- | --- | --- |
-| first-launch-permissions.png | Getting started | Initial permissions |
-| overlay-permission-settings.png | Getting started | Android overlay special access |
-| first-launch-permissions-complete.png | Getting started | Permissions complete |
-| home-screen.png | Getting started | Opening screen |
+| first-launch-permissions.png | Getting started → Android | Initial permissions |
+| overlay-permission-settings.png | Getting started → Android | Android overlay special access |
+| first-launch-permissions-complete.png | Getting started → Android | Permissions complete |
+| home-screen.png | Getting started → Android | Opening screen |
 | home-menu.png | Retained, not displayed | Menu before script selection; redundant in the first-use walkthrough |
-| model-download.png | Getting started | Speech-model preparation |
-| script-loaded.png | Getting started | Script opened |
+| model-download.png | Getting started → Android | Speech-model preparation |
+| script-loaded.png | Getting started → Android | Script opened |
 | teleprompter-running.png | Controls | Reading display and microphone status |
 | application-menu.png | Controls | Menu while presenting |
 | display-menu.png | Controls | Display adjustment |
@@ -55,7 +55,7 @@ The following filenames are relative to `documentation/user/images/`.
 ## Samsung Galaxy Note 9
 
 The `note9-` prefix distinguishes these images from equivalent Oppo views.
-Three appear in the separate earlier-Android section of Getting started; the fourth is retained as a reference image.
+Three appear in the separate earlier-Android section of Getting started → Android; the fourth is retained as a reference image.
 
 | Filename | Purpose |
 | --- | --- |

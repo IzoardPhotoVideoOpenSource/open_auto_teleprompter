@@ -8,14 +8,14 @@ Open Auto Teleprompter uses freely available speech models, which are downloaded
 
 ## Quick start
 
-1. [Install Open Auto Teleprompter](getting-started.md#install-open-auto-teleprompter) and complete the permission setup.
+1. [Install Open Auto Teleprompter](getting-started/index.md) and complete the permission setup.
 2. Tap ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** and select a plain-text or Markdown script. [Sample scripts](sample-scripts.md) are available.
 3. Tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** if prompted.
 4. When the teleprompter is ready, read your script naturally.
 5. Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause and adjust the display settings.
 6. Swipe the script to reposition it.
 
-[Getting started](getting-started.md) takes you through each step, including installation requirements, microphones and updates.
+[Getting started](getting-started/index.md) introduces the setup process and links to the installation and first-use instructions for your operating system.
 
 ## Current language support
 
@@ -25,7 +25,7 @@ Open Auto Teleprompter currently supports English and French. You can separately
 
 | I want to… | Read |
 | --- | --- |
-| Install the app and try my first script | [Getting started](getting-started.md) |
+| Install the app and try my first script | [Getting started](getting-started/index.md) |
 | Write and format a script | [Preparing scripts](preparing-scripts.md) |
 | Practise reading, pausing and repositioning | [Using the teleprompter](using-the-teleprompter.md) |
 | Record with my phone's camera | [Recording with a phone camera](camera-overlay.md) |
@@ -33,3 +33,4 @@ Open Auto Teleprompter currently supports English and French. You can separately
 | Change languages or review permissions | [Settings](settings.md) |
 | Resolve a problem | [Troubleshooting](troubleshooting.md) |
 | Understand how my audio and scripts are handled | [Privacy and permissions](privacy.md) |
+| Find out which devices and microphones have been tested | [Tested configurations](tested-configurations/index.md) |

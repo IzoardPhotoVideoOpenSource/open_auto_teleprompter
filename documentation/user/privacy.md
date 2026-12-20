@@ -30,7 +30,7 @@ Installed models, their vocabulary resources and application preferences are ret
 | Notifications | Provide status information and the overlay's Stop action. Android 13 and later require your consent. |
 | Foreground service and microphone foreground service | Allow speech following to continue while the visible overlay is above another app. |
 
-All applicable permissions must be granted during [initial setup](getting-started.md#before-your-first-session-permissions-android), including overlay permission on phones that support it. Android grants Internet and foreground-service permissions during installation.
+All applicable permissions must be granted during [initial setup](getting-started/android.md#before-your-first-session-permissions-android), including overlay permission on phones that support it. Android grants Internet and foreground-service permissions during installation.
 
 Review or change your grants in **Settings**, then ![Permissions](images/icons/security.svg){ .app-icon width="24" } **Permissions** or your phone's settings. Android may expire temporary microphone access or reset permissions for unused apps.
 

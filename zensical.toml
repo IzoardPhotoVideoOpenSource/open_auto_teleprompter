@@ -10,7 +10,10 @@ extra_css = ["stylesheets/extra.css"]
 
 nav = [
   { "Home" = "index.md" },
-  { "Getting started" = "getting-started.md" },
+  { "Getting started" = [
+    "getting-started/index.md",
+    { "Android" = "getting-started/android.md" },
+  ] },
   { "Preparing scripts" = "preparing-scripts.md" },
   { "Sample scripts" = "sample-scripts.md" },
   { "Using the teleprompter" = "using-the-teleprompter.md" },
@@ -19,6 +22,10 @@ nav = [
   { "Settings" = "settings.md" },
   { "Troubleshooting" = "troubleshooting.md" },
   { "Privacy and permissions" = "privacy.md" },
+  { "Tested configurations" = [
+    "tested-configurations/index.md",
+    { "Android" = "tested-configurations/android.md" },
+  ] },
 ]
 
 [project.theme]
@@ -26,7 +33,7 @@ variant = "classic"
 language = "en"
 font = false
 features = [
-  "navigation.sections",
+  "navigation.indexes",
   "navigation.top",
   "content.code.copy",
 ]

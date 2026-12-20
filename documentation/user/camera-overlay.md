@@ -8,7 +8,7 @@ For privacy and security, Android allows only one ordinary app at a time to rece
 
 Choose a camera app that allows you to turn off audio capture, such as Blackmagic Camera. Turning down or muting the recorded sound is not enough if the camera app continues to hold the microphone. Check that the camera can record video with audio capture disabled and that the teleprompter can follow your speech.
 
-The transparent overlay requires Android 11 or later, on a phone that Android does not classify as low-RAM. Grant display-over-other-apps permission during [initial setup](getting-started.md#before-your-first-session-permissions-android).
+The transparent overlay requires Android 11 or later, on a phone that Android does not classify as low-RAM. Grant display-over-other-apps permission during [initial setup](getting-started/android.md#before-your-first-session-permissions-android).
 
 See [Record audio separately](#record-audio-separately) for a convenient way to capture good-quality sound alongside your video.
 

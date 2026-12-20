@@ -146,7 +146,7 @@ The application was then uninstalled so that candidate 1.0.0+2 could be installe
 
 Android recognised the installation as an update and completed it normally. The application worked with its existing speech models and settings.
 
-The installation and update procedure is described in the [user guide](../user/getting-started.md).
+The installation and update procedure is described in the [user guide](../user/getting-started/android.md).
 
 ### Additional acceptance on Android 10
 

@@ -4,7 +4,7 @@ Start by checking the microphone indicator and whether the script is ready to re
 
 ## I cannot install or update the app
 
-Open the official APK downloaded from GitHub Releases. Android may ask you to grant installation access to the browser or file manager that opened the APK. Follow the [installation instructions](getting-started.md#install-open-auto-teleprompter).
+Open the official APK downloaded from GitHub Releases. Android may ask you to grant installation access to the browser or file manager that opened the APK. Follow the [installation instructions](getting-started/android.md#install-open-auto-teleprompter).
 
 For an update, use a newer official APK and keep your existing installation in place so your settings and downloaded models are retained. If Android refuses the update, check that the installed copy and the new APK are official builds. A differently signed development build may need to be removed first, which removes its saved application data.
 
@@ -24,7 +24,7 @@ Include some spoken text in your script. A file containing only headings, stage 
 
 ## I cannot see internal storage in the file picker
 
-If only **Recent** and **Downloads** are listed, open the file picker's three-dot menu and choose **Show internal storage**. Select the phone's storage to browse to your script folder. See [Finding scripts in the file picker](getting-started.md#finding-scripts-in-the-file-picker).
+If only **Recent** and **Downloads** are listed, open the file picker's three-dot menu and choose **Show internal storage**. Select the phone's storage to browse to your script folder. See [Finding scripts in the file picker](getting-started/android.md#finding-scripts-in-the-file-picker).
 
 ## My script folders appear empty in the file picker
 
@@ -70,7 +70,7 @@ Check that the microphone and receiver are powered, connected and unmuted. For t
 
 Connect your microphone before opening the script, then read a few lines to check recognition. If you reconnect a microphone during a session, allow time for Android to update the audio route. A USB receiver may remain selected even when its wireless transmitter is switched off.
 
-The microphone indicator shows speech and audio status rather than the name of the selected microphone. If necessary, reconnect the microphone and restart the session. See [Microphones on Android](getting-started.md#microphones-on-android) for tested configurations.
+The microphone indicator shows speech and audio status rather than the name of the selected microphone. If necessary, reconnect the microphone and restart the session. See [Tested microphone configurations](tested-configurations/android.md#microphone-configurations) for the results of release testing.
 
 ## My heading or stage direction is being spoken
 

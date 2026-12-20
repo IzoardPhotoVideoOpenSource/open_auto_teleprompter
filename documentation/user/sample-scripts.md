@@ -31,5 +31,5 @@ and browse to the Downloads folder or wherever you saved the file.
 If you are using the offline guide on a computer, you can also copy the
 original files from its `downloads/sample-scripts/` folder to your phone.
 
-See [Getting started](getting-started.md) for first-session instructions and
+See [Getting started](getting-started/index.md) for the setup process and platform-specific first-session instructions and
 [Preparing scripts](preparing-scripts.md) to learn how to write your own.
