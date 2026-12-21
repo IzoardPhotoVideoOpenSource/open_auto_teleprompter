@@ -13,10 +13,10 @@ Getting ready to use Open Auto Teleprompter involves installing the application,
 
 The exact installation, permission and file-selection procedures depend on your operating system.
 
-## Choose your operating system
+## Getting started with Android devices
 
-Release 1.0 is available for Android.
+For detailed instructions for installing and setting up Open Auto Teleprompter on Android, see [Getting started on Android](android.md)
 
-- [Getting started on Android](android.md) covers installation, updates, permission setup and your first reading.
+## Tested Configurations
 
-See [Tested configurations](../tested-configurations/index.md) for information about the devices, microphones and presentation modes used in release testing.
+For information about the specific devices, microphones and presentation modes covered in official release testing, see [Tested configurations](../tested-configurations/index.md)

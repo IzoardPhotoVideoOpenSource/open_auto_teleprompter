@@ -17,31 +17,27 @@ See [Tested configurations for Android](../tested-configurations/android.md) for
 
 See [Recording with a phone camera](../camera-overlay.md) for overlay requirements.
 
-## Install Open Auto Teleprompter
+## Install Open Auto Teleprompter for the first time
 
-Download `OpenAutoTeleprompter-1.0.0.apk` from the **Assets** section of the project's [GitHub Releases](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases) page. The APK is the installation file for your Android phone.
+Open the **Assets** section, near the bottom of the project's [GitHub Releases](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases) page. This lists all of the files in the release. Locate the  `OpenAutoTeleprompter-x.y.z.apk` file. This is the installation file for your Android device. Optionally, download the `.txt` and `.md` files. These are the sample scripts you can use to try out Open Auto Teleprompter in English and French.
 
-1. Download the APK on your phone, or transfer it to your phone's Downloads folder.
-2. Open the APK using your browser's downloads or your phone's file manager.
+1. Download the APK to your phone. You can use your phone's browser directly from the GitHub releases page. Your browser may warn you about the file and ask you to confirm if you want to download it. This is perfectly normal for installation files from sources other than the official PlayStore.
+2. Open the APK from your phone browser's Downloads. Choose the Package installer to process the file.
 3. Android may ask you to allow installation from this source. Check that the APK came from the official GitHub release, grant **Install unknown apps** access to the browser or file manager when prompted, then return to the installer.
 4. Tap **Install** and open the application when installation finishes.
-5. You can turn off installation access for the browser or file manager again in Android settings.
+5. If you wish, you can turn off installation access for the browser again in Android settings.
 
-The precise wording of the installation prompts varies between phones. Follow any security restrictions set by your organisation or device. The **Assets** section also includes a `SHA256SUMS` file. If you want to check the integrity of your download, calculate the SHA-256 checksum of the APK using a checksum utility on your phone or computer and compare it with the value listed for the APK in `SHA256SUMS`.
+Alternatively, you can download the APK to a computer and transfer the file manually to your to your phone. Then locate the file using your phone's file manager and select it to install Open Auto Teleprompter. Again, you may be asked to confirm the installation because it came from an unauthorised source.
+
+The **Assets** section also includes a `SHA256SUMS` file. If you want to check the integrity of your download, calculate the SHA-256 checksum of the APK using a checksum utility on your phone or computer and compare it with the value listed for the APK in `SHA256SUMS`.
 
 ## Update an existing installation
 
-Finish your recording and stop the teleprompter, including any active overlay. Download the newer official APK from GitHub Releases and open it as described above. Android will offer to update the existing application.
-
-Confirm the update and open Open Auto Teleprompter. Your settings, permissions and downloaded speech models should remain available. If a permission has expired or been revoked, Android may ask for it again.
-
-Keep the existing application installed when updating: uninstalling it removes its saved settings and downloaded models. If an update fails, check that you have downloaded the newer official APK. Development builds signed with a different key require a separate installation procedure.
+If Open Auto Teleprompter is already installed, Android will offer to update the existing application. In this case, your settings, permissions and downloaded speech models should remain available. If a permission has expired or been revoked, Android may ask for it again.
 
 ## Before your first session: permissions (Android)
 
-Open the app after installation. The permissions screen explains why access is needed and provides an **Allow** button for each permission that requires your approval.
-
-The following walkthrough shows setup on Android 13 or later on a phone that supports the camera overlay. Android's own permission dialogs and settings screens may look different on your phone. If fewer permissions are listed, see [Differences on earlier Android versions](#differences-on-earlier-android-versions).
+When you start Open Auto Teleprompter for the first time, you'll see the permissions screen. Here you grant the permissions that Open Auto Teleprompter needs.  The screen explains why each permission is required, and provides a button you can use to allow it.
 
 <div class="guide-screenshots" markdown="1">
 
@@ -49,18 +45,22 @@ The following walkthrough shows setup on Android 13 or later on a phone that sup
 
 [![Initial permissions screen with microphone, overlay and notification access not granted](../images/first-launch-permissions.png)](../images/first-launch-permissions.png)
 
-<figcaption>The app's permissions screen before setup.</figcaption>
+<figcaption>The permissions screen before setup.</figcaption>
 </figure>
 
 </div>
 
+When you click an **Allow** button, Android will present an appropriate screen or dialogue for that specific permission.
+
+If you are using an older variant of Android, the permissions screen and Android's own permission dialogs and settings may look different. (See [Differences on earlier Android versions](#differences-on-earlier-android-versions)).
+
 ### Allow microphone access
 
-Tap **Allow** under **Microphone access**. Android opens a permission dialog. Choose **While using the app** (or the equivalent option allowing microphone access while the app is in use). The dialog closes and the app shows the permission as granted. Avoid a temporary grant such as **Only this time** if you want the permission to remain available for subsequent sessions.
+Tap **Allow** under **Microphone access**. Android opens a permission dialog. Choose **While using the app** (or the equivalent option allowing microphone access while the app is in use). The dialog closes and the app shows the permission as granted. Avoid a temporary grant such as **Only this time** if you want the permission to remain available next time you use Open Auto Teleprompter.
 
 ### Allow display over other apps
 
-This permission allows the teleprompter to appear over a camera app. On phones that support this feature, the permission is required during setup even if you intend to use only the normal teleprompter display.
+This permission allows the teleprompter to appear over a camera app. It won't appear if your device does not support this feature.
 
 1. Tap **Allow** under **Display over other apps** on the app's permissions screen.
 2. Android opens its own special-access settings. If you see a list of apps, scroll to **Open Auto Teleprompter** and tap its entry. If Android opens the app-specific settings page directly, proceed to the next step.
@@ -80,11 +80,9 @@ This permission allows the teleprompter to appear over a camera app. On phones t
 
 ### Allow notifications and finish setup
 
-Tap **Allow** under **Notifications**, then choose **Allow** in the Android permission dialog. Notifications provide status information and a way to stop the overlay.
+Tap **Allow** under **Notifications**, then choose **Allow** in the Android permission dialog. Notifications provide status information and an additional way to stop the transparent overlay from the Android status bar.
 
-Internet access is granted automatically by Android; there is no separate permission to approve. It is needed to download speech models.
-
-When all applicable permissions are marked **Granted**, tap **Continue** to reach the opening screen.
+When all applicable permissions are marked **Granted**, tap **Continue** to reach the normal opening screen.
 
 <div class="guide-screenshots" markdown="1">
 
@@ -97,19 +95,23 @@ When all applicable permissions are marked **Granted**, tap **Continue** to reac
 
 </div>
 
-On subsequent launches, the app goes directly to the opening screen while the required permissions remain granted. You can review them later in [Settings](../settings.md#permissions-android).
+You don't need to grant Internet access to Open Auto Teleprompter. It is granted automatically by Android. It is needed only to download speech models. Normal operation of Open Auto Teleprompter works without it.
 
-## 1. Prepare a script
+You can review the settings for Open Auto Teleprompter at any time by using the [Settings](../settings.md#permissions-android) menu.
 
-Before opening your first script, you can use [Settings](../settings.md) to choose your application language and the default language for scripts.
+## 1. Choose your language
 
-For your first session, download a ready-to-read English or French script from [Sample scripts](../sample-scripts.md) and save it on your phone. If using a plain-text sample, make sure the default script language in [Settings](../settings.md#default-teleprompter-script-language) matches the language you intend to read.
+Open Auto Teleprompter's user interface appears in the language of your device, if supported. Otherwise it appears in English.
 
-You can also write your own script in any text editor and save it as a UTF-8 plain-text (`.txt`) or Markdown (`.md`) file. See [Preparing scripts](../preparing-scripts.md) for formatting and language declarations.
+By default, Open Auto Teleprompter sets the language used for scripts to English. You can change this in, [Settings](../settings.md), to any of the supported languages.
 
-## 2. Choose the script
+## 2. Choose a script
 
-Tap ![Open Script](../images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** on the opening screen.
+If you don't already have a suitable script, you can download a  ready-to-read English or French script from [Sample scripts](../sample-scripts.md) and save it on your phone. If using a plain-text sample, make sure the default script language in [Settings](../settings.md#default-teleprompter-script-language) matches the language you intend to read.
+
+You can also write your own script in any text editor and save it as a plain-text (`.txt`) or Markdown (`.md`) file. See [Preparing scripts](../preparing-scripts.md).
+
+Tap ![Open Script](../images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** on the opening screen, to choose the script you want to read.
 
 <div class="guide-screenshots" markdown="1">
 
@@ -122,17 +124,15 @@ Tap ![Open Script](../images/icons/folder-open.svg){ .app-icon width="24" } **Op
 
 </div>
 
-Android opens its file picker. Navigate to the folder where you saved the script (for example, **Downloads**) and tap the file to open it. The teleprompter opens automatically.
-
-If internal storage is not visible in the picker, see [Differences on earlier Android versions](#differences-on-earlier-android-versions). If the storage location is visible but its folders appear empty, see [Troubleshooting](../troubleshooting.md#my-script-folders-appear-empty-in-the-file-picker).
+Android opens its file picker. Navigate to the folder where you saved the script. For example, this might be **Downloads** if you used your browser to download one of the sample scripts.  Tap the file to open it. The teleprompter starts automatically.
 
 You can also choose a script or change preferences through the application menu; see [Controls](../controls.md#opening-and-dismissing-the-menu).
 
-## 3. Open the teleprompter
+## 3. Use the teleprompter
 
-When a required speech model is missing, the app displays a message and a ![Download Speech Models](../images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. Tap it and wait until the download and preparation are complete.
+Whenever a speech model needs to be downloaded, Open Auto Teleprompter displays a message and a ![Download Speech Models](../images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. This will happen the first time you run the app. Tap the button and wait until the download and preparation are complete.
 
-You need an Internet connection and free storage for this initial preparation. The English recognition model is approximately 44 MB and the French model approximately 129 MB, in addition to the small voice-activity model and application storage. Once installed, the models allow you to use speech following offline.
+You need an Internet connection and free storage for this initial preparation. The English recognition model is approximately 44 MB and the French model approximately 129 MB. Other than when installing speech models, Open Auto Teleprompter works locally to your device, without needing a network connection.
 
 <div class="guide-screenshots" markdown="1">
 
@@ -162,27 +162,29 @@ See [Microphone status](../controls.md#microphone-status) for an illustration of
 
 ## 5. Pause when necessary
 
-To pause speech following and adjust the display, tap the menu icon ![Menu](../images/icons/menu.svg){ .app-icon width="24" } in the upper left. If you simply need to pause while speaking, stop speaking for as long as you need.
+If you simply need to pause, stop speaking for as long as you need.
+
+To pause speech following and adjust the display, tap the menu icon ![Menu](../images/icons/menu.svg){ .app-icon width="24" } at the upper left of the screen. Change any settings as needed.
+
+Tap outside the menu or use its back arrow ![Back arrow](../images/icons/arrow-back.svg){ .app-icon width="24" } to resume reading.
 
 ## 6. Reposition if necessary
 
-Swipe vertically to move to another part of the script. Recognition pauses while you scroll and resumes automatically from the spoken word selected near the reading row when scrolling settles.
+Swipe vertically to move to another part of the script. Recognition pauses while you scroll and resumes automatically when you stop scrolling. The current word indicator shows the approximate position from which the teleprompter expects to restart.
 
-## 7. Resume after a pause
+See [Using the teleprompter](../using-the-teleprompter.md) for more on pausing, repositioning and speech following.
 
-Tap outside the menu or use its back arrow ![Back arrow](../images/icons/arrow-back.svg){ .app-icon width="24" } to resume reading. See [Using the teleprompter](../using-the-teleprompter.md) for more on pausing, repositioning and speech following.
+## Recording and reading on the same Android phone
 
-## Recording with the same Android phone
-
-On supported phones running Android 11 or later, the transparent overlay lets you see a camera preview through the script while reading. Follow [Recording with a phone camera](../camera-overlay.md) to prepare your camera and audio setup.
+On supported phones, the transparent overlay lets you see a camera preview through the script while reading. Follow [Recording with a phone camera](../camera-overlay.md) to prepare your camera and audio setup.
 
 ## Microphones on Android
 
-The phone's built-in microphone is a convenient starting point. The app can also use connected external microphones. Connect or pair your microphone before starting a session, then read a few lines to check that the teleprompter follows your speech.
+Open Auto Teleprompter uses your device's built-in microphone. It can also use external microphones connected via USB or Bluetooth. Connect or pair your microphone before starting a session, then read a few lines to check that the teleprompter follows your speech.
 
-Android manages audio routing, and a connected receiver may remain selected when its transmitter is switched off. Allow a moment for reconnection, and check that the teleprompter follows your speech before recording.
+See [Tested microphone configurations](../tested-configurations/android.md#microphone-configurations) for details of specific microphone combinations that have been tested with Open Auto Teleprompter.
 
-See [Tested microphone configurations](../tested-configurations/android.md#microphone-configurations) for the results of release testing, or [Troubleshooting](../troubleshooting.md#my-external-microphone-is-not-being-used) if your microphone is not working as expected.
+See [Troubleshooting](../troubleshooting.md#my-external-microphone-is-not-being-used) if your microphone is not working as expected.
 
 ## Differences on earlier Android versions
 

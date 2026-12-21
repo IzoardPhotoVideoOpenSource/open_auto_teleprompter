@@ -15,7 +15,7 @@ Open Auto Teleprompter uses freely available speech models, which are downloaded
 5. Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause and adjust the display settings.
 6. Swipe the script to reposition it.
 
-[Getting started](getting-started/index.md) introduces the setup process and links to the installation and first-use instructions for your operating system.
+[Getting started](getting-started/index.md) introduces the setup process and provides detailed instructions for your operating system.
 
 ## Current language support
 

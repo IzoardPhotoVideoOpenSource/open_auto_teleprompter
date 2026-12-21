@@ -4,9 +4,7 @@ Start by checking the microphone indicator and whether the script is ready to re
 
 ## I cannot install or update the app
 
-Open the official APK downloaded from GitHub Releases. Android may ask you to grant installation access to the browser or file manager that opened the APK. Follow the [installation instructions](getting-started/android.md#install-open-auto-teleprompter).
-
-For an update, use a newer official APK and keep your existing installation in place so your settings and downloaded models are retained. If Android refuses the update, check that the installed copy and the new APK are official builds. A differently signed development build may need to be removed first, which removes its saved application data.
+Follow the detailed installation or update instructions for your particular operating system in [Gettting started](getting-started/index.md).
 
 ## I cannot continue past the permissions screen (Android)
 
