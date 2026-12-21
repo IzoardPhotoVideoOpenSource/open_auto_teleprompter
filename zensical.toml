@@ -17,6 +17,11 @@ nav = [
   { "Preparing scripts" = "preparing-scripts.md" },
   { "Sample scripts" = "sample-scripts.md" },
   { "Using the teleprompter" = "using-the-teleprompter.md" },
+  { "Microphones" = [
+    "microphones/index.md",
+    { "Bluetooth microphones" = "microphones/bluetooth.md" },
+    { "USB microphones" = "microphones/usb.md" },
+  ] },
   { "Recording with a phone camera (Android)" = "camera-overlay.md" },
   { "Controls" = "controls.md" },
   { "Settings" = "settings.md" },

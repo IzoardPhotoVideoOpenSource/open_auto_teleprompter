@@ -4,7 +4,7 @@ The header remains above the script as it scrolls. It gives you access to the me
 
 ## Microphone status
 
-The microphone indicator helps you check that speech is reaching the teleprompter.
+The microphone indicator helps you check that speech is reaching the teleprompter. It does not identify which microphone is being used; see [Microphones](microphones/index.md) for connection and setup guidance.
 
 | Symbol | Colour | Meaning |
 | --- | --- | --- |

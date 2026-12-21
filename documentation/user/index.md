@@ -28,6 +28,7 @@ Open Auto Teleprompter currently supports English and French. You can separately
 | Install the app and try my first script | [Getting started](getting-started/index.md) |
 | Write and format a script | [Preparing scripts](preparing-scripts.md) |
 | Practise reading, pausing and repositioning | [Using the teleprompter](using-the-teleprompter.md) |
+| Use a built-in, Bluetooth or USB microphone | [Microphones](microphones/index.md) |
 | Record with my phone's camera | [Recording with a phone camera](camera-overlay.md) |
 | Adjust the display or understand the indicators | [Controls](controls.md) |
 | Change languages or review permissions | [Settings](settings.md) |

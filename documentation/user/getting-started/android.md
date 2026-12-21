@@ -180,11 +180,7 @@ On supported phones, the transparent overlay lets you see a camera preview throu
 
 ## Microphones on Android
 
-Open Auto Teleprompter uses your device's built-in microphone. It can also use external microphones connected via USB or Bluetooth. Connect or pair your microphone before starting a session, then read a few lines to check that the teleprompter follows your speech.
-
-See [Tested microphone configurations](../tested-configurations/android.md#microphone-configurations) for details of specific microphone combinations that have been tested with Open Auto Teleprompter.
-
-See [Troubleshooting](../troubleshooting.md#my-external-microphone-is-not-being-used) if your microphone is not working as expected.
+You can use the built-in microphone or a compatible external microphone. See [Microphones](../microphones/index.md) for instructions on using Bluetooth and USB microphones.
 
 ## Differences on earlier Android versions
 

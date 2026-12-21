@@ -33,7 +33,7 @@ The final release tests also confirmed internal, USB and Bluetooth microphone op
 
 In further tests on the Oppo, speech recognition continued after disconnecting the RØDE USB receiver and worked after reconnecting it. The DJI Mic 2 Bluetooth connection recovered after switching the transmitter off and on.
 
-See [Microphones on Android](../getting-started/android.md#microphones-on-android) for setting up your microphone, or [Troubleshooting](../troubleshooting.md#my-external-microphone-is-not-being-used) if it is not working as expected.
+See [Microphones](../microphones/index.md) for setting up your microphone, or [Troubleshooting](../troubleshooting.md#my-external-microphone-is-not-being-used) if it is not working as expected.
 
 ## Release qualification evidence
 

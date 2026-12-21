@@ -117,6 +117,8 @@ An external microphone is a good choice for recording speech even when you are n
 
 Systems such as the RØDE Wireless PRO and DJI Mic 2 can record sound directly on their transmitters. This is particularly useful when recording with a phone and the transparent overlay: the transmitter can capture the sound for your video independently while a compatible microphone connection supplies speech to the teleprompter.
 
+See [Microphones](microphones/index.md) for information on connecting the microphone to the device for speech following.
+
 Enable onboard recording on the transmitter before each take and confirm that it is recording. Start the camera recording using the overlay's hide and restore controls, then make sure the teleprompter is following your speech.
 
 ### Synchronise the audio and video

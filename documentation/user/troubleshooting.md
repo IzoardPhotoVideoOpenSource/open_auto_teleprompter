@@ -64,11 +64,9 @@ The language of the menus and the language you speak are separate settings. Set 
 
 ## My external microphone is not being used
 
-Check that the microphone and receiver are powered, connected and unmuted. For the RØDE Wireless PRO USB receiver, use **Merged** mode when working with a single transmitter.
+Check that the microphone and any receiver are powered, connected and unmuted. Follow the setup and reconnection guidance for [Bluetooth microphones](microphones/bluetooth.md) or [USB microphones](microphones/usb.md).
 
-Connect your microphone before opening the script, then read a few lines to check recognition. If you reconnect a microphone during a session, allow time for Android to update the audio route. A USB receiver may remain selected even when its wireless transmitter is switched off.
-
-The microphone indicator shows speech and audio status rather than the name of the selected microphone. If necessary, reconnect the microphone and restart the session. See [Tested microphone configurations](tested-configurations/android.md#microphone-configurations) for the results of release testing.
+The microphone indicator shows speech and audio status rather than the name of the selected microphone. If necessary, [check the microphone](microphones/index.md#check-the-microphone), reconnect it and pause and resume recognition using the menu. See [Tested microphone configurations](tested-configurations/android.md#microphone-configurations) for the results of release testing.
 
 ## My heading or stage direction is being spoken
 
