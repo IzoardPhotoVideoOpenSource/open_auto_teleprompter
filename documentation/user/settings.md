@@ -54,7 +54,7 @@ These preferences are saved automatically and used for subsequent scripts. See [
 
 Open Auto Teleprompter selects the speech-recognition model that corresponds to your script language, together with a voice-activity model that helps it respond to pauses.
 
-When a model is needed, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** in the teleprompter. Once the required downloads have finished, you can read scripts in that language offline. For download sizes, see [Getting started on Android](getting-started/android.md#3-open-the-teleprompter).
+When a model is needed, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** in the teleprompter. Once the required downloads have finished, you can read scripts in that language offline.
 
 ## Permissions (Android)
 
