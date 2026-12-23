@@ -116,7 +116,7 @@ Disable audio capture in your camera app and ensure that it releases the microph
 
 Hide the overlay ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } to release its microphone before using camera controls, then restore the script. When usable audio returns, recognition can recover in the existing session. If necessary, close both apps and restart with camera audio disabled.
 
-See [Recording on the teleprompter device](camera-overlay.md) for preparation and separate audio recording.
+See [Recording on the teleprompter device](recording/same-device.md) for preparation and separate audio recording.
 
 ## The overlay disappears unexpectedly
 

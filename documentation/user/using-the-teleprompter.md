@@ -36,7 +36,7 @@ When you resume reading, the teleprompter will restart automatically.
 
 In normal presentation mode, recognition stops when you switch to another app. It  resumes automatically when you return. If recognition was paused when you left Open Auto Teleprompter, it will remain paused when you return.
 
-If you are using the transparent overlay, you'll need to hide Open Auto Teleprompter before you can use another app. See [Android overlay controls](controls.md#android-overlay-controls) for full details.
+If you are using the transparent overlay, you'll need to hide Open Auto Teleprompter before you can use another app. See [Controlling the overlay](camera-overlay.md) for full details.
 
 ## Physical teleprompters
 

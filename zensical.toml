@@ -17,6 +17,7 @@ nav = [
   { "Preparing scripts" = "preparing-scripts.md" },
   { "Sample scripts" = "sample-scripts.md" },
   { "Controlling the teleprompter" = "using-the-teleprompter.md" },
+  { "Controlling the overlay" = "camera-overlay.md" },
   { "Microphones" = [
     "microphones/index.md",
     { "Bluetooth microphones" = "microphones/bluetooth.md" },
@@ -26,7 +27,7 @@ nav = [
     "recording/index.md",
     { "Using a dedicated teleprompter device" = "recording/dedicated-device.md" },
     { "Remotely controlling a camera" = "recording/remote-camera.md" },
-    { "Recording on the teleprompter device" = "camera-overlay.md" },
+    { "Recording on the teleprompter device" = "recording/same-device.md" },
   ] },
   { "Controls" = "controls.md" },
   { "Settings" = "settings.md" },

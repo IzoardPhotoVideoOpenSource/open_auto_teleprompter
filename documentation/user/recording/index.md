@@ -6,4 +6,4 @@ You can use your device just for the teleprompter while you record with a separa
 
 You can also use the teleprompter device to view the live image from a separate camera and control that camera remotely, while following your script. For details of this configuration, see [Remotely controlling a camera](remote-camera.md).
 
-If you are recording video on the same device that the is also running Open Auto Teleprompter, you can read your script while viewing the camera preview, on supported devices. For more information on this configuration, see [Recording on the teleprompter device](../camera-overlay.md).
+If you are recording video on the same device that is running Open Auto Teleprompter, you can read your script while viewing the camera preview, on supported devices. For more information on this configuration, see [Recording on the teleprompter device](same-device.md).

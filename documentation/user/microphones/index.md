@@ -37,4 +37,22 @@ See [Troubleshooting](../troubleshooting.md#my-external-microphone-is-not-being-
 
 ## Recording audio while using the teleprompter
 
-Open Auto Teleprompter uses microphone audio for speech recognition. It does not produce an audio recording. For details about audio and video recording on the same Android device, see [Recording on the teleprompter device](../camera-overlay.md).
+Open Auto Teleprompter uses microphone audio for speech recognition. It does not produce an audio recording. Arrange for your camera or a separate audio recorder to capture the sound for your video. For details about recording video on the same Android device, see [Recording on the teleprompter device](../recording/same-device.md).
+
+An external microphone is a good choice for recording speech even when you are not using a teleprompter. A microphone worn close to your mouth, such as a wireless transmitter or a lavalier microphone, usually captures clearer speech than a phone microphone at camera distance. The shorter distance helps reduce the relative level of background noise and room reflections, and allows your audio to remain consistent as you move around.
+
+### Wireless microphones with onboard recording
+
+Systems such as the RØDE Wireless PRO and DJI Mic 2 can record sound directly on their transmitters. This is particularly useful when the teleprompter device is also recording video and the camera app must release the microphone: the transmitter can capture the sound for your video independently while a compatible microphone connection supplies speech to the teleprompter.
+
+See [Bluetooth microphones](bluetooth.md) and [USB microphones](usb.md) for information on connecting the microphone to the teleprompter device for speech following.
+
+Enable onboard recording on the transmitter before each take and confirm that it is recording.
+
+### Synchronise the audio and video
+
+At the beginning of each take, once both recordings have started, make a sharp sound that is also visible to the camera, such as a clap with your hands in the frame. This gives you a clear reference in both recordings.
+
+In your video editor, import the camera footage and the separately recorded audio. Find the frame where your hands meet and align the sharp peak in the audio waveform with that frame. Check that your speech and lip movements are in sync before trimming the clap from the finished video.
+
+Make a short rehearsal recording to check your complete setup before an important take.
