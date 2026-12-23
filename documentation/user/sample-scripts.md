@@ -1,6 +1,6 @@
 # Sample scripts
 
-If you want to try out Open Auto Teleprompter, you can download example scripts.  There are examples of both plain text and Markdown scripts. Examples are available in each supported languge. The links to the examples are in the following table.
+If you want to try out Open Auto Teleprompter, you can download example scripts.  There are examples of both plain text and Markdown scripts. Examples are available in each supported language. The links to the examples are in the following table.
 
 | Script | English | Français |
 | --- | --- | --- |

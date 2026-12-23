@@ -15,7 +15,7 @@ You can choose another folder if you prefer. You can also nest sub-folders under
 
 Avoid using the Downloads folder for any files not downloaded by your browser. Also it's best to avoid a folder called Documents. Android typically treats Documents as a collection of files from a variety of sources in the device. This may conflict with usage for teleprompter scripts.
 
- Use ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** to browse to the file using Android's file picker.
+Use ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** to browse to the file using Android's file picker.
 
 ## Spoken text
 
@@ -51,7 +51,7 @@ In the teleprompter, headings appear left-aligned in bold, subdued text at 65% o
 
 ## Markdown stage directions
 
-In Markdown, you can use a stage block for reminders to yourself during a recording. Stage direction blocks start with `::::stage`, and end with `::::`.
+In Markdown, you can use a stage block for reminders to yourself during a recording. Stage direction blocks start with `:::stage` and end with `:::`.
 
 ```Markdown
 :::stage
@@ -59,7 +59,7 @@ Pause. Look directly at the camera.
 :::
 ```
 
-In the teleprompter, the directions appear centred in smaller, subdued italic text (65% of the spoken text size) and are skipped during speech matching. Close each block with `:::` on its own line;
+In the teleprompter, the directions appear centred in smaller, subdued italic text (65% of the spoken text size) and are skipped during speech matching. Close each block with `:::` on its own line.
 
 ## Markdown script language
 
@@ -86,7 +86,7 @@ If you omit a language declaration, Open Auto Teleprompter uses the default tele
 
 ## Markdown Invisible comments
 
-You can use a single-line, HTML style, comments for editing notes you want to keep in the source file but hide from the teleprompter:
+You can use single-line HTML-style comments for editing notes you want to keep in the source file but hide from the teleprompter:
 
 ```Markdown
 <!-- Rewrite this paragraph before the final recording. -->

@@ -31,7 +31,7 @@ The **Assets** section also includes a `SHA256SUMS` file. If you want to check t
 
 ## Update an existing installation
 
-If Open Auto Teleprompter is already installed, Android will offer to update the existing application when you run open the APK file. In this case, your settings, permissions and downloaded speech models should remain available. However, if a permission has expired or been revoked, Android may ask for it again.
+If Open Auto Teleprompter is already installed, Android will offer to update the existing application when you open the APK file. In this case, your settings, permissions and downloaded speech models should remain available. However, if a permission has expired or been revoked, Android may ask for it again.
 
 ## Before your first session: permissions (Android)
 
@@ -101,11 +101,11 @@ You can review the settings for Open Auto Teleprompter at any time by using the 
 
 Open Auto Teleprompter's user interface appears in the language of your device, if supported. Otherwise it appears in English. You can control which supported language is used from [Settings](../settings.md).
 
-By default, Open Auto Teleprompter sets the language used for scripts to English. You can change this to any of the supported script languages from [Settings](../settings.md),
+By default, Open Auto Teleprompter sets the language used for scripts to English. You can change this to any of the supported script languages from [Settings](../settings.md).
 
 ## Choose a script
 
-If you don't already have a suitable script, you can download ready-to-read examples from [Sample scripts](../sample-scripts.md), and save them on your phone. Example scripts are available in each of the the supported languages.  If using a plain-text sample make sure the default script language, in [Settings](../settings.md#default-teleprompter-script-language), matches the language you intend to read.
+If you don't already have a suitable script, you can download ready-to-read examples from [Sample scripts](../sample-scripts.md), and save them on your phone. Example scripts are available in each of the supported languages.  If using a plain-text sample, make sure the default script language, in [Settings](../settings.md#default-teleprompter-script-language), matches the language you intend to read.
 
 You can also write your own script in any text editor and save it as a plain-text (`.txt`) or Markdown (`.md`) file. See [Preparing scripts](../preparing-scripts.md).
 
@@ -166,7 +166,7 @@ To pause [speech following](../glossary.md#speech-following) and adjust the disp
 
 Tap outside the menu or use its back arrow ![Back arrow](../images/icons/arrow-back.svg){ .app-icon width="24" } to resume reading.
 
-## 6. Reposition if necessary
+## Reposition if necessary
 
 Swipe vertically to move to another part of the script. Recognition pauses while you scroll and resumes automatically when you stop scrolling. The current word indicator shows the approximate position from which the teleprompter expects to restart.
 

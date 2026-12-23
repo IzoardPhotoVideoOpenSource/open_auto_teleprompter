@@ -24,4 +24,4 @@ On a compatible Android device, the [transparent overlay](../glossary.md#transpa
 
 2. [Restore](../camera-overlay.md#access-controls-in-the-other-app) the script and begin presenting.
 
-3. When you finish, hide the script again and stop recording using the remote-control camera app
+3. When you finish, hide the script again and stop recording using the remote-control camera app.

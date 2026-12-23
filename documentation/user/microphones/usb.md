@@ -12,7 +12,7 @@ A compatible USB microphone can be connected directly to the USB socket of your 
 
 ## Disconnecting and reconnecting
 
-If the USB microphone or receiver is disconnected, Android may switch to the phone's built-in microphone. Reconnecting the microphone or receiver may automatically restore use of the external microphone. Check [speech following](../glossary.md#speech-following) after reconnecting. If necessary, pause recognition by opening Open Auto Teleprompte's menu and then dismiss the menu to resume. You may need allow a moment for the audio route to update before speech following recovers.
+If the USB microphone or receiver is disconnected, Android may switch to the phone's built-in microphone. Reconnecting the microphone or receiver may automatically restore use of the external microphone. Check [speech following](../glossary.md#speech-following) after reconnecting. If necessary, pause recognition by opening Open Auto Teleprompter's menu and then dismiss the menu to resume. You may need to allow a moment for the audio route to update before speech following recovers.
 
 When a wireless receiver is in use, you'll need to switch that off or unplug it to stop using the external microphone. Switching off just the wireless transmitter usually won't be sufficient on its own.
 
