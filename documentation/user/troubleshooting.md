@@ -18,7 +18,7 @@ Android may restart the app after you revoke a permission, and temporary microph
 
 Check that the file is saved as UTF-8 text with a `.txt` or `.md` extension. If you transferred it from another device, check that the file is visible in your phone's file manager and can be opened there.
 
-Include some spoken text in your script. A file containing only headings, stage directions or comments has no words for the teleprompter to follow.
+Include some spoken text in your script. A file containing only headings, [stage directions](glossary.md#stage-direction) or comments has no words for the teleprompter to follow.
 
 ## I cannot see internal storage in the file picker
 
@@ -32,7 +32,7 @@ This behaviour was observed on an Oppo Find X9 Pro while its storage was being a
 
 ## Speech recognition is not ready the first time I use it
 
-When the app needs speech models, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** and wait for preparation to finish. The first download for each language requires an Internet connection and free storage.
+When the app needs [speech models](glossary.md#speech-recognition-model), tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** and wait for preparation to finish. The first download for each language requires an Internet connection and free storage.
 
 If a download fails, check your connection and available storage, then retry. The app checks downloaded model files for integrity. If the problem continues, note the error message when asking for help.
 
@@ -104,7 +104,7 @@ Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Displa
 
 ## The transparent overlay is unavailable or does not appear
 
-The overlay requires Android 11 or later on a phone that Android does not classify as low-RAM. On devices that do not meet these requirements, the overlay permission and controls are not shown. On supported phones, its activation control ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
+The [overlay](glossary.md#transparent-overlay) requires Android 11 or later on a phone that Android does not classify as low-RAM. On devices that do not meet these requirements, the overlay permission and controls are not shown. On supported phones, its activation control ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
 
 Review **Settings → Permissions**, enable **Display over other apps** if needed, and return to the app. If the phone does not offer the overlay, use normal presentation.
 
@@ -112,7 +112,7 @@ Review **Settings → Permissions**, enable **Display over other apps** if neede
 
 A red microphone indicator ![Microphone off](images/icons/mic-off.svg){ .app-icon width="24" } or **No audio** status means usable microphone audio is unavailable or recognition has encountered an error. Check permissions, the connected microphone and other apps using audio.
 
-Disable audio capture in your camera app and ensure that it releases the microphone. The teleprompter needs that microphone for speech following.
+Disable audio capture in your camera app and ensure that it releases the microphone. The teleprompter needs that microphone for [speech following](glossary.md#speech-following).
 
 Hide the overlay ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } to release its microphone before using camera controls, then restore the script. When usable audio returns, recognition can recover in the existing session. If necessary, close both apps and restart with camera audio disabled.
 

@@ -11,7 +11,7 @@ The first reading scripts are `.txt` files containing ordinary spoken text and p
 [Settings](settings.md#default-teleprompter-script-language). Set it to match
 the language of the file before opening it.
 
-The weather scripts are longer presentations, written in Markdown. They include headings, stage directions, invisible editing comments and an explicit language declaration. As a result, Open Auto Teleprompter will use the appropriate recognition language automatically, regardless of the default teleprompter language from [Settings](settings.md#default-teleprompter-script-language).
+The weather scripts are longer presentations, written in Markdown. They include headings, [stage directions](glossary.md#stage-direction), invisible editing comments and an explicit language declaration. As a result, Open Auto Teleprompter will use the appropriate recognition language automatically, regardless of the default teleprompter language from [Settings](settings.md#default-teleprompter-script-language).
 
 ## Open a downloaded script
 

@@ -1,6 +1,6 @@
 # Using a dedicated teleprompter device
 
-In this configuration the teleprompter device is used only to display and follow your script. A separate camera records the video and, if required, the audio.
+In this configuration the [teleprompter device](../glossary.md#teleprompter-device) is used only to display and follow your script. A separate camera records the video and, if required, the audio.
 
 You can run Open Auto Teleprompter on the device, in its normal presentation mode. No additional display mode or connection to the camera is required.
 

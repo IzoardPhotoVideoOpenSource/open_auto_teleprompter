@@ -1,10 +1,10 @@
 # Getting started on Android
 
-This guide takes you from installing Open Auto Teleprompter to reading your first script. Set aside a little time to complete permission setup, download the speech models and find a comfortable display layout before your first recording.
+This guide takes you from installing Open Auto Teleprompter to reading your first script. Set aside a little time to complete permission setup, download the [speech models](../glossary.md#speech-recognition-model) and find a comfortable display layout before your first recording.
 
 ## Android compatibility
 
-The Android version of Open Auto Teleprompter is built to run on devices dating from late 2016 to the present. The transparent overlay feature supports newer devices, dating from late 2020 to the present.
+The Android version of Open Auto Teleprompter is built to run on devices dating from late 2016 to the present. The [transparent overlay](../glossary.md#transparent-overlay) feature supports newer devices, dating from late 2020 to the present.
 
 | Requirement or feature | Release 1.0 |
 | --- | --- |
@@ -127,7 +127,7 @@ You can also choose a script or change preferences through the application menu.
 
 ## Use the teleprompter
 
-Whenever a speech model needs to be downloaded, Open Auto Teleprompter displays a message and a ![Download Speech Models](../images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. This will happen the first time you run the app. Tap the button and wait until the download and preparation are complete.
+Whenever a [speech model](../glossary.md#speech-recognition-model) needs to be downloaded, Open Auto Teleprompter displays a message and a ![Download Speech Models](../images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. This will happen the first time you run the app. Tap the button and wait until the download and preparation are complete.
 
 You need an Internet connection and free storage for this initial preparation. The English recognition model is approximately 44 MB and the French model approximately 129 MB. Other than when installing speech models, Open Auto Teleprompter works locally to your device, without needing a network connection.
 
@@ -161,7 +161,7 @@ See [Microphone status](../controls.md#microphone-status) for an illustration of
 
 If you simply need to pause, stop speaking for as long as you need.
 
-To pause speech following and adjust the display, tap the menu icon ![Menu](../images/icons/menu.svg){ .app-icon width="24" } at the upper left of the screen. Change any settings as needed.
+To pause [speech following](../glossary.md#speech-following) and adjust the display, tap the menu icon ![Menu](../images/icons/menu.svg){ .app-icon width="24" } at the upper left of the screen. Change any settings as needed.
 
 Tap outside the menu or use its back arrow ![Back arrow](../images/icons/arrow-back.svg){ .app-icon width="24" } to resume reading.
 
@@ -173,7 +173,7 @@ See [Controlling the teleprompter](../using-the-teleprompter.md) for more on pau
 
 ## Recording and reading on the same Android phone
 
-On supported phones, the transparent overlay lets you see a camera preview through the script while reading. See [Using the teleprompter while recording](../recording/index.md) to choose and prepare your camera and audio setup.
+On supported phones, the [transparent overlay](../glossary.md#transparent-overlay) lets you see a camera preview through the script while reading. See [Using the teleprompter while recording](../recording/index.md) to choose and prepare your camera and audio setup.
 
 ## Microphones on Android
 

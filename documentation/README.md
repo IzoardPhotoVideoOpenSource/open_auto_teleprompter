@@ -182,9 +182,12 @@ requires no project-specific JavaScript or duplicated definitions and applies
 to both online and offline builds. Only explicit links are annotated, so
 authors choose appropriate occurrences in the prose.
 
-The initial experiment links the term "teleprompter device" on the home page
-and the recording overview. Review hover, link navigation and back navigation
-in both guide variants before linking other terms more widely.
+Link specialist terms where their definitions help the reader, including in
+separate sections of longer pages when useful. Link common words such as
+"script" sparingly. Leave headings, button names, existing navigation links
+and code examples unchanged. The maintainer accepted the tooltip, glossary
+navigation and back navigation experiment in both guide variants. When
+adding glossary links, build and review both variants.
 
 ## Publishing
 

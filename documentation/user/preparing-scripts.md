@@ -1,6 +1,6 @@
 # Preparing scripts
 
-You can write your scripts in any ordinary text editor. Save plain text files with the extension `.txt`. Save files written in Markdown with the extension `.md`. A simple text file is all you need. However, Markdown adds useful structure, such as headings and stage directions, to help you find your way through a longer recording.
+You can write your [scripts](glossary.md#script) in any ordinary text editor. Save plain text files with the extension `.txt`. Save files written in Markdown with the extension `.md`. A simple text file is all you need. However, Markdown adds useful structure, such as headings and [stage directions](glossary.md#stage-direction), to help you find your way through a longer recording.
 
 You can download ready-to-read examples from [Sample scripts](sample-scripts.md), including a Markdown presentation that demonstrates the supported formatting.
 
@@ -74,7 +74,7 @@ or
 <!-- teleprompter-language: en-US -->
 ```
 
-Currently, both British English (en-GB) and American English (en-US) use the same speech model, and so can be used interchangeably. This might not always be the case, so it is best to choose the most appropriate value for your particular script.
+Currently, both British English (en-GB) and American English (en-US) use the same [speech model](glossary.md#speech-recognition-model), and so can be used interchangeably. This might not always be the case, so it is best to choose the most appropriate value for your particular script.
 
 For French, use:
 

@@ -13,7 +13,7 @@ If you're already reading a script, when you want to connect a microphone, pause
 
 ## If Bluetooth disconnects
 
-A Bluetooth microphone may disconnect when it moves out of range, is switched off or loses power. Your device may switch back to its internal microphone. If the Bluetooth microphone reconnects, allow a moment for the audio route to update and check that speech following recovers.
+A Bluetooth microphone may disconnect when it moves out of range, is switched off or loses power. Your device may switch back to its internal microphone. If the Bluetooth microphone reconnects, allow a moment for the audio route to update and check that [speech following](../glossary.md#speech-following) recovers.
 
 If the script is no longer following your words, check the connection in your device's Bluetooth settings. Return to the teleprompter and, if necessary, open and dismiss the menu to restart recognition. Check that following is working by reading a few lines before continuing your recording.
 

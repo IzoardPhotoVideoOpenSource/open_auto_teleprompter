@@ -1,6 +1,6 @@
 # Settings
 
-Open ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings** from the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } in normal presentation, including before you load a script. When working with the transparent overlay, return to normal presentation to change application settings.
+Open ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings** from the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } in normal presentation, including before you load a script. When working with the [transparent overlay](glossary.md#transparent-overlay), return to normal presentation to change application settings.
 
 ## Application language
 
@@ -52,7 +52,7 @@ These preferences are saved automatically and used for subsequent scripts. See [
 
 ## Speech-model downloads
 
-Open Auto Teleprompter selects the speech-recognition model that corresponds to your script language, together with a voice-activity model that helps it respond to pauses.
+Open Auto Teleprompter selects the [speech-recognition model](glossary.md#speech-recognition-model) that corresponds to your script language, together with a voice-activity model that helps it respond to pauses.
 
 When a model is needed, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** in the teleprompter. Once the required downloads have finished, you can read scripts in that language offline.
 

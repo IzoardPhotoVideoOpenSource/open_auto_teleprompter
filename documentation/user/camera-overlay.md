@@ -1,8 +1,8 @@
 # Controlling the overlay
 
-On compatible Android devices, the transparent overlay displays the script above another application. The overlay requires Android 11 or later on a device that Android does not classify as low-RAM. You need to allow **Display over other apps** during [initial setup](getting-started/android.md#before-your-first-session-permissions-android).
+On compatible Android devices, the [transparent overlay](glossary.md#transparent-overlay) displays the script above another application. The overlay requires Android 11 or later on a device that Android does not classify as low-RAM. You need to allow **Display over other apps** during [initial setup](getting-started/android.md#before-your-first-session-permissions-android).
 
-The following controls are common to recording on the teleprompter device and remotely controlling a separate camera. See [Using the teleprompter while recording](recording/index.md) for help choosing and preparing a recording configuration.
+The following controls are common to recording on the [teleprompter device](glossary.md#teleprompter-device) and remotely controlling a separate camera. See [Using the teleprompter while recording](recording/index.md) for help choosing and preparing a recording configuration.
 
 ## Start the overlay
 
@@ -71,7 +71,7 @@ You can temporarily hide the script to interact with the app beneath it, for exa
 
 1. Tap ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } **Hide teleprompter** in the upper-right header. The script is replaced by a small floating button displaying the full-colour Open Auto Teleprompter app icon. Speech recognition and microphone capture stop.
 2. Use the controls in the other app.
-3. Tap the floating app icon to restore the script at its previous position. Speech following resumes unless you left it paused.
+3. Tap the floating app icon to restore the script at its previous position. [Speech following](glossary.md#speech-following) resumes unless you left it paused.
 
 If the floating button covers a control, press and hold it, then drag it to a convenient position. Release it to leave the button there. Its position is retained during the overlay session and adjusted when the phone rotates. The icon follows the phone's orientation even if the camera interface stays in portrait.
 

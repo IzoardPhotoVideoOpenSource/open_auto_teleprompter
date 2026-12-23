@@ -6,13 +6,13 @@ Open Auto Teleprompter processes your speech on your device. This allows you to 
 
 Microphone audio is processed locally to recognise speech and detect pauses. The selected script is read locally to display it and match your spoken words. Display and language preferences are stored on your device. The application processes microphone audio, recognised words and script-derived vocabulary during the reading session; it does not deliberately save recordings, transcripts or copies of your scripts. Your original script remains in the location you selected.
 
-The microphone is used for speech following rather than making an audio or video recording. When you use a separate camera app or microphone recorder, that product handles its own recordings.
+The microphone is used for [speech following](glossary.md#speech-following) rather than making an audio or video recording. When you use a separate camera app or microphone recorder, that product handles its own recordings.
 
 ## Model downloads
 
 The app needs an Internet connection to download its speech-recognition and voice-activity models. The downloaded files are checked for integrity and stored on your device.
 
-Speech-recognition models are downloaded from Hugging Face and the voice-activity model from GitHub. These services and their download infrastructure receive ordinary network request information, such as your IP address. Speech recognition uses the installed models locally; microphone audio is not sent to those servers for recognition.
+[Speech-recognition models](glossary.md#speech-recognition-model) are downloaded from Hugging Face and the voice-activity model from GitHub. These services and their download infrastructure receive ordinary network request information, such as your IP address. Speech recognition uses the installed models locally; microphone audio is not sent to those servers for recognition.
 
 The application does not include advertising, analytics or automatic diagnostic uploads.
 

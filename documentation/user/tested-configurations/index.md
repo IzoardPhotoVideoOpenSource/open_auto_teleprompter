@@ -7,8 +7,8 @@ We test Open Auto Teleprompter on a selection of physical devices and operating-
 Release testing covers:
 
 - Device and operating-system compatibility, including installation and updates.
-- Initial permissions, script selection and speech model preparation.
-- Speech following, pausing, repositioning, display preferences and offline use.
+- Initial permissions, script selection and [speech model](../glossary.md#speech-recognition-model) preparation.
+- [Speech following](../glossary.md#speech-following), pausing, repositioning, display preferences and offline use.
 - Internal and external microphones, including USB and Bluetooth connections and recovery after interruptions where tested.
 - Platform-specific presentation modes, including operation with suitable camera apps.
 

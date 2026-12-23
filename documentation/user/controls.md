@@ -13,7 +13,7 @@ The microphone indicator helps you check that speech is reaching the teleprompte
 | ![Microphone off](images/icons/mic-off.svg){ .app-icon width="24" } | Grey | Recognition is paused or preparing. |
 | ![Microphone off](images/icons/mic-off.svg){ .app-icon width="24" } | Red | Audio is unavailable or recognition has encountered an error. |
 
-The percentage in the normal presentation header shows your current position in the script. On phones that support the transparent overlay, the header also includes the ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } **Start transparent overlay** control.
+The percentage in the normal presentation header shows your current position in the script. On phones that support the [transparent overlay](glossary.md#transparent-overlay), the header also includes the ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } **Start transparent overlay** control.
 
 <div class="guide-screenshots" markdown="1">
 
@@ -30,7 +30,7 @@ The percentage in the normal presentation header shows your current position in 
 
 Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left to pause recognition. From here, choose ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** to adjust the appearance of the teleprompter. In normal presentation you can also choose ![Open Script](images/icons/folder-open.svg){ .app-icon width="24" } **Open Script** or ![Settings](images/icons/settings.svg){ .app-icon width="24" } **Settings**, including before loading a script.
 
-Use the back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" } to return from Display settings to the main menu. Tap outside the menu or use the main menu's back arrow to close it and resume speech following.
+Use the back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" } to return from Display settings to the main menu. Tap outside the menu or use the main menu's back arrow to close it and resume [speech following](glossary.md#speech-following).
 
 When using the transparent overlay, the menu provides display settings. Return to normal presentation to change scripts or application settings.
 
@@ -72,7 +72,7 @@ Use the **Font size** slider to make the words comfortable to read from your pre
 
 ### Text width
 
-Use **Text width** to adjust the spoken text column between 40% and 100% of the available width. A narrower column helps reduce visible eye movement when presenting to a camera. Headings and stage directions retain the available display width.
+Use **Text width** to adjust the spoken text column between 40% and 100% of the available width. A narrower column helps reduce visible eye movement when presenting to a camera. Headings and [stage directions](glossary.md#stage-direction) retain the available display width.
 
 ### Mirror
 

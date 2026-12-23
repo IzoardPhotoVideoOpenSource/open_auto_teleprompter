@@ -29,7 +29,7 @@ There may be a small delay of a few seconds while the device's audio system swit
 
 You can actually change microphones at any time during a session without restarting Open Auto Teleprompter. This might be necessary if a microphone runs out of battery, for example.
 
-Finish your take before changing the microphone if possible. Open the teleprompter menu to pause recognition. Disconnect the current microphone, and connect the replacement, or revert to using the device's internal microphone. Dismiss the menu to resume the teleprompter and check that speech following works with the new input.
+Finish your take before changing the microphone if possible. Open the teleprompter menu to pause recognition. Disconnect the current microphone, and connect the replacement, or revert to using the device's internal microphone. Dismiss the menu to resume the teleprompter and check that [speech following](../glossary.md#speech-following) works with the new input.
 
 If a microphone disconnects unexpectedly during a session, the app can recover when usable audio returns. Android may switch to another available microphone, such as the built-in microphone. Allow time for the connection to recover and check speech following before continuing. If recognition does not recover, pause and resume using the menu.
 
@@ -43,7 +43,7 @@ An external microphone is a good choice for recording speech even when you are n
 
 ### Wireless microphones with onboard recording
 
-Systems such as the RØDE Wireless PRO and DJI Mic 2 can record sound directly on their transmitters. This is particularly useful when the teleprompter device is also recording video and the camera app must release the microphone: the transmitter can capture the sound for your video independently while a compatible microphone connection supplies speech to the teleprompter.
+Systems such as the RØDE Wireless PRO and DJI Mic 2 can record sound directly on their transmitters. This is particularly useful when the [teleprompter device](../glossary.md#teleprompter-device) is also recording video and the camera app must release the microphone: the transmitter can capture the sound for your video independently while a compatible microphone connection supplies speech to the teleprompter.
 
 See [Bluetooth microphones](bluetooth.md) and [USB microphones](usb.md) for information on connecting the microphone to the teleprompter device for speech following.
 

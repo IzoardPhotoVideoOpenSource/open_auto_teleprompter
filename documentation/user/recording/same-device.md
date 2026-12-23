@@ -2,16 +2,16 @@
 
 When recording yourself using your phone's own camera, it can be useful to see the live camera preview while reading your script, particularly when using the front-facing camera.
 
-Mobile devices typically allow only one ordinary app at a time to receive live microphone audio. To use speech following while also recording video on the teleprompter device, you'll need a camera app that can record without capturing audio. A good example is the free [Blackmagic Camera](https://www.blackmagicdesign.com/products/blackmagiccamera/). You can disable audio recording in its settings screen. This allows Open Auto Teleprompter to follow your speech while the camera app records just video.
+Mobile devices typically allow only one ordinary app at a time to receive live microphone audio. To use [speech following](../glossary.md#speech-following) while also recording video on the teleprompter device, you'll need a camera app that can record without capturing audio. A good example is the free [Blackmagic Camera](https://www.blackmagicdesign.com/products/blackmagiccamera/). You can disable audio recording in its settings screen. This allows Open Auto Teleprompter to follow your speech while the camera app records just video.
 
 
 ## Android
 
-On a compatible Android device, the transparent overlay lets you read your script above a camera app. See [Controlling the overlay](../camera-overlay.md) for details on operating the overlay.
+On a compatible Android device, the [transparent overlay](../glossary.md#transparent-overlay) lets you read your script above a camera app. See [Controlling the overlay](../camera-overlay.md) for details on operating the overlay.
 
 ### Prepare the camera and audio
 
-Because the audio input on the teleprompter device is being used for speech following, you need to record your audio separately. A microphone system with separate onboard recording is a particularly convenient way to achieve this. The audio stream is sent to the teleprompter device, while a copy of the audio is saved in the microphone system, typically the transmitter of a wireless system.
+Because the audio input on the [teleprompter device](../glossary.md#teleprompter-device) is being used for speech following, you need to record your audio separately. A microphone system with separate onboard recording is a particularly convenient way to achieve this. The audio stream is sent to the teleprompter device, while a copy of the audio is saved in the microphone system, typically the transmitter of a wireless system.
 
 See [Recording audio while using the teleprompter](../microphones/index.md#recording-audio-while-using-the-teleprompter) for more information about possible configurations, and how to synchronise your audio and video when recorded separately.
 
