@@ -173,7 +173,7 @@ See [Controlling the teleprompter](../using-the-teleprompter.md) for more on pau
 
 ## Recording and reading on the same Android phone
 
-On supported phones, the transparent overlay lets you see a camera preview through the script while reading. Follow [Recording with a phone camera](../camera-overlay.md) to prepare your camera and audio setup.
+On supported phones, the transparent overlay lets you see a camera preview through the script while reading. See [Using the teleprompter while recording](../recording/index.md) to choose and prepare your camera and audio setup.
 
 ## Microphones on Android
 

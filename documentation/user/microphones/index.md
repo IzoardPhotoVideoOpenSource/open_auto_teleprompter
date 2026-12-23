@@ -37,4 +37,4 @@ See [Troubleshooting](../troubleshooting.md#my-external-microphone-is-not-being-
 
 ## Recording audio while using the teleprompter
 
-Open Auto Teleprompter uses microphone audio for speech recognition. It does not produce an audio recording. For details about audio and video recording on the same Android device, see [Recording with a phone camera](../camera-overlay.md).
+Open Auto Teleprompter uses microphone audio for speech recognition. It does not produce an audio recording. For details about audio and video recording on the same Android device, see [Recording on the teleprompter device](../camera-overlay.md).

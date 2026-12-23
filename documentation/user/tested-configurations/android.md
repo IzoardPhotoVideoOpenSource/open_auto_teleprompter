@@ -14,7 +14,7 @@ Fresh installation and updates from the preceding signed candidate passed on all
 
 Applicable permissions, plain-text and Markdown script selection, English and French interface and speech following, speech model acquisition, offline operation, display preferences, pausing and swipe-based repositioning were verified. Settings and downloaded speech models were retained after updating.
 
-The transparent overlay and floating restore control passed on the Oppo and Galaxy Note 20 Ultra. The Galaxy Note 9 correctly omitted the overlay permissions and controls. The overlay requires Android 11 or later and is unavailable on devices classified by Android as low-RAM. For use with a camera app, see [Recording with a phone camera](../camera-overlay.md).
+The transparent overlay and floating restore control passed on the Oppo and Galaxy Note 20 Ultra. The Galaxy Note 9 correctly omitted the overlay permissions and controls. The overlay requires Android 11 or later and is unavailable on devices classified by Android as low-RAM. For use with a camera app, see [Android overlay controls](../controls.md#android-overlay-controls).
 
 Android 7–9 meet the minimum installation requirement but have not been tested on physical devices. ARMv7 and x86-64 are included in the Android build but have not been tested on physical devices.
 

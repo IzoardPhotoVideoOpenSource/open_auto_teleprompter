@@ -45,12 +45,12 @@ The following filenames are relative to `documentation/user/images/`.
 | settings.png | Settings | Application language selection |
 | teleprompter-french.png | Settings | French script with English interface |
 | about.png | Settings | About and licences |
-| overlay-activation.png | Recording with a phone camera | Starting the overlay |
-| camera-overlay.png | Recording with a phone camera | Script over camera preview |
-| overlay-opacity-menu.png | Recording with a phone camera | Overlay display adjustment |
-| overlay-floating-restore.png | Recording with a phone camera | Full-colour floating app icon |
-| camera-overlay-landscape.png | Recording with a phone camera | Landscape operation |
-| camera-overlay-notification.png | Recording with a phone camera | Overlay notification and Stop action |
+| overlay-activation.png | Controls → Android overlay controls | Starting the overlay |
+| camera-overlay.png | Controls → Android overlay controls | Script over camera preview |
+| overlay-opacity-menu.png | Controls → Android overlay controls | Overlay display adjustment |
+| overlay-floating-restore.png | Controls → Android overlay controls | Full-colour floating app icon |
+| camera-overlay-landscape.png | Controls → Android overlay controls | Landscape operation |
+| camera-overlay-notification.png | Controls → Android overlay controls | Overlay notification and Stop action |
 
 ## Samsung Galaxy Note 9
 

@@ -22,7 +22,12 @@ nav = [
     { "Bluetooth microphones" = "microphones/bluetooth.md" },
     { "USB microphones" = "microphones/usb.md" },
   ] },
-  { "Recording with a phone camera (Android)" = "camera-overlay.md" },
+  { "Using the teleprompter while recording" = [
+    "recording/index.md",
+    { "Using a dedicated teleprompter device" = "recording/dedicated-device.md" },
+    { "Remotely controlling a camera" = "recording/remote-camera.md" },
+    { "Recording on the teleprompter device" = "camera-overlay.md" },
+  ] },
   { "Controls" = "controls.md" },
   { "Settings" = "settings.md" },
   { "Troubleshooting" = "troubleshooting.md" },

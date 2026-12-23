@@ -101,7 +101,7 @@ The floating restore button appears above another app while the teleprompter scr
 
 Use `R.mipmap.ic_launcher` without a monochrome tint, proportionally fitted to the entire existing 56 dp square button with zero padding. Retain the dark grey rounded background and ripple; reduce image opacity to 60% while the control is disabled and restore full opacity when it is ready. The adaptive icon mask can differ by device, leaving a small amount of the background visible at the corners. This was accepted for Release 1.0. Keep launcher and notification resources unchanged; preserve the button's accessibility description, gestures, dimensions, orientation and overlay lifecycle.
 
-See [Recording with a phone camera](user/camera-overlay.md#access-camera-controls) for the user workflow. Device evidence and acceptance are recorded in [issue #47](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
+See [Android overlay controls](user/controls.md#access-controls-in-the-other-app) for the user workflow. Device evidence and acceptance are recorded in [issue #47](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
 
 ## Permissions and notification validation
 
