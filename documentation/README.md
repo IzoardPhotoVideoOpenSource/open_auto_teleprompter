@@ -95,6 +95,15 @@ to `command` in VS Code's Python Environments settings, or enable
 Automatic activation applies to VS Code terminals; an external shell
 still needs explicit activation or direct interpreter invocation.
 
+The repository includes [shared VS Code workspace settings](../.vscode/settings.json)
+that automatically trim trailing whitespace when saving Markdown files. This
+setting applies only to Markdown, regardless of the contributor's operating
+system or Python environment. Use separate paragraphs or explicit Markdown
+formatting rather than two trailing spaces for line breaks. Contributors using
+other editors should configure equivalent behaviour where available. Run
+`git diff --check` before committing; the documentation build itself does
+not modify source files.
+
 ## Build and preview the normal static site
 
 From the repository root:
