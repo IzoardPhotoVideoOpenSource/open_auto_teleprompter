@@ -1,49 +1,45 @@
 # Using the teleprompter
 
-The teleprompter follows your place in the script so you can concentrate on presenting. Once recognition is ready, read at a comfortable pace and pause whenever you need to. The entire teleprompter runs locally once the speech models have been downloaded, so you don't need an internet connection while filming.
+The teleprompter follows your place in the script so you can concentrate on presenting. You can read at a comfortable pace, speed up or slow down as necessary, and pause whenever you need to. The entire teleprompter runs locally once the speech models have been downloaded, so you don't need an internet connection while filming.
 
-## Paused and running states
-
-When the menu is closed and the teleprompter is running, it listens to your speech and follows the script. Open the menu ![Menu](images/icons/menu.svg){ .app-icon width="24" } to pause speech following, adjust the display or, in normal presentation, choose another script or open Settings.
-
-The optional current-word underline shows the application's position in the spoken text. You can turn it on or off in **Display settings**.
+When the teleprompter is running normally, it listens to your speech and follows along in the script. The optional current-word underline shows approximately where the teleprompter thinks you are in the script.
 
 ## Pausing a take
 
-Tap the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" } in the upper left to pause recognition. This is useful when you want to adjust the display or take a break without the script moving. Simply tapping the script leaves speech following running.
+Tapping the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" }, in the upper left of the screen, pauses recognition and opens the menu. From the menu, you can adjust the [Display settings](controls.md#display-settings) or the other, app [Settings](settings.md). You can also open a different script.
 
 ## Resuming
 
-Dismiss the menu by tapping outside it or using its back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" }. The teleprompter continues from its current position.
+You can dismiss the menu by tapping outside it or using its back arrow ![Back arrow](images/icons/arrow-back.svg){ .app-icon width="24" }. When the menu closes, the teleprompter continues from its current position.
 
 ## Following your speech
 
-The app compares your speech with the loaded script and uses the matched words to adjust the scrolling speed. As you read faster or slower, the script moves smoothly to keep the spoken position near the reading area.
+Open Auto Teleprompter compares your speech with the loaded script. Based on the words it can match, it assesses your position in the script and adjusts the scrolling speed to keep the words you are reading comfortably in view. As you read faster the script moves more quickly. As you slow down, so does the script.
 
-When you reach a heading or stage direction, the app can scroll through the non-spoken material to the beginning of the next spoken passage. This allows you to pause and carry out a stage direction before continuing.
+When you reach a heading or stage direction, the app can scroll through the non-spoken material to the beginning of the next spoken passage. This helps keep the text in view. Scrolling always remains smooth, but its speed varies to keep the words you are reading in view.
 
 ## If you pause while speaking
 
-You can stop speaking for as long as you need. Scrolling normally stops when speech activity stops. At the end of a spoken passage, it may continue through a following non-spoken section before stopping at the next passage.
+You can stop speaking for as long as you need. If you happen to stop speaking at a non-spoken section, such as a heading, Open Auto Teleprompter will continue scrolling until the next spoken word is positioned ready for you to restart.
 
-When you start speaking again, the app resumes following the script.
+When you start speaking again, Open Auto Teleprompter resumes following the script.
 
 ## Repositioning while the teleprompter is running
 
-If you want to repeat a passage or skip ahead, swipe vertically on the script. Use a slow drag to make a small adjustment or a flick to travel further.
+If you want to repeat a passage or skip ahead, you can swipe vertically on the script. Use a slow drag to make small adjustments, or a flick to travel further.
 
-Speech recognition pauses while you move the text. When scrolling settles, the app selects a spoken word near the reading row, approximately 30% down the script area, and resumes recognition from that position. If you have enabled **Show current word**, the underline moves to the selected word.
+Speech recognition pauses while you move the text. When scrolling settles, Open Auto Teleprompter selects a spoken word near the reading row, approximately 30% down the script area, and resumes recognition from that position. If you have enabled **Show current word**, the underline moves to show where the app thinks you'll restart speaking.
 
-Start reading from there. Recognition restarts automatically.
+When you resume reading, the teleprompter will restart automatically.
 
-## Leaving the application
+## Switching to another app
 
-In normal presentation, recognition stops when you switch to another app and resumes when you return, unless you left it paused.
+In normal presentation mode, recognition stops when you switch to another app. It  resumes automatically when you return. If recognition was paused when you left Open Auto Teleprompter, it will remain paused when you return.
 
-If you are using the transparent overlay, the teleprompter remains visible above the other app. Use its hide ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } or return ![Return to normal presentation](images/icons/fullscreen.svg){ .app-icon width="24" } controls to manage microphone access and presentation. See [Recording with a phone camera](camera-overlay.md).
+If you are using the transparent overlay, you'll need to hide Open Auto Teleprompter before you can use another app. See [Recording with a phone camera](camera-overlay.md) for full details.
 
 ## Physical teleprompters
 
-For a teleprompter with reflective glass, open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and enable **Mirror text**. This reverses the script for reading in the reflection while keeping the menu and controls in their normal orientation.
+If you are using a physical teleprompter with reflective glass, access the [Display settings](controls.md#display-settings) and enable [Mirror text](controls.md#mirror). This reverses the script for reading in the reflection while keeping the menu and controls in their normal orientation.
 
 Adjust the font size and text width to suit the distance from the camera.

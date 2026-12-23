@@ -1,24 +1,23 @@
 # USB microphones
 
-A compatible USB microphone can be connected directly to an Android device. Many wireless microphone systems also have a USB receiver: the microphone transmitter sends audio to the receiver, which supplies it to the phone through USB rather than through the phone's Bluetooth connection.
+A compatible USB microphone can be connected directly to the USB socket of your device. Some wireless microphone systems, that cannot directly connect wirelessly, have a receiver that can connect to your device. The microphone transmits audio wirelessly to the receiver, which supplies it to the phone through the USB connection.
 
 ## Connect a USB microphone or receiver
 
 1. Connect the microphone or receiver to the device's USB port, using the microphone manufacturer's recommended cable or adapter. The connection must support USB audio, not just charging.
 2. If using a wireless system, switch on the transmitter and receiver, check that they are connected to one another and make sure the microphone is unmuted.
-3. Set up the microphone or receiver as required by its manufacturer. For a RØDE Wireless PRO with a single transmitter, use **Merged** mode.
-4. Open a script in Open Auto Teleprompter and [check that the microphone is working](index.md#check-the-microphone).
-
-The application prefers a USB audio input when one is available on Android. You do not need to select the USB microphone in Open Auto Teleprompter.
+3. When the microphone or wireless microphone receiver connects, it may trigger the manufacturer's own app to start. If you need to make configuration changes to the microphone, you'll need to run this first. However, normally, you should simply close any request to start the manufacturer's app. If you do use it, make sure to terminate it before using Open Auto Teleprompter in case it interferes with audio delivery.
+4. When using a microphone receiver that supports multiple microphone transmitters, you may need to use a mode where the receiver combines all audio into a single merged output. For example RØDE terms this **merged mode**. This will ensure that Open Auto Teleprompter receives a suitable audio stream for recognition.
+5. Open a script in Open Auto Teleprompter and [check that the microphone is working](index.md#check-the-microphone).
 
 ## Disconnecting and reconnecting
 
-If the USB microphone or receiver is disconnected, Android may switch to the phone's built-in microphone or another available input. Reconnecting the receiver can restore external microphone operation. Check speech following after reconnecting; if necessary, pause recognition using the menu and dismiss the menu to resume.
+If the USB microphone or receiver is disconnected, Android may switch to the phone's built-in microphone. Reconnecting the microphone or receiver may automatically restore use of the external microphone. Check speech following after reconnecting. If necessary, pause recognition by opening Open Auto Teleprompte's menu and then dismiss the menu to resume. You may need allow a moment for the audio route to update before speech following recovers.
 
-With a wireless system, switching off the transmitter is different from unplugging the receiver. If the receiver remains connected, Android may still select it as the audio source even though no speech is reaching it. Switch the transmitter back on and check the link to its receiver, or unplug the receiver to return to the built-in microphone.
+When a wireless receiver is in use, you'll need to switch that off or unplug it to stop using the external microphone. Switching off just the wireless transmitter usually won't be sufficient on its own.
 
 ## Return to the built-in microphone
 
-Unplug the USB microphone or receiver from the phone and disconnect any other external audio inputs. Resume recognition if needed and read a few lines to check operation.
+Unplug the USB microphone or receiver from the phone. Resume recognition if needed and read a few lines to check operation.
 
-See [Tested microphone configurations](../tested-configurations/android.md#microphone-configurations) for the USB microphones and receivers used in release testing.
+See [Tested microphone configurations](../tested-configurations/android.md#microphone-configurations) for the specific USB microphones and receivers used in release testing.

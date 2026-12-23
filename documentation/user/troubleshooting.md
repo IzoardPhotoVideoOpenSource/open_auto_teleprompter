@@ -56,7 +56,7 @@ Choose French as your default script language, or add this declaration near the 
 <!-- teleprompter-language: fr-FR -->
 ```
 
-Download the French model if prompted. See [Script language](preparing-scripts.md#script-language) for how the app chooses the recogniser.
+Download the French model if prompted.
 
 ## I changed the application language but speech recognition did not change
 

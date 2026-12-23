@@ -1,6 +1,6 @@
 # Tested configurations for Android
 
-The following configurations were tested for Release 1.0, including final device acceptance of the signed production candidate 1.0.0+4 on 16 December 2026. For installation and feature requirements, see [Getting started on Android](../getting-started/android.md#android-availability-and-compatibility).
+The following configurations were tested for Release 1.0, including final device acceptance of the signed production candidate 1.0.0+4 on 16 December 2026.
 
 ## Device configurations
 

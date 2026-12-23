@@ -24,6 +24,10 @@
   text-align: center;
 }
 
+.md-typeset .guide-screenshots--bordered img {
+  outline: 1px solid #999;
+}
+
 .md-typeset .guide-screenshots--wide figure {
   flex-basis: 100%;
   max-width: 760px;

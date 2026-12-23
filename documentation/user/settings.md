@@ -27,7 +27,7 @@ Choose the language used for menus, buttons and messages.
 
 Choose the language you normally read. The initial default is English (UK), `en-GB`. You can also select French (France), `fr-FR`.
 
-For individual scripts in another supported language, add a language declaration as described in [Preparing scripts](preparing-scripts.md#script-language). A declaration in the script takes precedence over the default.
+Markdown scripts can include language declarations. If a script specifies a particular language, that takes precedence over the default language.
 
 ## Application language and script language are independent
 
@@ -48,7 +48,7 @@ Choose the interface language that is most comfortable for you, and the script l
 
 The menu's ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** lets you adjust font size, text width, mirror mode, the current-word underline and, where supported, overlay background opacity.
 
-These preferences are saved automatically and used for subsequent scripts. See [Controls](controls.md#display-controls) for guidance on choosing a comfortable reading layout.
+These preferences are saved automatically and used for subsequent scripts. See [Controls](controls.md#display-settings) for guidance on choosing a comfortable reading layout.
 
 ## Speech-model downloads
 

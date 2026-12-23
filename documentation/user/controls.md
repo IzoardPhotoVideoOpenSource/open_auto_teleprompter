@@ -51,7 +51,7 @@ Swipe vertically on the script to move to another passage. You can drag slowly o
 
 The header remains visible. Its menu and overlay activation controls become available again after repositioning. See [Using the teleprompter](using-the-teleprompter.md#repositioning-while-the-teleprompter-is-running).
 
-## Display controls
+## Display settings
 
 Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** from the menu to adjust the reading layout. The app remembers your preferences for subsequent sessions.
 

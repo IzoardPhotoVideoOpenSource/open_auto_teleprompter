@@ -2,20 +2,17 @@
 
 This guide takes you from installing Open Auto Teleprompter to reading your first script. Set aside a little time to complete permission setup, download the speech models and find a comfortable display layout before your first recording.
 
-## Android availability and compatibility
+## Android compatibility
 
-Release 1.0 is available for Android. Check that your device meets the requirements for the presentation mode you intend to use.
+The Android version of Open Auto Teleprompter is built to run on devices dating from late 2016 to the present. The transparent overlay feature supports newer devices, dating from late 2020 to the present.
 
 | Requirement or feature | Release 1.0 |
 | --- | --- |
-| Android version | Android 7.0 (API 24) or later |
+| Android version | Android 7.0 (API 24) or later (from around September 2016)|
 | Processor architectures | ARM64, ARMv7 and x86-64 |
-| Transparent camera overlay | Android 11 or later, excluding devices classified by Android as low-RAM |
-| Interface and speech following | English and French, with separate speech model downloads |
+| Transparent camera overlay | Android 11 or later (from around September 2020), excluding devices classified by Android as low-RAM |
 
-See [Tested configurations for Android](../tested-configurations/android.md) for the devices, Android versions and microphones used in release testing. Meeting the installation requirements does not necessarily mean that a particular configuration has been tested. See [Differences on earlier Android versions](#differences-on-earlier-android-versions) for permission and file-picker differences.
-
-See [Recording with a phone camera](../camera-overlay.md) for overlay requirements.
+For full details of the devices, Android versions and microphones used in official release testing, see [Tested configurations for Android](../tested-configurations/android.md).
 
 ## Install Open Auto Teleprompter for the first time
 
@@ -27,13 +24,13 @@ Open the **Assets** section, near the bottom of the project's [GitHub Releases](
 4. Tap **Install** and open the application when installation finishes.
 5. If you wish, you can turn off installation access for the browser again in Android settings.
 
-Alternatively, you can download the APK to a computer and transfer the file manually to your to your phone. Then locate the file using your phone's file manager and select it to install Open Auto Teleprompter. Again, you may be asked to confirm the installation because it came from an unauthorised source.
+Rather than downloading directly to your device, you can download the APK to a computer and transfer the file manually. Then locate the file using your phone's file manager and select it to install Open Auto Teleprompter. Again, you may be asked to confirm the installation because it came from an unauthorised source.
 
 The **Assets** section also includes a `SHA256SUMS` file. If you want to check the integrity of your download, calculate the SHA-256 checksum of the APK using a checksum utility on your phone or computer and compare it with the value listed for the APK in `SHA256SUMS`.
 
 ## Update an existing installation
 
-If Open Auto Teleprompter is already installed, Android will offer to update the existing application. In this case, your settings, permissions and downloaded speech models should remain available. If a permission has expired or been revoked, Android may ask for it again.
+If Open Auto Teleprompter is already installed, Android will offer to update the existing application when you run open the APK file. In this case, your settings, permissions and downloaded speech models should remain available. However, if a permission has expired or been revoked, Android may ask for it again.
 
 ## Before your first session: permissions (Android)
 
@@ -56,7 +53,7 @@ If you are using an older variant of Android, the permissions screen and Android
 
 ### Allow microphone access
 
-Tap **Allow** under **Microphone access**. Android opens a permission dialog. Choose **While using the app** (or the equivalent option allowing microphone access while the app is in use). The dialog closes and the app shows the permission as granted. Avoid a temporary grant such as **Only this time** if you want the permission to remain available next time you use Open Auto Teleprompter.
+Tap **Allow** under **Microphone access**. Android opens a permission dialog. Choose **While using the app** (or the equivalent option allowing microphone access while the app is in use). The dialog closes and the app shows the permission as granted. Avoid a temporary grant such as **Only this time** if you want to avoid having to grant the permission the next time you use Open Auto Teleprompter.
 
 ### Allow display over other apps
 
@@ -80,7 +77,7 @@ This permission allows the teleprompter to appear over a camera app. It won't ap
 
 ### Allow notifications and finish setup
 
-Tap **Allow** under **Notifications**, then choose **Allow** in the Android permission dialog. Notifications provide status information and an additional way to stop the transparent overlay from the Android status bar.
+Tap **Allow** under **Notifications**, then choose **Allow** in the Android permission dialog. Notifications provide status information and an additional way to stop the transparent overlay, from the Android status bar.
 
 When all applicable permissions are marked **Granted**, tap **Continue** to reach the normal opening screen.
 
@@ -95,19 +92,19 @@ When all applicable permissions are marked **Granted**, tap **Continue** to reac
 
 </div>
 
-You don't need to grant Internet access to Open Auto Teleprompter. It is granted automatically by Android. It is needed only to download speech models. Normal operation of Open Auto Teleprompter works without it.
+You don't need to grant Internet access to Open Auto Teleprompter. It is granted automatically by Android. It is needed only to download speech models. Normal operation of Open Auto Teleprompter does not require network access.
 
 You can review the settings for Open Auto Teleprompter at any time by using the [Settings](../settings.md#permissions-android) menu.
 
-## 1. Choose your language
+## Optionally, choose your language
 
-Open Auto Teleprompter's user interface appears in the language of your device, if supported. Otherwise it appears in English.
+Open Auto Teleprompter's user interface appears in the language of your device, if supported. Otherwise it appears in English. You can control which supported language is used from [Settings](../settings.md).
 
-By default, Open Auto Teleprompter sets the language used for scripts to English. You can change this in, [Settings](../settings.md), to any of the supported languages.
+By default, Open Auto Teleprompter sets the language used for scripts to English. You can change this to any of the supported script languages from [Settings](../settings.md),
 
-## 2. Choose a script
+## Choose a script
 
-If you don't already have a suitable script, you can download a  ready-to-read English or French script from [Sample scripts](../sample-scripts.md) and save it on your phone. If using a plain-text sample, make sure the default script language in [Settings](../settings.md#default-teleprompter-script-language) matches the language you intend to read.
+If you don't already have a suitable script, you can download ready-to-read examples from [Sample scripts](../sample-scripts.md), and save them on your phone. Example scripts are available in each of the the supported languages.  If using a plain-text sample make sure the default script language, in [Settings](../settings.md#default-teleprompter-script-language), matches the language you intend to read.
 
 You can also write your own script in any text editor and save it as a plain-text (`.txt`) or Markdown (`.md`) file. See [Preparing scripts](../preparing-scripts.md).
 
@@ -126,9 +123,9 @@ Tap ![Open Script](../images/icons/folder-open.svg){ .app-icon width="24" } **Op
 
 Android opens its file picker. Navigate to the folder where you saved the script. For example, this might be **Downloads** if you used your browser to download one of the sample scripts.  Tap the file to open it. The teleprompter starts automatically.
 
-You can also choose a script or change preferences through the application menu; see [Controls](../controls.md#opening-and-dismissing-the-menu).
+You can also choose a script or change preferences through the application menu. See [Controls](../controls.md#opening-and-dismissing-the-menu) for details.
 
-## 3. Use the teleprompter
+## Use the teleprompter
 
 Whenever a speech model needs to be downloaded, Open Auto Teleprompter displays a message and a ![Download Speech Models](../images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. This will happen the first time you run the app. Tap the button and wait until the download and preparation are complete.
 
@@ -152,15 +149,15 @@ You need an Internet connection and free storage for this initial preparation. T
 
 </div>
 
-Open the menu ![Menu](../images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](../images/icons/tune.svg){ .app-icon width="24" } **Display settings** if you need to adjust font size or text width. Enable **Mirror text** only if you are reading through reflective teleprompter glass. See [Display controls](../controls.md#display-controls) for an illustrated reference.
+Open the menu ![Menu](../images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](../images/icons/tune.svg){ .app-icon width="24" } **Display settings** if you need to adjust font size or text width. Enable **Mirror text** only if you are reading through reflective teleprompter glass. See [Display settings](../controls.md#display-settings) for full details.
 
-## 4. Start speaking
+## Start speaking
 
 Dismiss the menu and read your script naturally. The text follows your spoken words, adjusting to your pace. If the current-word indicator is enabled, the underline shows your position.
 
 See [Microphone status](../controls.md#microphone-status) for an illustration of the reading display and its indicators.
 
-## 5. Pause when necessary
+## Pause when necessary
 
 If you simply need to pause, stop speaking for as long as you need.
 
@@ -211,9 +208,9 @@ The overlay is also unavailable on phones that Android classifies as low-RAM, re
 
 On some older Android implementations, including the Android 10 configuration used for release testing, the file picker's navigation drawer may initially show only **Recent** and **Downloads**, rather than the phone's internal storage.
 
-If you need to browse other folders, open the picker's three-dot menu and choose **Show internal storage**, if that option is available. Open the navigation drawer using the menu at the upper left, choose the phone's storage entry, then browse to the folder containing your script and tap the file.
+If you need to browse other folders, open the picker's three-dot menu and choose **Show internal storage**, if that option is available. Open the navigation drawer using the menu at the upper left, choose the phone's storage entry, in this case **Galaxy Note 9**. Then browse to the folder containing your script and tap the file.
 
-<div class="guide-screenshots" markdown="1">
+<div class="guide-screenshots guide-screenshots--bordered" markdown="1">
 
 <figure markdown="1">
 
@@ -231,4 +228,4 @@ If you need to browse other folders, open the picker's three-dot menu and choose
 
 </div>
 
-The screenshots illustrate navigation after internal storage is available; they do not show the overflow menu used to enable it. The exact storage names and menus vary between Android implementations. You can also save scripts in Downloads and select them from there.
+The exact storage names and menus vary between Android implementations.
