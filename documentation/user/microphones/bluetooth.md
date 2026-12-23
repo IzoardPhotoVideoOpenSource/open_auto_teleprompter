@@ -2,6 +2,8 @@
 
 Some wireless microphones can connect directly to your device using Bluetooth and provide audio input.
 
+Release 1.0.0 of Open Auto Teleprompter supports compatible Bluetooth microphones on devices running Android 12 or later. If you are using an earlier version of Android, use the device's built-in microphone, a compatible USB microphone, or a wireless microphone with a USB receiver instead.
+
 ## Connect a Bluetooth microphone
 
 1. If you need to pair the microphone with your device, follow the manufacturer's instructions. This will normally involve putting the microphone into pairing mode and opening the appropriate entry in your device's settings menus, where you confirm the pairing request.

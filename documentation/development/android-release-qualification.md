@@ -1,12 +1,12 @@
 # Android release qualification and compatibility — Release 1.0
 
-**Evidence date:** 2026-12-16
+**Evidence date:** 2026-12-23 (publication candidate acceptance on 2026-12-16; supplementary Bluetooth test on 2026-12-23)
 
-Release 1.0 is a stable Android-only release, prepared for distribution as a signed APK through GitHub **Releases**. The accepted publication candidate is 1.0.0+4, built from `9b111c8fa862364f2e1db1a0f6397126a7ae367c`. All 162 applicable physical-device acceptance checks and 202 automated tests passed. The earlier +2 and +3 records below document the initial qualification of installation, updates and Android 10 compatibility. See the publication candidate build and artifact verification section for the exact artifact and subsequent acceptance evidence. Publication remains subject to the recorded release gates.
+Release 1.0 is a stable Android-only release, prepared for distribution as a signed APK through GitHub **Releases**. The accepted publication candidate is 1.0.0+4, built from `9b111c8fa862364f2e1db1a0f6397126a7ae367c`. All 162 applicable physical-device acceptance checks on 2026-12-16 and 202 automated tests passed. The earlier +2 and +3 records below document the initial qualification of installation, updates and Android 10 compatibility. See the publication candidate build and artifact verification section for the exact artifact and subsequent acceptance evidence. Publication remains subject to the recorded release gates.
 
 ## Compatibility
 
-We expect this release to work with most relatively recent Android phones and a wide range of USB and Bluetooth microphones. The following tables record the device and microphone testing performed up to the evidence date.
+We expect this release to work with most relatively recent Android phones and a wide range of compatible USB microphones. Direct Bluetooth microphone support is limited to compatible devices running Android 12 or later. The following tables record the device and microphone testing performed up to the evidence date.
 
 ### Device configurations
 
@@ -17,13 +17,14 @@ We expect this release to work with most relatively recent Android phones and a 
 | Processor architecture | ARM64, ARMv7 and x86-64 | ARM64 |
 | Opaque teleprompter | Standard presentation mode | All three phones |
 | Transparent overlay | Android 11 (API 30) or later, with overlay permission granted; device must not be classified as low-RAM | Oppo and Galaxy Note 20 Ultra 5G; correctly unavailable on Galaxy Note 9 |
+| Direct Bluetooth microphones | Android 12 (API 31) or later, with compatible microphones | Oppo and Galaxy Note 20 Ultra 5G (Android 17 and 13); DJI Mic 2 paired but did not supply usable audio on Galaxy Note 9 (Android 10) |
 | Interface language | English and French | Both languages on all three phones |
 | Speech recognition | English (en-GB) and French (fr-FR) | Both languages on all three phones |
 | Speech models | Internet access for initial model downloads; local recognition thereafter | Both languages on all three phones |
 | Permissions | Microphone, overlay where supported, and notifications from Android 13 | Applicable permissions on all three phones |
 | Installation and updates | Signed APK | Fresh installation and same-key +3 to +4 updates on all three phones; ADB on Oppo and consumer package installer on both Samsung phones |
 
-Android 7–9 and processor architectures other than ARM64 have not been physically tested. The Note 9 evidence covers conventional presentation. Internal and external USB microphone operation and recovery passed on +4; Bluetooth microphones were not separately tested on that phone.
+Android 7–9 and processor architectures other than ARM64 have not been physically tested. The Note 9 evidence covers conventional presentation. Internal and external USB microphone operation and recovery passed on +4; direct Bluetooth failed to deliver usable audio in the supplementary test on 2026-12-23. Android 12 has not been physically tested.
 
 The transparent overlay requires a camera application that releases the microphone for use by Open Auto Teleprompter.
 
@@ -40,7 +41,7 @@ The following microphone configurations were tested on the Oppo Find X9 Pro runn
 
 English and French testing with the built-in microphone preceded the dedicated external microphone tests. The French built-in microphone result is recorded in [Issue #24](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/24), including the 20 November 2026 review of `issue-24-french-smoke-test.log` on the Oppo CPH2791: French recognition and script following passed using 16 kHz mono capture. The built-in English regression log in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40#issuecomment-7124866068) covered English only; the combined matrix includes the earlier French evidence as well.
 
-The final +4 tests also confirmed microphone operation and interruption recovery on the Galaxy Note 20 Ultra using its built-in microphone, the RØDE Wireless PRO and DJI Mic 2 USB receivers, and the DJI Mic 2 direct Bluetooth transmitter. On the Galaxy Note 9, its built-in microphone and the same two USB receivers passed operation and interruption recovery checks. Direct Bluetooth microphone operation has not yet been tested on the Note 9. The maintainer confirmed the external microphone identities on 2026-12-23; individual English and French results for each Samsung microphone configuration were not separately recorded. This clarification does not change the original acceptance totals.
+The final +4 tests also confirmed microphone operation and interruption recovery on the Galaxy Note 20 Ultra using its built-in microphone, the RØDE Wireless PRO and DJI Mic 2 USB receivers, and the DJI Mic 2 direct Bluetooth transmitter. On the Galaxy Note 9, its built-in microphone and the same two USB receivers passed operation and interruption recovery checks. Direct Bluetooth microphone capture did not work on the Note 9 in the separate 2026-12-23 test. The external microphone identities were confirmed on 2026-12-23; individual English and French results for each Samsung microphone configuration were not separately recorded. This clarification and the supplementary test do not change the original acceptance totals.
 
 ## Application identity
 
@@ -428,9 +429,10 @@ in the separate GalaxyNote9 screenshot collection for #17. The maintainer
 confirmed on 2026-12-23 that the external USB microphones were the same
 RØDE Wireless PRO and DJI Mic 2 receivers used on the other two phones.
 Individual language-by-microphone results were not separately recorded.
-Direct Bluetooth microphone operation remains untested. Transparent overlay
+Direct Bluetooth microphone operation was outside the 2026-12-16 acceptance
+checks; see the supplementary Bluetooth test below. Transparent overlay
 operation is not applicable on Android 10. Runtime notification permission
-is correctly omitted. No defects reported.
+is correctly omitted. No defects were reported in the original acceptance checks.
 
 ### Final physical device qualification summary — 2026-12-16
 
@@ -467,6 +469,26 @@ Key backup continuity, final licensing and corresponding-source
 distribution approval, user guide/support claims, repository readiness
 and explicit tag/publication/visibility approval remain separate gates.
 No rebuild, tag or publication is authorised by this acceptance record.
+
+### Supplementary Galaxy Note 9 Bluetooth test — 2026-12-23
+
+The installed signed publication candidate 1.0.0+4 on the Galaxy Note 9
+(SM-N960F, Android 10/API 29) was tested with a DJI Mic 2 transmitter paired
+directly over Bluetooth, without a USB receiver. Bluetooth pairing succeeded
+but Open Auto Teleprompter did not receive usable microphone audio. The Android
+Bluetooth settings showed the Calls profile. The audio service dump did not
+show an active SCO client, and the installed package permission dump did not
+list `MODIFY_AUDIO_SETTINGS`. Legacy SCO routing is a suspected cause, not a
+confirmed root cause. See [Issue #51](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/51)
+for the diagnostic evidence and planned investigation.
+
+Release 1.0.0 direct Bluetooth microphone support is scoped to compatible
+Android 12+ devices, with positive tests on Android 13 and 17. On older
+Android versions, the built-in microphone, a compatible USB microphone or a
+wireless microphone with a USB receiver is recommended. The original 162/162
+acceptance tally is unchanged; the separate direct Bluetooth attempt on the
+Note 9 did not pass. Investigation is deferred to post-1.0.0 enhancement #51.
+The publication candidate remains unchanged.
 
 ### Release licensing sign-off — 2026-12-16
 

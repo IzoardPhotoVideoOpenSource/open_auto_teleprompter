@@ -72,6 +72,8 @@ The language of the menus and the language you speak are separate settings. Set 
 
 ## My external microphone is not being used
 
+Direct Bluetooth microphone support in Release 1.0.0 requires Android 12 or later. On earlier versions, use the device's built-in microphone, a compatible USB microphone, or a wireless microphone with a USB receiver.
+
 Check that the microphone and any receiver are powered, connected and unmuted. Follow the setup and reconnection guidance for [Bluetooth microphones](microphones/bluetooth.md) or [USB microphones](microphones/usb.md).
 
 If necessary, [check the microphone](microphones/index.md#check-the-microphone), reconnect it and pause and resume recognition using the menu. See [Tested microphone configurations](tested-configurations/android.md#microphone-configurations) for the results of release testing.

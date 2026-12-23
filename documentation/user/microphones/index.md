@@ -8,7 +8,7 @@ An external microphone, placed an appropriate distance from your mouth, can help
 
 There are typically two types of external microphone used with the sorts of device on which Open Auto Teleprompter runs.
 
--  **Bluetooth Microphones** connect directly to your device over Bluetooth. You don't need any additional equipment. As the connection is wireless, you have the freedom to move while presenting. See [Bluetooth microphones](bluetooth.md) for full details on using this type of microphone.
+-  **Bluetooth Microphones** connect directly to your device over Bluetooth. You don't need any additional equipment. As the connection is wireless, you have the freedom to move while presenting. Availability depends on your device's operating system and version. See [Bluetooth microphones](bluetooth.md) for compatibility and connection details.
 - **USB Microphones** connect to your device's USB socket. There are two main types. Some microphones connect directly, using a standard USB cable. These are fine for use in a studio, but the cable is an additional consideration when presenting. Other wireless microphones may not be able to connect to your device directly, but instead have a receiver that can be plugged in to the USB socket of your device. These are as convenient to use as Bluetooth microphones, when presenting. Some receivers also have an additional output that you can use to record your audio, for example on the camera you are using. See [USB microphones](usb.md) for full details on using USB microphones.
 
 See [Tested microphone configurations](../tested-configurations/android.md#microphone-configurations) for the specific devices and microphone connections verified during official release testing.

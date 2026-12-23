@@ -11,6 +11,7 @@ The Android version of Open Auto Teleprompter is built to run on devices dating 
 | Android version | Android 7.0 (API 24) or later (from around September 2016)|
 | Processor architectures | ARM64, ARMv7 and x86-64 |
 | Transparent camera overlay | Android 11 or later (from around September 2020), excluding devices classified by Android as low-RAM |
+| Direct Bluetooth microphones | Android 12 or later, with compatible Bluetooth microphones |
 
 For full details of the devices, Android versions and microphones used in official release testing, see [Tested configurations for Android](../tested-configurations/android.md).
 
@@ -177,7 +178,7 @@ On supported phones, the [transparent overlay](../glossary.md#transparent-overla
 
 ## Microphones on Android
 
-You can use the built-in microphone or a compatible external microphone. See [Microphones](../microphones/index.md) for instructions on using Bluetooth and USB microphones.
+You can use the built-in microphone or a compatible USB microphone, including a wireless microphone with a USB receiver. Direct Bluetooth microphones are supported on compatible devices running Android 12 or later. See [Microphones](../microphones/index.md) for instructions on connecting external microphones.
 
 ## Differences on earlier Android versions
 
