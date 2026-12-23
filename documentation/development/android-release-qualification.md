@@ -39,7 +39,7 @@ The following microphone configurations were tested on the Oppo Find X9 Pro runn
 | DJI Mic 2 | USB receiver | Pass | Pass |
 | DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass |
 
-English and French testing with the built-in microphone preceded the dedicated external microphone tests. The French built-in microphone result is recorded in [Issue #24](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/24), including the 20 November 2026 review of `issue-24-french-smoke-test.log` on the Oppo CPH2791: French recognition and script following passed using 16 kHz mono capture. The built-in English regression log in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40#issuecomment-7124866068) covered English only; the combined matrix includes the earlier French evidence as well.
+English and French testing with the built-in microphone preceded the dedicated external microphone tests. The French built-in microphone result is recorded in [Issue #24](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/24), including the 20 November 2026 review of `issue-24-french-smoke-test.log` on the Oppo CPH2791: French recognition and script following passed using 16 kHz mono capture. The built-in English regression log in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/40#issuecomment-7124866068) covered English only; the combined matrix includes the earlier French evidence as well.
 
 The final +4 tests also confirmed microphone operation and interruption recovery on the Galaxy Note 20 Ultra using its built-in microphone, the RØDE Wireless PRO and DJI Mic 2 USB receivers, and the DJI Mic 2 direct Bluetooth transmitter. On the Galaxy Note 9, its built-in microphone and the same two USB receivers passed operation and interruption recovery checks. Direct Bluetooth microphone capture did not work on the Note 9 in the separate 2026-12-23 test. The external microphone identities were confirmed on 2026-12-23; individual English and French results for each Samsung microphone configuration were not separately recorded. This clarification and the supplementary test do not change the original acceptance totals.
 
@@ -85,7 +85,7 @@ The candidates are archived under `DevelopmentResources/ReleaseCandidates/`, whi
 | APK SHA-256 | `2ce58df13bed3cfe9ef003692876d00127d251bada8311cba40153fb3eec9b10` | `dd872108a77bc79e8950167bcf472f8629a9c091c89089974dc5cc7ddfcef60a` |
 | APK size | 134.1 MB | 134.1 MB |
 | Version name / code | 1.0.0 / 2 | 1.0.0 / 3 |
-| APK inspection | [Candidate 2](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7316595940) | [Candidate 3](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7318945306) |
+| APK inspection | [Candidate 2](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7316595940) | [Candidate 3](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7318945306) |
 
 Both APKs have a minimum SDK of 24, a target SDK of 36 and contain ARM64 (arm64-v8a), ARMv7 (armeabi-v7a) and x86-64 (x86_64) native libraries. See [Android build requirements](android-build-requirements.md) for the development SDK configuration.
 
@@ -168,11 +168,11 @@ This test extends physical-device evidence to an older Android version and exerc
 
 The checks included Markdown and plain-text script selection, cancellation and repeat selection, changes in reading speed, pauses, manual repositioning, non-spoken content, portrait and landscape operation, preference retention and offline relaunch. No defects were reported. A separate French-language follow-up confirmed model download, speech following, rotation and offline operation. These results are additional to the 68 installation and update checks reported for the original two phones; same-key updates were not separately reported for the Note 9.
 
-See the [36-check acceptance record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368156672) and [French-language follow-up](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7368165940). The results apply to the archived +3 candidate, not a later post-#47 build. The subsequent +4 publication-artifact qualification is recorded below and under [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13).
+See the [36-check acceptance record](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7368156672) and [French-language follow-up](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7368165940). The results apply to the archived +3 candidate, not a later post-#47 build. The subsequent +4 publication-artifact qualification is recorded below and under [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13).
 
 ## Test records
 
-The detailed initial test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15); final production candidate evidence is in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40).
+The detailed initial test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15); final production candidate evidence is in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/40).
 
 ## Pre-production privacy and logging validation — 2026-12-16 (Issue #18)
 
@@ -251,7 +251,7 @@ verification on 16 December.
 This establishes build and artifact identity, not device acceptance. Exact +4
 fresh-install and update qualification on the three agreed devices, key backup
 continuity confirmation, final licensing/privacy sign-off and publication
-approval remain tracked in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13).
+approval remain tracked in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13).
 Use only the archived APK for qualification and eventual distribution. The
 intended source tag must identify the original build commit above, not a later
 documentation commit.
@@ -479,7 +479,7 @@ but Open Auto Teleprompter did not receive usable microphone audio. The Android
 Bluetooth settings showed the Calls profile. The audio service dump did not
 show an active SCO client, and the installed package permission dump did not
 list `MODIFY_AUDIO_SETTINGS`. Legacy SCO routing is a suspected cause, not a
-confirmed root cause. See [Issue #51](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/51)
+confirmed root cause. See [Issue #51](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/51)
 for the diagnostic evidence and planned investigation.
 
 Release 1.0.0 direct Bluetooth microphone support is scoped to compatible
@@ -528,7 +528,7 @@ distribution: GPL-3.0-or-later source and signed Android APK.
 Maintainer Rhys Lewis confirmed that the permanent signing-key arrangements,
 including independently protected backups and credential recovery arrangements,
 remain unchanged since the successful 1 December 2026 recovery inspection
-under #15. See [the recovery test record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315461673)
+under #15. See [the recovery test record](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7315461673)
 and [signing and key custody policy](android-release-signing.md).
 
 The exact production +4 APK signature was verified against the permanent
@@ -559,7 +559,7 @@ The draft release notes are retained locally as RELEASE_NOTES.md, not
 uploaded as an additional asset.
 
 Using authenticated GitHub CLI, the maintainer created the draft
-[Open Auto Teleprompter 1.0.0 — Android](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/tag/untagged-12837baa037da0905511)
+[Open Auto Teleprompter 1.0.0 — Android](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/tag/untagged-12837baa037da0905511)
 (release ID 485451820). CLI output and repository API inspection confirm
 draft status, stable rather than prerelease, intended tag v1.0.0 and
 targetCommitish `9b111c8fa862364f2e1db1a0f6397126a7ae367c`.
@@ -583,11 +583,11 @@ confirming the final tag is absent. **Draft asset integrity: 6/6 PASS.**
 The draft is prepared; no public download or corresponding-source
 availability check has yet been performed.
 
-Intended public release URL (assuming repository name remains unchanged):
-https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/tag/v1.0.0
+Intended public release URL (repository renamed on 2026-12-23):
+https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/tag/v1.0.0
 
 Intended direct APK URL:
-https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases/download/v1.0.0/OpenAutoTeleprompter-1.0.0.apk
+https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/download/v1.0.0/OpenAutoTeleprompter-1.0.0.apk
 
 The draft's untagged URLs are not public distribution links. Final guide,
 README and launch links, corresponding-source verification, repository

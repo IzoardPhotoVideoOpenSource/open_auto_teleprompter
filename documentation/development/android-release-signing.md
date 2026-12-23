@@ -53,7 +53,7 @@ keytool -list -v -storetype PKCS12 -keystore "$OPEN_AUTOTELEPROMPTER_KEYSTORE"
 
 For this inspection, set the path to the restored copy and enter the recovered password when prompted. Check that the alias, private key entry type and certificate SHA-256 fingerprint match the signing identity above. Remove the temporary copy afterwards and record the result in the relevant issue. Repeat after changes to backup arrangements.
 
-A backup recovery inspection passed on 1 December 2026. The detailed [recovery test record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315461673) records the scope of that exercise.
+A backup recovery inspection passed on 1 December 2026. The detailed [recovery test record](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7315461673) records the scope of that exercise.
 
 If the key or password is lost, existing installations may no longer be updatable. If compromise is suspected, stop publication and assess recovery or migration with the maintainer before changing the signing identity.
 
@@ -85,7 +85,7 @@ flutter build apk --release
 
 Contributors may use their own compatible PKCS12 keystore and alias for locally signed builds. Official APKs use the permanent signing key described above.
 
-When changing the signing configuration, test a debug build without release credentials, then verify that release builds reject missing credentials, a nonexistent keystore, an incorrect password and an incorrect alias. Finish with a successful signed build and verify the resulting APK. The [original signing validation](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7315965586) provides an example.
+When changing the signing configuration, test a debug build without release credentials, then verify that release builds reject missing credentials, a nonexistent keystore, an incorrect password and an incorrect alias. Finish with a successful signed build and verify the resulting APK. The [original signing validation](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7315965586) provides an example.
 
 ## Versioning and updates
 

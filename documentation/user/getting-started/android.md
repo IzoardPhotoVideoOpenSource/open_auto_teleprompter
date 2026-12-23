@@ -17,7 +17,7 @@ For full details of the devices, Android versions and microphones used in offici
 
 ## Install Open Auto Teleprompter for the first time
 
-Open the **Assets** section, near the bottom of the project's [GitHub Releases](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases) page. This lists all of the files in the release. Locate the  `OpenAutoTeleprompter-x.y.z.apk` file. This is the installation file for your Android device. Optionally, download the `.txt` and `.md` files. These are the sample scripts you can use to try out Open Auto Teleprompter in English and French.
+Open the **Assets** section, near the bottom of the project's [GitHub Releases](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases) page. This lists all of the files in the release. Locate the  `OpenAutoTeleprompter-x.y.z.apk` file. This is the installation file for your Android device. Optionally, download the `.txt` and `.md` files. These are the sample scripts you can use to try out Open Auto Teleprompter in English and French.
 
 1. Download the APK to your phone. You can use your phone's browser directly from the GitHub releases page. Your browser may warn you about the file and ask you to confirm if you want to download it. This is perfectly normal for installation files from sources other than the official PlayStore.
 2. Open the APK from your phone browser's Downloads. Choose the Package installer to process the file.

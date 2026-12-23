@@ -1,6 +1,6 @@
 # Open Auto Teleprompter — visual identity and iconography
 
-Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44) and the [compact overlay restore icon decision (#47)](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
+Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/44) and the [compact overlay restore icon decision (#47)](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/47).
 Status: launcher artwork accepted on Oppo CPH2791 (full colour, alternate shapes and themed icon); icons_launcher adopted; Android debug build and overlay startup validated. Notification visual and Stop-action validation transferred to first-launch permission setup (#46). iOS device validation, wider branding and provenance review remain pending.
 
 ## Purpose
@@ -101,7 +101,7 @@ The floating restore button appears above another app while the teleprompter scr
 
 Use `R.mipmap.ic_launcher` without a monochrome tint, proportionally fitted to the entire existing 56 dp square button with zero padding. Retain the dark grey rounded background and ripple; reduce image opacity to 60% while the control is disabled and restore full opacity when it is ready. The adaptive icon mask can differ by device, leaving a small amount of the background visible at the corners. This was accepted for Release 1.0. Keep launcher and notification resources unchanged; preserve the button's accessibility description, gestures, dimensions, orientation and overlay lifecycle.
 
-See [Controlling the overlay](user/camera-overlay.md#access-controls-in-the-other-app) for the user workflow. Device evidence and acceptance are recorded in [issue #47](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
+See [Controlling the overlay](user/camera-overlay.md#access-controls-in-the-other-app) for the user workflow. Device evidence and acceptance are recorded in [issue #47](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/47).
 
 ## Permissions and notification validation
 

@@ -39,4 +39,4 @@ See [Microphones](../microphones/index.md) for setting up your microphone, or [T
 
 ## Release qualification evidence
 
-The [Android release qualification and compatibility record](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/blob/main/documentation/development/android-release-qualification.md) in the source repository provides the full technical evidence, including the exact production candidate, test results and installation and update checks.
+The [Android release qualification and compatibility record](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/blob/main/documentation/development/android-release-qualification.md) in the source repository provides the full technical evidence, including the exact production candidate, test results and installation and update checks.

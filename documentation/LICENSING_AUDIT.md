@@ -1,7 +1,7 @@
 # Release 1.0 licensing and third-party attribution audit
 
 **Status:** In progress — not a release sign-off.  
-**Issue:** [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)  
+**Issue:** [#14](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/14)\
 **Audit branch:** `issue-14-release-licensing-audit-refresh`  
 **Baseline:** current `main` at `a560719ceda2797ac6d74e07e50ea1f14f27f320` (2026-11-22), plus licensing-only commits on this branch.
 

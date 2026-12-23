@@ -138,4 +138,4 @@ Reopen the app, select your script and reposition if needed. Use Android's priva
 
 Report the phone model, Android version, application version, what you were trying to do and what happened. A small example script and steps to reproduce the problem are particularly helpful.
 
-Use the project's [GitHub Issues](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues) to report problems. Review logs and sample scripts for sensitive information before sharing them, as explained in [Privacy and permissions](privacy.md#diagnostic-information).
+Use the project's [GitHub Issues](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues) to report problems. Review logs and sample scripts for sensitive information before sharing them, as explained in [Privacy and permissions](privacy.md#diagnostic-information).

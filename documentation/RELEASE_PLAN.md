@@ -1,8 +1,8 @@
 # Open Auto Teleprompter — Public Release 1.0 Plan
 
 **Status:** Planning. This document is a working launch plan  
-**Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/milestone/1)  
-**Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)  
+**Milestone:** [Public Release 1.0](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/milestone/1)\
+**Parent tracker:** [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13)\
 **Ownership:** The maintainer approves release scope, licensing, publication and announcements.  
 **Last reviewed:** 2026-12-03
 
@@ -14,7 +14,7 @@ Release 1.1.0 targets introduction of iOS alongside Android. Physical iPhone qua
 
 ### Product identity (agreed 2026-12-01)
 
-The public-facing name is **Open Auto Teleprompter**, following the [dated preliminary name-conflict review in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15#issuecomment-7302580136). No exact matching trade mark was identified in the reported UK IPO, TMview, WIPO and USPTO searches; this is not formal legal clearance. The qualified name distinguishes the project from similar software. Use `com.izoardphoto.openautoteleprompter` for Android, Apple and Linux application identifiers, the Android Java namespace and namespaced platform channels; use `open_auto_teleprompter` for the Dart package and desktop executable identifiers where appropriate. The proposed release asset is `OpenAutoTeleprompter-1.0.0.apk`. Implement and validate naming changes on the #15 branch before production signing. Changing the Android application ID creates a separate installation with separate app-private data and permissions. Preserve historical experiment branches and evidence. Repository renaming is a separate administrative task; existing repository links remain valid until that decision is executed. iOS and desktop remain outside the supported Release 1.0 scope.
+The public-facing name is **Open Auto Teleprompter**, following the [dated preliminary name-conflict review in Issue #15](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7302580136). No exact matching trade mark was identified in the reported UK IPO, TMview, WIPO and USPTO searches; this is not formal legal clearance. The qualified name distinguishes the project from similar software. Use `com.izoardphoto.openautoteleprompter` for Android, Apple and Linux application identifiers, the Android Java namespace and namespaced platform channels; use `open_auto_teleprompter` for the Dart package and desktop executable identifiers where appropriate. The proposed release asset is `OpenAutoTeleprompter-1.0.0.apk`. Implement and validate naming changes on the #15 branch before production signing. Changing the Android application ID creates a separate installation with separate app-private data and permissions. Preserve historical experiment branches and evidence. The repository was renamed to `IzoardPhotoVideoOpenSource/open_auto_teleprompter` on 2026-12-23, before publication; its application identifiers and accepted production candidate were unchanged. iOS and desktop remain outside the supported Release 1.0 scope.
 
 ### Android signing and versioning
 
@@ -67,50 +67,50 @@ These are **candidate claims**, not a final verified release feature list.
 
 ## 3. Release blockers
 
-### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/41)
+### Presentation architecture — [#42](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/42) and [#41](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/41)
 
 Normal opaque presentation is the cross-platform default. Android optional transparent overlay (#42) and application navigation (#41) are implemented and merged; Oppo release-build acceptance passed. Shared recognition session, direct header activation, hide to a movable floating application icon (accepted in #47) and return to normal presentation are supported. Camera apps must release microphone capture for teleprompter use. Do not claim universal camera compatibility. Samsung production overlay acceptance passed under #15; final exact publication artifact remains subject to #13. iOS presentation alternatives remain open under #43; no iOS overlay or PiP claim for Android 1.0. See [fault-injection evidence](ISSUE_42_OVERLAY_FAULT_INJECTION.md).
 
 
-### First-launch permission readiness — [#46](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/46)
+### First-launch permission readiness — [#46](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/46)
 
 All applicable Android permissions are mandatory at initial setup, before script selection. Overlay use remains optional, but its permission is required on supported devices. Actual OS grants determine readiness; Settings provides permission review and existing defensive recovery checks are retained. Oppo device acceptance passed, including clean installation, revocation and regrant, temporary microphone access, English/French presentation, overlay and notification appearance/Stop action (#44). The user guide documents Android's special-access settings navigation; demonstrate this in the detailed usage tutorial, rather than requiring additional implementation. Issue #46 is closed; production first-launch acceptance also passed on both reference devices under #15. Operational microphone interruption recovery and alerts were addressed in closed Issue #45.
 
-### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)
+### Licensing and third-party redistribution — [#14](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/14)
 
 The project licence is **GPL-3.0-or-later**, with the project copyright notice `Copyright (C) 2026 Rhys Lewis`. Complete a proportionate compatibility and attribution audit for production Dart/Android dependencies, sherpa-onnx **2.0.2** and its native components, Silero VAD, and the English/French speech models and vocabularies. A release APK and generated Flutter notices have already been inspected. Address any restrictive licence or missing required notice, prepare supplementary third-party notices and user-facing attribution. **Do not make the repository public or approve Release 1.0 until this audit is complete.**
 
-### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/15)
+### Scope, packaging and installation — [#15](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15)
 
 Production signing, key recovery inspection, versioned candidate archiving, fresh installation and same-key updates are qualified on the Oppo Find X9 Pro (Android 17) and Samsung Galaxy Note 20 Ultra 5G (Android 13), both ARM64. Both devices passed 19 fresh-install and 15 update functional checks (68/68 combined); ordinary Android package-installer fresh installation and update passed on the Galaxy Note 20 Ultra 5G.
 
-Additional acceptance on 2026-12-03 used the archived signed 1.0.0+3 candidate on a Samsung Galaxy Note 9 (SM-N960F), Android 10/API 29, ARM64. All 36 applicable manual checks passed; English and French model acquisition, speech following, rotation and offline operation were validated. The transparent overlay is unavailable by design, and its permissions and controls were correctly omitted. External microphones were not tested during this +3 acceptance session. Subsequent +4 qualification confirmed operation and recovery with the built-in microphone, RØDE Wireless PRO and DJI Mic 2 USB receivers. The 2026-12-23 supplementary direct Bluetooth test paired the DJI Mic 2 but did not deliver usable microphone audio on the Note 9. Release 1.0.0 direct Bluetooth support is scoped to compatible Android 12+ devices (verified on Android 13 and 17); investigation of legacy Android Bluetooth routing is deferred to [#51](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/51). Android 7–9 remain outside physical-device test evidence; the minimum installation SDK remains 24. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started/android.md). The release tracker records the remaining acceptance and publication tasks.
+Additional acceptance on 2026-12-03 used the archived signed 1.0.0+3 candidate on a Samsung Galaxy Note 9 (SM-N960F), Android 10/API 29, ARM64. All 36 applicable manual checks passed; English and French model acquisition, speech following, rotation and offline operation were validated. The transparent overlay is unavailable by design, and its permissions and controls were correctly omitted. External microphones were not tested during this +3 acceptance session. Subsequent +4 qualification confirmed operation and recovery with the built-in microphone, RØDE Wireless PRO and DJI Mic 2 USB receivers. The 2026-12-23 supplementary direct Bluetooth test paired the DJI Mic 2 but did not deliver usable microphone audio on the Note 9. Release 1.0.0 direct Bluetooth support is scoped to compatible Android 12+ devices (verified on Android 13 and 17); investigation of legacy Android Bluetooth routing is deferred to [#51](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/51). Android 7–9 remain outside physical-device test evidence; the minimum installation SDK remains 24. See [qualification and support matrix](development/android-release-qualification.md) and [installation, updates and first-run instructions](user/getting-started/android.md). The release tracker records the remaining acceptance and publication tasks.
 
-### README and feature summary — [#16](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/16)
+### README and feature summary — [#16](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/16)
 
 Replace the placeholder root README. Lead with a plain-language benefit statement and strong physical-setup visual or real demo. Include a short verified feature list, current platform/language support, installation, quick start, documentation link, privacy summary, licence, known limitations, help and contributions. Reuse wording consistently across launch copy.
 
-### User guide and screenshots — [#17](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/17)
+### User guide and screenshots — [#17](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/17)
 
 Reuse the existing guide in `documentation/user/` and `documentation/SCREENSHOT_PLAN.md`. Zensical is the supported generator (`zensical.toml` and `documentation/tools/build_user_guide.py`), following the accepted online and offline evaluations under #17. The maintainer confirmed offline navigation and search without networking and accepted the browser's raw-text display of local sample downloads. Review accuracy against the final UI, build and preview the guide, publish a web-accessible guide (GitHub Pages) after approval and verify links/mobile usability. Review bundled external documentation assets for redistribution before distribution.
 
-The [2 December script-picker investigation](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/17#issuecomment-7354732901) reproduced empty Android system picker directories independently of the app during concurrent MacDroid storage access on the Oppo. After disconnecting MacDroid and restoring picker access, all nine soft-launch scripts loaded and followed speech successfully. The underlying mechanism was not established; no application change or new candidate was indicated. The guide explains safe unmounting, retrying and restarting the phone if necessary. Separate older-Android picker guidance explains enabling Show internal storage, validated on the Note 9.
+The [2 December script-picker investigation](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/17#issuecomment-7354732901) reproduced empty Android system picker directories independently of the app during concurrent MacDroid storage access on the Oppo. After disconnecting MacDroid and restoring picker access, all nine soft-launch scripts loaded and followed speech successfully. The underlying mechanism was not established; no application change or new candidate was indicated. The guide explains safe unmounting, retrying and restarting the phone if necessary. Separate older-Android picker guidance explains enabling Show internal storage, validated on the Note 9.
 
-### Contributor/privacy/repository readiness — [#18](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/18)
+### Contributor/privacy/repository readiness — [#18](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/18)
 
 Provide clear reproducible developer setup, `CONTRIBUTING.md`, issue reporting conventions, credit/attribution and a privacy statement verified against real app behaviour (audio, telemetry, model downloads, network activity). Check tracked files and history as appropriate for secrets, logs, private assets or other publication hazards. Add security/reporting guidance appropriate to project scale.
 
 ## 4. Launch enhancements (not automatically release blockers)
 
-### Product demonstration — [#19](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/19)
+### Product demonstration — [#19](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/19)
 
 Android 1.0 soft-launch video; duration to be decided during planning. Announce GitHub and APK, invite feedback and iOS interest. Multicamera brief: studio teleprompter setup filmed with Pocket 4P; demonstrate teleprompter over OpenCine on Pocket 4P and Note 20, filmed with Pocket 3. Available cameras: Canon R5 Mk II, Pocket 4P, Pocket 3 and Oppo. Confirm exact camera/host combinations and audio routing in shot planning. Start with a camera/physical teleprompter demonstration and the voice-following benefit. Then show script loading, pacing/pauses, controls, display adjustment, installation and guide links. Produce a captioned 20–30 second excerpt usable on the README and for announcements. Capture at least one strong still photograph of the complete camera/teleprompter setup.
 
-### Development story — [#20](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/20)
+### Development story — [#20](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/20)
 
 A separate developer-facing video: initial problem; why Flutter/on-device ASR; acronym/hotword failures; matching robustness; VAD; reading-rate fallback; non-spoken passages; shift to velocity-controlled scrolling; tests and trade-offs. Illustrate with code excerpts, logs, diagrams and real demonstrations where relevant. Credit software/model projects. Explain tested results and known limitations honestly.
 
-### Announcements and distribution — [#21](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/21)
+### Announcements and distribution — [#21](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/21)
 
 **Canonical destination:** public GitHub repository, polished README, hosted guide and release downloads.
 
@@ -122,7 +122,7 @@ A separate developer-facing video: initial problem; why Flutter/on-device ASR; a
 
 For every channel, check current submission/self-promotion rules immediately before posting. Prepare a reusable short post, a more detailed launch announcement, a feature summary and links. Avoid simultaneous copy-paste announcements that ignore each community's interests.
 
-## 5. Post-release work — [#22](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/22)
+## 5. Post-release work — [#22](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/22)
 
 Before launch, establish a feedback entry point and means to express iOS interest. Prepare bug-report guidance and an issue triage approach; collect installation difficulties, device compatibility reports and tracking failures; update known limitations and the guide; review what merits a patch release or a subsequent roadmap issue. Avoid promising unsupported support response times.
 
@@ -139,7 +139,7 @@ Tasks can overlap where helpful. Keep unresolved decisions as checkboxes in thei
 
 ## 7. Release acceptance
 
-[Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13)
+[Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13)
 tracks the release blockers, final candidate checks and publication approval.
 Use the linked issues for individual acceptance tasks and the
 [licensing procedure](RELEASE_LICENSING_CHECKLIST.md) for release licence review.
