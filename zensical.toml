@@ -36,6 +36,7 @@ nav = [
     "tested-configurations/index.md",
     { "Android" = "tested-configurations/android.md" },
   ] },
+  { "Glossary" = "glossary.md" },
 ]
 
 [project.theme]
