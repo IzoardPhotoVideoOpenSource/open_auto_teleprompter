@@ -8,7 +8,7 @@ Follow the detailed installation or update instructions for your particular oper
 
 ## I cannot continue past the permissions screen (Android)
 
-Tap **Allow** for each missing permission. For display-over-other-apps access, select Open Auto Teleprompter in the Android settings that open, enable the permission and return to the app.
+Tap **Allow** for each missing permission. For **Display over other apps** access, select Open Auto Teleprompter in the list of apps that Android opens, and enable the permission, before returning to the app.
 
 If Android no longer offers a permission dialog, use **Open device settings** to review the grant. **Continue** becomes available when every applicable permission is granted.
 
@@ -32,7 +32,7 @@ This behaviour was observed on an Oppo Find X9 Pro while its storage was being a
 
 ## Speech recognition is not ready the first time I use it
 
-When the app needs [speech models](glossary.md#speech-recognition-model), tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** and wait for preparation to finish. The first download for each language requires an Internet connection and free storage.
+When the app needs a [speech model](glossary.md#speech-recognition-model), it will display a ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. Tap the button to download the model. Once the required downloads have finished, you can read scripts in that language, offline. Model downloads require an Internet connection and enough storage space on the device
 
 If a download fails, check your connection and available storage, then retry. The app checks downloaded model files for integrity. If the problem continues, note the error message when asking for help.
 
@@ -40,23 +40,31 @@ If a download fails, check your connection and available storage, then retry. Th
 
 Close the menu to resume recognition. Check the microphone indicator, your microphone permission and the script language. Speak words from the passage currently on the screen.
 
+Check that no other application has acquired the microphone input. In particular this might happen when you start a camera app.
+
 If the teleprompter has lost your position, manually move to the passage you want to read.
 
 ## The teleprompter is at the wrong part of the script
 
 Swipe vertically to the correct passage. Use a slow drag for small changes or flick to move further through the script.
 
-When scrolling settles, the app selects a spoken word near the reading row and resumes recognition automatically. Start speaking from that position.
+When scrolling settles, the app selects a spoken word and resumes recognition automatically. Start speaking from near that position.
 
-## The teleprompter recognises speech but does not advance with a French script
+## The teleprompter recognises speech but does not advance the script
 
-Choose French as your default script language, or add this declaration near the beginning of your French script:
+Check that the language you are reading matches the language that Open Teleprompter is expecting to recognise.
+
+If the script specifies its language, check that the specification is correct. For example, a French markdown script should specify
 
 ```markdown
 <!-- teleprompter-language: fr-FR -->
 ```
 
-Download the French model if prompted.
+near the start of the script.
+
+If the script does not specify its language, check that the default language setting in Open Auto Teleprompter matches the script language.
+
+Download any additional speech models if prompted.
 
 ## I changed the application language but speech recognition did not change
 
@@ -66,7 +74,7 @@ The language of the menus and the language you speak are separate settings. Set 
 
 Check that the microphone and any receiver are powered, connected and unmuted. Follow the setup and reconnection guidance for [Bluetooth microphones](microphones/bluetooth.md) or [USB microphones](microphones/usb.md).
 
-The microphone indicator shows speech and audio status rather than the name of the selected microphone. If necessary, [check the microphone](microphones/index.md#check-the-microphone), reconnect it and pause and resume recognition using the menu. See [Tested microphone configurations](tested-configurations/android.md#microphone-configurations) for the results of release testing.
+If necessary, [check the microphone](microphones/index.md#check-the-microphone), reconnect it and pause and resume recognition using the menu. See [Tested microphone configurations](tested-configurations/android.md#microphone-configurations) for the results of release testing.
 
 ## My heading or stage direction is being spoken
 
@@ -100,19 +108,19 @@ Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Displa
 
 ## Text appears backwards
 
-Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and turn off **Mirror text** when reading the screen directly. Turn it on when using reflective teleprompter glass.
+Open ![Display settings](images/icons/tune.svg){ .app-icon width="24" } **Display settings** and turn off **Mirror text** when reading the screen directly. Turn it on when using [physical teleprompter](glossary.md#physical-teleprompter).
 
 ## The transparent overlay is unavailable or does not appear
 
-The [overlay](glossary.md#transparent-overlay) requires Android 11 or later on a phone that Android does not classify as low-RAM. On devices that do not meet these requirements, the overlay permission and controls are not shown. On supported phones, its activation control ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } appears in the normal presentation header and becomes available when recognition is ready and the menu is closed.
+The [overlay](glossary.md#transparent-overlay) is only available on supported devices. If a device does not support the overlay, the overlay permission and controls are not shown, and neither is the ![Start transparent overlay](images/icons/open-in-new.svg){ .app-icon width="24" } icon.
 
-Review **Settings → Permissions**, enable **Display over other apps** if needed, and return to the app. If the phone does not offer the overlay, use normal presentation.
+If the device does not offer the overlay, use normal presentation.
 
 ## The camera or teleprompter cannot use the microphone
 
 A red microphone indicator ![Microphone off](images/icons/mic-off.svg){ .app-icon width="24" } or **No audio** status means usable microphone audio is unavailable or recognition has encountered an error. Check permissions, the connected microphone and other apps using audio.
 
-Disable audio capture in your camera app and ensure that it releases the microphone. The teleprompter needs that microphone for [speech following](glossary.md#speech-following).
+Disable audio capture in your camera app and ensure that it releases the microphone. The teleprompter needs the microphone for [speech following](glossary.md#speech-following).
 
 Hide the overlay ![Hide teleprompter](images/icons/visibility-off.svg){ .app-icon width="24" } to release its microphone before using camera controls, then restore the script. When usable audio returns, recognition can recover in the existing session. If necessary, close both apps and restart with camera audio disabled.
 

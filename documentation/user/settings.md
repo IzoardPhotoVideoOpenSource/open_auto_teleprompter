@@ -54,7 +54,7 @@ These preferences are saved automatically and used for subsequent scripts. See [
 
 Open Auto Teleprompter selects the [speech-recognition model](glossary.md#speech-recognition-model) that corresponds to your script language, together with a voice-activity model that helps it respond to pauses.
 
-When a model is needed, tap ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** in the teleprompter. Once the required downloads have finished, you can read scripts in that language offline.
+When a model is needed, Open Auto Teleprompter will display a ![Download Speech Models](images/icons/download.svg){ .app-icon width="24" } **Download Speech Models** button. Tap the button to download the model. Once the required downloads have finished, you can read scripts in that language offline.
 
 ## Permissions (Android)
 
@@ -62,7 +62,7 @@ Open **Settings**, then ![Permissions](images/icons/security.svg){ .app-icon wid
 
 Tap **Allow** to grant missing permissions, or **Open device settings** to review them in Android. Return to Open Auto Teleprompter when finished.
 
-Android may restart the app after a permission is revoked. If the permission setup screen appears again, grant the required access and tap **Continue**. See [initial permission setup](getting-started/android.md#before-your-first-session-permissions-android).
+Android may restart the app after a permission is revoked. If the permission setup screen appears again, grant the required access and tap **Continue**. See [initial permission setup](getting-started/android.md#before-your-first-session-permissions-android) for more details.
 
 ## About and licences
 

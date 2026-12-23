@@ -149,7 +149,7 @@ You need an Internet connection and free storage for this initial preparation. T
 
 </div>
 
-Open the menu ![Menu](../images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](../images/icons/tune.svg){ .app-icon width="24" } **Display settings** if you need to adjust font size or text width. Enable **Mirror text** only if you are reading through reflective teleprompter glass. See [Display settings](../controls.md#display-settings) for full details.
+Open the menu ![Menu](../images/icons/menu.svg){ .app-icon width="24" } and choose ![Display settings](../images/icons/tune.svg){ .app-icon width="24" } **Display settings** if you need to adjust font size or text width. Enable **Mirror text** only if you are reading when using a [physical teleprompter](../glossary.md#physical-teleprompter). See [Display settings](../controls.md#display-settings) for full details.
 
 ## Start speaking
 
