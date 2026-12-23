@@ -191,9 +191,47 @@ adding glossary links, build and review both variants.
 
 ## Publishing
 
-The normal static output can be hosted on GitHub Pages. Establish the permanent
-site URL and deployment procedure separately, before publication. Do not deploy
-or change repository visibility without explicit maintainer approval.
+The normal static output is intended for GitHub Pages. Use the project's
+[User guide workflow](../.github/workflows/user-guide.yml) to build and publish it.
+The workflow uses Python 3.13, the pinned documentation requirements and the same
+build wrapper as local development. It uploads only `build/user-guide/`, not the
+repository's source tree, build logs or application binaries.
+
+### Build without publishing
+
+The workflow is manually dispatched from the repository's **Actions** tab once
+the workflow file is in the default branch. Select **User guide**, choose
+**Run workflow**, leave **publish** unchecked and run it. The build runs the
+strict online build and verifies the four sample downloads. The generated
+`github-pages` artifact is available to authorised repository users. No Pages
+deployment or visibility change is made. The offline guide remains a separate
+local build and is not uploaded by this workflow.
+
+### Publish the user guide
+
+Do not deploy or change repository visibility without explicit maintainer
+approval. The workflow rejects publication from private repositories or from
+branches other than `main`; merging or pushing code does not trigger it.
+
+After approval, in the public repository's **Settings → Pages**, choose
+**GitHub Actions** as the publishing source. Restrict the `github-pages`
+environment to the default branch. Run the **User guide** workflow on
+`main`, explicitly selecting **publish**. A successful deployment records
+the hosted URL in the workflow environment. Subsequent updates use the same
+manual process.
+
+The agreed permanent user guide URL is
+[https://izoardphotovideoopensource.github.io/open_auto_teleprompter/](https://izoardphotovideoopensource.github.io/open_auto_teleprompter/).
+It is configured as the canonical site URL for the online build; the offline
+build omits it. The URL will become live only after the approved first
+deployment. Use it consistently in the README and launch materials. Avoid
+changing the organisation or repository name after linking to the guide
+without planning redirects.
+
+After the first deployment, verify the hosted guide from a signed-out browser
+and on a phone, including navigation, search, glossary tooltips, full-size
+screenshots, all four sample script downloads and the release links. Verify
+the downloads against the official hashes.
 
 ## Documentation scope
 

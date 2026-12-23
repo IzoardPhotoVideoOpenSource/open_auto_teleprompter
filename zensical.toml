@@ -1,6 +1,7 @@
 # Build through documentation/tools/build_user_guide.py to preserve raw Markdown downloads.
 [project]
 site_name = "Open Auto Teleprompter User Guide"
+site_url = "https://izoardphotovideoopensource.github.io/open_auto_teleprompter/"
 site_description = "User guide for Open Auto Teleprompter"
 docs_dir = "documentation/user"
 site_dir = "build/user-guide"

@@ -137,6 +137,8 @@ def build(offline):
     }
     if offline:
         replacements["use_directory_urls = true"] = "use_directory_urls = false"
+        # The offline guide is opened from disk, not the hosted site URL.
+        config = re.sub(r"^site_url\s*=.*\n", "", config, flags=re.MULTILINE)
     for original, replacement in replacements.items():
         if config.count(original) != 1:
             raise ValueError(f"Expected one configuration setting: {original}")
