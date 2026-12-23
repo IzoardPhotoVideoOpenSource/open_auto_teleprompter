@@ -2,7 +2,7 @@
 
 Open Auto Teleprompter is a speech-following teleprompter. You can deliver your script at your own pace, while Open Auto Teleprompter follows your words. Text scrolls smoothly as you speak. You can speed up, slow down and even pause, without needing to interact with it. It runs on a variety of devices, and though the first release is specifically for Android, support for other operating systems is planned. The iOS version is at an advanced stage in development and will be the next supported environment.
 
-You can use Open Auto Teleprompter on its own, placed in your eyeline, or with a conventional physical teleprompter. On compatible devices, you can also run it over the top of a suitable camera app, so that you can see your script and the camera's view at the same time. You can use this mode when presenting to the teleprompter device's own camera, or when using the teleprompter device to remotely control another camera.
+You can use Open Auto Teleprompter on its own, placed in your eyeline, or with a conventional physical teleprompter. On compatible devices, you can also run it over the top of a suitable camera app, so that you can see your script and the camera's view at the same time. You can use this mode when presenting to the [teleprompter device](glossary.md#teleprompter-device)'s own camera, or when using the teleprompter device to remotely control another camera.
 
 Open Auto Teleprompter uses freely available speech models, which are downloaded to your device. After that, all operations are completely local. You don't need a network connection while filming and none of your spoken material leaves your device.
 

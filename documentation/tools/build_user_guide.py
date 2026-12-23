@@ -2,8 +2,10 @@
 
 import argparse
 import hashlib
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -35,6 +37,65 @@ class DownloadLinks(HTMLParser):
             self.links[values["download"]] = values["href"]
 
 
+def stage_glossary_tooltips(docs):
+    """Add canonical glossary definitions as Markdown link titles in staging."""
+    glossary = docs / "glossary.md"
+    sections = re.split(r"^## (.+)$", glossary.read_text(encoding="utf-8"), flags=re.M)
+    definitions = {}
+    for heading, body in zip(sections[1::2], sections[2::2]):
+        anchor = heading.lower().replace(" ", "-")
+        definition = body.strip()
+        if (
+            not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", anchor)
+            or anchor in definitions
+            or not definition
+            or re.search(r"\n\s*\n", definition)
+        ):
+            raise ValueError(f"Expected a unique glossary heading and one paragraph: {heading}")
+        definitions[anchor] = " ".join(definition.split())
+
+    # Keep ordinary relative Markdown links in source. Only links to a
+    # glossary heading get a title, and neither code nor sample files change.
+    links = re.compile(
+        r"(?P<code>`+[^\n]*?`+)|"
+        r"\[(?P<label>[^\]\n]+)\]\((?P<path>(?:\.\./)*glossary\.md)"
+        r"#(?P<anchor>[a-z0-9-]+)\)"
+    )
+    for page in docs.rglob("*.md"):
+        if page == glossary or DOWNLOADS in page.relative_to(docs).parents:
+            continue
+
+        def with_title(match):
+            if (
+                match.group("code")
+                or (page.parent / match["path"]).resolve() != glossary.resolve()
+            ):
+                return match[0]
+            anchor = match["anchor"]
+            if anchor not in definitions:
+                raise ValueError(f"Unknown glossary entry in {page}: {anchor}")
+            title = escape(definitions[anchor], quote=True)
+            return match[0][:-1] + f' "{title}")'
+
+        source = page.read_text(encoding="utf-8")
+        lines = []
+        fence = None
+        for line in source.splitlines(keepends=True):
+            marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+            if marker:
+                token = marker[1]
+                if fence is None:
+                    fence = token
+                elif token[0] == fence[0] and len(token) >= len(fence):
+                    fence = None
+            elif fence is None:
+                line = links.sub(with_title, line)
+            lines.append(line)
+        staged = "".join(lines)
+        if staged != source:
+            page.write_text(staged, encoding="utf-8")
+
+
 def build(offline):
     variant = "offline" if offline else "online"
     work = ROOT / "build/zensical-work" / variant
@@ -46,6 +107,7 @@ def build(offline):
         if directory.exists():
             shutil.rmtree(directory)
     shutil.copytree(SOURCE, docs)
+    stage_glossary_tooltips(docs)
 
     # Give only the
     # staged Markdown scripts a temporary non-Markdown extension so they

@@ -119,7 +119,8 @@ Re-run the build after editing the source. The wrapper runs a clean, strict
 Zensical build and verifies the sample downloads before replacing the previous
 generated website. Always use this wrapper rather than invoking
 `zensical build` or `zensical serve` directly on the source tree, because
-raw Markdown downloads need the additional asset handling described below.
+glossary tooltips and raw Markdown downloads need the additional staging
+steps described below.
 
 ## Build the offline version
 
@@ -157,6 +158,33 @@ original files in the generated guide's `downloads/sample-scripts/` directory
 and can copy them directly or use their browser's save function. No additional
 JavaScript, archive or offline-only download workaround is required. Revisit
 the staging workaround if Zensical introduces native raw Markdown asset support.
+
+## Glossary links and tooltips
+
+The glossary in `user/glossary.md` is the single source of definitions.
+Each term has its own second-level heading (letters, digits, spaces or
+hyphens) followed by one plain-text paragraph. Keep heading names stable
+so existing links continue to work.
+
+Link to the appropriate heading using ordinary relative Markdown links.
+For example, from the home page:
+
+```markdown
+[teleprompter device](glossary.md#teleprompter-device)
+```
+
+From a page one directory deeper, use `../glossary.md#teleprompter-device`.
+The build wrapper adds the current definition as a standard Markdown link
+title in the staged copy; the original link stays usable in source previews.
+Zensical's native `content.tooltips` feature displays the definition on hover,
+and the link opens the corresponding glossary entry when selected. This
+requires no project-specific JavaScript or duplicated definitions and applies
+to both online and offline builds. Only explicit links are annotated, so
+authors choose appropriate occurrences in the prose.
+
+The initial experiment links the term "teleprompter device" on the home page
+and the recording overview. Review hover, link navigation and back navigation
+in both guide variants before linking other terms more widely.
 
 ## Publishing
 

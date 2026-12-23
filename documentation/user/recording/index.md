@@ -1,6 +1,6 @@
 # Using the teleprompter while recording
 
-The way you use Open Auto Teleprompter during a recording depends on what else the teleprompter device needs to do.
+The way you use Open Auto Teleprompter during a recording depends on what else the [teleprompter device](../glossary.md#teleprompter-device) needs to do.
 
 You can use your device just for the teleprompter while you record with a separate camera. For guidance on this configuration, see [Using a dedicated teleprompter device](dedicated-device.md).
 

@@ -48,6 +48,7 @@ features = [
   "navigation.indexes",
   "navigation.top",
   "content.code.copy",
+  "content.tooltips",
 ]
 
 [project.plugins.search]
