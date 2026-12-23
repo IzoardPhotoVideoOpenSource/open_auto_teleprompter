@@ -49,7 +49,7 @@ When using the transparent overlay, the menu provides display settings. Return t
 
 Swipe vertically on the script to move to another passage. You can drag slowly or flick to travel further. Speech following pauses during the gesture and automatically resumes at the new position when scrolling settles.
 
-The header remains visible. Its menu and overlay activation controls become available again after repositioning. See [Using the teleprompter](using-the-teleprompter.md#repositioning-while-the-teleprompter-is-running).
+The header remains visible. Its menu and overlay activation controls become available again after repositioning. See [Controlling the teleprompter](using-the-teleprompter.md#repositioning-while-the-teleprompter-is-running).
 
 ## Display settings
 

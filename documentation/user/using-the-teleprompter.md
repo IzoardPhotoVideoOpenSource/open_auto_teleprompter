@@ -1,10 +1,10 @@
-# Using the teleprompter
+# Controlling the teleprompter
 
 The teleprompter follows your place in the script so you can concentrate on presenting. You can read at a comfortable pace, speed up or slow down as necessary, and pause whenever you need to. The entire teleprompter runs locally once the speech models have been downloaded, so you don't need an internet connection while filming.
 
 When the teleprompter is running normally, it listens to your speech and follows along in the script. The optional current-word underline shows approximately where the teleprompter thinks you are in the script.
 
-## Pausing a take
+## Pausing
 
 Tapping the menu icon ![Menu](images/icons/menu.svg){ .app-icon width="24" }, in the upper left of the screen, pauses recognition and opens the menu. From the menu, you can adjust the [Display settings](controls.md#display-settings) or the other, app [Settings](settings.md). You can also open a different script.
 

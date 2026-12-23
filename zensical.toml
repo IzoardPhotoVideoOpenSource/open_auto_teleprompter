@@ -16,7 +16,7 @@ nav = [
   ] },
   { "Preparing scripts" = "preparing-scripts.md" },
   { "Sample scripts" = "sample-scripts.md" },
-  { "Using the teleprompter" = "using-the-teleprompter.md" },
+  { "Controlling the teleprompter" = "using-the-teleprompter.md" },
   { "Microphones" = [
     "microphones/index.md",
     { "Bluetooth microphones" = "microphones/bluetooth.md" },

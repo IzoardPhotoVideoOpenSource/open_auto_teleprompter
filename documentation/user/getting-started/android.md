@@ -169,7 +169,7 @@ Tap outside the menu or use its back arrow ![Back arrow](../images/icons/arrow-b
 
 Swipe vertically to move to another part of the script. Recognition pauses while you scroll and resumes automatically when you stop scrolling. The current word indicator shows the approximate position from which the teleprompter expects to restart.
 
-See [Using the teleprompter](../using-the-teleprompter.md) for more on pausing, repositioning and speech following.
+See [Controlling the teleprompter](../using-the-teleprompter.md) for more on pausing, repositioning and speech following.
 
 ## Recording and reading on the same Android phone
 
