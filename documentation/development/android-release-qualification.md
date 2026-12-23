@@ -40,7 +40,7 @@ The following microphone configurations were tested on the Oppo Find X9 Pro runn
 
 English and French testing with the built-in microphone preceded the dedicated external microphone tests. The French built-in microphone result is recorded in [Issue #24](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/24), including the 20 November 2026 review of `issue-24-french-smoke-test.log` on the Oppo CPH2791: French recognition and script following passed using 16 kHz mono capture. The built-in English regression log in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/40#issuecomment-7124866068) covered English only; the combined matrix includes the earlier French evidence as well.
 
-The final +4 tests also confirmed internal, USB and Bluetooth microphone operation and interruption recovery on the Galaxy Note 20 Ultra, and internal and USB microphone operation and interruption recovery on the Galaxy Note 9. The external microphone models were not specified for those Samsung tests.
+The final +4 tests also confirmed microphone operation and interruption recovery on the Galaxy Note 20 Ultra using its built-in microphone, the RØDE Wireless PRO and DJI Mic 2 USB receivers, and the DJI Mic 2 direct Bluetooth transmitter. On the Galaxy Note 9, its built-in microphone and the same two USB receivers passed operation and interruption recovery checks. Direct Bluetooth microphone operation has not yet been tested on the Note 9. The maintainer confirmed the external microphone identities on 2026-12-23; individual English and French results for each Samsung microphone configuration were not separately recorded. This clarification does not change the original acceptance totals.
 
 ## Application identity
 
@@ -369,10 +369,12 @@ update timestamps of 2026-12-16 17:51:45 (all timestamps device-reported).
 The maintainer clarified that the menu has no explicit Pause/Resume
 controls. The navigation check refers to hamburger navigation and
 automatic recognition suspension/resumption when the menu is opened
-and dismissed, not a transport button. External microphone models were
-not specified; evidence covers the reported USB and Bluetooth connection
-types, not the full Oppo microphone matrix. Application-wide privacy
-and licensing reviews were not repeated on this device.
+and dismissed, not a transport button. The maintainer confirmed on
+2026-12-23 that the external microphones were the RØDE Wireless PRO and
+DJI Mic 2 USB receivers, and the DJI Mic 2 direct Bluetooth transmitter,
+as used on the Oppo. Individual language-by-microphone results were not
+separately recorded. Application-wide privacy and licensing reviews were
+not repeated on this device.
 
 Note 20 qualification complete, including both consumer installation paths.
 No defects reported. Galaxy Note 9 qualification remains outstanding.
@@ -422,11 +424,13 @@ was confirmed with matching first installation and last update times of
 
 Internal storage navigation in the older Android file picker passed;
 the maintainer confirmed capture of the requested documentation screenshot
-in the separate GalaxyNote9 screenshot collection for #17. External USB
-microphone model was not specified. Bluetooth microphone and transparent
-overlay operation were not tested on this device; overlay is intentionally
-unavailable on Android 10. Runtime notification permission is correctly
-omitted. No defects reported.
+in the separate GalaxyNote9 screenshot collection for #17. The maintainer
+confirmed on 2026-12-23 that the external USB microphones were the same
+RØDE Wireless PRO and DJI Mic 2 receivers used on the other two phones.
+Individual language-by-microphone results were not separately recorded.
+Direct Bluetooth microphone operation remains untested. Transparent overlay
+operation is not applicable on Android 10. Runtime notification permission
+is correctly omitted. No defects reported.
 
 ### Final physical device qualification summary — 2026-12-16
 
