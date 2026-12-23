@@ -207,6 +207,24 @@ strict online build and verifies the four sample downloads. The generated
 deployment or visibility change is made. The offline guide remains a separate
 local build and is not uploaded by this workflow.
 
+Alternatively, from the repository checkout, use an authenticated GitHub CLI
+(`gh auth status`) to run the workflow:
+
+```bash
+gh workflow run user-guide.yml --ref main -f publish=false
+```
+
+The command returns the workflow run URL and ID. To monitor an active run, or
+inspect a run that has already finished, use the following commands, replacing
+`RUN_ID` with the returned run ID:
+
+```bash
+gh run watch RUN_ID --exit-status
+gh run view RUN_ID
+```
+
+A successful build-only run has a successful build job and a skipped deploy job.
+
 ### Publish the user guide
 
 Do not deploy or change repository visibility without explicit maintainer
@@ -219,6 +237,16 @@ environment to the default branch. Run the **User guide** workflow on
 `main`, explicitly selecting **publish**. A successful deployment records
 the hosted URL in the workflow environment. Subsequent updates use the same
 manual process.
+
+When the repository is public and Pages is configured, the command-line
+equivalent of explicitly selecting **publish** is:
+
+```bash
+gh workflow run user-guide.yml --ref main -f publish=true
+```
+
+Use the same run monitoring commands described above, and check that both the
+build and deploy jobs succeed.
 
 The agreed permanent user guide URL is
 [https://izoardphotovideoopensource.github.io/open_auto_teleprompter/](https://izoardphotovideoopensource.github.io/open_auto_teleprompter/).
