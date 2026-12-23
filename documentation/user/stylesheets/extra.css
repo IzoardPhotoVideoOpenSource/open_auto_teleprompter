@@ -50,3 +50,9 @@
   font-size: 0.8em;
   font-style: normal;
 }
+
+/* Improve tooltip readability. */
+.md-tooltip2[role="tooltip"] > .md-tooltip2__inner {
+  font-size: 0.7rem;
+  font-weight: normal;
+}
