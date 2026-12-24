@@ -28,6 +28,20 @@ application-approved sources at runtime. Developers preparing or changing
 models should follow the speech-model preparation documentation; ordinary
 users do not need Python or any of the preparation scripts.
 
+## Contributing and feedback
+
+Open Auto Teleprompter is in its initial public release phase. Development of
+the official repository is managed by the project maintainer. External code
+contributions and pull requests are not being accepted at this stage.
+
+Bug reports and constructive feedback are welcome through
+[GitHub Issues](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues).
+Community contributions are intended to open at a later stage, once the
+development and contribution processes have been established.
+
+This policy does not restrict the rights granted by the project's licence,
+including the freedom to fork and modify the software.
+
 ## Licence and third-party acknowledgements
 
 Open Auto Teleprompter is free and open-source software distributed under the
