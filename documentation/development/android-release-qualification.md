@@ -2,7 +2,35 @@
 
 **Evidence date:** 2026-12-23 (publication candidate acceptance on 2026-12-16; supplementary Bluetooth test on 2026-12-23)
 
-Release 1.0 is a stable Android-only release, prepared for distribution as a signed APK through GitHub **Releases**. The accepted publication candidate is 1.0.0+4, built from `9b111c8fa862364f2e1db1a0f6397126a7ae367c`. All 162 applicable physical-device acceptance checks on 2026-12-16 and 202 automated tests passed. The earlier +2 and +3 records below document the initial qualification of installation, updates and Android 10 compatibility. See the publication candidate build and artifact verification section for the exact artifact and subsequent acceptance evidence. Publication remains subject to the recorded release gates.
+Release 1.0 is a stable Android-only release, prepared for distribution as a signed APK through GitHub **Releases**. The accepted publication candidate is 1.0.0+4. Its publication source is commit `df9cf7da4fb8d1b0d744c4af85f2dd5009e56bec` (see the definitive source identity below). All 162 applicable physical-device acceptance checks on 2026-12-16 and 202 automated tests passed. The earlier +2 and +3 records below document the initial qualification of installation, updates and Android 10 compatibility. See the publication candidate build and artifact verification section for the exact artifact and subsequent acceptance evidence. Publication remains subject to the recorded release gates.
+
+## Publication source identity — 2026-12-24
+
+This is the authoritative source identity for the accepted Android 1.0.0+4
+APK and planned `v1.0.0` release.
+
+| Item | Verified value |
+| --- | --- |
+| Corresponding source commit | `df9cf7da4fb8d1b0d744c4af85f2dd5009e56bec` |
+| Git source tree | `fff32069c905bdfb190e5e411f09e0e111403cbb` |
+| APK SHA-256 | `1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff` |
+| Planned release tag | `v1.0.0` (not yet created) |
+| GitHub Release | Draft, ID 485451820, targeting the corresponding source above |
+
+Before publication, the repository history was rewritten to remove personal
+commit metadata and an obsolete bundled speech model from historical
+revisions. The exact production candidate source tree was verified identical
+before and after the rewrite. All 11 current branch trees were unchanged and
+all 20 development tag snapshots were verified apart from the intentional
+historical model removal. The accepted APK was not rebuilt or re-signed;
+its digest and all six draft asset digests were unchanged. The original
+build and qualification evidence remains valid. The original build provenance
+is retained privately. Commit IDs in the dated evidence below reflect the
+history at the time of testing and are not publication targets.
+
+The release remains a draft and the repository remains private. Publication
+and tag creation require explicit maintainer approval, including completion
+of the remaining repository privacy checks.
 
 ## Compatibility
 
