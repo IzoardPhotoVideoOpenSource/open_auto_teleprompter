@@ -2,7 +2,7 @@
 
 ## Purpose and audience
 
-Introduce stable Android Release 1.0.0 of Open Auto Teleprompter through a creator-led film for The Considered Video. Primary audience: solo and small-team video creators, from studio users to phone-only presenters. Secondary: educators and prepared speakers. Developers are a tertiary audience; the engineering story belongs to #20.
+Introduce stable Android Release 1.0.0 of Open Auto Teleprompter through a creator-led film for The Considered Video. Primary audience: solo and small-team video creators, from studio users to phone-only presenters. Secondary: educators and prepared speakers. Developers are a tertiary audience; the engineering story belongs to #9.
 
 ## Core message
 
@@ -26,7 +26,7 @@ Capture genuine simultaneous views of the same performance wherever possible, wi
 
 Overlay is optional and Android-only; conventional opaque mode is the default. Same-phone camera apps must disable audio capture and actually release the microphone. Separate onboard microphone recording is a practical workflow, not automatic audio synchronisation. Compatibility claims must match qualified configurations; no universal device, camera-app or microphone claim.
 
-Android is feature complete. Issue #15 production signing and fresh-install/update qualification passed on Oppo and Samsung on 2026-12-01 (68/68 functional checks); final publication-artifact, licensing, privacy/logging and documentation gates remain. Film planning can proceed in parallel; capture final installation and release details using the approved release. No publication without explicit approval.
+Android is feature complete. Legacy issue 15 production signing and fresh-install/update qualification passed on Oppo and Samsung on 2026-12-01 (68/68 functional checks); final publication-artifact, licensing, privacy/logging and documentation gates remain. Film planning can proceed in parallel; capture final installation and release details using the approved release. No publication without explicit approval.
 
 ## Deliverables
 

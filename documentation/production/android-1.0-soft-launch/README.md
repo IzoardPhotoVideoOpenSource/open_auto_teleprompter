@@ -1,6 +1,6 @@
 # Android 1.0 soft-launch video
 
-Production planning for The Considered Video, tracked by [Issue #19](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/19) under [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/13). See [Release plan](../../RELEASE_PLAN.md) for release gates and publication approval.
+Production planning for The Considered Video, tracked by [Issue #8](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/8) under [Issue #1](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/1). See [Release plan](../../RELEASE_PLAN.md) for release gates and publication approval.
 
 Use the project-wide [branding and editorial identity](../../BRANDING.md) for titles and promotional assets, alongside the approved [iconography](../../ICONOGRAPHY.md).
 
@@ -19,4 +19,4 @@ Use the project-wide [branding and editorial identity](../../BRANDING.md) for ti
 
 Keep production documents version controlled; keep source footage, audio, Resolve projects, caches and intermediate renders outside Git. Only approved public-facing media or links should enter the repository. Assume committed material may become public.
 
-Issue #19 tracks decisions and acceptance; #20 covers the separate development story and #21 covers announcements. No release, video or announcement publication without explicit maintainer approval. Do not impose an arbitrary main-film duration.
+Issue #8 tracks decisions and acceptance; #9 covers the separate development story and #10 covers announcements. No release, video or announcement publication without explicit maintainer approval. Do not impose an arbitrary main-film duration.

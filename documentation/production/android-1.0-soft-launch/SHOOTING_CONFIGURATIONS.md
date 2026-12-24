@@ -35,6 +35,6 @@ Capture clean Oppo screen recordings and supplementary physical footage with Poc
 - [ ] C: rehearse actual camera app with audio disabled, overlay hide/restore, Bluetooth recognition, onboard recording and clean camera output.
 - [ ] D: verify screen capture during speech following without competing microphone capture.
 - [ ] Verify sync workflow for independently recorded audio using a visible clap or other suitable reference.
-- [x] Samsung Note20 and Oppo production installation/update qualification passed under #15 on 2026-12-01. Note20 is optional supplementary material, not required in the main narrative.
+- [x] Samsung Note20 and Oppo production installation/update qualification passed under legacy issue 15 on 2026-12-01. Note20 is optional supplementary material, not required in the main narrative.
 
 Direct DJI Mic 2 Bluetooth recognition has previously been tested on Oppo in conventional mode; complete B/C combinations are not yet qualified. RØDE USB overlay operation has been tested on Oppo. Do not infer universal compatibility or simultaneous recording from those results. Final public claims follow actual rehearsals and release qualification.

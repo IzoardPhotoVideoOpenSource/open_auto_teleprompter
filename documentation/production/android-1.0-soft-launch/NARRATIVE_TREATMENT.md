@@ -27,7 +27,7 @@ For A, B and C: finished camera output → reveal working setup → return to pr
 | Solo phone C | 06 |
 | Application and screen captures D | 03, 07, 08 |
 
-Capture supporting stills and reusable clips while equipment is set up. Keep clean screenshots separate from filmed screens; align with the final Android UI and #17 documentation. Capture a self-contained captioned 20–30 second excerpt showing speech following, a meaningful pause/pace change, overlay and Android/open-source availability. Compose for a 16:9 master with sensible crops where possible. Capture at least one strong still of the complete studio setup.
+Capture supporting stills and reusable clips while equipment is set up. Keep clean screenshots separate from filmed screens; align with the final Android UI and #6 documentation. Capture a self-contained captioned 20–30 second excerpt showing speech following, a meaningful pause/pace change, overlay and Android/open-source availability. Compose for a 16:9 master with sensible crops where possible. Capture at least one strong still of the complete studio setup.
 
 ## Next steps
 

@@ -1,6 +1,6 @@
 # Android 1.0 launch assets
 
-Publication metadata for The Considered Video, originally agreed 15 December 2026 and updated 24 December 2026 for replacement uploads and the promotional Short. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #19 owns the film and excerpt; #21 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description assumes that the official repository, signed APK and user guide have been published and their links verified. The pinned comment refers readers to the links in the description and can be added while the video is unlisted. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
+Publication metadata for The Considered Video, originally agreed 15 December 2026 and updated 24 December 2026 for replacement uploads and the promotional Short. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #8 owns the film and excerpt; #10 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description assumes that the official repository, signed APK and user guide have been published and their links verified. The pinned comment refers readers to the links in the description and can be added while the video is unlisted. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
 
 ## Main film — YouTube title
 
@@ -129,7 +129,7 @@ On 16 December 2026 the maintainer confirmed that the full film upload and YouTu
 
 The original upload was accepted on 16 December 2026. The maintainer plans a replacement upload; that acceptance does not establish the quality of the replacement. Preserve the accepted HDR delivery workflow and approved metadata above. In the description, insert the chapter list immediately before the hashtags.
 
-The links above use the canonical repository name agreed under #13/#17. The release and Pages guide have not been published. Verify the release page, downloadable APK and checksum, source and hosted guide on public/mobile access after explicit publication approval and before publishing the videos. Do not include draft-release URLs.
+The links above use the canonical repository name agreed under #1 and #6. The release and Pages guide have not been published. Verify the release page, downloadable APK and checksum, source and hosted guide on public/mobile access after explicit publication approval and before publishing the videos. Do not include draft-release URLs.
 
 Review visible repository branding and filming configuration claims against the final edited film and qualified workflows. OpenPocketCine is the demonstrated remote preview application for the compact-camera setup; transparent overlay requires a compatible Android 11+ device, and direct DJI Mic 2 Bluetooth input was verified on Android 13 and 17 but did not provide usable input on the tested Android 10 device. Any on-screen refinements remain the maintainer's decision. Verify subtitles against the final dialogue and recheck chapter timings if the edit has changed.
 
@@ -192,6 +192,6 @@ Confirm Shorts classification, full-resolution processing, SDR appearance, reada
 
 - Confirm replacement main film and Short URLs, actual Short export settings/duration, music and licence details, and both replacement-delivery acceptance results.
 - Verify canonical public release, APK/checksum, project and hosted guide links following approved deployment; verify filming claims against the final film and qualification evidence.
-- Record final public video/excerpt URLs for the README and #21. Coordinate release and announcements under #13; do not publish, schedule or change repository visibility without explicit maintainer approval.
+- Record final public video/excerpt URLs for the README and #10. Coordinate release and announcements under #1; do not publish, schedule or change repository visibility without explicit maintainer approval.
 
 YouTube guidance: [video settings](https://support.google.com/youtube/answer/57404), [tags](https://support.google.com/youtube/answer/146402), [thumbnails](https://support.google.com/youtube/answer/72431), [chapters](https://support.google.com/youtube/answer/9884579).
