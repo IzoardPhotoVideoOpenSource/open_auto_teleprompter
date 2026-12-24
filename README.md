@@ -36,6 +36,15 @@ contributions and pull requests are not being accepted at this stage.
 
 Bug reports and constructive feedback are welcome through
 [GitHub Issues](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues).
+For bug reports, include the app version, device and Android version, steps
+to reproduce, and what you expected and observed. For microphone or overlay
+issues, include the microphone connection and camera app where relevant.
+Please use non-sensitive example scripts and redact personal information
+from screenshots and logs before attaching them.
+
+Report suspected security vulnerabilities privately; see the
+[security policy](SECURITY.md).
+
 Community contributions are intended to open at a later stage, once the
 development and contribution processes have been established.
 
