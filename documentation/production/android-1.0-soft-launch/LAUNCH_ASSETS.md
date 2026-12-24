@@ -1,12 +1,12 @@
 # Android 1.0 launch assets
 
-Publication metadata for The Considered Video, 15 December 2026. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #19 owns the film and excerpt; #21 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description assumes that the official repository, signed APK and user guide have been published and their links verified. The pinned comment refers readers to the links in the description and can be added while the video is unlisted. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
+Publication metadata for The Considered Video, originally agreed 15 December 2026 and updated 24 December 2026 for replacement uploads and the promotional Short. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #19 owns the film and excerpt; #21 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description assumes that the official repository, signed APK and user guide have been published and their links verified. The pinned comment refers readers to the links in the description and can be added while the video is unlisted. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
 
-## YouTube title
+## Main film — YouTube title
 
 A Free Teleprompter That Follows Your Voice | Open Auto Teleprompter
 
-## Description (approved)
+## Description (approved wording; canonical links pending public verification)
 
 Open Auto Teleprompter is a free, open-source teleprompter for Android that follows your voice, allowing you to present naturally, change your pace and pause whenever you want.
 
@@ -31,13 +31,13 @@ Key features
 Download Open Auto Teleprompter
 
 Android application:
-https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/releases
+https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/tag/v1.0.0
 
 Source code and project information:
-https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter
+https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter
 
 User guide:
-https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/blob/main/documentation/user/index.md
+https://izoardphotovideoopensource.github.io/open_auto_teleprompter/
 
 This is the first public Android release of Open Auto Teleprompter. The application is distributed under the GNU General Public License, version 3 or later.
 
@@ -77,7 +77,7 @@ Use the approved [Soft Launch Thumbnail.png](Soft%20Launch%20Thumbnail.png), a d
 
 Chapter timings supplied by the maintainer; recheck against the final export if the edit changes.
 
-## Pinned comment (approved and in place)
+## Pinned comment (approved; repost on replacement upload)
 
 Open Auto Teleprompter is free and open-source software, developed to make scripted video presentations feel more natural.
 
@@ -93,7 +93,7 @@ Rhys
 
 ## Proposed upload settings
 
-- Category: Science & Technology (Howto & Style also reasonable).
+- Category: Howto & Style (agreed for both films on 23 December 2026).
 - Original language: English (United Kingdom), if offered. Correct captions against the actual audio; especially product and equipment names. Use English captions, optionally French translation later.
 - Audience: not specifically made for children, subject to maintainer confirmation of final content.
 - Allow embedding for README and announcements. Standard YouTube licence proposed for the film; the software's GPL licence does not automatically license the video.
@@ -121,14 +121,77 @@ mkvmerge -J "Soft Launch HDR.mkv"
 
 Verify the final attachment and BT.2020/PQ signalling before uploading. See [YouTube HDR upload guidance](https://support.google.com/youtube/answer/7126552) and the [NBCUniversal LUT repository](https://github.com/digitaltvguy/NBCUniversal-UHD-HDR-SDR-Single-Master-Production-Workflow-Recommendation-LUTs).
 
-## Final YouTube delivery
+## Original YouTube delivery
 
 On 16 December 2026 the maintainer confirmed that the full film upload and YouTube processing were complete, HDR was delivered to capable devices, and SDR playback was verified. The title, description, tags, hashtags, chapter markers, thumbnail and subtitles were confirmed correctly configured. Chapters appear immediately before the hashtags in the description. The film is assigned to both The Considered Video and Open Auto Teleprompter playlists. The maintainer also confirmed on 16 December 2026 that the approved comment has been posted and pinned while the video is unlisted. Public release approval and final link verification remain separate from this delivery acceptance.
 
+## Main film — replacement upload
+
+The original upload was accepted on 16 December 2026. The maintainer plans a replacement upload; that acceptance does not establish the quality of the replacement. Preserve the accepted HDR delivery workflow and approved metadata above. In the description, insert the chapter list immediately before the hashtags.
+
+The links above use the canonical repository name agreed under #13/#17. The release and Pages guide have not been published. Verify the release page, downloadable APK and checksum, source and hosted guide on public/mobile access after explicit publication approval and before publishing the videos. Do not include draft-release URLs.
+
+Review visible repository branding and filming configuration claims against the final edited film and qualified workflows. OpenPocketCine is the demonstrated remote preview application for the compact-camera setup; transparent overlay requires a compatible Android 11+ device, and direct DJI Mic 2 Bluetooth input was verified on Android 13 and 17 but did not provide usable input on the tested Android 10 device. Any on-screen refinements remain the maintainer's decision. Verify subtitles against the final dialogue and recheck chapter timings if the edit has changed.
+
+Replacement main film URL: pending maintainer confirmation.
+
+Verify HDR and SDR playback, sound, English subtitles, title, description, tags, hashtags, chapter timings, thumbnail, both playlists, Howto & Style category and the approved pinned comment on the replacement upload. Keep it unlisted during testing.
+
+## Promotional Short
+
+### Editorial and delivery decisions
+
+Use the Short to introduce the application and direct viewers to the main film, initially through YouTube Shorts and Facebook. The original 20–30 second target is an editorial aim; record the actual final duration after acceptance. Produce a single vertical SDR master, not a landscape or HDR derivative. The master is retained locally for reuse.
+
+The edit uses existing dialogue and footage: studio speech following with synchronized scrolling-script composites and studio B-roll; compact-camera/woodland footage and the OpenPocketCine transparent-overlay demonstration; a closing invitation to try the app and watch the full demonstration. Retain the genuine speech-following pause and resumption. The revised edit uses a Shorts safe-area template after the initial mobile playback test revealed interface overlap. The maintainer added music, fitted it to the edit and confirmed automatic ducking works with both the RØDE Wireless PRO and DJI Mic dialogue tracks. Verify the result on the replacement upload.
+
+| Setting | Agreed delivery target |
+| --- | --- |
+| Aspect ratio and resolution | 9:16, 1080 × 1920 |
+| Frame rate | 29.97 fps (non-drop-frame editing timecode) |
+| Picture | SDR Rec.709, gamma 2.4; grade using the established NBCUniversal PQ-to-SDR LUT |
+| Delivery | MP4, H.264, AAC at 48 kHz |
+| Captions | English; verify the final accessible subtitle track and readability alongside the scrolling script |
+| Final duration and actual export properties | Pending maintainer confirmation |
+| Music | Track title, artist, source, licence and required credit pending confirmation; verify permission for Facebook before cross-platform reuse |
+
+### YouTube metadata
+
+Title:
+
+A Free Teleprompter That Follows Your Voice
+
+Description (prepared for the Short):
+
+Open Auto Teleprompter is a free, open-source teleprompter for Android that follows your voice, allowing you to change pace, pause and present naturally.
+
+Watch the full demonstration to see how it works in the studio, with compact cameras and when filming directly on an Android phone.
+
+#Teleprompter #OpenAutoTeleprompter #VideoProduction
+
+Use the main film's relevant tags above as a starting point; confirm the final Short tags and any music credit. No chapter list or separate thumbnail asset is planned for the Short.
+
+- Category: Howto & Style.
+- Playlist: Open Auto Teleprompter.
+- Original language: English (United Kingdom).
+- Audience: not specifically made for children, subject to maintainer confirmation.
+- Standard YouTube licence proposed; allow embedding.
+- Visibility: unlisted during testing; do not publish or schedule without explicit approval.
+
+### Related video and delivery acceptance
+
+Set the Short's Related video to the **replacement** main film once its new upload URL is known. Do not point viewers to a superseded test upload. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to music licensing.
+
+Short replacement URL: pending maintainer confirmation.
+
+The initial unlisted upload demonstrated the related-video link but revealed Shorts player controls obscuring the teleprompter script and title graphics. The revised safe-area edit and music mix are awaiting final YouTube acceptance. Check native mobile playback as an ordinary viewer as well as owner playback where appropriate; the mobile web interface may differ.
+
+Confirm Shorts classification, full-resolution processing, SDR appearance, readable titles and captions, uninterrupted visibility of the speech-following demonstration, unobscured closing call to action, natural music ending, intelligible dialogue and ducking on both microphone tracks. Verify metadata, subtitles and the Related video link to the replacement main film. Keep both videos unlisted. Retain superseded uploads until the replacements have been accepted.
+
 ## Outstanding
-- Produce the captioned 20–30 second excerpt.
-- Verify the public release, signed APK and source/guide links before making the video public. Replace guide link with published guide URL if available.
-- Confirm all described filming configurations against actual final footage and qualified workflows.
-- Record approved public video/excerpt URLs for README and #21 after publication. Coordinate release order under #13.
+
+- Confirm replacement main film and Short URLs, actual Short export settings/duration, music and licence details, and both replacement-delivery acceptance results.
+- Verify canonical public release, APK/checksum, project and hosted guide links following approved deployment; verify filming claims against the final film and qualification evidence.
+- Record final public video/excerpt URLs for the README and #21. Coordinate release and announcements under #13; do not publish, schedule or change repository visibility without explicit maintainer approval.
 
 YouTube guidance: [video settings](https://support.google.com/youtube/answer/57404), [tags](https://support.google.com/youtube/answer/146402), [thumbnails](https://support.google.com/youtube/answer/72431), [chapters](https://support.google.com/youtube/answer/9884579).
