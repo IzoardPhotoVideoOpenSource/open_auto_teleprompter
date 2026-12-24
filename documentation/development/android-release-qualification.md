@@ -15,7 +15,7 @@ APK and planned `v1.0.0` release.
 | Git source tree | `fff32069c905bdfb190e5e411f09e0e111403cbb` |
 | APK SHA-256 | `1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff` |
 | Planned release tag | `v1.0.0` (not yet created) |
-| GitHub Release | Original private draft ID 485451820; replacement draft pending recreation with the corresponding source above |
+| GitHub Release | Replacement private draft ID 496444271 (original private draft ID 485451820) |
 
 Before publication, the repository history was rewritten to remove personal
 commit metadata and an obsolete bundled speech model from historical
@@ -30,8 +30,8 @@ history at the time of testing and are not publication targets.
 
 The original draft remains private. The independent canonical replacement
 repository created on 2026-12-24 contains the verified rewritten refs only;
-the draft is to be recreated using the six verified assets. No publication
-or tag creation is authorised. Current issue references use the replacement
+the replacement draft was recreated with the six verified assets on the same
+date. No publication or tag creation is authorised. Current issue references use the replacement
 repository; legacy issue identifiers describe historical records.
 
 ## Compatibility
@@ -612,7 +612,21 @@ confirming the final tag is absent. **Draft asset integrity: 6/6 PASS.**
 The original draft was prepared; no public download or corresponding-source
 availability check had been performed. The six assets and their verified
 digests were retained for recreating the draft in the independent replacement
-repository; no rebuilding or re-qualification is required for that transfer.
+repository.
+
+### Draft release migration — 2026-12-24
+
+The independent canonical repository now holds draft release ID 496444271,
+targeting `df9cf7da4fb8d1b0d744c4af85f2dd5009e56bec`. The retained source
+tree was verified against the qualified tree above before creating the draft.
+All six original assets passed local SHA-256 verification before upload; the
+replacement release API returned identical filenames, byte counts, SHA-256
+digests and uploaded states to those recorded above. Release metadata was
+verified, with the source revision in the notes corrected to the rewritten
+commit. The repository remains private, the release remains a draft with no
+publication date, and the `v1.0.0` Git tag remains absent. **Migration asset
+integrity: 6/6 PASS.** No APK rebuild, re-signing or application requalification
+was performed or required for this byte-identical transfer.
 
 Intended public release URL (canonical replacement repository):
 https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/tag/v1.0.0
