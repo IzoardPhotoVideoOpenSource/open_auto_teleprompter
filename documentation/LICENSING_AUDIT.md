@@ -1,7 +1,7 @@
 # Release 1.0 licensing and third-party attribution audit
 
 **Status:** In progress — not a release sign-off.  
-**Issue:** [#14](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/14)\
+**Issue:** legacy issue 14\
 **Audit branch:** `issue-14-release-licensing-audit-refresh`  
 **Baseline:** current `main` at `a560719ceda2797ac6d74e07e50ea1f14f27f320` (2026-11-22), plus licensing-only commits on this branch.
 
@@ -128,7 +128,7 @@ Direct runtime dependencies currently resolve as follows:
 
 `flutter` and `flutter_localizations` are SDK dependencies.
 
-The previous Issue #14 work identified BSD-3-Clause for the
+The previous legacy issue 14 work identified BSD-3-Clause for the
 non-sherpa direct hosted packages and Apache-2.0 for sherpa-onnx. The remaining review should screen production and transitive packages for
 licence conflicts and check that applicable licence/notice texts are supplied.
 
@@ -193,7 +193,7 @@ in their original language.
 
 ## 8. Release 1.0 licensing checklist
 
-Issue #14 addresses **licence compatibility, redistribution obligations,
+Legacy issue 14 addresses **licence compatibility, redistribution obligations,
 and accurate attribution**.
 
 - [x] Select project licence: `GPL-3.0-or-later`.
@@ -261,7 +261,7 @@ https://github.com/csukuangfj/hclust-cpp/blob/master/LICENSE.
 - `test/settings/about_teleprompter_screen_test.dart` covers navigation,
   built-in licence viewer, bundled notice availability, and French labels.
 - Local `flutter analyze`, `flutter test` and Android device verification
-  are pending maintainer execution. Do not mark Issue #14 closed until the
+  are pending maintainer execution. Do not mark legacy issue 14 closed until the
   outstanding dependency/notices review is also complete.
 
 ## 11. Final release dependency and asset scope review (2026-11-22)
@@ -319,12 +319,12 @@ an open check for both languages. Relevant sources:
    non-applicable status of any other resources before sign-off. **Resolved:**
    the five launcher PNGs match official Flutter project-template assets.
 5. Regenerate/review the Flutter notices in the final build; reflect the
-   completed evidence in `THIRD_PARTY_NOTICES.md` and Issue #14.
+   completed evidence in `THIRD_PARTY_NOTICES.md` and legacy issue 14.
 
 The maintainer has now confirmed 156 passing Flutter tests and successful
 manual Android navigation of Settings → About, package licences and offline
 supplementary notices on Oppo CPH2791. The older pending-device-validation
-checkbox in section 8 is therefore satisfied; see Issue #14 for evidence.
+checkbox in section 8 is therefore satisfied; see legacy issue 14 for evidence.
 
 ## 12. Upstream native notices and model evidence review (2026-11-22)
 
@@ -382,7 +382,7 @@ unidentified original image. Flutter's existing notice mechanism covers
 Flutter's licence. No separately declared Flutter fonts or illustrations
 were found.
 
-### Remaining concrete release blockers for Issue #14
+### Historical remaining release blockers for legacy issue 14
 
 1. (Resolved for licensing: English vocabulary derived from the source-model
    Apache-2.0 tokenizer; optional future improvement is to pin the export
@@ -462,7 +462,7 @@ forensic exercise about individual binary files.
 
 ## 15. Focused specialist-component sign-off review (2026-11-23)
 
-Following maintainer clarification, Issue #14's remaining deep review focuses
+Following maintainer clarification, legacy issue 14's remaining deep review focuses
 on **sherpa-onnx, ONNX Runtime and speech-model resources**, not a new
 platform-wide audit of Android, Kotlin, AndroidX or Flutter. Standard platform
 and framework components are handled through their established licence and
@@ -547,14 +547,14 @@ converted into a claim of upstream certification.
 **Remaining acceptance work:** The maintainer must pull these commits, run
 `flutter analyze` and `flutter test`, and test the new ONNX Runtime notice
 navigation/offline display once on Android. If those pass and the maintainer
-accepts the documented third-party notice provenance limitation, Issue #14
+accepts the documented third-party notice provenance limitation, legacy issue 14
 can be signed off from a practical licensing-review standpoint. A direct
 version-tag hash comparison remains a desirable but currently unavailable
 extra check, rather than reason to audit unrelated standard frameworks.
 
-## 17. Flutter stable and sherpa-onnx 2.0.3 upgrade review (Issue #37, 2026-11-23)
+## 17. Flutter stable and sherpa-onnx 2.0.3 upgrade review (legacy issue 37, 2026-11-23)
 
-This is a **dated addendum**, not a retroactive alteration of the Issue #14
+This is a **dated addendum**, not a retroactive alteration of the legacy issue 14
 audit above. Sections 3–16 record the older 2.0.2 baseline and evidence.
 
 - The app was upgraded to Flutter **3.50.1** / Dart **3.14.0**,
@@ -579,13 +579,13 @@ audit above. Sections 3–16 record the older 2.0.2 baseline and evidence.
   Microsoft's exact release-tag notices.
 - Validation evidence: Flutter analyze had **17 informational** Material/
   Cupertino import deprecations (tracked separately in Release-1 blocker
-  **#38**); **156 tests passed**; Android debug and release APK builds
+  **legacy issue 38**); **156 tests passed**; Android debug and release APK builds
   succeeded; the maintainer's comprehensive Oppo internal-mic session reported
   stable reading position through fast/slow speech and difficult technical
   vocabulary. The release APK was **133.5 MB** and the maintainer confirmed
   that licence information remained accessible in Airplane Mode. This confirms
   access, not yet a component-by-component release-registry comparison.
-- Still unverified under Issue #37: release `NOTICES.Z` change inventory,
+- Still unverified under legacy issue 37: release `NOTICES.Z` change inventory,
   exact Android `releaseRuntimeClasspath` and native runtime distribution
   metadata for the upgraded packages, iOS build/device validation, French
   device test, USB/Bluetooth mic behaviour and final production signing.
@@ -617,7 +617,7 @@ third-party Flutter Android subprojects including `file_selector_android`,
 `package_info_plus`, the sherpa-onnx Android ABI packages and
 `wakelock_plus` still report its use.
 
-**Decision for Issue #37:** Preserve the existing
+**Decision for legacy issue 37:** Preserve the existing
 `android.builtInKotlin=false` and `android.newDsl=false` compatibility flags
 in `android/gradle.properties`. Flutter's official built-in Kotlin migration
 instructions describe these as transitional settings for AGP 9; the project
@@ -643,7 +643,7 @@ remains open.
 
 ## 19. Review-policy correction: consistent reliance on upstream licences (2026-11-23)
 
-The earlier Issue #14 analysis applied a proportionate approach to ordinary
+The earlier legacy issue 14 analysis applied a proportionate approach to ordinary
 Dart, Flutter, Kotlin, AndroidX and plugin dependencies: review the published
 licence, compatibility and required notices, relying on the upstream
 maintainers' declarations and existing notice mechanisms. By contrast, the
@@ -699,40 +699,40 @@ need to be repeated as a licensing audit for every release.
 The operative procedure is now the shorter
 [RELEASE_LICENSING_CHECKLIST.md](RELEASE_LICENSING_CHECKLIST.md).
 
-## 21. Release 1.0 pre-production reconciliation (Issue #18, 2026-12-16)
+## 21. Release 1.0 pre-production reconciliation (Issue #7, 2026-12-16)
 
-The dependency changes since the Issue #37 lockfile baseline (`05ecc5d7`)
+The dependency changes since the legacy issue 37 lockfile baseline (`05ecc5d7`)
 were compared against the actual committed lockfiles:
 
-- Issue #38 (`639464ce`): added material_ui 1.11.1 and cupertino_ui 1.1.7.
-  Their BSD-3-Clause licence declarations were reviewed in Issue #38.
-- Issue #44 (`1f45058c`): added the development-only icons_launcher 3.1.0
+- legacy issue 38 (`639464ce`): added material_ui 1.11.1 and cupertino_ui 1.1.7.
+  Their BSD-3-Clause licence declarations were reviewed in legacy issue 38.
+- Issue #21 (`1f45058c`): added the development-only icons_launcher 3.1.0
   and its transitive dependencies archive 4.7.1, image 4.13.1, posix 6.5.4
   and universal_io 2.3.1. These are icon generation tooling, not application
   runtime requirements.
-- Issue #46 (`9bbf604d`): added permission_handler 13.0.2 and its platform
+- legacy issue 46 (`9bbf604d`): added permission_handler 13.0.2 and its platform
   packages Android 14.1.1, Apple 9.6.5, HTML 0.1.4+1, platform interface
-  4.4.1 and Windows 0.2.4. The Issue #46 completion record confirms review
+  4.4.1 and Windows 0.2.4. The legacy issue 46 completion record confirms review
   of distributor MIT licence files and generated Flutter notices.
 
 No existing resolved packages were upgraded or removed in these changes.
-The lockfile at archived candidate +3 (`a0981a0d`) and the Issue #18
+The lockfile at archived candidate +3 (`a0981a0d`) and the Issue #7
 starting revision (`8fbc2b30`) has the same Git blob SHA
 `2585888d7477b1ab3566f8c5df064e4634cf9d6a`.
-No new dependency was introduced by the Issue #18 application changes.
+No new dependency was introduced by the Issue #7 application changes.
 Carry forward the previously reviewed speech models, native libraries
 and notices under the change-based policy in sections 19–20.
 
 The historical Flutter starter launcher icon findings in sections 11–14
 have been superseded by the project-specific artwork introduced under
-Issue #44 and reused for the compact overlay restore button under Issue
-#47. See [ICONOGRAPHY.md](ICONOGRAPHY.md) for the approved source artwork,
+Issue #21 and reused for the compact overlay restore button under Issue
+legacy issue 47. See [ICONOGRAPHY.md](ICONOGRAPHY.md) for the approved source artwork,
 ChatGPT-generated reference provenance and generation process.
-The bundled THIRD_PARTY_NOTICES.md has been corrected on the Issue #18
+The bundled THIRD_PARTY_NOTICES.md has been corrected on the Issue #7
 branch. No new independent restore-button artwork was introduced.
 
 This is a source-level reconciliation, not approval of a final APK.
 Confirm the updated offline notices and Material/Cupertino licence entries
 in the release-mode validation, and record exact-candidate licensing and
-GPL corresponding-source distribution sign-off under Issue #13 before
+GPL corresponding-source distribution sign-off under Issue #1 before
 publication.

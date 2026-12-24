@@ -15,7 +15,7 @@ APK and planned `v1.0.0` release.
 | Git source tree | `fff32069c905bdfb190e5e411f09e0e111403cbb` |
 | APK SHA-256 | `1efe3f0f802f2429c5487160d84bce02e8c7d6e81405e21744d9cf675b92e1ff` |
 | Planned release tag | `v1.0.0` (not yet created) |
-| GitHub Release | Draft, ID 485451820, targeting the corresponding source above |
+| GitHub Release | Original private draft ID 485451820; replacement draft pending recreation with the corresponding source above |
 
 Before publication, the repository history was rewritten to remove personal
 commit metadata and an obsolete bundled speech model from historical
@@ -28,9 +28,11 @@ build and qualification evidence remains valid. The original build provenance
 is retained privately. Commit IDs in the dated evidence below reflect the
 history at the time of testing and are not publication targets.
 
-The release remains a draft and the repository remains private. Publication
-and tag creation require explicit maintainer approval, including completion
-of the remaining repository privacy checks.
+The original draft remains private. The independent canonical replacement
+repository created on 2026-12-24 contains the verified rewritten refs only;
+the draft is to be recreated using the six verified assets. No publication
+or tag creation is authorised. Current issue references use the replacement
+repository; legacy issue identifiers describe historical records.
 
 ## Compatibility
 
@@ -67,7 +69,7 @@ The following microphone configurations were tested on the Oppo Find X9 Pro runn
 | DJI Mic 2 | USB receiver | Pass | Pass |
 | DJI Mic 2 | Direct Bluetooth transmitter | Pass | Pass |
 
-English and French testing with the built-in microphone preceded the dedicated external microphone tests. The French built-in microphone result is recorded in [Issue #24](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/24), including the 20 November 2026 review of `issue-24-french-smoke-test.log` on the Oppo CPH2791: French recognition and script following passed using 16 kHz mono capture. The built-in English regression log in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/40#issuecomment-7124866068) covered English only; the combined matrix includes the earlier French evidence as well.
+English and French testing with the built-in microphone preceded the dedicated external microphone tests. The French built-in microphone result is recorded in legacy issue 24, including the 20 November 2026 review of `issue-24-french-smoke-test.log` on the Oppo CPH2791: French recognition and script following passed using 16 kHz mono capture. The built-in English regression log in legacy issue 40 covered English only; the combined matrix includes the earlier French evidence as well.
 
 The final +4 tests also confirmed microphone operation and interruption recovery on the Galaxy Note 20 Ultra using its built-in microphone, the RØDE Wireless PRO and DJI Mic 2 USB receivers, and the DJI Mic 2 direct Bluetooth transmitter. On the Galaxy Note 9, its built-in microphone and the same two USB receivers passed operation and interruption recovery checks. Direct Bluetooth microphone capture did not work on the Note 9 in the separate 2026-12-23 test. The external microphone identities were confirmed on 2026-12-23; individual English and French results for each Samsung microphone configuration were not separately recorded. This clarification and the supplementary test do not change the original acceptance totals.
 
@@ -113,7 +115,7 @@ The candidates are archived under `DevelopmentResources/ReleaseCandidates/`, whi
 | APK SHA-256 | `2ce58df13bed3cfe9ef003692876d00127d251bada8311cba40153fb3eec9b10` | `dd872108a77bc79e8950167bcf472f8629a9c091c89089974dc5cc7ddfcef60a` |
 | APK size | 134.1 MB | 134.1 MB |
 | Version name / code | 1.0.0 / 2 | 1.0.0 / 3 |
-| APK inspection | [Candidate 2](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7316595940) | [Candidate 3](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7318945306) |
+| APK inspection | Candidate 2 (legacy issue 15) | Candidate 3 (legacy issue 15) |
 
 Both APKs have a minimum SDK of 24, a target SDK of 36 and contain ARM64 (arm64-v8a), ARMv7 (armeabi-v7a) and x86-64 (x86_64) native libraries. See [Android build requirements](android-build-requirements.md) for the development SDK configuration.
 
@@ -196,13 +198,13 @@ This test extends physical-device evidence to an older Android version and exerc
 
 The checks included Markdown and plain-text script selection, cancellation and repeat selection, changes in reading speed, pauses, manual repositioning, non-spoken content, portrait and landscape operation, preference retention and offline relaunch. No defects were reported. A separate French-language follow-up confirmed model download, speech following, rotation and offline operation. These results are additional to the 68 installation and update checks reported for the original two phones; same-key updates were not separately reported for the Note 9.
 
-See the [36-check acceptance record](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7368156672) and [French-language follow-up](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7368165940). The results apply to the archived +3 candidate, not a later post-#47 build. The subsequent +4 publication-artifact qualification is recorded below and under [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13).
+The original 36-check acceptance record and French-language follow-up were recorded under legacy issue 15. The results summarised here apply to the archived +3 candidate, before the restore-icon change in legacy issue 47. The subsequent +4 publication-artifact qualification is recorded below and under [Issue #1](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/1).
 
 ## Test records
 
-The detailed initial test records are in [Issue #15](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15); final production candidate evidence is in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13). External microphone testing is recorded in [Issue #40](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/40).
+The detailed initial test records were captured under legacy issue 15 and are summarised here; final production candidate evidence is in [Issue #1](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/1). The external microphone results from legacy issue 40 are summarised in the support matrix above.
 
-## Pre-production privacy and logging validation — 2026-12-16 (Issue #18)
+## Pre-production privacy and logging validation — 2026-12-16 (Issue #7)
 
 The maintainer accepted the application-specific privacy, logging and licensing
 review following targeted release-mode testing on the Oppo Find X9 Pro
@@ -236,8 +238,8 @@ APKs were not replaced.
 
 Scope: targeted source and runtime evidence, not an exhaustive dependency or
 network traffic audit. Exact final candidate signature/checksum, qualification
-and licensing sign-off remain under #13. Contributor guidance and public
-repository/history/assets/secrets review remain open under #18 before
+and licensing sign-off remain under #1. Contributor guidance and public
+repository/history/assets/secrets review remain open under #7 before
 publication. Maintainer accepted the application-specific work on 16 December
 2026; merge to main is a separate maintainer action.
 
@@ -245,7 +247,7 @@ publication. Maintainer accepted the application-specific work on 16 December
 
 On 16 December 2026, the formal publication candidate was built from clean
 source revision `9b111c8fa862364f2e1db1a0f6397126a7ae367c` on
-`issue-13-release-1.0-preparation`, incorporating the accepted #47 and #18
+`issue-13-release-1.0-preparation`, incorporating the accepted legacy issue 47 and #7
 application changes. The maintainer reported successful formatting (86 files,
 no changes), analysis (two established informational localisation deprecations,
 no errors or warnings), all 202 automated tests and the signed release build.
@@ -279,16 +281,16 @@ verification on 16 December.
 This establishes build and artifact identity, not device acceptance. Exact +4
 fresh-install and update qualification on the three agreed devices, key backup
 continuity confirmation, final licensing/privacy sign-off and publication
-approval remain tracked in [Issue #13](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/13).
+approval remain tracked in [Issue #1](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/1).
 Use only the archived APK for qualification and eventual distribution. The
 intended source tag must identify the original build commit above, not a later
 documentation commit.
 
 ### Oppo Find X9 Pro — publication candidate acceptance (2026-12-16)
 
-Maintainer: Rhys Lewis. Device CPH2791, connected via wireless ADB;
-Android 17/API 37 is the established device configuration from #18.
-The exact archived +3 APK was installed after removing the earlier #18
+Test performed by the maintainer. Device CPH2791, connected via wireless ADB;
+Android 17/API 37 is the established device configuration from #7.
+The exact archived +3 APK was installed after removing the earlier #7
 development build. Both speech models, required permissions, customised
 font size and overlay opacity were established before the update.
 
@@ -336,17 +338,17 @@ Twenty distinct documentation views were captured on the Oppo, including
 first-launch permissions, model download, menu/display settings, French
 script, mirrored text, About and camera overlay states. Original PNGs
 are retained locally in UserGuideScreenshots/Oppo/ for review and
-integration under #17. The settings language dropdown is intentionally
+integration under #6. The settings language dropdown is intentionally
 open. No screenshot assets are committed by this qualification change.
 
 ### Change-based privacy and licensing decision — 2026-12-16
 
-The GitHub comparison of the accepted #18 tested source
+The GitHub comparison of the accepted #7 tested source
 `b2a51ec33893aa71eaecfa08a70881d118c1b0d5` with the +4 build source
 `9b111c8fa862364f2e1db1a0f6397126a7ae367c` shows only this qualification
 document and the pubspec version increment from 1.0.0+3 to 1.0.0+4.
 No dependency, model, artwork, notice, logging or application behaviour
-changes are present. The maintainer approved carrying forward the #18
+changes are present. The maintainer approved carrying forward the #7
 privacy/logging acceptance rather than repeating logcat inspection on
 +4. Runtime log inspection and R8 evidence are from the earlier signed
 development build, not a new +4 inspection. Exact +4 offline licence
@@ -359,7 +361,7 @@ identified. Samsung Note 20 and Note 9 acceptance remain outstanding.
 
 ### Samsung Galaxy Note 20 Ultra — publication candidate acceptance (2026-12-16)
 
-Maintainer: Rhys Lewis. Device SM-N986B, Android 13/API 33, wireless ADB
+Test performed by the maintainer. Device SM-N986B, Android 13/API 33, wireless ADB
 for transfer and package inspection. Both archived +3 and +4 APKs were
 verified locally, transferred to Downloads and verified again using
 on-device SHA-256; both digests matched the candidate archive records.
@@ -410,7 +412,7 @@ No defects reported. Galaxy Note 9 qualification remains outstanding.
 
 ### Samsung Galaxy Note 9 — publication candidate acceptance (2026-12-16)
 
-Maintainer: Rhys Lewis. Device SM-N960F, Android 10/API 29, USB ADB
+Test performed by the maintainer. Device SM-N960F, Android 10/API 29, USB ADB
 for transfer and inspection. Both archived +3 and +4 APKs passed SHA-256
 verification locally and after transfer to Downloads on the device.
 Installations used the ordinary Android package installer via My Files.
@@ -453,7 +455,7 @@ was confirmed with matching first installation and last update times of
 
 Internal storage navigation in the older Android file picker passed;
 the maintainer confirmed capture of the requested documentation screenshot
-in the separate GalaxyNote9 screenshot collection for #17. The maintainer
+in the separate GalaxyNote9 screenshot collection for #6. The maintainer
 confirmed on 2026-12-23 that the external USB microphones were the same
 RØDE Wireless PRO and DJI Mic 2 receivers used on the other two phones.
 Individual language-by-microphone results were not separately recorded.
@@ -481,7 +483,7 @@ separate Oppo external microphone checks and documentation captures).
 The 202 automated tests also passed at the original build revision.
 Twenty Oppo documentation views and one Note 9 file-picker view were
 reported captured; screenshot selection, privacy review and integration
-remain under #17.
+remain under #6.
 
 **Publication candidate device qualification: PASS.** Conventional
 presentation, English/French recognition, settings and model retention,
@@ -492,7 +494,7 @@ These results do not establish testing on every supported Android
 version, ABI, device or microphone combination. No application defect
 requiring a rebuild was identified.
 
-The #18 privacy/logging evidence is carried forward as recorded above.
+The #7 privacy/logging evidence is carried forward as recorded above.
 Key backup continuity, final licensing and corresponding-source
 distribution approval, user guide/support claims, repository readiness
 and explicit tag/publication/visibility approval remain separate gates.
@@ -507,7 +509,7 @@ but Open Auto Teleprompter did not receive usable microphone audio. The Android
 Bluetooth settings showed the Calls profile. The audio service dump did not
 show an active SCO client, and the installed package permission dump did not
 list `MODIFY_AUDIO_SETTINGS`. Legacy SCO routing is a suspected cause, not a
-confirmed root cause. See [Issue #51](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/51)
+confirmed root cause. See [Issue #25](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/25)
 for the diagnostic evidence and planned investigation.
 
 Release 1.0.0 direct Bluetooth microphone support is scoped to compatible
@@ -515,24 +517,24 @@ Android 12+ devices, with positive tests on Android 13 and 17. On older
 Android versions, the built-in microphone, a compatible USB microphone or a
 wireless microphone with a USB receiver is recommended. The original 162/162
 acceptance tally is unchanged; the separate direct Bluetooth attempt on the
-Note 9 did not pass. Investigation is deferred to post-1.0.0 enhancement #51.
+Note 9 did not pass. Investigation is deferred to post-1.0.0 enhancement #25.
 The publication candidate remains unchanged.
 
 ### Release licensing sign-off — 2026-12-16
 
-Reviewer and approving maintainer: Rhys Lewis.
+Reviewed and approved by the maintainer.
 Release 1.0.0+4; source revision `9b111c8fa862364f2e1db1a0f6397126a7ae367c`;
 distribution: GPL-3.0-or-later source and signed Android APK.
 
-- Comparison baseline: accepted #18 release-mode source
+- Comparison baseline: accepted #7 release-mode source
   `b2a51ec33893aa71eaecfa08a70881d118c1b0d5`. Actual comparison shows
   only qualification documentation and the committed version increment.
   No changed dependencies, native libraries, model resources, artwork or
   notice assets. Carry forward the published licence sources and obligations
-  reviewed in #14, #37 and #18, as reconciled in the licensing audit.
+  reviewed in legacy issue 14, legacy issue 37 and #7, as reconciled in the licensing audit.
 - Notice access: exact +4 offline GPL, supplementary third-party notices
   and current artwork attribution passed on Oppo. Flutter licence registry
-  evidence from #18 is carried forward. No repeat audit required under
+  evidence from #7 is carried forward. No repeat audit required under
   the change-based release licensing checklist.
 - Exceptions: no new concrete licensing incompatibility or missing
   mandatory notice identified. Previously documented upstream notice
@@ -553,11 +555,10 @@ distribution: GPL-3.0-or-later source and signed Android APK.
 
 ### Signing-key backup continuity — 2026-12-16
 
-Maintainer Rhys Lewis confirmed that the permanent signing-key arrangements,
+The maintainer confirmed that the permanent signing-key arrangements,
 including independently protected backups and credential recovery arrangements,
 remain unchanged since the successful 1 December 2026 recovery inspection
-under #15. See [the recovery test record](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/15#issuecomment-7315461673)
-and [signing and key custody policy](android-release-signing.md).
+under legacy issue 15. See the [signing and key custody policy](android-release-signing.md).
 
 The exact production +4 APK signature was verified against the permanent
 certificate fingerprint as recorded above, and same-key updates passed on
@@ -581,17 +582,17 @@ The maintainer staged the six distribution assets under Git-ignored
 copied without rebuilding or re-signing, with the public filename
 `OpenAutoTeleprompter-1.0.0.apk`; both source archive and renamed copy
 passed SHA-256 verification. SHA256SUMS references the public APK filename.
-Four individual sample scripts were extracted directly from accepted #17
+Four individual sample scripts were extracted directly from accepted #6
 revision `b5a16236043ba1ba8488ea5b36238a4296c530b6` (no ZIP).
 The draft release notes are retained locally as RELEASE_NOTES.md, not
 uploaded as an additional asset.
 
 Using authenticated GitHub CLI, the maintainer created the draft
-[Open Auto Teleprompter 1.0.0 — Android](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/tag/untagged-12837baa037da0905511)
+Open Auto Teleprompter 1.0.0 — Android in the original private repository
 (release ID 485451820). CLI output and repository API inspection confirm
 draft status, stable rather than prerelease, intended tag v1.0.0 and
 targetCommitish `9b111c8fa862364f2e1db1a0f6397126a7ae367c`.
-The repository remains private.
+The repository remained private.
 
 | Uploaded asset | Bytes | GitHub SHA-256 |
 | --- | ---: | --- |
@@ -608,10 +609,12 @@ confirmed that the five supplementary asset SHA-256 digests from local
 staging also match the remote metadata above. The post-creation
 `git ls-remote --tags origin refs/tags/v1.0.0` check returned no output,
 confirming the final tag is absent. **Draft asset integrity: 6/6 PASS.**
-The draft is prepared; no public download or corresponding-source
-availability check has yet been performed.
+The original draft was prepared; no public download or corresponding-source
+availability check had been performed. The six assets and their verified
+digests were retained for recreating the draft in the independent replacement
+repository; no rebuilding or re-qualification is required for that transfer.
 
-Intended public release URL (repository renamed on 2026-12-23):
+Intended public release URL (canonical replacement repository):
 https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/tag/v1.0.0
 
 Intended direct APK URL:

@@ -2,7 +2,7 @@
 
 The guide is authored in Markdown under `documentation/user/` and uses
 Zensical with the Classic theme. The native configuration is `zensical.toml`.
-Issue #17's online evaluation of Zensical 0.1.6 passed strict building,
+Issue #6's online evaluation of Zensical 0.1.6 passed strict building,
 download integrity and maintainer browser review. The maintainer chose to
 adopt Zensical on 17 December 2026. The permanent native-TOML build passed
 strict validation and all four sample-file integrity checks. The maintainer

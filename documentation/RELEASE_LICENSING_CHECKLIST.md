@@ -105,7 +105,7 @@ Maintainer decision: APPROVED / NOT APPROVED
 - [Third-party licences and acknowledgements](../THIRD_PARTY_NOTICES.md) —
   notices provided to users.
 - [Historical Release 1 licensing audit](LICENSING_AUDIT.md) — detailed
-  initial investigation, including Issue #37's revised policy; **not** a
+  initial investigation, including legacy issue 37's revised policy; **not** a
   routine procedure to repeat.
 - [AGENTS.md](../AGENTS.md) — branch/test/merge workflow. Build, device and
   platform tests remain governed by the relevant release issues, not this
