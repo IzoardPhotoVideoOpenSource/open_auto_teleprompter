@@ -31,7 +31,7 @@ The Release 1.0 test results and candidate provenance are in
 Make Open Auto Teleprompter available as a credible, usable, discoverable open-source project. Serve two overlapping audiences:
 
 1. **Presenters, videographers and other users:** understand the benefit, install the software, set it up, use it confidently, and report problems.
-2. **Flutter/Dart and speech-technology developers:** understand the architecture, reproduce a build, assess dependencies, contribute and learn from the project's engineering decisions.
+2. **Flutter/Dart and speech-technology developers:** understand the architecture, reproduce a build, assess dependencies, provide feedback and learn from the project's engineering decisions.
 
 Success requires: 
 - a suitable open-source licence
@@ -98,7 +98,9 @@ The [2 December script-picker investigation](https://github.com/IzoardPhotoVideo
 
 ### Contributor/privacy/repository readiness — [#18](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/18)
 
-Provide clear reproducible developer setup, `CONTRIBUTING.md`, issue reporting conventions, credit/attribution and a privacy statement verified against real app behaviour (audio, telemetry, model downloads, network activity). Check tracked files and history as appropriate for secrets, logs, private assets or other publication hazards. Add security/reporting guidance appropriate to project scale.
+Provide clear reproducible developer setup, issue reporting conventions, credit/attribution and a privacy statement verified against real app behaviour (audio, telemetry, model downloads, network activity).
+
+For the initial public release, development of the official repository remains maintainer-controlled. Keep GitHub Issues enabled for bug reports and constructive feedback, leave Discussions disabled, restrict pull request creation to collaborators with authorised write access or higher, and do not invite external contributors. Public forking and modification under the project licence remain permitted. Explain this policy in the root README. Defer a full contributor guide and community contribution process until the maintainer explicitly decides to open contributions. Before changing visibility, verify repository access and feature settings under #18; this policy does not authorise publication. Check tracked files and history as appropriate for secrets, logs, private assets or other publication hazards. Add security/reporting guidance appropriate to project scale.
 
 ## 4. Launch enhancements (not automatically release blockers)
 
