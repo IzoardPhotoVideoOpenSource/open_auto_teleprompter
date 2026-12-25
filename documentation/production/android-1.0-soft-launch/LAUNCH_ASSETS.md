@@ -154,9 +154,9 @@ The edit uses existing dialogue and footage: studio speech following with synchr
 | Captions | English; verify the final accessible subtitle track and readability alongside the scrolling script |
 | Final duration | 43 seconds (maintainer confirmed 25 December 2026) |
 | Actual export properties | Agreed target above; exact file properties not yet confirmed |
-| Music | Good Times — Patrick Patrikios (YouTube Audio Library); confirm the downloaded track's licence and attribution requirements, including permission for Facebook reuse |
+| Music | Good Times — Patrick Patrikios; standard YouTube Audio Library licence, attribution not required (maintainer confirmed 25 December 2026) |
 
-The [YouTube Audio Library guidance](https://support.google.com/youtube/answer/3376882) distinguishes standard library tracks from those requiring Creative Commons attribution and does not establish off-platform rights. Confirm the licence shown for the actual downloaded track before uploading the music-bearing Short to Facebook. Sharing the YouTube Short link is an alternative if off-platform permission remains unverified.
+The maintainer supplied the track-specific YouTube Audio Library licence text on 25 December 2026: use in any of the creator's videos, including monetised videos, is permitted without attribution; YouTube may add artist and library credit; standalone distribution or performance of the music file is prohibited. The supplied terms impose no explicit platform restriction on videos incorporating the track. On that basis, reuse the finished Short on YouTube and Facebook, not the standalone music file. [YouTube's general Audio Library guidance](https://support.google.com/youtube/answer/3376882) does not guarantee off-platform claims handling; retain the supplied licence evidence, check Facebook's processing and use a YouTube link instead if a rights issue arises.
 
 ### YouTube metadata
 
@@ -172,7 +172,7 @@ Watch the full demonstration to see how it works in the studio, with compact cam
 
 #Teleprompter #OpenAutoTeleprompter #VideoProduction
 
-Use the main film's relevant tags above as a starting point; confirm the final Short tags and any music credit. No chapter list or separate thumbnail asset is planned for the Short.
+Use the main film's relevant tags above as a starting point; confirm the final Short tags. No music attribution is required under the confirmed track licence. No chapter list or separate thumbnail asset is planned for the Short.
 
 - Category: Howto & Style.
 - Playlist: Open Auto Teleprompter.
@@ -183,7 +183,7 @@ Use the main film's relevant tags above as a starting point; confirm the final S
 
 ### Related video and delivery acceptance
 
-Set or verify the Short's Related video against the confirmed replacement main film, https://youtu.be/64MSkIJv1Sw. The maintainer reported that a Related video link was visible in the native YouTube app from another account during unlisted testing; confirm the final Short links to this exact film. Do not point viewers to a superseded test upload. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to music licensing.
+Set or verify the Short's Related video against the confirmed replacement main film, https://youtu.be/64MSkIJv1Sw. The maintainer reported that a Related video link was visible in the native YouTube app from another account during unlisted testing; confirm the final Short links to this exact film. Do not point viewers to a superseded test upload. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to the confirmed embedded-music licence and normal platform checks.
 
 Short replacement URL: https://youtube.com/shorts/Wgq-gGRzzyE (maintainer confirmed 25 December 2026).
 
@@ -193,7 +193,7 @@ Confirm Shorts classification, full-resolution processing, SDR appearance, reada
 
 ## Outstanding
 
-- The replacement main film is accepted and the final Short URL, duration, music title/artist and visual acceptance are recorded. Confirm final Short audio, subtitles, metadata, actual export properties and exact Related video target; record licence and attribution terms.
+- The replacement main film is accepted and the final Short URL, duration, music title/artist and visual acceptance are recorded. Confirm final Short audio, subtitles, metadata, actual export properties and exact Related video target; the music licence and attribution terms are confirmed.
 - Verify canonical public release, APK/checksum, project and hosted guide links following approved deployment. The maintainer has accepted the replacement film and its claims.
 - Both final video URLs are recorded for #10; the README already links to the full film. Coordinate publication under #1: after explicit approval, publish the repository and matching release, deploy the user guide, verify public access and downloads, then publish the film and Short and proceed with #10 announcements. Do not publish, schedule or change repository visibility without explicit maintainer approval.
 
