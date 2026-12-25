@@ -2,7 +2,7 @@
 
 This document explains how speech-model files are selected and prepared by
 maintainers, and how Open Auto Teleprompter installs and uses them at runtime. It
-describes the English implementation and controlled French testing in Issue #24.
+describes the English implementation and controlled French testing in legacy issue 24.
 French is enabled on the issue branch for validation, **not yet approved for
 the public Release 1.0**.
 
@@ -99,7 +99,7 @@ release-integrity safeguards, not alternative tokenisation rules.
 This procedure applies specifically to BPE recognisers using sherpa-onnx
 contextual hotwords; other model families may have different requirements.
 
-## French development-time vocabulary preparation (Issue #24)
+## French development-time vocabulary preparation (legacy issue 24)
 
 Candidate: `sherpa-onnx-streaming-zipformer-fr-2023-04-14`. The published
 French ONNX variant uses an **INT8 encoder**, **FP32 decoder** and **INT8
@@ -139,8 +139,8 @@ python3 scripts/prepare_french_speech_vocabulary.py
 Python and `sentencepiece` are developer tools; they are not Flutter
 dependencies. Inspect the generated file and script output before adding an
 approved asset to version control. The exact French model files and
-licensing must be reviewed as part of Issue #24 and the release audit
-(Issue #14).
+licensing must be reviewed as part of legacy issue 24 and the release audit
+(legacy issue 14).
 
 ### Pinned French vocabulary inputs and output
 
@@ -163,12 +163,12 @@ script's exact ID and digest checks must pass before accepting the asset.
 - French ONNX and token filenames, pinned publisher-provided LFS checksums,
   and the verified bundled vocabulary are now described in the registry.
   Independently validate downloaded weights, provenance and licensing,
-  including the Release 1.0 licensing audit (Issue #14).
+  including the Release 1.0 licensing audit (legacy issue 14).
 - Route the effective teleprompter-script language through model download,
   recogniser preparation, contextual hotwords and model switching.
 - Validate French speech and matching (including accents, apostrophes,
   pauses and recovery) on device, while checking the unchanged English
-  baseline. Complete Issue #14's release licensing audit.
+  baseline. Complete legacy issue 14's release licensing audit.
 
 The French model is registered under `byLanguageTag['fr-FR']`. The engine
 resolves the effective script language for downloading, preparing and starting
@@ -197,5 +197,5 @@ see `assets/vad/README.md`.
 - `lib/speech/sherpa_speech_engine.dart` — sherpa-onnx recogniser setup.
 - `assets/vad/README.md` — shared Silero VAD installation.
 - `documentation/user/settings.md` — user-facing model download behaviour.
-- GitHub Issue #24 — French integration and testing plan.
-- GitHub Issue #14 — model and release licensing audit.
+- Legacy issue 24 — French integration and testing plan.
+- GitHub legacy issue 14 — model and release licensing audit.

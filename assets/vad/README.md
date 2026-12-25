@@ -1,6 +1,6 @@
 # Silero VAD — runtime model installation
 
-Issue #23 replaces build-time embedding of `silero_vad.onnx` with a verified
+Legacy issue 23 replaces build-time embedding of `silero_vad.onnx` with a verified
 runtime download. The application obtains the required Silero VAD v4 model from
 the fixed sherpa-onnx release URL defined in application code. Changing the
 model source requires a tested application release.
@@ -20,4 +20,4 @@ See `documentation/user/settings.md` for model download behaviour.
 
 The Silero VAD weights are copyright their original authors and subject to
 the MIT licence; see the attribution inventory in
-`documentation/LICENSING_AUDIT.md` (Issue #14).
+`documentation/LICENSING_AUDIT.md` (legacy issue 14).

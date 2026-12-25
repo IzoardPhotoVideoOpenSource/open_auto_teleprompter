@@ -1,6 +1,6 @@
 # Android release licence evidence
 
-**Issue:** [#14](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/14)  
+**Issue:** legacy issue 14\
 **Status:** Initial Android release build and dependency evidence reviewed.
 
 This document records the practical checks used to establish which

@@ -1,13 +1,13 @@
-# Issue #35 — English streaming recogniser evaluation
+# Legacy issue 35 — English streaming recogniser evaluation
 
-> **Issue #35 final decision (2026-11-22):** Retain the original English 20M Zipformer model for Release 1.0. On the Oppo, the 2023-06-26 Zipformer2 candidate worked successfully after correcting its `modelType` to `zipformer2`, but a controlled A/B run using `vad_speech_pause_noise_test_v2.md` found no meaningful user-experience improvement. The June 21 candidate was not tested because further comparisons were judged unnecessary. The experimental English model descriptors and `englishForEvaluation` switch have therefore been removed from application code. The generic `modelType` configuration in `TeleprompterSpeechModel` and `SherpaSpeechEngine` remains, so appropriately verified Zipformer2 models can be integrated for other languages in future. The following candidate inventory and test instructions are retained as a **historical record**, not the current registry or active test setup. See [Issue #35](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/35) for test observations and comparisons.
+> **Legacy issue 35 final decision (2026-11-22):** Retain the original English 20M Zipformer model for Release 1.0. On the Oppo, the 2023-06-26 Zipformer2 candidate worked successfully after correcting its `modelType` to `zipformer2`, but a controlled A/B run using `vad_speech_pause_noise_test_v2.md` found no meaningful user-experience improvement. The June 21 candidate was not tested because further comparisons were judged unnecessary. The experimental English model descriptors and `englishForEvaluation` switch have therefore been removed from application code. The generic `modelType` configuration in `TeleprompterSpeechModel` and `SherpaSpeechEngine` remains, so appropriately verified Zipformer2 models can be integrated for other languages in future. The following candidate inventory and test instructions are retained as a **historical record**, not the current registry or active test setup. The decision and candidate evidence below retain the test observations and comparisons from legacy issue 35.
 
 This document records the reproducible comparison protocol. It is not permission to replace the release model.
 
 ## Scope and baseline
 
-- Issue: https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/35
-- Dependency prerequisite #26: completed on `main`; `sherpa_onnx: 2.0.2`.
+- Original issue: legacy issue 35 (completed)
+- Dependency prerequisite legacy issue 26: completed on `main`; `sherpa_onnx: 2.0.2`.
 - Approved control: `sherpa-onnx-streaming-zipformer-en-20M-2023-02-17`.
 - Keep `modified_beam_search`, `maxActivePaths: 8`, `numThreads: 2`, `hotwordsScore: 2.0`, VAD, matching and velocity-scrolling behaviour unchanged for the first comparison.
 - The candidate installation must not replace the control's files; the default English mapping must remain the 20M model until a documented decision is accepted.
@@ -22,7 +22,7 @@ This document records the reproducible comparison protocol. It is not permission
 
 For 2023-06-26, choose **chunk-16-left-128** consistently for encoder, decoder and joiner; do not accidentally mix files from the `left-64` variant.
 
-Publisher model pages: https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/tree/main and https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/main . Both model pages currently declare Apache-2.0; record the model/data provenance and obligations with Issue #14 before distribution. Training provenance of the 2023-06-21 model includes LibriSpeech + GigaSpeech: https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html .
+Publisher model pages: https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/tree/main and https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/main . Both model pages currently declare Apache-2.0; record the model/data provenance and obligations with legacy issue 14 before distribution. Training provenance of the 2023-06-21 model includes LibriSpeech + GigaSpeech: https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html .
 
 ### Preparation gate
 
@@ -44,7 +44,7 @@ Metadata file generated locally: `BuildLogs/issue-35-candidate-metadata.json` (i
 | 2023-06-21 | `9a65b6ea94c311ca770c2bf895b30f456a22d703` | 188,627,621 bytes | `32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f` |
 | 2023-06-26 | `672fbf1b30579d6585301139bb363f42a0ad4a24` | 72,899,647 bytes | `563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1` |
 
-Original training-model tokenizer location for the primary candidate: https://huggingface.co/marcoyang/icefall-libri-giga-pruned-transducer-stateless7-streaming-2023-04-04/tree/main/data/lang_bpe_500 . Training revision: `df8a1ee67abb67244b87d8011ec64ba46c6e97c0`. Its `bpe.model` has SHA-256 `c53433de083c4a6ad12d034550ef22de68cec62c4f58932a7b6b8b2f1e743fa5`, exactly matching the secondary model publisher's BPE model. The original training repo is also labelled Apache-2.0, subject to Issue #14.
+Original training-model tokenizer location for the primary candidate: https://huggingface.co/marcoyang/icefall-libri-giga-pruned-transducer-stateless7-streaming-2023-04-04/tree/main/data/lang_bpe_500 . Training revision: `df8a1ee67abb67244b87d8011ec64ba46c6e97c0`. Its `bpe.model` has SHA-256 `c53433de083c4a6ad12d034550ef22de68cec62c4f58932a7b6b8b2f1e743fa5`, exactly matching the secondary model publisher's BPE model. The original training repo is also labelled Apache-2.0, subject to legacy issue 14.
 
 ### Token-ID verification from maintainer's report (2026-11-22)
 
@@ -52,7 +52,7 @@ The maintainer ran `tools/issue35_verify_tokenizers.py` and supplied `BuildLogs/
 
 **Completed 2026-11-22:** The maintainer reran tokenizer verification with Python `sentencepiece`. Both candidates report `bpe_piece_count: 500` and `bpe_piece_ids_match: true`; the matching BPE model hash, token-file hash and baseline piece ordering establish tokenizer compatibility. This verifies the vocabulary mapping, not the full recognizer or hotword behaviour on the Oppo.
 
-## Experimental model selection (Issue #35 branch only)
+## Experimental model selection (legacy issue 35 branch only)
 
 The registry now contains separate, immutable `englishJune21` and `englishJune26` model descriptors with the exact publisher ONNX SHA-256 values, file sizes and token hashes from the maintainer's reports. Both share the **verified** existing English `bpe.vocab` asset; `bpe.model` is used for provenance verification only and does **not** need to be installed by the app.
 
@@ -102,7 +102,7 @@ Use existing local `test_teleprompter_scripts/Colour Grading HDR Teleprompter.md
 - Counts/durations of stalls, incorrect catch-up jumps, reading-line drift, and user interventions; measured startup delay and CPU/memory/thermal behaviour where practicable.
 - Model download and installed size; any difference in recogniser configuration; subjective readability notes alongside the observable counters.
 
-**Decision rule:** adopt a larger candidate only if following improves materially and reproducibly without unacceptable resource cost. Otherwise retain 20M. Record the decision and evidence in Issue #35 before changing the release default.
+**Decision rule:** adopt a larger candidate only if following improves materially and reproducibly without unacceptable resource cost. Otherwise retain 20M. The decision and evidence were recorded under legacy issue 35; any future change to the release default requires a current issue and validation.
 
 ## Ownership
 

@@ -1,0 +1,62 @@
+# Build through documentation/tools/build_user_guide.py to preserve raw Markdown downloads.
+[project]
+site_name = "Open Auto Teleprompter User Guide"
+site_url = "https://izoardphotovideoopensource.github.io/open_auto_teleprompter/"
+site_description = "User guide for Open Auto Teleprompter"
+docs_dir = "documentation/user"
+site_dir = "build/user-guide"
+strict = true
+use_directory_urls = true
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    "getting-started/index.md",
+    { "Android" = "getting-started/android.md" },
+  ] },
+  { "Preparing scripts" = "preparing-scripts.md" },
+  { "Sample scripts" = "sample-scripts.md" },
+  { "Controlling the teleprompter" = "using-the-teleprompter.md" },
+  { "Controlling the overlay" = "camera-overlay.md" },
+  { "Microphones" = [
+    "microphones/index.md",
+    { "Bluetooth microphones" = "microphones/bluetooth.md" },
+    { "USB microphones" = "microphones/usb.md" },
+  ] },
+  { "Using the teleprompter while recording" = [
+    "recording/index.md",
+    { "Using a dedicated teleprompter device" = "recording/dedicated-device.md" },
+    { "Remotely controlling a camera" = "recording/remote-camera.md" },
+    { "Recording on the teleprompter device" = "recording/same-device.md" },
+  ] },
+  { "Controls" = "controls.md" },
+  { "Settings" = "settings.md" },
+  { "Troubleshooting" = "troubleshooting.md" },
+  { "Privacy and permissions" = "privacy.md" },
+  { "Tested configurations" = [
+    "tested-configurations/index.md",
+    { "Android" = "tested-configurations/android.md" },
+  ] },
+  { "Glossary" = "glossary.md" },
+]
+
+[project.theme]
+variant = "classic"
+language = "en"
+font = false
+features = [
+  "navigation.indexes",
+  "navigation.top",
+  "content.code.copy",
+  "content.tooltips",
+]
+
+[project.plugins.search]
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+pymdownx.details = {}
+pymdownx.superfences = {}

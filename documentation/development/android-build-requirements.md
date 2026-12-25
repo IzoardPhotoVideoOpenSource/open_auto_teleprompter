@@ -36,7 +36,7 @@ The APK supports installation from Android 7.0 (API 24) and includes ARM64, ARMv
 
 The transparent overlay requires Android 11 (API 30) or later, on a device Android does not classify as low-RAM, with display-over-other-apps permission granted. Android 13 (API 33) and later also require notification runtime consent.
 
-See [Android release qualification and compatibility](android-release-qualification.md) for the tested device, OS, processor and microphone configurations. The [user guide](../user/getting-started.md) explains installation and permission setup.
+See [Android release qualification and compatibility](android-release-qualification.md) for the tested device, OS, processor and microphone configurations. The [user guide](../user/getting-started/android.md) explains installation and permission setup.
 
 ## When dependencies or Flutter change
 

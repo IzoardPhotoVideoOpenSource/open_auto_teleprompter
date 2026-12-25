@@ -1,9 +1,9 @@
 # Open Auto Teleprompter — visual identity and iconography
 
-Design record for [issue #44](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/44) and the [compact overlay restore icon decision (#47)](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
-Status: launcher artwork accepted on Oppo CPH2791 (full colour, alternate shapes and themed icon); icons_launcher adopted; Android debug build and overlay startup validated. Notification visual and Stop-action validation transferred to first-launch permission setup (#46). iOS device validation, wider branding and provenance review remain pending.
+Design record for [issue #21](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/21) and the compact overlay restore icon decision (legacy issue 47, documented below).
+Status: launcher artwork accepted on Oppo CPH2791 (full colour, alternate shapes and themed icon); icons_launcher adopted; Android debug build and overlay startup validated. Notification visual and Stop-action validation transferred to first-launch permission setup (legacy issue 46). iOS device validation, wider branding and provenance review remain pending.
 
-For the wider editorial identity, preferred typography and promotional palette established during Issue #19, see [Branding](BRANDING.md). This document remains the authority for the existing icon artwork and platform-specific assets.
+For the wider editorial identity, preferred typography and promotional palette established during Issue #8, see [Branding](BRANDING.md). This document remains the authority for the existing icon artwork and platform-specific assets.
 
 ## Purpose
 
@@ -54,14 +54,14 @@ The candidate editable vector master is `artwork/iconography/app-icon-master.svg
 
 ## Platform audit and derived artwork
 
-The maintainer's 29 November 2026 local audit on the clean Issue 44 branch found five density-specific Android launcher PNGs, no adaptive or themed launcher definition, two uses of the system speech icon in OverlayService.java, and 15 existing iOS AppIcon PNGs referenced by Contents.json. No launcher_icons or native_splash configuration was found in pubspec.yaml. Issue #44 preserved the existing launcher resource name, splash resources and the then-current overlay restore-eye icon. Issue #47 subsequently replaced the displayed eye with the launcher artwork.
+The maintainer's 29 November 2026 local audit on the clean original issue 44 branch found five density-specific Android launcher PNGs, no adaptive or themed launcher definition, two uses of the system speech icon in OverlayService.java, and 15 existing iOS AppIcon PNGs referenced by Contents.json. No launcher_icons or native_splash configuration was found in pubspec.yaml. Issue #21 preserved the existing launcher resource name, splash resources and the then-current overlay restore-eye icon. legacy issue 47 subsequently replaced the displayed eye with the launcher artwork.
 
 The candidate source variants are:
 
 - `artwork/iconography/app-icon-themed.svg`: white outline, two script lines, five-bar waveform and base; transparent background. System tint determines displayed colour.
 - `artwork/iconography/app-icon-notification.svg`: white outline, one script line and three-bar waveform, no base; transparent background.
 
-The maintainer approved the monochrome small notification icon, optional full-colour large icon and cyan accent. Both existing notification builders use `R.drawable.ic_notification`, `Icon.createWithResource(this, R.mipmap.ic_launcher)` and the master active-line cyan `#08F0F4`. Notification appearance is controlled by Android; verify it after permission setup in #46. No operational error alerts are implemented here; those are assessed in #45.
+The maintainer approved the monochrome small notification icon, optional full-colour large icon and cyan accent. Both existing notification builders use `R.drawable.ic_notification`, `Icon.createWithResource(this, R.mipmap.ic_launcher)` and the master active-line cyan `#08F0F4`. Notification appearance is controlled by Android; verify it after permission setup in legacy issue 46. No operational error alerts are implemented here; those are assessed in legacy issue 45.
 
 ## Reproducible generation: icons_launcher
 
@@ -99,17 +99,17 @@ The maintainer ran the package successfully, verified Android and iOS PNG dimens
 
 ## Compact Android overlay restore button
 
-The floating restore button appears above another app while the teleprompter script is hidden. Unlike controls within the teleprompter itself, it benefits from an identifiable application mark. The maintainer accepted the existing full-colour launcher artwork in place of the eye on 2 December 2026, following the Issue #47 experiment on Oppo CPH2791 and Samsung SM-N986B.
+The floating restore button appears above another app while the teleprompter script is hidden. Unlike controls within the teleprompter itself, it benefits from an identifiable application mark. The maintainer accepted the existing full-colour launcher artwork in place of the eye on 2 December 2026, following the legacy issue 47 experiment on Oppo CPH2791 and Samsung SM-N986B.
 
 Use `R.mipmap.ic_launcher` without a monochrome tint, proportionally fitted to the entire existing 56 dp square button with zero padding. Retain the dark grey rounded background and ripple; reduce image opacity to 60% while the control is disabled and restore full opacity when it is ready. The adaptive icon mask can differ by device, leaving a small amount of the background visible at the corners. This was accepted for Release 1.0. Keep launcher and notification resources unchanged; preserve the button's accessibility description, gestures, dimensions, orientation and overlay lifecycle.
 
-See [Recording with a phone camera](user/camera-overlay.md#access-camera-controls) for the user workflow. Device evidence and acceptance are recorded in [issue #47](https://github.com/IzoardPhotoVideoOpenSource/auto_teleprompter/issues/47).
+See [Controlling the overlay](user/camera-overlay.md#access-controls-in-the-other-app) for the user workflow. Device evidence and acceptance were recorded under legacy issue 47; see the [Android release qualification](development/android-release-qualification.md) for the retained device evidence.
 
 ## Permissions and notification validation
 
 The first device test did not show the app's foreground service notification in the drawer. The manifest did not declare POST_NOTIFICATIONS. Android 13+ can run a foreground service without the notification runtime grant; visibility in the notification drawer is not assured. System overlay permission warnings are distinct and cannot be branded by the app.
 
-Maintainer decision 30 November 2026: offer and explain all applicable permissions during first-launch setup, not when the presenter is about to record. Implement and validate that workflow in #46, including notification permission and the notification appearance/Stop action. Do not gate overlay operation on optional notification permission. Preserve both notification icons and accent. Keep actual capture error alerts in #45. No new notification permission behaviour is implemented by this iconography branch.
+Maintainer decision 30 November 2026: offer and explain all applicable permissions during first-launch setup, not when the presenter is about to record. Implement and validate that workflow in legacy issue 46, including notification permission and the notification appearance/Stop action. Do not gate overlay operation on optional notification permission. Preserve both notification icons and accent. Keep actual capture error alerts in legacy issue 45. No new notification permission behaviour is implemented by this iconography branch.
 
 ## Implementation and validation
 
@@ -124,7 +124,7 @@ Maintainer decision 30 November 2026: offer and explain all applicable permissio
 
 ## Open decisions
 
-- Notification icon appearance and Stop action after first-launch permission setup (#46).
+- Notification icon appearance and Stop action after first-launch permission setup (legacy issue 46).
 - Formal wordmark lockups and remaining video graphics; preferred editorial typography and palette are recorded in [Branding](BRANDING.md).
 - Artwork licensing/provenance notice, if needed.
 - Release 1 blocking status and final acceptance after device testing.

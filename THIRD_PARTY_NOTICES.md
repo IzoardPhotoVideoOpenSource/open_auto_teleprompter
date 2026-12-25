@@ -4,7 +4,7 @@ Open Auto Teleprompter is Copyright (C) 2026 Rhys Lewis and is licensed under
 [GPL-3.0-or-later](LICENSE). Third-party components retain their own copyright
 and licence terms; this document does not relicense them.
 
-**Status (2026-11-23, Issue #37 upgrade):** Supplementary notices for the Release 1.0
+**Status (2026-11-23, legacy issue 37 upgrade):** Supplementary notices for the Release 1.0
 Android licensing review. The package inventory below reflects the upgraded lockfile. The app exposes this document and ONNX Runtime's
 separate comprehensive third-party notice file offline in Settings → About.
 
@@ -121,7 +121,7 @@ SentencePiece piece names and scores and validating against the French ONNX
 source in its published export script. During the project's contextual-hotwords
 development, the English `bpe.vocab` was generated from that training model's
 SentencePiece `bpe.model` using sherpa-onnx's `export_bpe_vocab.py`. Its
-original development preparation is documented in the Issue #14 audit;
+original development preparation is documented in the legacy issue 14 audit;
 a reproducible pinned English preparation script is optional future work.
 
 Apache License 2.0 full text is included in Flutter's generated licence
@@ -328,13 +328,18 @@ whose upstream licences identify Apache-2.0. Apache-2.0 is available in
 Flutter's licences viewer; source projects retain their own credits. We rely on the upstream distribution's declared licensing and notices for
 2.0.3; any documented new or changed notice obligations will be reviewed.
 
-## Flutter starter launcher icons
+## Project launcher and notification artwork
 
-The five `android/app/src/main/res/mipmap-*/ic_launcher.png` icons are
-unchanged Flutter project-template images. Their file contents match the
-[Flutter tool's official Android app template](https://github.com/flutter/flutter/tree/stable/packages/flutter_tools/templates/app/android.tmpl/app/src/main/res)
-for each density. The Flutter SDK's licence terms and attributions are
-available through the built-in licence registry.
+The Android launcher, adaptive and themed icons and foreground-service
+notification artwork are project-specific resources introduced under Issue #21.
+The compact overlay restore control reuses the launcher artwork (legacy issue 47).
+The approved editable SVG masters and generated resources derive from a
+ChatGPT-generated visual reference dated 29 November 2026. The source artwork,
+generation procedure and provenance are recorded in
+[documentation/ICONOGRAPHY.md](documentation/ICONOGRAPHY.md).
+These launcher resources replace the earlier Flutter starter launcher icons.
+Flutter SDK licence terms and attributions remain available through the
+built-in licence registry.
 
 ## Audit scope
 

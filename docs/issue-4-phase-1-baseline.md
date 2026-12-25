@@ -1,4 +1,4 @@
-# Issue #4 — Phase 1 speech-following baseline
+# Legacy issue 4 — Phase 1 speech-following baseline
 
 This is a repeatable diagnostic passage, **not a transcription accuracy test**. Read at a natural presenting pace and allow the normal teleprompter to follow your speech. The aim is to observe whether position tracking stalls while the presenter continues.
 

@@ -31,8 +31,12 @@ class LoggingConfig {
     }
 
     hierarchicalLoggingEnabled = true;
-    Logger.root.level = Level.ALL;
-    Logger.root.onRecord.listen(_writeLogRecord);
+    // Release builds must not emit application diagnostics: messages can
+    // contain recognised speech, script vocabulary, paths and exceptions.
+    Logger.root.level = kReleaseMode ? Level.OFF : Level.ALL;
+    if (!kReleaseMode) {
+      Logger.root.onRecord.listen(_writeLogRecord);
+    }
 
     _initialized = true;
   }
@@ -50,7 +54,7 @@ class LoggingConfig {
       initialize();
     }
 
-    return Logger(componentName)..level = level;
+    return Logger(componentName)..level = kReleaseMode ? Level.OFF : level;
   }
 
   // ==========================================================================

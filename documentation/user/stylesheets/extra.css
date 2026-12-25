@@ -4,3 +4,55 @@
   height: 1.25em;
   vertical-align: middle;
 }
+
+/* Real Android screenshots: native aspect ratio, responsive groups and captions. */
+.md-typeset .guide-screenshots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 1em 0 1.5em;
+}
+
+.md-typeset .guide-screenshots figure {
+  flex: 1 1 240px;
+  width: 100%;
+  max-width: 300px;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.md-typeset .guide-screenshots--bordered img {
+  outline: 1px solid #999;
+}
+
+.md-typeset .guide-screenshots--wide figure {
+  flex-basis: 100%;
+  max-width: 760px;
+}
+
+.md-typeset .guide-screenshots figure p {
+  margin: 0;
+}
+
+.md-typeset .guide-screenshots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.md-typeset .guide-screenshots figcaption {
+  max-width: none;
+  margin: 0.5em 0 0;
+  font-size: 0.8em;
+  font-style: normal;
+}
+
+/* Improve tooltip readability. */
+.md-tooltip2[role="tooltip"] > .md-tooltip2__inner {
+  font-size: 0.7rem;
+  font-weight: normal;
+}
