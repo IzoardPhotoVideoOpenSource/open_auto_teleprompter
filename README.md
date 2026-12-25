@@ -8,7 +8,9 @@ You can use Open Auto Teleprompter on its own, placed in your eyeline, or with a
 
 Open Auto Teleprompter uses freely available speech models, which are downloaded to your device. After that, all operations are completely local. You don't need a network connection while filming and none of your spoken material leaves your device.
 
-<!-- Add the agreed hero photograph and demonstration links before launch. -->
+[![Watch the Open Auto Teleprompter demonstration](documentation/user/images/Soft%20Launch%20Thumbnail%20Small.jpg)](https://youtu.be/64MSkIJv1Sw)
+
+[Watch the full demonstration on YouTube](https://youtu.be/64MSkIJv1Sw)
 
 ## Key features
 
