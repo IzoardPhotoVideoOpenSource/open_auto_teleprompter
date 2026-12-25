@@ -127,7 +127,7 @@ On 16 December 2026 the maintainer confirmed that the full film upload and YouTu
 
 ## Main film — replacement upload
 
-The original upload was accepted on 16 December 2026. The replacement main film URL is confirmed by the maintainer on 25 December 2026 and is linked from the merged public-facing README (#5). The original upload's acceptance does not establish the quality of the replacement. Preserve the accepted HDR delivery workflow and approved metadata above. In the description, insert the chapter list immediately before the hashtags.
+The original upload was accepted on 16 December 2026. The replacement main film URL is confirmed by the maintainer on 25 December 2026 and is linked from the merged public-facing README (#5). On 25 December 2026 the maintainer confirmed that all replacement-film checks are complete and satisfactory; replacement delivery is accepted independently of the earlier upload. Preserve the accepted HDR delivery workflow and approved metadata above. In the description, insert the chapter list immediately before the hashtags.
 
 The links above use the canonical repository name agreed under #1 and #6. The release and Pages guide have not been published. Verify the release page, downloadable APK and checksum, source and hosted guide on public/mobile access after explicit publication approval and before publishing the videos. Do not include draft-release URLs.
 
@@ -135,13 +135,13 @@ Review visible repository branding and filming configuration claims against the 
 
 Replacement main film URL: https://youtu.be/64MSkIJv1Sw (confirmed by maintainer; matches `README.md` on `main`). This unlisted URL is the intended public link; no visibility change is authorised.
 
-Verify HDR and SDR playback, sound, English subtitles, title, description, tags, hashtags, chapter timings, thumbnail, both playlists, Howto & Style category and the approved pinned comment on the replacement upload. Keep it unlisted during testing.
+The maintainer's 25 December acceptance covers HDR and SDR playback, sound, English subtitles, title, description, tags, hashtags, chapter timings, thumbnail, both playlists, Howto & Style category, the approved pinned comment and final filming/compatibility claims. Public release/guide/download link verification remains a separate publication gate. Keep the film unlisted until explicit approval.
 
 ## Promotional Short
 
 ### Editorial and delivery decisions
 
-Use the Short to introduce the application and direct viewers to the main film, initially through YouTube Shorts and Facebook. The original 20–30 second target is an editorial aim; record the actual final duration after acceptance. Produce a single vertical SDR master, not a landscape or HDR derivative. The master is retained locally for reuse.
+Use the Short to introduce the application and direct viewers to the main film, initially through YouTube Shorts and Facebook. The completed Short runs 43 seconds, longer than the original 20–30 second editorial target. The maintainer confirmed on 25 December 2026 that the revised Short views well; retain this cut rather than shorten it merely to meet the original target. Produce a single vertical SDR master, not a landscape or HDR derivative. The master is retained locally for reuse.
 
 The edit uses existing dialogue and footage: studio speech following with synchronized scrolling-script composites and studio B-roll; compact-camera/woodland footage and the OpenPocketCine transparent-overlay demonstration; a closing invitation to try the app and watch the full demonstration. Retain the genuine speech-following pause and resumption. The revised edit uses a Shorts safe-area template after the initial mobile playback test revealed interface overlap. The maintainer added music, fitted it to the edit and confirmed automatic ducking works with both the RØDE Wireless PRO and DJI Mic dialogue tracks. Verify the result on the replacement upload.
 
@@ -152,8 +152,11 @@ The edit uses existing dialogue and footage: studio speech following with synchr
 | Picture | SDR Rec.709, gamma 2.4; grade using the established NBCUniversal PQ-to-SDR LUT |
 | Delivery | MP4, H.264, AAC at 48 kHz |
 | Captions | English; verify the final accessible subtitle track and readability alongside the scrolling script |
-| Final duration and actual export properties | Pending maintainer confirmation |
-| Music | Track title, artist, source, licence and required credit pending confirmation; verify permission for Facebook before cross-platform reuse |
+| Final duration | 43 seconds (maintainer confirmed 25 December 2026) |
+| Actual export properties | Agreed target above; exact file properties not yet confirmed |
+| Music | Good Times — Patrick Patrikios (YouTube Audio Library); confirm the downloaded track's licence and attribution requirements, including permission for Facebook reuse |
+
+The [YouTube Audio Library guidance](https://support.google.com/youtube/answer/3376882) distinguishes standard library tracks from those requiring Creative Commons attribution and does not establish off-platform rights. Confirm the licence shown for the actual downloaded track before uploading the music-bearing Short to Facebook. Sharing the YouTube Short link is an alternative if off-platform permission remains unverified.
 
 ### YouTube metadata
 
@@ -182,16 +185,16 @@ Use the main film's relevant tags above as a starting point; confirm the final S
 
 Set or verify the Short's Related video against the confirmed replacement main film, https://youtu.be/64MSkIJv1Sw. The maintainer reported that a Related video link was visible in the native YouTube app from another account during unlisted testing; confirm the final Short links to this exact film. Do not point viewers to a superseded test upload. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to music licensing.
 
-Short replacement URL: pending maintainer confirmation.
+Short replacement URL: https://youtube.com/shorts/Wgq-gGRzzyE (maintainer confirmed 25 December 2026).
 
-The initial unlisted upload demonstrated the related-video link but revealed Shorts player controls obscuring the teleprompter script and title graphics. The revised safe-area edit and music mix are awaiting final YouTube acceptance. Check native mobile playback as an ordinary viewer as well as owner playback where appropriate; the mobile web interface may differ.
+The initial unlisted upload demonstrated the related-video link but revealed Shorts player controls obscuring the teleprompter script and title graphics. On 25 December 2026 the maintainer confirmed the revised Short views well. Visual acceptance is recorded; confirm the remaining final audio, caption, metadata and exact related-video checks. Native mobile playback as an ordinary viewer is the primary safe-area reference; the mobile web interface may differ.
 
 Confirm Shorts classification, full-resolution processing, SDR appearance, readable titles and captions, uninterrupted visibility of the speech-following demonstration, unobscured closing call to action, natural music ending, intelligible dialogue and ducking on both microphone tracks. Verify metadata, subtitles and the Related video link to the replacement main film. Keep both videos unlisted. Retain superseded uploads until the replacements have been accepted.
 
 ## Outstanding
 
-- Confirm the final Short URL, actual Short export settings/duration, music and licence details, and both replacement-delivery acceptance results. The main film URL is confirmed and linked from the merged README.
-- Verify canonical public release, APK/checksum, project and hosted guide links following approved deployment; verify filming claims against the final film and qualification evidence.
-- Record the final Short URL for #10; the README already links to the full film. Coordinate publication under #1: after explicit approval, publish the repository and matching release, deploy the user guide, verify public access and downloads, then publish the film and Short and proceed with #10 announcements. Do not publish, schedule or change repository visibility without explicit maintainer approval.
+- The replacement main film is accepted and the final Short URL, duration, music title/artist and visual acceptance are recorded. Confirm final Short audio, subtitles, metadata, actual export properties and exact Related video target; record licence and attribution terms.
+- Verify canonical public release, APK/checksum, project and hosted guide links following approved deployment. The maintainer has accepted the replacement film and its claims.
+- Both final video URLs are recorded for #10; the README already links to the full film. Coordinate publication under #1: after explicit approval, publish the repository and matching release, deploy the user guide, verify public access and downloads, then publish the film and Short and proceed with #10 announcements. Do not publish, schedule or change repository visibility without explicit maintainer approval.
 
 YouTube guidance: [video settings](https://support.google.com/youtube/answer/57404), [tags](https://support.google.com/youtube/answer/146402), [thumbnails](https://support.google.com/youtube/answer/72431), [chapters](https://support.google.com/youtube/answer/9884579).
