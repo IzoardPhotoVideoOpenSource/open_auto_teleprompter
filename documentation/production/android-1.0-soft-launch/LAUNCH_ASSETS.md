@@ -1,6 +1,6 @@
 # Android 1.0 launch assets
 
-Publication metadata for The Considered Video, originally agreed 15 December 2026 and updated 24 December 2026 for replacement uploads and the promotional Short. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #8 owns the film and excerpt; #10 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description assumes that the official repository, signed APK and user guide have been published and their links verified. The pinned comment refers readers to the links in the description and can be added while the video is unlisted. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
+Publication metadata for The Considered Video, originally agreed 15 December 2026 and updated 24–25 December 2026 for replacement uploads and the promotional Short. The title, description and pinned comment have been approved by the maintainer, subject to final link verification. Issue #8 owns the film and excerpt; #10 owns wider announcements. Follow [Branding](../../BRANDING.md). This is preparation, not approval to publish. The description assumes that the official repository, signed APK and user guide have been published and their links verified. The pinned comment refers readers to the links in the description and can be added while the video is unlisted. Confirm final film content against the export, and adapt any claims or chapter names to what actually appears.
 
 ## Main film — YouTube title
 
@@ -127,13 +127,13 @@ On 16 December 2026 the maintainer confirmed that the full film upload and YouTu
 
 ## Main film — replacement upload
 
-The original upload was accepted on 16 December 2026. The maintainer plans a replacement upload; that acceptance does not establish the quality of the replacement. Preserve the accepted HDR delivery workflow and approved metadata above. In the description, insert the chapter list immediately before the hashtags.
+The original upload was accepted on 16 December 2026. The replacement main film URL is confirmed by the maintainer on 25 December 2026 and is linked from the merged public-facing README (#5). The original upload's acceptance does not establish the quality of the replacement. Preserve the accepted HDR delivery workflow and approved metadata above. In the description, insert the chapter list immediately before the hashtags.
 
 The links above use the canonical repository name agreed under #1 and #6. The release and Pages guide have not been published. Verify the release page, downloadable APK and checksum, source and hosted guide on public/mobile access after explicit publication approval and before publishing the videos. Do not include draft-release URLs.
 
 Review visible repository branding and filming configuration claims against the final edited film and qualified workflows. OpenPocketCine is the demonstrated remote preview application for the compact-camera setup; transparent overlay requires a compatible Android 11+ device, and direct DJI Mic 2 Bluetooth input was verified on Android 13 and 17 but did not provide usable input on the tested Android 10 device. Any on-screen refinements remain the maintainer's decision. Verify subtitles against the final dialogue and recheck chapter timings if the edit has changed.
 
-Replacement main film URL: pending maintainer confirmation.
+Replacement main film URL: https://youtu.be/64MSkIJv1Sw (confirmed by maintainer; matches `README.md` on `main`). This unlisted URL is the intended public link; no visibility change is authorised.
 
 Verify HDR and SDR playback, sound, English subtitles, title, description, tags, hashtags, chapter timings, thumbnail, both playlists, Howto & Style category and the approved pinned comment on the replacement upload. Keep it unlisted during testing.
 
@@ -180,7 +180,7 @@ Use the main film's relevant tags above as a starting point; confirm the final S
 
 ### Related video and delivery acceptance
 
-Set the Short's Related video to the **replacement** main film once its new upload URL is known. Do not point viewers to a superseded test upload. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to music licensing.
+Set or verify the Short's Related video against the confirmed replacement main film, https://youtu.be/64MSkIJv1Sw. The maintainer reported that a Related video link was visible in the native YouTube app from another account during unlisted testing; confirm the final Short links to this exact film. Do not point viewers to a superseded test upload. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to music licensing.
 
 Short replacement URL: pending maintainer confirmation.
 
@@ -190,8 +190,8 @@ Confirm Shorts classification, full-resolution processing, SDR appearance, reada
 
 ## Outstanding
 
-- Confirm replacement main film and Short URLs, actual Short export settings/duration, music and licence details, and both replacement-delivery acceptance results.
+- Confirm the final Short URL, actual Short export settings/duration, music and licence details, and both replacement-delivery acceptance results. The main film URL is confirmed and linked from the merged README.
 - Verify canonical public release, APK/checksum, project and hosted guide links following approved deployment; verify filming claims against the final film and qualification evidence.
-- Record final public video/excerpt URLs for the README and #10. Coordinate release and announcements under #1; do not publish, schedule or change repository visibility without explicit maintainer approval.
+- Record the final Short URL for #10; the README already links to the full film. Coordinate publication under #1: after explicit approval, publish the repository and matching release, deploy the user guide, verify public access and downloads, then publish the film and Short and proceed with #10 announcements. Do not publish, schedule or change repository visibility without explicit maintainer approval.
 
 YouTube guidance: [video settings](https://support.google.com/youtube/answer/57404), [tags](https://support.google.com/youtube/answer/146402), [thumbnails](https://support.google.com/youtube/answer/72431), [chapters](https://support.google.com/youtube/answer/9884579).
