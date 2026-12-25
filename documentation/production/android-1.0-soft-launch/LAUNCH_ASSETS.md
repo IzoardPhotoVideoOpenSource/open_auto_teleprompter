@@ -143,7 +143,7 @@ The maintainer's 25 December acceptance covers HDR and SDR playback, sound, Engl
 
 Use the Short to introduce the application and direct viewers to the main film, initially through YouTube Shorts and Facebook. The completed Short runs 43 seconds, longer than the original 20–30 second editorial target. The maintainer confirmed on 25 December 2026 that the revised Short views well; retain this cut rather than shorten it merely to meet the original target. Produce a single vertical SDR master, not a landscape or HDR derivative. The master is retained locally for reuse.
 
-The edit uses existing dialogue and footage: studio speech following with synchronized scrolling-script composites and studio B-roll; compact-camera/woodland footage and the OpenPocketCine transparent-overlay demonstration; a closing invitation to try the app and watch the full demonstration. Retain the genuine speech-following pause and resumption. The revised edit uses a Shorts safe-area template after the initial mobile playback test revealed interface overlap. The maintainer added music, fitted it to the edit and confirmed automatic ducking works with both the RØDE Wireless PRO and DJI Mic dialogue tracks. Verify the result on the replacement upload.
+The edit uses existing dialogue and footage: studio speech following with synchronized scrolling-script composites and studio B-roll; compact-camera/woodland footage and the OpenPocketCine transparent-overlay demonstration; a closing invitation to try the app and watch the full demonstration. Retain the genuine speech-following pause and resumption. The revised edit uses a Shorts safe-area template after the initial mobile playback test revealed interface overlap. The maintainer added music, fitted it to the edit and confirmed automatic ducking works with both the RØDE Wireless PRO and DJI Mic dialogue tracks. The final upload's audio balance, ducking and ending were accepted on 25 December 2026.
 
 | Setting | Agreed delivery target |
 | --- | --- |
@@ -151,9 +151,9 @@ The edit uses existing dialogue and footage: studio speech following with synchr
 | Frame rate | 29.97 fps (non-drop-frame editing timecode) |
 | Picture | SDR Rec.709, gamma 2.4; grade using the established NBCUniversal PQ-to-SDR LUT |
 | Delivery | MP4, H.264, AAC at 48 kHz |
-| Captions | English; verify the final accessible subtitle track and readability alongside the scrolling script |
+| Captions | English; final subtitles and visual presentation accepted 25 December 2026 |
 | Final duration | 43 seconds (maintainer confirmed 25 December 2026) |
-| Actual export properties | Agreed target above; exact file properties not yet confirmed |
+| Actual export properties | Agreed delivery target above; exact file properties were not independently inspected or separately recorded. Maintainer accepted final playback. |
 | Music | Good Times — Patrick Patrikios; standard YouTube Audio Library licence, attribution not required (maintainer confirmed 25 December 2026) |
 
 The maintainer supplied the track-specific YouTube Audio Library licence text on 25 December 2026: use in any of the creator's videos, including monetised videos, is permitted without attribution; YouTube may add artist and library credit; standalone distribution or performance of the music file is prohibited. The supplied terms impose no explicit platform restriction on videos incorporating the track. On that basis, reuse the finished Short on YouTube and Facebook, not the standalone music file. [YouTube's general Audio Library guidance](https://support.google.com/youtube/answer/3376882) does not guarantee off-platform claims handling; retain the supplied licence evidence, check Facebook's processing and use a YouTube link instead if a rights issue arises.
@@ -164,7 +164,7 @@ Title:
 
 A Free Teleprompter That Follows Your Voice
 
-Description (prepared for the Short):
+Description (prepared for the Short; final YouTube metadata accepted by maintainer):
 
 Open Auto Teleprompter is a free, open-source teleprompter for Android that follows your voice, allowing you to change pace, pause and present naturally.
 
@@ -172,7 +172,7 @@ Watch the full demonstration to see how it works in the studio, with compact cam
 
 #Teleprompter #OpenAutoTeleprompter #VideoProduction
 
-Use the main film's relevant tags above as a starting point; confirm the final Short tags. No music attribution is required under the confirmed track licence. No chapter list or separate thumbnail asset is planned for the Short.
+Use the main film's relevant tags above as a starting point; final Short metadata was accepted by the maintainer on 25 December 2026. No music attribution is required under the confirmed track licence. No chapter list or separate thumbnail asset is planned for the Short.
 
 - Category: Howto & Style.
 - Playlist: Open Auto Teleprompter.
@@ -183,17 +183,17 @@ Use the main film's relevant tags above as a starting point; confirm the final S
 
 ### Related video and delivery acceptance
 
-Set or verify the Short's Related video against the confirmed replacement main film, https://youtu.be/64MSkIJv1Sw. The maintainer reported that a Related video link was visible in the native YouTube app from another account during unlisted testing; confirm the final Short links to this exact film. Do not point viewers to a superseded test upload. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to the confirmed embedded-music licence and normal platform checks.
+The maintainer confirmed on 25 December 2026 that the Short's Related video links to the accepted replacement main film, https://youtu.be/64MSkIJv1Sw. The link was also visible in the native YouTube app from another account during unlisted testing. The click-through is provided by YouTube, not the rendered picture. Use the same local SDR master for Facebook with its accompanying announcement link, subject to the confirmed embedded-music licence and normal platform checks.
 
 Short replacement URL: https://youtube.com/shorts/Wgq-gGRzzyE (maintainer confirmed 25 December 2026).
 
-The initial unlisted upload demonstrated the related-video link but revealed Shorts player controls obscuring the teleprompter script and title graphics. On 25 December 2026 the maintainer confirmed the revised Short views well. Visual acceptance is recorded; confirm the remaining final audio, caption, metadata and exact related-video checks. Native mobile playback as an ordinary viewer is the primary safe-area reference; the mobile web interface may differ.
+The initial unlisted upload demonstrated the related-video link but revealed Shorts player controls obscuring the teleprompter script and title graphics. On 25 December 2026 the maintainer confirmed the revised Short views well and accepted its final audio balance, ducking, ending, English subtitles, YouTube title, description and other metadata, and Related video destination. Native mobile playback as an ordinary viewer is the primary safe-area reference; the mobile web interface may differ.
 
-Confirm Shorts classification, full-resolution processing, SDR appearance, readable titles and captions, uninterrupted visibility of the speech-following demonstration, unobscured closing call to action, natural music ending, intelligible dialogue and ducking on both microphone tracks. Verify metadata, subtitles and the Related video link to the replacement main film. Keep both videos unlisted. Retain superseded uploads until the replacements have been accepted.
+Production and delivery acceptance of the main film and 43-second Short is complete. This is maintainer acceptance of the final uploads, not an independent media-file inspection or publication approval. Keep both videos unlisted until explicit approval.
 
 ## Outstanding
 
-- The replacement main film is accepted and the final Short URL, duration, music title/artist and visual acceptance are recorded. Confirm final Short audio, subtitles, metadata, actual export properties and exact Related video target; the music licence and attribution terms are confirmed.
+- Both replacement uploads, their metadata, subtitles, Short Related video destination and music licensing are accepted. Final publication remains outstanding.
 - Verify canonical public release, APK/checksum, project and hosted guide links following approved deployment. The maintainer has accepted the replacement film and its claims.
 - Both final video URLs are recorded for #10; the README already links to the full film. Coordinate publication under #1: after explicit approval, publish the repository and matching release, deploy the user guide, verify public access and downloads, then publish the film and Short and proceed with #10 announcements. Do not publish, schedule or change repository visibility without explicit maintainer approval.
 
