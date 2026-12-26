@@ -2,9 +2,10 @@
 
 This document explains how speech-model files are selected and prepared by
 maintainers, and how Open Auto Teleprompter installs and uses them at runtime. It
-describes the English implementation and controlled French testing in legacy issue 24.
-French is enabled on the issue branch for validation, **not yet approved for
-the public Release 1.0**.
+covers the English and French recognition models qualified for Android
+Release 1.0. Both languages passed model acquisition, speech following and
+offline recognition checks on the exact production candidate 1.0.0+4; see
+[Android release qualification](android-release-qualification.md).
 
 ## Two distinct workflows
 
@@ -40,13 +41,15 @@ model weights are provided by the original publisher.
 A recogniser can load ONNX weights and still have incorrect contextual
 hotword tokenisation if its vocabulary does not match the model's output IDs.
 
-## Runtime flow (currently implemented for English)
+## Runtime flow
 
 1. The chosen teleprompter script has an effective language tag: a declared
-   language overrides the default language.
+   language overrides the default language. Script language is independent
+   of the application interface language.
 2. `TeleprompterSpeechModelRegistry` maps `en-GB` and `en-US` to the
-   **same** approved English model description, with a pinned upstream
-   revision, file manifest, model configuration and bundled vocabulary path.
+   same approved English model and `fr-FR` to the approved French model.
+   Each model has a pinned upstream revision, file manifest, model
+   configuration and bundled vocabulary path.
 3. `SherpaModelManager` checks for a verified installation under
    `models/<model-id>` in app support storage. If missing, it downloads the
    model's individual ONNX files and `tokens.txt` into a staging directory,
@@ -57,8 +60,9 @@ hotword tokenisation if its vocabulary does not match the model's output IDs.
    **not from the download server**. For the English `tokens.txt`, whose
    manifest does not have a SHA-256 digest, the downloader compares its
    precise contents and token ordering with the bundled English BPE
-   vocabulary. A verification marker avoids rehashing all large ONNX
-   weights at each ordinary start.
+   vocabulary. The French `tokens.txt` has a pinned SHA-256 digest.
+   A verification marker avoids rehashing all large ONNX weights at each
+   ordinary start.
 5. `SherpaBpeVocab.ensureInstalled()` copies the small bundled
    `bpe.vocab` to a native-readable path under
    `speech_resources/<model-id>/`; Flutter asset files are not ordinary
@@ -69,13 +73,13 @@ hotword tokenisation if its vocabulary does not match the model's output IDs.
    offline. Starting another session reuses the installed model and the
    initialised recogniser as appropriate.
 
-The model manager, bundled-vocabulary installer and speech engine now carry
+The model manager, bundled-vocabulary installer and speech engine carry
 the resolved model identity through installation checks, download, recogniser
-construction, and reuse. A prepared recogniser cannot be used for a different
-model, and model switching requires stopping recognition first. English remains
-the only *active* runtime language: French is a pinned candidate under
-`pendingByLanguageTag` until we validate the French model on the device and
-enable `fr-FR` deliberately.
+construction and reuse. A prepared recogniser cannot be used for a different
+model, and model switching requires stopping recognition first. Both approved
+models are enabled in `TeleprompterSpeechModelRegistry.byLanguageTag`. Model
+identities and download sources are controlled by the application release,
+not user-configurable.
 
 ## Upstream procedure for BPE contextual hotwords
 
@@ -99,9 +103,9 @@ release-integrity safeguards, not alternative tokenisation rules.
 This procedure applies specifically to BPE recognisers using sherpa-onnx
 contextual hotwords; other model families may have different requirements.
 
-## French development-time vocabulary preparation (legacy issue 24)
+## French development-time vocabulary preparation
 
-Candidate: `sherpa-onnx-streaming-zipformer-fr-2023-04-14`. The published
+Approved model: `sherpa-onnx-streaming-zipformer-fr-2023-04-14`. The published
 French ONNX variant uses an **INT8 encoder**, **FP32 decoder** and **INT8
 joiner**. Do not assume another language's filenames or ONNX precisions
 match English.
@@ -123,8 +127,8 @@ repository provides `data/lang_bpe_500/bpe.model`. The script
    `#0`/`#1` entries, and checks the generated vocabulary's pinned hash.
 
 The preparation script downloads **small tokenisation resources only**,
-not the French ONNX weights. Its generated `bpe.vocab` is a proposed
-release asset; do not mistake it for an installed recogniser.
+not the French ONNX weights. The generated `bpe.vocab` is bundled with the
+application; it is not an installed recogniser.
 
 To prepare/recheck the French vocabulary on a developer Mac, from the
 repository root:
@@ -138,9 +142,9 @@ python3 scripts/prepare_french_speech_vocabulary.py
 
 Python and `sentencepiece` are developer tools; they are not Flutter
 dependencies. Inspect the generated file and script output before adding an
-approved asset to version control. The exact French model files and
-licensing must be reviewed as part of legacy issue 24 and the release audit
-(legacy issue 14).
+approved asset to version control. The model and vocabulary were reviewed
+for Release 1.0 in the [licensing audit](../LICENSING_AUDIT.md). Future
+changes require licensing and regression review.
 
 ### Pinned French vocabulary inputs and output
 
@@ -157,24 +161,20 @@ The 502 versus 500 difference is expected for this model's two additional
 special tokens. **Matching counts alone is insufficient**: the preparation
 script's exact ID and digest checks must pass before accepting the asset.
 
-## What remains before French can be used
+## Release qualification and future model changes
 
-- Pass the exact French tokenizer-to-recogniser token compatibility check.
-- French ONNX and token filenames, pinned publisher-provided LFS checksums,
-  and the verified bundled vocabulary are now described in the registry.
-  Independently validate downloaded weights, provenance and licensing,
-  including the Release 1.0 licensing audit (legacy issue 14).
-- Route the effective teleprompter-script language through model download,
-  recogniser preparation, contextual hotwords and model switching.
-- Validate French speech and matching (including accents, apostrophes,
-  pauses and recovery) on device, while checking the unchanged English
-  baseline. Complete legacy issue 14's release licensing audit.
+Release 1.0 uses the English streaming Zipformer 20M model
+(`sherpa-onnx-streaming-zipformer-en-20M-2023-02-17`) and the French model
+identified above. Both were validated in the production candidate 1.0.0+4 on
+the Oppo Find X9 Pro, Samsung Galaxy Note 20 Ultra and Samsung Galaxy Note 9,
+including model installation, speech following and offline operation.
+See [Android release qualification](android-release-qualification.md) for
+results, supported configurations and licensing acceptance.
 
-The French model is registered under `byLanguageTag['fr-FR']`. The engine
-resolves the effective script language for downloading, preparing and starting
-recognition, and rejects reuse of a recogniser prepared for another model.
-This activation is **for controlled field tests**, not evidence of successful
-French device operation or a completed licensing audit.
+A future change to a model, its source or vocabulary requires review of
+pinned files and token compatibility, licence and notice obligations, and
+regression testing of speech following, hotwords, model switching and offline
+operation. See the [release licensing checklist](../RELEASE_LICENSING_CHECKLIST.md).
 
 ## Historical Silero preparation script
 
@@ -196,6 +196,7 @@ see `assets/vad/README.md`.
   accessible to the native recogniser.
 - `lib/speech/sherpa_speech_engine.dart` — sherpa-onnx recogniser setup.
 - `assets/vad/README.md` — shared Silero VAD installation.
-- `documentation/user/settings.md` — user-facing model download behaviour.
-- Legacy issue 24 — French integration and testing plan.
-- GitHub legacy issue 14 — model and release licensing audit.
+- [User settings](../user/settings.md) — user-facing model download behaviour.
+- [Licensing audit](../LICENSING_AUDIT.md) — historical model and vocabulary review.
+- [Android release qualification](android-release-qualification.md) — tested
+  release configurations and results.
