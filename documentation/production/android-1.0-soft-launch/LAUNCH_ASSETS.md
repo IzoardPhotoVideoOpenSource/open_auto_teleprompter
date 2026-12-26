@@ -195,7 +195,8 @@ Production and delivery acceptance of the main film and 43-second Short is compl
 
 Use the accepted 43-second vertical SDR master on the public Izoard Photo Video profile, after the main YouTube film and Short are public and verified. Upload the original local video master, not a download from YouTube. Do not post on the maintainer's personal profile or distribute to specialist groups during this initial phase. Check the selected public audience, preview, captions, audio and any embedded-music rights/processing notices before sharing; if a rights restriction arises, use a link to the YouTube film instead. Confirm that the accompanying full-film link is accessible to ordinary viewers on Facebook/mobile; if the Reel interface does not provide a usable link, use a companion public post on the same profile with the link, subject to maintainer approval.
 
-### Reel caption (proposed for maintainer review)
+### Reel details
+#### Description
 
 Open Auto Teleprompter is a free, open-source teleprompter that follows your voice.
 
@@ -213,7 +214,14 @@ I'd love to hear how you get on with it.
 
 #Teleprompter #OpenAutoTeleprompter #VideoProduction
 
-The caption assumes the release and film are publicly available; do not post it before the publication gates in #1 and #10 have passed. The approved main-film description above provides the reusable longer announcement. Adapt rather than duplicate this copy for later specialist communities, subject to their current rules.
+#### Tags
+
+Open Auto Teleprompter, Free teleprompter, Android teleprompter,
+Voice following teleprompter, Automatic teleprompter, Teleprompter app,
+Open source software, Video production, Solo filmmaking,
+Content creation, DJI Osmo Pocket
+
+The description assumes the release and film are publicly available; do not post it before the publication gates in #1 and #10 have passed. The approved main-film description above provides the reusable longer announcement. Adapt rather than duplicate this copy for later specialist communities, subject to their current rules.
 
 ## Outstanding
 
