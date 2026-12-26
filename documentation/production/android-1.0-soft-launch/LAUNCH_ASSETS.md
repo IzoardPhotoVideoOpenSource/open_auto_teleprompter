@@ -191,6 +191,30 @@ The initial unlisted upload demonstrated the related-video link but revealed Sho
 
 Production and delivery acceptance of the main film and 43-second Short is complete. This is maintainer acceptance of the final uploads, not an independent media-file inspection or publication approval. Keep both videos unlisted until explicit approval.
 
+## Facebook Reel — initial announcement (#10)
+
+Use the accepted 43-second vertical SDR master on the public Izoard Photo Video profile, after the main YouTube film and Short are public and verified. Upload the original local video master, not a download from YouTube. Do not post on the maintainer's personal profile or distribute to specialist groups during this initial phase. Check the selected public audience, preview, captions, audio and any embedded-music rights/processing notices before sharing; if a rights restriction arises, use a link to the YouTube film instead. Confirm that the accompanying full-film link is accessible to ordinary viewers on Facebook/mobile; if the Reel interface does not provide a usable link, use a companion public post on the same profile with the link, subject to maintainer approval.
+
+### Reel caption (proposed for maintainer review)
+
+A free teleprompter that follows your voice.
+
+I developed Open Auto Teleprompter for my own video production work, and I'm now making it freely available to other creators.
+
+It follows your words as you speak, so you can change pace, pause and present naturally instead of trying to keep up with a moving script. It is free, open source and available for Android, with an iOS version planned.
+
+Watch the full demonstration:
+https://youtu.be/64MSkIJv1Sw
+
+Download Open Auto Teleprompter:
+https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/releases/tag/v1.0.0
+
+I'd love to hear how you get on with it.
+
+#Teleprompter #OpenAutoTeleprompter #VideoProduction
+
+The caption assumes the release and film are publicly available; do not post it before the publication gates in #1 and #10 have passed. The approved main-film description above provides the reusable longer announcement. Adapt rather than duplicate this copy for later specialist communities, subject to their current rules.
+
 ## Outstanding
 
 - Both replacement uploads, their metadata, subtitles, Short Related video destination and music licensing are accepted. Final publication remains outstanding.
