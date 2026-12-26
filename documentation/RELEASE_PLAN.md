@@ -116,13 +116,15 @@ A separate developer-facing video: initial problem; why Flutter/on-device ASR; a
 
 **Canonical destination:** public GitHub repository, polished README, hosted guide and release downloads.
 
-**Candidate user audiences:** YouTube viewers and relevant video-production, filmmaking and creator communities. User-facing copy should focus on the problem and visible benefit, not a wall of technical features.
+**Phase 1 — initial public release (agreed 2026-12-26):** Proceed during the holiday period once the maintainer explicitly approves publication, without waiting for a wider January promotional campaign. Under #1, make the canonical repository public, publish the exact qualified Android release and deploy the user guide. Verify public access, corresponding source, APK and checksums, sample downloads and guide links before promoting the application. Then make the accepted full YouTube demonstration public, followed by the accepted 43-second Short; verify their destinations and the Short's Related video link. Publish the same vertical SDR master as a Reel on the public Izoard Photo Video Facebook profile. Do not use the maintainer's personal Facebook profile. Observe early feedback and address any distribution or installation issues before widening promotion. No date, scheduled publication or visibility change is authorised by this decision.
+
+**Phase 2 — wider promotion:** In early January 2027, review initial feedback and select relevant video-production, filmmaking, camera-specific and creator communities, including suitable Facebook groups and forums. Tailor the wording to each audience, check current rules and obtain any required moderator approval before posting. YouTube Community posts are optional later outreach, not a Phase 1 requirement. Consider French-language outreach where appropriate. User-facing copy should focus on the problem and demonstrated benefit, not a wall of technical features.
 
 **Candidate developer audiences:** Flutter/Dart communities and forums, appropriate open-source channels, and perhaps Show HN (subject to applicable rules at the time). The development-story video is the strongest technical outreach asset.
 
 **Possible later distribution:** assess F-Droid eligibility, reproducible builds, licences and model/dependency inclusion. Do not imply listing is guaranteed.
 
-For every channel, check current submission/self-promotion rules immediately before posting. Prepare a reusable short post, a more detailed launch announcement, a feature summary and links. Avoid simultaneous copy-paste announcements that ignore each community's interests.
+For every channel, check current submission/self-promotion rules immediately before posting. Reuse the approved main-film wording and the proposed Facebook Reel copy in [Android 1.0 launch assets](production/android-1.0-soft-launch/LAUNCH_ASSETS.md), adapting the message and links to each audience. Avoid simultaneous copy-paste announcements that ignore each community's interests. Track publication tasks, rule checks, post links and feedback in #10; technical publication gates remain in #1.
 
 ## 5. Post-release work — [#11](https://github.com/IzoardPhotoVideoOpenSource/open_auto_teleprompter/issues/11)
 
