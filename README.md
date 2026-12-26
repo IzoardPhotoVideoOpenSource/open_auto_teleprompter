@@ -11,7 +11,7 @@ Open Auto Teleprompter uses freely available speech models, which are downloaded
 <a href="https://youtu.be/64MSkIJv1Sw">
   <img src="documentation/user/images/Soft%20Launch%20Thumbnail%20Small.jpg"
        alt="Watch the Open Auto Teleprompter demonstration"
-       width="640">
+       width="512">
 </a>
 
 [Watch the full demonstration on YouTube](https://youtu.be/64MSkIJv1Sw)

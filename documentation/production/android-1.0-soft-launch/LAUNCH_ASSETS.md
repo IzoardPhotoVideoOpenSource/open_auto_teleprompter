@@ -8,7 +8,7 @@ A Free Teleprompter That Follows Your Voice | Open Auto Teleprompter
 
 ## Description (approved wording; canonical links pending public verification)
 
-Open Auto Teleprompter is a free, open-source teleprompter for Android that follows your voice, allowing you to present naturally, change your pace and pause whenever you want.
+Open Auto Teleprompter is a free, open-source teleprompter for Android, and soon for iOS,  that follows your voice, allowing you to present naturally, change your pace and pause whenever you want.
 
 Rather than adjusting your delivery to suit the scrolling speed of a conventional teleprompter, the teleprompter follows you.
 
@@ -166,9 +166,9 @@ A Free Teleprompter That Follows Your Voice
 
 Description (prepared for the Short; final YouTube metadata accepted by maintainer):
 
-Open Auto Teleprompter is a free, open-source teleprompter for Android that follows your voice, allowing you to change pace, pause and present naturally.
+Open Auto Teleprompter is a free, open-source teleprompter for Android, and soon for iOS, that follows your voice, allowing you to change pace, pause and present naturally.
 
-Watch the full demonstration to see how it works in the studio, with compact cameras and when filming directly on an Android phone.
+Watch the full demonstration to see how it works in the studio, with compact cameras on location and when filming directly on an Android phone.
 
 #Teleprompter #OpenAutoTeleprompter #VideoProduction
 
@@ -197,9 +197,9 @@ Use the accepted 43-second vertical SDR master on the public Izoard Photo Video 
 
 ### Reel caption (proposed for maintainer review)
 
-A free teleprompter that follows your voice.
+Open Auto Teleprompter is a free, open-source teleprompter that follows your voice.
 
-I developed Open Auto Teleprompter for my own video production work, and I'm now making it freely available to other creators.
+I developed it for my own video production work, and I'm now making it freely available to other creators.
 
 It follows your words as you speak, so you can change pace, pause and present naturally instead of trying to keep up with a moving script. It is free, open source and available for Android, with an iOS version planned.
 
